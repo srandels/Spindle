@@ -14,14 +14,15 @@ final class HomeModelTests: XCTestCase {
         XCTAssertEqual(HomeModel.caption(wordCount: 4_000), "twenty-two minutes")
     }
 
-    func testEntriesListTheStoriesThenLoom() throws {
-        let entries = HomeModel.entries(packs: try Packs.all())
-        XCTAssertEqual(entries.map(\.id), ["theseus", "persephone", "arachne", "baucis", "echo", "theseus-stone", "arion", "psyche", "orpheus",
-                                           "orpheus-sirens"].map { "greek/\($0)" } + ["loom"])
+    func testEntriesListEveryPacksStoriesThenLoom() throws {
+        let packs = try Packs.all()
+        let entries = HomeModel.entries(packs: packs)
+        XCTAssertEqual(entries.map(\.id), packs.flatMap { pack in pack.stories().map { "\(pack.id)/\($0.id)" } } + ["loom"])
         XCTAssertEqual(entries.last?.caption, "Music, no story")
         XCTAssertEqual(entries.last?.title, "The endless loom")
         XCTAssertEqual(entries.last?.source, "")
-        XCTAssertEqual(entries.first?.storyID, "theseus")
+        XCTAssertEqual(entries.last?.pack.id, packs.first?.id)
+        XCTAssertEqual(entries.first?.storyID, packs.first?.stories().first?.id)
         for entry in entries.dropLast() {
             XCTAssertTrue(entry.caption.hasSuffix("minutes"), entry.caption)
             XCTAssertFalse(entry.title.isEmpty)
@@ -31,7 +32,7 @@ final class HomeModelTests: XCTestCase {
         for entry in entries {
             XCTAssertEqual(entry.preview.cloth.endPick, 3 * Layout.hanging.picksPerScene)
             XCTAssertEqual(entry.preview.layout, .hanging)
-            XCTAssertEqual(entry.preview.palette, greek.style.palette)
+            XCTAssertEqual(entry.preview.palette, entry.pack.style.palette)
             XCTAssertFalse(entry.preview.showsGrowingEdge)
         }
     }
