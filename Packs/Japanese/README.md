@@ -32,11 +32,11 @@ Each is retold in new words, named in the `source:` line of its script. Both sou
 | Folder | What it holds |
 |---|---|
 | `Stories/` | The scripts, `<id>.story`. |
-| `Narration/` | Recordings, when there are any. |
+| `Narration/` | Recordings, `<id>.m4a`, with the time of each word in `<id>.timings.json` and who speaks in `<id>.credits.json`. |
 | `Motifs/` | Ornament charts. |
 | `Sources/` | The pack, its style and dressing, and the cast: people (`People.swift`), and animals, places and things (`Things.swift`). |
 | `Tests/` | What is particular to this tradition. |
 
 ## Who made it, and what you may do with it
 
-Made by Sam Randels with Claude. The code is under the MIT licence. The stories and charts are under CC BY 4.0 (`LICENSE-CONTENT`).
+Made by Sam Randels with Claude. The code is under the MIT licence. The stories and charts are under CC BY 4.0 (`LICENSE-CONTENT`). The recordings are not: they are all rights reserved, as `Narration/NOTICE.md` explains.
