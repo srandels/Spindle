@@ -174,8 +174,10 @@ Stories come in three lengths. A short one is about three and a half
 minutes (500 to 700 words, 5 to 8 scenes), a standard one seven or eight
 (1,200 to 1,500 words, 13 to 17 scenes), a long one about fourteen (2,400 to
 2,800 words, 26 to 31 scenes). The short ones are **Theseus and the stone**
-(his) and **Arion and the dolphin** (hers); the long one is **Psyche and
-Eros** (hers).
+(his), **Arion and the dolphin** (hers) and **Orpheus and the Sirens**
+(hers); the long one is **Psyche and Eros** (hers). **Orpheus and Eurydice**
+(his) is a standard one. It ends gently: the loss is told plainly, and the
+last scene has the two of them together again in the fields below.
 
 Every story carries two quiet labels in its header. `tones:` takes one to
 three of calm, fun, dramatic, tender, bittersweet, wondrous. `characters:`
