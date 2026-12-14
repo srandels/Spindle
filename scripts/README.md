@@ -54,7 +54,7 @@ A story can tell the narrator how to speak: `[[voice: softly]]`, `[[voice: whisp
 
 ### Spending
 
-Speech costs ElevenLabs credits from the owner's monthly plan. The rule for this project while it is a prototype: stay inside the plan, never into overage. Check the remaining credits before a batch, price it first, make one take of each part, and never generate a part twice to "retry". A whole story is about 7,500 characters and costs about half a credit a character: the first three stories together cost 11,086 credits, one take each, and the two short stories and the long one 9,856.
+Speech costs ElevenLabs credits from the owner's monthly plan. The rule for this project while it is a prototype: stay inside the plan, never into overage. Check the remaining credits before a batch, price it first, make one take of each part, and never generate a part twice to "retry". A whole story is about 7,500 characters and costs about half a credit a character: the first three stories together cost 11,086 credits, one take each, and the two short stories and the long one 9,856. The two Orpheus stories cost 4,710.
 
 If a story's prose changes, its narration must be made again: the timings are one entry for each word.
 

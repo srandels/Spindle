@@ -127,6 +127,8 @@ Try each of these on the iPhone 14 Pro, the iPhone 16 Pro and the iPad Air.
 - [ ] Baucis and Philemon, and Echo and Narcissus, are told by both voices in turn. Each change of voice was recorded separately and joined, so listen for a change in loudness or in the room around the voice, and for a pause that is too long or too short.
 - [ ] In Echo and Narcissus the echoes ("Here!", "Come!", "Let us meet!", "Alas", "Farewell", "Good night") come soon enough after the line they answer to sound like an echo, and each is said the way the moment wants.
 - [ ] The two short stories (Theseus and the stone, Arion and the dolphin) and the long one (Psyche and Eros) were recorded in one take and nobody has listened to them. Listen to each once. Places a speech model was unsure of: Arion at 2:30 ("waded out") and 3:07 ("with a ship again"); Psyche at 11:50 ("woke her with a touch").
+- [ ] Orpheus and Eurydice, and Orpheus and the Sirens, were recorded in one take and nobody has listened to them. Listen to each once, and for how "Eurydice", "Charon" and "Thrace" are said.
+- [ ] Orpheus and Eurydice is right for bedtime: the moment she is lost is sad but not harsh, and the ending settles.
 - [ ] A short story feels finished at three and a half minutes, not cut off, and its picture (six or seven scenes) reads as a whole cloth. Psyche's fourteen minutes holds attention and its cloth is not too long to enjoy looking back over.
 - [ ] Home's line under each story gives a length close to the real one (short stories about 3 minutes, Psyche about 14).
 - [ ] The whispered and slowed passages, and the long pause before each last line, sound right and not theatrical.

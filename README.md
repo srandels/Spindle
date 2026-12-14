@@ -41,7 +41,7 @@ Add `--firelight` for the night palette and `--seed N` for a different weaving o
 
 ## Stories and narration
 
-The eight retellings are plain text in `LoomKit/Sources/LoomKit/Resources/Stories/`. Marks in double square brackets stage the scenes, set the mood, direct the voice and say which narrator speaks; everything else is read aloud. Edit the prose freely: the tests in `BundledStoriesTests` say if a story has grown too long or a scene names someone the loom cannot draw.
+The ten retellings are plain text in `LoomKit/Sources/LoomKit/Resources/Stories/`. Marks in double square brackets stage the scenes, set the mood, direct the voice and say which narrator speaks; everything else is read aloud. Edit the prose freely: the tests in `BundledStoriesTests` say if a story has grown too long or a scene names someone the loom cannot draw.
 
 Recorded narration lives in `Spindle/Resources/Narration/` as `<id>.m4a` with `<id>.timings.json` beside it. A story without a recording is read by the device's own voice. `scripts/README.md` says how recordings are made.
 

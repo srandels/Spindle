@@ -208,6 +208,8 @@ Weaver.weave(story:seed:style:cast:calmCast:layout:)
 
 `Story.bundled(id:)` and `Story.bundledIDs` stay for now and use `GreekCast()`.
 
+`GreekDefaults.swift` keeps `Story.init(id:markup:)`, `Weaver.init(seed:style:layout:story:)` and `Weaver.weave(story:seed:style:layout:)` with the Greek cast filled in, so that the app builds unedited until Task 9. Only the app may call them; Task 7 deletes the file.
+
 - [ ] **Step 1: Write the failing tests**
 
 ```swift
@@ -341,6 +343,8 @@ public struct Skeleton: Equatable, Sendable {
     public let neckTop, headCentre: Point
     /// Unit vectors of the leaning torso.
     public let up, forward: Point
+    /// How far the head is turned from upright, in degrees, leaning forward.
+    public let headAngle: Double
     public let isSeated: Bool
     /// A point in the head's own frame: x toward the face, y toward the chin.
     public func head(_ x: Double, _ y: Double) -> Point
@@ -495,7 +499,7 @@ func testRegistry() throws {
   - Do the moves. Add `import LoomKit` to moved sources and make public whatever `GreekPack.swift` needs. `Role`, `Held`, `Human` (rename to `GreekFigure` if wished) and the creature and set-piece drawers become internal to `GreekPack`.
   - Add `order: 1` … `order: 8` to the eight stories, in the order listed in Step 1.
   - `Greek.pack()` finds its folders through `Bundle.module`, using the same two-place lookup `LoomResources.url(for:)` uses now (resource layout differs between Apple platforms and Linux); move that helper into `GreekPack` and make `MotifLibrary.init(folder: URL)` public in `LoomKit` in place of `bundled()`.
-  - Delete from `LoomKit`: `Story.bundledIDs`, the three `bundledIDs`/`bundledCharacters` helpers, `Story.bundled(id:)`, `MotifLibrary.bundled()`, `LoomResources`, the `Resources` folder and the `resources:` and `loom-preview` lines of `LoomKit/Package.swift`. The tone and character helpers move to `Pack` as `stories(tone:)`, `stories(featuring:)`, `characters()`, with their tests.
+  - Delete from `LoomKit`: `GreekDefaults.swift`, `Story.bundledIDs`, the three `bundledIDs`/`bundledCharacters` helpers, `Story.bundled(id:)`, `MotifLibrary.bundled()`, `LoomResources`, the `Resources` folder and the `resources:` and `loom-preview` lines of `LoomKit/Package.swift`. The tone and character helpers move to `Pack` as `stories(tone:)`, `stories(featuring:)`, `characters()`, with their tests.
   - Tests: a test that names a Greek cast member, role, held thing, motif or bundled story moves to `Packs/Greek/Tests/` (`HumanTests`, `CastTests`, `StyleTests`, `MotifTests`' bundled cases, `BundledStoriesTests`, `FingerprintTests`, and the Greek-naming cases of `ComposerTests`, `WeaverTests`, `StoryTests`). What stays in `LoomKit` runs against `TestCast`: a fixture cast with one figure (`person`, drawn on `Skeleton` with `arm` and `leg`), one creature (`beast`), one set piece (`hill`, `alwaysBehind`), one sky thing (`star`), one held thing (`stick`). `LoomKit` must keep parser, composer, weaver, pack and skeleton tests.
   - `FingerprintTests` reads stories and cast from `Greek.pack()`; its keys and recorded values do not change.
   - `loom-preview`: take the pack from `--pack` (default: `Packs.defaultPack()`); replace every `Style.greekBlackFigure()` and `Story.bundled`; colours from the pack's palette.
