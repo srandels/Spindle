@@ -692,6 +692,8 @@ python3 scripts/listen.py <story> [--pack greek]
 - [ ] **Step 7: `scripts/README.md`**: paths and commands brought up to date; a section "Recording your own voice" for `single`.
 - [ ] **Step 8: Commit** `git add scripts && git commit -m "Scripts take a pack; scripts/check runs what a contribution must pass"`.
 
+As built: `scripts/check` replaces `scripts/check.sh`, which had been added meanwhile, and `SIMULATOR=<id>` names the simulator to use. `single` stops rather than write over a recording unless given `--replace`. Work on a pack other than the Greek one is kept in `scratch/narration/<pack>/<story>/`.
+
 ---
 
 ### Task 11: CI for pull requests

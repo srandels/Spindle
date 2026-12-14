@@ -29,7 +29,7 @@ swift test --package-path LoomKit   # the loom
 swift test --package-path Packs     # the traditions: stories, figures, recordings
 ```
 
-The app's own tests run in Xcode (Product > Test) or in CI, which runs on every pull request. `scripts/check.sh` runs everything on your own Mac.
+The app's own tests run in Xcode (Product > Test) or in CI, which runs on every pull request. `scripts/check all` runs everything on your own Mac; `scripts/check content` is enough for a story or a recording, and works on Linux.
 
 To look at what the loom weaves without a device, render it to a picture:
 

@@ -8,7 +8,13 @@ Two steps, with the speech generated in between (see scripts/README.md):
 
   python3 scripts/narration.py build theseus
       reads part-NN.mp3 and part-NN.words.json from the same folder and
-      writes Spindle/Resources/Narration/theseus.m4a and theseus.timings.json
+      writes Packs/Greek/Narration/theseus.m4a and theseus.timings.json
+
+Or, with one recording of the whole story in your own voice:
+
+  python3 scripts/narration.py single theseus my-reading.wav
+
+Every step takes --pack <id> for a story of another tradition.
 
 A words file is a JSON list of {"text", "start", "end"} in seconds, one entry
 for each spoken word, as the speech service reports them.
@@ -24,15 +30,32 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCRATCH = ROOT / "scratch" / "narration"
-OUT = ROOT / "Spindle" / "Resources" / "Narration"
+DEFAULT_PACK = "greek"
 
 
-def story(story_id):
+def out_dir(pack):
+    """Where a pack's recordings are kept: Narration/ in the folder of its name under Packs/."""
+    if not re.fullmatch(r"[a-z0-9-]+", pack):
+        sys.exit(f"'{pack}' cannot be a pack: an id is lowercase letters, digits and hyphens.")
+    packs = ROOT / "Packs"
+    found = sorted(f.name for f in packs.iterdir() if f.is_dir() and f.name.lower() == pack) if packs.is_dir() else []
+    return packs / (found[0] if found else pack[0].upper() + pack[1:]) / "Narration"
+
+
+def work_dir(pack, story_id):
+    """Where a telling is worked on. The Greek stories' takes were here before there were packs."""
+    return SCRATCH / story_id if pack == DEFAULT_PACK else SCRATCH / pack / story_id
+
+
+def story(pack, story_id):
     """The story as the app reads it: words, text and scenes."""
-    target = SCRATCH / story_id / "story.json"
+    target = work_dir(pack, story_id) / "story.json"
     target.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["swift", "run", "--package-path", str(ROOT / "LoomKit"), "loom-preview", "words", story_id, str(target)],
-                   check=True, stdout=subprocess.DEVNULL)
+    try:
+        subprocess.run(["swift", "run", "--package-path", str(ROOT / "Packs"), "loom-preview",
+                        "--pack", pack, "words", story_id, str(target)], check=True, stdout=subprocess.DEVNULL)
+    except subprocess.CalledProcessError:
+        sys.exit(f"Could not read the story {story_id} of the pack {pack}: the lines above say why.")
     return json.loads(target.read_text())
 
 
@@ -210,8 +233,8 @@ def loudness(weighted, a, b):
 
 
 def cmd_parts(args):
-    data = story(args.story)
-    folder = SCRATCH / args.story
+    data = story(args.pack, args.story)
+    folder = work_dir(args.pack, args.story)
     for old in folder.glob("part-*.txt"):
         old.unlink()
     parts = split_parts(data, args.max_chars)
@@ -226,8 +249,47 @@ def cmd_parts(args):
 
 
 def cmd_build(args):
-    data = story(args.story)
-    folder = SCRATCH / args.story
+    assemble(story(args.pack, args.story), work_dir(args.pack, args.story), args)
+
+
+def to_wav(source, target):
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(source), "-ac", "1", "-ar", str(RATE), str(target)], check=True)
+
+
+def hear(audio):
+    """Finds when each word is spoken, with align.py, and writes it beside the audio."""
+    subprocess.run([sys.executable, str(ROOT / "scripts" / "align.py"), str(audio)], check=True)
+
+
+def credits_skeleton(data):
+    """What a person fills in and saves as <id>.credits.json beside their recording."""
+    narrators = list(dict.fromkeys(data.get("narrators", {}).values())) or ["narrator"]
+    return {"licence": "CC-BY-4.0", "contributor": "YOUR NAME",
+            "narrators": {n: {"name": "WHO SPEAKS", "generated": False} for n in narrators}}
+
+
+def cmd_single(args):
+    source = pathlib.Path(args.audio)
+    if not source.is_file():
+        sys.exit(f"There is no file {source}.")
+    out = out_dir(args.pack)
+    if (out / f"{args.story}.m4a").exists() and not args.replace:
+        sys.exit(f"{args.story} already has a recording in {out}. Add --replace to write over it.")
+    data = story(args.pack, args.story)
+    folder = work_dir(args.pack, args.story) / "single"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "part-01.txt").write_text(" ".join(data["words"]) + "\n")
+    (folder / "parts.json").write_text(json.dumps([{"part": "part-01", "narrator": "narrator", "endsScene": True}]) + "\n")
+    to_wav(source, folder / "part-01.wav")
+    hear(folder / "part-01.wav")
+    assemble(data, folder, args)
+    print(f"\nNow say whose it is. Fill this in and save it as {out / args.story}.credits.json:\n")
+    print(json.dumps(credits_skeleton(data), indent=2))
+    print("\nIf a service made the voice, set generated to true and add \"service\": \"its name\".")
+
+
+def assemble(data, folder, args):
+    """Joins the parts in a folder and writes the two files the app reads."""
     texts = sorted(folder.glob("part-*.txt"))
     if not texts:
         sys.exit("No parts. Run the parts step first.")
@@ -241,7 +303,9 @@ def cmd_build(args):
     for text in texts:
         # Directions in square brackets are for the voice; they are not words of the story.
         words = re.sub(r"\[[^\]]*\]", " ", text.read_text()).split()
-        mp3 = text.with_suffix(".mp3")
+        source = text.with_suffix(".wav")
+        if not source.exists():
+            source = text.with_suffix(".mp3")
         spoken = json.loads(text.with_suffix(".words.json").read_text())
         spoken = [w for w in spoken if w.get("type", "word") == "word"]
         part_starts, part_ends, matched = align(words, spoken)
@@ -253,7 +317,7 @@ def cmd_build(args):
         ends += [round(t + offset, 3) for t in part_ends]
         # A full breath between scenes; less when the other voice answers within one.
         silence = args.gap if ends_scene.get(text.stem, True) else args.answer_gap
-        sound = decoded(mp3)
+        sound = decoded(source)
         weighted = k_weight(sound, RATE)
         first = 0
         for k, word in enumerate(words):
@@ -266,8 +330,9 @@ def cmd_build(args):
     if len(starts) != len(data["words"]):
         sys.exit(f"The parts hold {len(starts)} words but the story has {len(data['words'])}. Run the parts step again.")
 
-    OUT.mkdir(parents=True, exist_ok=True)
-    target = OUT / f"{args.story}.m4a"
+    out = out_dir(args.pack)
+    out.mkdir(parents=True, exist_ok=True)
+    target = out / f"{args.story}.m4a"
     # The parts, with a breath of silence between them, in one mono track.
     track = np.concatenate(audio)
     if not args.as_recorded:
@@ -296,7 +361,7 @@ def cmd_build(args):
     total = duration(target)
     if abs(total - offset) > 0.1:
         sys.exit(f"{target.name} runs {total:.2f} s but its parts and gaps add up to {offset:.2f} s: the word times would drift.")
-    (OUT / f"{args.story}.timings.json").write_text(json.dumps({"starts": starts, "ends": ends}, separators=(",", ":")) + "\n")
+    (out / f"{args.story}.timings.json").write_text(json.dumps({"starts": starts, "ends": ends}, separators=(",", ":")) + "\n")
     print(f"{target.name}: {total / 60:.1f} minutes, {target.stat().st_size / 1e6:.1f} MB, {len(starts)} words, last word ends at {ends[-1]:.1f} s")
 
 
@@ -313,6 +378,14 @@ def main():
     build.add_argument("--as-recorded", action="store_true", help="leave every sentence at the loudness the voice gave it")
     build.add_argument("--answer-gap", type=float, default=0.3, help="seconds of quiet when the voice changes inside a scene")
     build.set_defaults(run=cmd_build)
+    single = sub.add_parser("single")
+    single.add_argument("story")
+    single.add_argument("audio", help="one recording of the whole story, in any format ffmpeg reads")
+    single.add_argument("--as-recorded", action="store_true", help="leave every sentence at the loudness it was spoken")
+    single.add_argument("--replace", action="store_true", help="write over the recording the story already has")
+    single.set_defaults(run=cmd_single, gap=0.6, answer_gap=0.3)
+    for step in (parts, build, single):
+        step.add_argument("--pack", default=DEFAULT_PACK, help="the tradition the story is in (default: greek)")
     args = parser.parse_args()
     args.run(args)
 

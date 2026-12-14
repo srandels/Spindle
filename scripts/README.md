@@ -2,9 +2,28 @@
 
 Nothing here ships in the app.
 
+## check
+
+Runs what a contribution must pass, the same way CI does. It takes one argument:
+
+| | Runs | Needs |
+|---|---|---|
+| `scripts/check content` | the tests of `Packs/`: every story, figure and recording | Swift, on Linux or a Mac |
+| `scripts/check engine` | the tests of `LoomKit/`, then `content` | the same |
+| `scripts/check app` | `engine`, then the app's build and tests | a Mac with Xcode and xcodegen. On Linux it stops after `engine` and says so |
+| `scripts/check all` | `engine`, the tests of the tools here, then the app | the same |
+
+The app is tested on the newest iPhone simulator installed. To use another, give its id: `SIMULATOR=<id> scripts/check app`.
+
+It ends with the commit it checked and `OK:`, to paste into the pull request.
+
+## render-changed
+
+`scripts/render-changed origin/main pictures` draws each story changed since `origin/main`, hanging and as a frieze, and the whole cast of any tradition whose figures or charts changed. CI attaches the same pictures to every pull request that has any.
+
 ## export_motifs.py
 
-Writes the border and ornament charts in `LoomKit/Sources/LoomKit/Resources/Motifs/` from the drawings in `docs/superpowers/mockups/`.
+Writes the border and ornament charts in `Packs/Greek/Motifs/` from the drawings in `docs/superpowers/mockups/`.
 
 ## icon.py
 
@@ -12,7 +31,9 @@ Weaves the app icon from the cloth's four thread colours: `python3 scripts/icon.
 
 ## narration.py
 
-Makes the recorded narration the app bundles: one audio file and one timings file for each story, in `Spindle/Resources/Narration/`. The timings say when each word is spoken, which is how the loom keeps pace with the voice.
+`--pack <id>` after any command below names a tradition other than the Greek one.
+
+Makes the recorded narration the app bundles: one audio file and one timings file for each story, in its tradition's `Narration/` folder, such as `Packs/Greek/Narration/`. The timings say when each word is spoken, which is how the loom keeps pace with the voice.
 
 The speech itself comes from ElevenLabs. It was generated through the ElevenLabs connector in a Claude session, so no API key is kept in this repository or needed by these tools. The time of each word is worked out afterwards on the developer's machine.
 
@@ -43,6 +64,18 @@ The speech itself comes from ElevenLabs. It was generated through the ElevenLabs
    The local model spells names its own way (it wrote "Arian" for Arion) and joins or splits some words ("sundown", "anymore"). In a short part that alone can fall under the mark below: correct the spelling in `part-NN.words.json` and build again.
 
    It stops with a message if fewer than 97 in 100 of a part's words were found. That has so far meant the local model skipped a sentence, not that the voice did: listen to the part, and if the words are there, run the model again over just that stretch of audio before paying for a new take.
+
+### Recording your own voice
+
+Read the whole story aloud in one recording, word for word as it is written, without the marks in square brackets. Any format `ffmpeg` reads will do. Then:
+
+```sh
+python3 scripts/narration.py single theseus my-reading.wav --pack greek
+```
+
+It finds when each word is spoken, evens out the loudness as described below, and writes `<id>.m4a` and `<id>.timings.json` into the tradition's `Narration/` folder. Last, it prints the start of a `<id>.credits.json` for you to fill in and save beside them: who speaks, and the licence. Run `scripts/check content` to see that all three are right.
+
+If the story has a recording already it stops, unless you add `--replace`. It calls no service and costs nothing. It needs `ffmpeg`, a Swift toolchain, and `pip install numpy scipy faster-whisper`; the speech model downloads once.
 
 ### Levelling
 
@@ -82,10 +115,11 @@ pip install -r scripts/requirements-listen.txt
 python3 scripts/listen.py theseus
 ```
 
-It reads `Spindle/Resources/Narration/theseus.m4a` and its timings, and the part texts and word files in `scratch/narration/theseus/`. It writes `scratch/listening/theseus/report.md` and prints a short summary. A story takes about a minute on a laptop; the first run downloads a 1.6 GB speech model. It spends nothing and calls no service.
+It reads `Packs/Greek/Narration/theseus.m4a` and its timings, and the part texts and word files in `scratch/narration/theseus/`. It writes `scratch/listening/theseus/report.md` and prints a short summary. A story takes about a minute on a laptop; the first run downloads a 1.6 GB speech model. It spends nothing and calls no service.
 
 | Option | What it does |
 |---|---|
+| `--pack ID` | The tradition the story is in. Default `greek`. |
 | `--no-second-pass` | Skips the larger speech model. Faster, but every mistake of the aligner then looks like a slip of the voice. |
 | `--second-model NAME` | Which faster-whisper model checks the disputed words. Default `turbo`. |
 | `--opinions` | Adds two small open models (below). About a minute more; needs `torch` and `transformers`. |

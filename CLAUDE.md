@@ -57,7 +57,7 @@ Given one task from the plan, read this file, that task, and the Interfaces bloc
 
 1. `swift test --package-path LoomKit` and `swift test --package-path Packs` (Linux and macOS). The second holds the fingerprints: if one changes, every cloth would weave differently.
    To judge drawings by eye: `swift run --package-path Packs loom-preview story theseus hanging out.png --scale 2` (also `story loom` for the endless loom, `figures`, `cast`, `scene "<spec>"`; `--firelight`, `--seed N`).
-2. CI on every pull request: the package tests on Linux, then the app's build and tests on a Mac. `scripts/check.sh` runs the same on the owner's Mac. App code is not done until these are green. Reading results, and what to do when GitHub has no Mac free: `docs/workflow.md`.
+2. CI on every pull request: the package tests on Linux, then the app's build and tests on a Mac. `scripts/check all` runs the same on the owner's Mac; `content`, `engine` and `app` run less. App code is not done until these are green. Reading results, and what to do when GitHub has no Mac free: `docs/workflow.md`.
 3. Anything only a device can show (look, feel, haptics, locked-screen audio, battery) goes in `docs/device-checklist.md` for the owner to check, and on the checklist page linked at its top. Say plainly that it is unverified.
 4. Whenever the owner has to do, test or confirm something, in development as well as testing, put it on a shared page that both of you can tick and write notes on, not in a list in chat.
 
