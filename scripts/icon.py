@@ -54,15 +54,24 @@ def owl():
 
 
 def spindle():
+    """The spindle of the weaving edge, lying on its side with the weft trailing off it."""
     grid = blank()
-    fill(grid, lambda x, y: abs(x - 32) < 1.6 and 7 < y < 59, "#")  # the shaft
-    fill(grid, lambda x, y: abs(x - 32) < 14.5 * math.sin(math.pi * (y - 13) / 31) ** 0.8 if 13 < y < 44 else False, "#")
-    for k in range(7):  # thread wound round it
-        fill(grid, lambda x, y: 15 < y < 42 and abs(x - 32) < 14.5 * math.sin(math.pi * (y - 13) / 31) ** 0.8 - 1.2
-             and abs(y - (18 + 4 * k) - (x - 32) * 0.22) < 0.75, "o")
-    fill(grid, lambda x, y: 45 < y < 51 and abs(x - 32) < 12 - abs(y - 48) * 1.2, "#")  # the whorl
-    fill(grid, lambda x, y: 47 < y < 49 and abs(x - 32) < 8, "r")
-    fill(grid, lambda x, y: abs(y - (9 + 5 * math.sin((x - 32) / 10))) < 1.1 and x >= 32, "o")  # the thread leaving
+    meander(grid, 51)
+    left, right, middle = 16, 44, 26  # the cop, and the height of the shaft
+
+    def cop(x):
+        return 8.2 * math.sin(math.pi * (x - left) / (right - left)) ** 0.75 if left < x < right else 0
+
+    for step in range(401):  # the weft, coming in from the side
+        t = step / 400
+        x = 12 * t * (1 - t) + 17 * t * t
+        y = 10 * (1 - t) ** 2 + 50 * t * (1 - t) + 25 * t * t
+        grid[int(y)][int(x)] = grid[int(y) + 1][int(x)] = "o"
+    fill(grid, lambda x, y: abs(x - 33) < 28 and abs(y - middle) < 1.15, "#")  # the shaft
+    fill(grid, lambda x, y: abs(y - middle) < cop(x) + 0.2, "#")
+    fill(grid, lambda x, y: abs(y - middle) < cop(x) - 1.1 and (x - 33 + (y - middle) * 0.75) % 5 >= 1.35, "o")
+    fill(grid, lambda x, y: abs(x - 48.5) < 2.6 and abs(y - middle) < 9, "#")  # the whorl
+    fill(grid, lambda x, y: abs(x - 48.5) < 1.1 and abs(y - middle) < 7.5, "r")
     return grid
 
 
