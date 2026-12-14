@@ -53,12 +53,12 @@ Tasks that depend only on Task 1 or on finished `LoomKit` types can run side by 
 
 | Lane | Tasks, in order | Owns |
 |---|---|---|
-| Weaving | 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10 | `LoomKit/Sources/LoomKit/` except `Melody.swift`, and their tests |
-| Drawing | 8 → 9 (after Task 6) | `Ted/Frieze/` |
-| Chrome | 10 (after Task 1) | `Ted/Theme/` except `Theme.swift`, `Ted/Resources/Fonts/` |
-| Sound | 11, 12, 13 (11 after Task 10; 13 after Task 12) | `Ted/Audio/`, `Ted/Haptics/`, `LoomKit/.../Melody.swift` |
-| Stories | 17 (after Task 6), then 18 | `LoomKit/.../Resources/Stories/`, `Ted/Resources/Narration/`, `scripts/` |
-| Assembly | 14 → 15 → 16 → 19 (after all lanes) | `Ted/Session/`, `Ted/Screens/`, `Ted/Store/`, `docs/device-checklist.md` |
+| Weaving | 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10 | `LoomKit/Sources/LoomKit/` except `Melody.swift`, `LoomKit/Sources/loom-preview/`, and their tests |
+| Drawing | 11 → 12 (after Task 9) | `Ted/Frieze/` |
+| Chrome | 13 (after Task 1) | `Ted/Theme/` except `Theme.swift`, `Ted/Resources/Fonts/` |
+| Sound | 14, 15, 16 (14 after Task 10; 16 after Task 15) | `Ted/Audio/`, `Ted/Haptics/`, `LoomKit/.../Melody.swift` |
+| Stories | 20 (after Task 7), then 21 | `LoomKit/.../Resources/Stories/`, `Ted/Resources/Narration/`, `scripts/` |
+| Assembly | 17 → 18 → 19, then 22 → 23 (after every other lane) | `Ted/Session/`, `Ted/Screens/`, `Ted/Store/`, `TedTests/` |
 
 `project.yml` picks up sources by folder, so adding a file never requires editing it. Only Tasks 1 and 10 edit `project.yml`.
 

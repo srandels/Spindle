@@ -8,7 +8,8 @@ Given one task from the plan, read this file, that task, and the Interfaces bloc
 
 | Path | What lives there |
 |---|---|
-| `LoomKit/Sources/LoomKit/` | Weaving logic: seed + style + word-indexed cues -> thread grid. Foundation only. |
+| `LoomKit/Sources/LoomKit/` | Weaving logic: seed + style + story scenes -> cloth. Figures, cast, staging, weaver. Foundation only. |
+| `LoomKit/Sources/loom-preview/` | Developer tool: renders figures, cast, scenes and whole stories to a picture. |
 | `LoomKit/Sources/LoomKit/Resources/` | Motif charts (`Motifs/*.motif`) and story scripts (`Stories/*.story`). |
 | `Ted/Frieze/` | Drawing the frieze. The only place that knows about `Canvas`, tiles or the shader. |
 | `Ted/Theme/` | Colours, the typeface, brushed shapes, buttons, icons, transitions. |
@@ -28,18 +29,19 @@ Given one task from the plan, read this file, that task, and the Interfaces bloc
 - `LoomKit` imports only `Foundation`. It never reads the clock or the system random generator: weaving is a pure function of (seed, style, cues).
 - iOS 18.0 minimum, iPhone and iPad, both orientations, dark only. Swift language mode 5.
 - No network use, accounts, analytics or purchases in the app.
-- Frieze height is 130 threads. Palette: Clay `#C2622D`, Glaze `#1B1410`, Slip `#EAD9B5`, Added red `#7B2A22`, Kiln `#120D0A`, Parchment `#CDB68C`.
+- The cloth is woven in registers, hanging by default (240 threads across, 152 picks a scene) or as a frieze (178 across, 236 picks a scene). A scene panel is 224 by 128 threads. Palette: Clay `#C2622D`, Glaze `#1B1410`, Slip `#EAD9B5`, Added red `#7B2A22`, Kiln `#120D0A`, Parchment `#CDB68C`.
 - All text is IM Fell DW Pica, sized through Dynamic Type. No text on the tapestry.
 - No stock system chrome: no navigation bars, sheets, pill buttons, sliders or SF Symbols. Controls are real SwiftUI controls with custom styles, 44 pt targets and VoiceOver labels.
 - Touch never changes what is woven and never pauses or seeks narration. No rewards, scores or prompts.
 - Reduce Motion: no ripple; the weave arrives in whole columns.
-- `ThreadColor` raw values and the `Frieze` encoding are stored on users' devices. Never change them incompatibly.
+- `ThreadColor` raw values and the `Cloth` encoding are stored on users' devices. Never change them incompatibly.
 - Never commit an API key.
 - Write the failing test first. Commit after each task.
 
 ## Verifying
 
 1. `swift test --package-path LoomKit` (works on Linux and macOS).
+   To judge drawings by eye: `swift run --package-path LoomKit loom-preview story theseus hanging out.ppm --scale 2` (also `figures`, `cast`, `scene "<spec>"`; `--firelight`, `--seed N`).
 2. CI on every push: job `loomkit` runs the package tests; job `app` generates the project, builds for the simulator and runs `TedTests`. Read it with:
    - `gh api "repos/magiama9/Ted/actions/runs?branch=<branch>&per_page=5"`
    - `gh api repos/magiama9/Ted/actions/runs/<id>/jobs`
@@ -53,9 +55,9 @@ Each lane owns its folders; lanes can run side by side once their prerequisite i
 
 | Lane | Plan tasks | Owns |
 |---|---|---|
-| Weaving | 2-7 | `LoomKit/Sources/LoomKit/` except `Melody.swift` |
-| Drawing | 8-9 | `Ted/Frieze/` |
-| Chrome | 10 | `Ted/Theme/` except `Theme.swift`, `Ted/Resources/Fonts/` |
-| Sound | 11-13 | `Ted/Audio/`, `Ted/Haptics/`, `Melody.swift` |
-| Stories | 17-18 | `Resources/Stories/`, `Ted/Resources/Narration/`, `scripts/` |
-| Assembly | 14-16, 19 | `Ted/Session/`, `Ted/Screens/`, `Ted/Store/` |
+| Weaving | 2-10 | `LoomKit/Sources/LoomKit/` except `Melody.swift`, `LoomKit/Sources/loom-preview/` |
+| Drawing | 11-12 | `Ted/Frieze/` |
+| Chrome | 13 | `Ted/Theme/` except `Theme.swift`, `Ted/Resources/Fonts/` |
+| Sound | 14-16 | `Ted/Audio/`, `Ted/Haptics/`, `Melody.swift` |
+| Stories | 20-21 | `Resources/Stories/`, `Ted/Resources/Narration/`, `scripts/` |
+| Assembly | 17-19, 22-23 | `Ted/Session/`, `Ted/Screens/`, `Ted/Store/` |

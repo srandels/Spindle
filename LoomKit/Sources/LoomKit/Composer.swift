@@ -97,15 +97,29 @@ public enum Composer {
             if wanted <= items[tallest].scale * 1.3 { items[tallest].scale = wanted }
         }
 
-        var row = items.filter { $0.category == .figure || $0.category == .creature || ($0.category == .setPiece && $0.w0 <= 120) }
-        let backdrops = items.filter { $0.category == .setPiece && $0.w0 > 120 }
+        // Everything stands side by side if it can. If the scene is too full
+        // for that, the widest set pieces move behind and the rest stand
+        // before them. A mountain is always behind.
+        let margin = 4.0, minGap = 3.0
+        let avail = Double(W) - margin * 2
+        func standsInRow(_ item: Item) -> Bool {
+            item.category == .figure || item.category == .creature || (item.category == .setPiece && item.name != "mountain")
+        }
+        var behind = Set<Int>()
+        while true {
+            let standing = items.filter { standsInRow($0) && !behind.contains($0.index) }
+            let total = standing.reduce(0.0) { $0 + $1.w0 * $1.scale } + Double(max(standing.count - 1, 0)) * minGap
+            if total * 0.8 <= avail { break }
+            guard let widest = standing.filter({ $0.category == .setPiece && $0.w0 > 120 }).max(by: { $0.w0 < $1.w0 }) else { break }
+            behind.insert(widest.index)
+        }
+        var row = items.filter { standsInRow($0) && !behind.contains($0.index) }
+        let backdrops = items.filter { $0.category == .setPiece && (!standsInRow($0) || behind.contains($0.index)) }
         let skies = items.filter { $0.category == .sky }
         let grounds = items.filter { $0.category == .ground }
 
         // MARK: Fitting the row
 
-        let margin = 4.0, minGap = 3.0
-        let avail = Double(W) - margin * 2
         let overlapWish = (0..<max(items.count, 1)).map { _ in rng.double(in: 10...22) }
         var paired: [Bool] = []
         var overlaps: [Double] = []

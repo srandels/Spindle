@@ -87,6 +87,20 @@ func scene(_ spec: String, seed: UInt64, flow: Flow, mood: Mood) -> Panel {
     return sheet
 }
 
+func storyCloth(_ id: String, layout: Layout, seed: UInt64) -> Panel? {
+    guard let story = try? Story.bundled(id: id), let style = try? Style.greekBlackFigure() else { return nil }
+    let woven = Weaver.weave(story: story, seed: seed, style: style, layout: layout)
+    let picks = woven.cloth.endPick
+    var panel = layout == .hanging ? Panel(width: layout.across, height: picks, fill: .clay)
+                                   : Panel(width: picks, height: layout.across, fill: .clay)
+    for p in 0..<picks {
+        for a in 0..<layout.across {
+            if layout == .hanging { panel[a, p] = woven.cloth.color(pick: p, at: a) } else { panel[p, a] = woven.cloth.color(pick: p, at: a) }
+        }
+    }
+    return panel
+}
+
 var args = Array(CommandLine.arguments.dropFirst())
 var seed: UInt64 = 1, scale = 4, firelight = false
 func take(_ flag: String) -> String? {
@@ -103,13 +117,21 @@ if let s = take("--mood"), let v = Mood(rawValue: s) { mood = v }
 if let i = args.firstIndex(of: "--firelight") { firelight = true; args.remove(at: i) }
 
 guard args.count >= 2 else {
-    FileHandle.standardError.write(Data("usage: loom-preview figures|cast|scene \"<spec>\" <out.ppm> [--flow down|right] [--mood calm|wonder|storm|dark] [--seed N] [--firelight] [--scale N]\n".utf8))
+    FileHandle.standardError.write(Data("usage: loom-preview figures|cast|story <id> [hanging|frieze]|scene \"<spec>\" <out.ppm> [--flow down|right] [--mood calm|wonder|storm|dark] [--seed N] [--firelight] [--scale N]\n".utf8))
     exit(2)
 }
 let panel: Panel
 switch args[0] {
 case "figures": panel = figures(seed: seed)
 case "cast": panel = cast(seed: seed)
+case "story" where args.count >= 3:
+    let layout = args.count >= 4 ? (Layout(rawValue: args[2]) ?? .hanging) : .hanging
+    guard let cloth = storyCloth(args[1], layout: layout, seed: seed) else {
+        FileHandle.standardError.write(Data("no story called \(args[1])\n".utf8))
+        exit(2)
+    }
+    panel = cloth
+    args.removeSubrange(1..<(args.count - 1))
 case "scene" where args.count >= 3:
     panel = scene(args[1], seed: seed, flow: flow, mood: mood)
     args.remove(at: 1)
