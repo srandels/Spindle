@@ -713,6 +713,8 @@ The owner is setting up CI and branches; fit this to that setup rather than repl
 - [ ] **Step 4: Verify.** Push; all three jobs green; the `check` job's summary lists pictures for a branch that changed a story.
 - [ ] **Step 5: Commit** `git add .github scripts/coverage Packs/coverage-floor.txt && git commit -m "CI: Linux checks with pictures of changed stories, and a coverage floor"`.
 
+As built: there is no new job. The Linux job that was there, "LoomKit tests", tests both packages once, through `scripts/coverage --check`, then runs the narration tools' tests and `render-changed`; the Mac job is unchanged. The floor, 99.4, was measured on a Mac with Swift 6.4; CI measures with Swift 6.2 on Linux, so the first run there may call for a small correction.
+
 ---
 
 ### Task 12: The guides

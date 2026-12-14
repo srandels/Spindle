@@ -17,6 +17,10 @@ The app is tested on the newest iPhone simulator installed. To use another, give
 
 It ends with the commit it checked and `OK:`, to paste into the pull request.
 
+## coverage
+
+`scripts/coverage` runs the tests of both packages and prints how much of `LoomKit/Sources/LoomKit` and `Packs/*/Sources` they reach, in percent of lines. The files that fall short are listed on standard error. With `--check` it also fails if the number is more than 0.2 below `Packs/coverage-floor.txt`. CI runs it that way.
+
 ## render-changed
 
 `scripts/render-changed origin/main pictures` draws each story changed since `origin/main`, hanging and as a frieze, and the whole cast of any tradition whose figures or charts changed. CI attaches the same pictures to every pull request that has any.
