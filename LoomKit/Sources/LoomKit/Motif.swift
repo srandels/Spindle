@@ -86,8 +86,18 @@ public struct MotifLibrary: Sendable {
 /// Where LoomKit's bundled files live.
 enum LoomResources {
     static func url(for folder: String) -> URL? {
-        Bundle.module.resourceURL?
-            .appendingPathComponent("Resources", isDirectory: true)
-            .appendingPathComponent(folder, isDirectory: true)
+        // The bundle's layout differs between Apple platforms and Linux, so
+        // look in each place the copied Resources folder can end up.
+        let bundle = Bundle.module
+        let roots = [bundle.resourceURL, bundle.bundleURL].compactMap { $0 }
+        for root in roots {
+            for candidate in [
+                root.appendingPathComponent("Resources", isDirectory: true).appendingPathComponent(folder, isDirectory: true),
+                root.appendingPathComponent(folder, isDirectory: true),
+            ] where FileManager.default.fileExists(atPath: candidate.path) {
+                return candidate
+            }
+        }
+        return nil
     }
 }
