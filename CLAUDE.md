@@ -47,7 +47,8 @@ Given one task from the plan, read this file, that task, and the Interfaces bloc
    - `gh api repos/magiama9/Spindle/actions/runs/<id>/jobs`
    - `gh api repos/magiama9/Spindle/actions/jobs/<job_id>/logs`
    App code is not done until its CI run is green.
-3. Anything only a device can show (look, feel, haptics, locked-screen audio, battery) goes in `docs/device-checklist.md` for the owner to check. Say plainly that it is unverified.
+3. Anything only a device can show (look, feel, haptics, locked-screen audio, battery) goes in `docs/device-checklist.md` for the owner to check, and on the checklist page linked at its top. Say plainly that it is unverified.
+4. Whenever the owner has to do, test or confirm something, in development as well as testing, put it on a shared page that both of you can tick and write notes on, not in a list in chat.
 
 ## Lanes
 

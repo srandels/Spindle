@@ -37,6 +37,7 @@ targets:
         UIUserInterfaceStyle: Dark
         UIBackgroundModes: [audio]
         UIStatusBarHidden: true
+        CADisableMinimumFrameDurationOnPhone: true
         UIAppFonts:
           - IMFellDWPica-Regular.ttf
           - IMFellDWPica-Italic.ttf

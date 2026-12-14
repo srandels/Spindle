@@ -1,32 +1,38 @@
 #include <SwiftUI/SwiftUI_Metal.h>
 using namespace metal;
 
-// One ripple: pushes the sampling point outward and back in a ring that
-// travels away from the finger and fades with distance.
-static float2 ripple(float2 position, float2 centre, float strength, float time) {
-    if (strength <= 0.0) { return float2(0.0); }
+// One ripple, as if the cloth were pressed and let go: low folds that travel
+// outward from the finger and die away with distance. Returns how far to push
+// the sampling point (x, y) and how the light falls on the fold (z). `reach`
+// grows as the ripple spreads.
+static float3 ripple(float2 position, float2 centre, float strength, float reach, float time) {
+    if (strength <= 0.0 || reach <= 1.0) { return float3(0.0); }
     float2 away = position - centre;
     float d = length(away);
-    if (d >= 60.0 || d < 0.001) { return float2(0.0); }
-    float fall = 1.0 - d / 60.0;
-    return (away / d) * sin(d * 0.32 - time * 7.0) * 2.0 * fall * fall * strength;
+    if (d >= reach) { return float3(0.0); }
+    float fall = 1.0 - d / reach;
+    // Nothing moves at the very centre, so the folds have no seam there.
+    float envelope = fall * fall * smoothstep(0.0, 18.0, d) * strength;
+    float phase = d * 0.13 - time * 5.0;
+    float2 push = (away / max(d, 0.001)) * sin(phase) * 5.0 * envelope;
+    return float3(push, cos(phase) * envelope);
 }
 
 // A layer effect for the cloth: a faint sheen on every thread, and ripples
 // under fingers. `origin` is where the thread grid starts, so the sheen stays
-// on the threads as the cloth moves.
+// on the threads as the cloth moves. Each finger is (x, y, strength, reach).
 [[ stitchable ]] half4 weave(float2 position, SwiftUI::Layer layer, float threadSize, float2 origin, float time,
-                             float2 p0, float s0, float2 p1, float s1, float2 p2, float s2, float2 p3, float s3) {
-    float2 at = position;
-    at += ripple(position, p0, s0, time);
-    at += ripple(position, p1, s1, time);
-    at += ripple(position, p2, s2, time);
-    at += ripple(position, p3, s3, time);
+                             float4 f0, float4 f1, float4 f2, float4 f3) {
+    float3 fold = ripple(position, f0.xy, f0.z, f0.w, time) + ripple(position, f1.xy, f1.z, f1.w, time)
+                + ripple(position, f2.xy, f2.z, f2.w, time) + ripple(position, f3.xy, f3.z, f3.w, time);
+    float2 at = position + clamp(fold.xy, -8.0, 8.0);
     half4 colour = layer.sample(at);
     float size = max(threadSize, 0.5);
     float2 cell = fract((at - origin) / size);
     // Lighter toward the top left of each thread, darker toward the bottom right: at most 6%.
     float sheen = (1.0 - cell.x - cell.y) * 0.06;
-    colour.rgb *= half(1.0 + sheen);
+    // The folds catch the light a little.
+    float light = clamp(fold.z, -1.0, 1.0) * 0.22;
+    colour.rgb *= half(1.0 + sheen + light);
     return colour;
 }

@@ -30,7 +30,7 @@ struct SessionView: View {
                               if !model.firelight { haptics.handle(events) }
                           },
                           onDrag: { model.drag(byPicks: $0) },
-                          onRelease: { model.release() },
+                          onRelease: { model.release(velocity: $0) },
                           onTap: { tapped(model) })
                     .ignoresSafeArea()
                     .accessibilityElement()
@@ -124,7 +124,11 @@ struct SessionView: View {
         model = session
         session.start(now: CACurrentMediaTime())
         session.startHeartbeat { CACurrentMediaTime() }
-        driver.start { [weak session] now in session?.step(now: now) }
+        driver.start { [weak session, weak driver] now in
+            guard let session else { return }
+            session.step(now: now)
+            driver?.quick = session.touch.isMoving
+        }
     }
 
     private func tapped(_ model: SessionModel) {

@@ -49,6 +49,8 @@ final class SessionModel {
     static let picksPerSecondAfterStory = 2.0
     static let dimAfterStory = 0.6
     static let dimSeconds = 600.0
+    /// One unhurried crossing of the cloth by the shuttle.
+    static let shuttleSeconds = 2.2
 
     private(set) var phase: SessionPhase {
         didSet { if phase != oldValue { applyIdleTimer() } }
@@ -98,6 +100,7 @@ final class SessionModel {
     @ObservationIgnored private var passStart: TimeInterval?
     @ObservationIgnored private var passDuration = 0.5
     @ObservationIgnored private var restUntil: TimeInterval = 0
+    @ObservationIgnored private var shuttleTime = 0.0
 
     init(kind: SessionKind, seed: UInt64, style: Style, layout: Layout, firelight: Bool, narration: NarrationPlayer?,
          music: MusicControlling, sleep: SleepSetting, reduceMotion: Bool,
@@ -179,7 +182,10 @@ final class SessionModel {
             }
         }
 
+        let edge = viewState.edgePick
         pull(now: now, dt: dt)
+        followEdge(dt: dt)
+        touch.clothGrew(from: edge, to: viewState.edgePick, firstPick: oldestWholePick)
         touch.step(dt: min(dt, 0.25))
 
         if phase != .asleep {
@@ -205,7 +211,7 @@ final class SessionModel {
         next.cloth = weaver.cloth
         next.scenes = weaver.scenes
         next.lookBack = touch.lookBack
-        next.glow = touch.glow
+        next.glow = touch.shownGlow
         next.ripples = touch.ripples
         next.time = now
         next.dim = phase == .asleep ? 1 : dim
@@ -284,7 +290,29 @@ final class SessionModel {
         }
         woven = min(max(woven, Double(weaver.cloth.firstPick)), target)
         viewState.wovenPicks = woven
-        viewState.edgePick = woven
+    }
+
+    /// Moves the view after the weaving, evenly, and the shuttle to and fro.
+    private func followEdge(dt: TimeInterval) {
+        let woven = viewState.wovenPicks
+        let gap = woven - viewState.edgePick
+        if reduceMotion || gap <= 0.01 || gap > 60 {
+            viewState.edgePick = woven
+        } else {
+            let next = viewState.edgePick + gap * (1 - exp(-dt / 0.45))
+            viewState.edgePick = max(next, woven - 24)
+        }
+        let weaving = !reduceMotion && Double(weaver.cloth.endPick) > woven
+        let step = min(dt, 0.25)
+        viewState.shuttlePresence += ((weaving ? 1 : 0) - viewState.shuttlePresence) * (1 - exp(-step / 0.5))
+        shuttleTime += step * viewState.shuttlePresence
+        viewState.shuttle = (1 - cos(.pi * shuttleTime / SessionModel.shuttleSeconds)) / 2
+    }
+
+    /// The oldest pick to look back to: where a whole tile of cloth is still held.
+    private var oldestWholePick: Int {
+        let n = TileCache.standardTilePicks
+        return (weaver.cloth.firstPick + n - 1) / n * n
     }
 
     // MARK: Controls
@@ -358,12 +386,12 @@ final class SessionModel {
     }
 
     func drag(byPicks picks: Double) {
-        let held = viewState.wovenPicks - Double(weaver.cloth.firstPick)
-        touch.dragged(byPicks: picks, maxLookBack: max(held - 40, 0))
+        touch.dragged(byPicks: picks, maxLookBack: touch.hiddenPicks(edge: viewState.edgePick) - Double(oldestWholePick))
     }
 
-    func release() {
-        touch.released()
+    /// Let go, at `velocity` picks a second.
+    func release(velocity: Double = 0) {
+        touch.released(velocity: velocity)
     }
 
     // MARK: Sleep

@@ -8,7 +8,8 @@ struct ClothView: View {
     let state: ClothViewState
     var onTouches: (([CGPoint], ClothGeometry) -> Void)?
     var onDrag: ((Double) -> Void)?
-    var onRelease: (() -> Void)?
+    /// Let go, with the speed along the cloth in picks a second.
+    var onRelease: ((Double) -> Void)?
     var onTap: (() -> Void)?
 
     @Environment(\.displayScale) private var displayScale
@@ -19,7 +20,7 @@ struct ClothView: View {
     init(state: ClothViewState,
          onTouches: (([CGPoint], ClothGeometry) -> Void)? = nil,
          onDrag: ((Double) -> Void)? = nil,
-         onRelease: (() -> Void)? = nil,
+         onRelease: ((Double) -> Void)? = nil,
          onTap: (() -> Void)? = nil) {
         self.state = state
         self.onTouches = onTouches
@@ -30,9 +31,9 @@ struct ClothView: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let geometry = state.geometry(in: proxy.size)
+            let geometry = state.geometry(in: proxy.size).aligned(to: displayScale)
             canvas(geometry)
-                .layerEffect(shader(geometry), maxSampleOffset: CGSize(width: 3, height: 3))
+                .layerEffect(shader(geometry), maxSampleOffset: CGSize(width: 8, height: 8))
                 .contentShape(Rectangle())
                 .gesture(touchGesture(geometry))
         }
@@ -52,27 +53,35 @@ struct ClothView: View {
             let first = max(visible.lowerBound, state.cloth.firstPick, 0)
             let last = min(visible.upperBound, woven)
 
-            func frame(picks: Range<Int>) -> CGRect {
-                let start = geometry.position(ofPick: Double(picks.lowerBound))
-                let extent = CGFloat(picks.count) * ts
-                let cross = CGFloat(state.layout.across) * ts
-                return hanging ? CGRect(x: 0, y: start, width: cross, height: extent) : CGRect(x: start, y: 0, width: extent, height: cross)
+            /// Where a tile goes: at its own size, from a whole pixel. A tile
+            /// reaches just past its last pick, so there is no gap between two.
+            func frame(_ image: CGImage, from pick: Int) -> CGRect {
+                let start = (geometry.position(ofPick: Double(pick)) * displayScale).rounded(.down) / displayScale
+                return CGRect(x: hanging ? 0 : start, y: hanging ? start : 0,
+                              width: CGFloat(image.width) / displayScale, height: CGFloat(image.height) / displayScale)
             }
 
             if last > first {
                 let n = cache.tilePicks
+                let origin = geometry.position(ofPick: Double(woven))
+                // Finished cloth only, so no drawing ever runs past the edge.
+                var finished = context
+                finished.clip(to: Path(hanging ? CGRect(x: 0, y: 0, width: size.width, height: origin)
+                                               : CGRect(x: 0, y: 0, width: origin, height: size.height)))
                 for tile in (first / n)...((last - 1) / n) {
                     let range = (tile * n)..<((tile + 1) * n)
                     if range.upperBound <= woven,
                        let image = cache.image(tile: tile, cloth: state.cloth, layout: state.layout, seed: state.seed,
                                                threadSize: ts, scale: displayScale, firelight: state.firelight) {
-                        context.draw(Image(decorative: image, scale: displayScale), in: frame(picks: range))
+                        finished.draw(Image(decorative: image, scale: displayScale), in: frame(image, from: range.lowerBound))
                     } else if let image = cache.partialImage(tile: tile, endPick: woven, cloth: state.cloth, layout: state.layout,
                                                              seed: state.seed, threadSize: ts, scale: displayScale, firelight: state.firelight) {
-                        let start = max(range.lowerBound, state.cloth.firstPick)
-                        context.draw(Image(decorative: image, scale: displayScale), in: frame(picks: start..<min(woven, range.upperBound)))
+                        finished.draw(Image(decorative: image, scale: displayScale), in: frame(image, from: range.lowerBound))
                     }
                 }
+                // Have the neighbours ready before anyone scrolls to them.
+                cache.prepare(around: (first / n)...((last - 1) / n), cloth: state.cloth, layout: state.layout, seed: state.seed,
+                              threadSize: ts, scale: displayScale, firelight: state.firelight)
             }
 
             guard state.showsGrowingEdge else {
@@ -80,30 +89,11 @@ struct ClothView: View {
                 return
             }
 
-            // The pick on the loom now: the shuttle carries it across, from one
-            // side on even picks and from the other on odd ones.
             let edge = geometry.position(ofPick: Double(woven))
             let fraction = whole - whole.rounded(.down)
-            if fraction > 0, woven < state.cloth.endPick {
-                let across = state.layout.across
-                let reach = Int((Double(across) * fraction).rounded(.down))
-                let fromStart = woven % 2 == 0
-                for i in 0..<reach {
-                    let at = fromStart ? i : across - 1 - i
-                    let colour = Theme.color(state.cloth.color(pick: woven, at: at), firelight: state.firelight)
-                    let rect = hanging ? CGRect(x: CGFloat(at) * ts, y: edge, width: ts, height: ts)
-                                       : CGRect(x: edge, y: CGFloat(at) * ts, width: ts, height: ts)
-                    context.fill(Path(rect), with: .color(colour))
-                }
-                // The shuttle itself.
-                let lead = CGFloat(fromStart ? reach : across - reach) * ts
-                let boat = hanging ? CGRect(x: lead - ts * 5, y: edge - ts * 0.6, width: ts * 10, height: ts * 2.2)
-                                   : CGRect(x: edge - ts * 0.6, y: lead - ts * 5, width: ts * 2.2, height: ts * 10)
-                context.fill(Path(ellipseIn: boat), with: .color(Theme.ink(firelight: state.firelight).opacity(0.9)))
-            }
 
             // Beyond the edge: bare warp, gathered and tied to the loom weights.
-            let warpStart = edge + (fraction > 0 ? ts : 0)
+            let warpStart = edge
             let far = geometry.length
             if warpStart < far {
                 var warp = Path()
@@ -138,13 +128,48 @@ struct ClothView: View {
                 }
             }
 
+            // The pick on the loom now comes up out of the warp, all along its length.
+            if fraction > 0, woven < state.cloth.endPick {
+                var threads: [ThreadColor: Path] = [:]
+                for at in 0..<state.layout.across {
+                    let rect = hanging ? CGRect(x: CGFloat(at) * ts, y: edge, width: ts, height: ts)
+                                       : CGRect(x: edge, y: CGFloat(at) * ts, width: ts, height: ts)
+                    threads[state.cloth.color(pick: woven, at: at), default: Path()].addRect(rect)
+                }
+                for (thread, path) in threads {
+                    context.fill(path, with: .color(Theme.color(thread, firelight: state.firelight).opacity(fraction)))
+                }
+            }
+
+            // The shuttle, passing quietly to and fro along the edge in its own time.
+            if state.shuttlePresence > 0.01 {
+                let along = geometry.position(ofPick: whole) + ts * 0.5
+                let cross = CGFloat(state.layout.across) * ts
+                let lead = cross * (0.03 + 0.94 * CGFloat(state.shuttle))
+                let long = ts * 12, thick = ts * 1.8
+                let boat = hanging ? CGRect(x: lead - long / 2, y: along - thick / 2, width: long, height: thick)
+                                   : CGRect(x: along - thick / 2, y: lead - long / 2, width: thick, height: long)
+                context.fill(Path(ellipseIn: boat),
+                             with: .color(Theme.ink(firelight: state.firelight).opacity(0.4 * state.shuttlePresence)))
+            }
+
             // Figures under a finger glow a little.
-            for (id, amount) in state.glow where amount > 0 {
+            for (id, amount) in state.glow where amount > 0.01 {
                 guard let scene = state.scenes.first(where: { $0.index == id.scene }), id.region < scene.regions.count else { continue }
                 let r = scene.regions[id.region]
+                guard let shape = cache.figure(id, region: r, cloth: state.cloth, layout: state.layout, seed: state.seed, woven: woven) else { continue }
                 let rect = geometry.viewRect(x: Double(r.x), y: Double(r.y), width: Double(r.width), height: Double(r.height))
-                context.fill(Path(roundedRect: rect.insetBy(dx: -ts, dy: -ts), cornerRadius: ts * 4),
-                             with: .color(Theme.slip.opacity(0.16 * amount)))
+                let picture = Image(decorative: shape, scale: 1).interpolation(.none)
+                // A soft light round the figure, and a fainter one on its own threads.
+                context.drawLayer { halo in
+                    halo.opacity = 0.24 * amount
+                    halo.addFilter(.blur(radius: max(ts * 3, 4)))
+                    halo.draw(picture, in: rect)
+                }
+                context.drawLayer { figure in
+                    figure.opacity = 0.05 * amount
+                    figure.draw(picture, in: rect)
+                }
             }
 
             dim(&context, size)
@@ -158,20 +183,17 @@ struct ClothView: View {
     }
 
     private func shader(_ geometry: ClothGeometry) -> Shader {
-        var points = [CGPoint](repeating: .zero, count: 4)
-        var strengths = [Float](repeating: 0, count: 4)
+        var fingers = [Shader.Argument](repeating: .float4(0, 0, 0, 0), count: 4)
         if !reduceMotion {
             for (i, ripple) in state.ripples.prefix(4).enumerated() {
-                points[i] = ripple.point
-                strengths[i] = Float(ripple.strength)
+                fingers[i] = .float4(ripple.point.x, ripple.point.y, ripple.strength, ripple.reach)
             }
         }
         let start = geometry.position(ofPick: 0)
         let origin = state.layout == .hanging ? CGPoint(x: 0, y: start) : CGPoint(x: start, y: 0)
         return ShaderLibrary.weave(
             .float(Float(geometry.threadSize)), .float2(origin), .float(Float(state.time.truncatingRemainder(dividingBy: 600))),
-            .float2(points[0]), .float(strengths[0]), .float2(points[1]), .float(strengths[1]),
-            .float2(points[2]), .float(strengths[2]), .float2(points[3]), .float(strengths[3]))
+            fingers[0], fingers[1], fingers[2], fingers[3])
     }
 
     // MARK: Touch
@@ -195,6 +217,16 @@ final class TouchTracker {
         var last: CGPoint
         var began: TimeInterval
         var dragging: Bool
+        /// Where the finger was over the last tenth of a second.
+        var trail: [(time: TimeInterval, at: CGPoint)]
+
+        /// Points a second as it lifted at `now`; none if it had stopped first.
+        func velocity(at now: TimeInterval) -> CGSize {
+            let recent = trail.filter { now - $0.time < 0.1 }
+            guard let a = recent.first, let b = recent.last, b.time - a.time > 0.01, now - b.time < 0.06 else { return .zero }
+            let dt = b.time - a.time
+            return CGSize(width: (b.at.x - a.at.x) / dt, height: (b.at.y - a.at.y) / dt)
+        }
     }
 
     private var fingers: [SpatialEventCollection.Event.ID: Finger] = [:]
@@ -214,9 +246,12 @@ final class TouchTracker {
                         view.onDrag?(geometry.picks(forDrag: step))
                     }
                     finger.last = event.location
+                    finger.trail.append((now, event.location))
+                    if finger.trail.count > 16 { finger.trail.removeFirst() }
                     fingers[event.id] = finger
                 } else {
-                    fingers[event.id] = Finger(start: event.location, last: event.location, began: now, dragging: false)
+                    fingers[event.id] = Finger(start: event.location, last: event.location, began: now, dragging: false,
+                                               trail: [(now, event.location)])
                 }
             default:
                 if let finger = fingers.removeValue(forKey: event.id) { ended.append((finger, now)) }
@@ -225,13 +260,13 @@ final class TouchTracker {
         view.onTouches?(fingers.values.map(\.last), geometry)
         for (finger, time) in ended {
             if finger.dragging {
-                view.onRelease?()
+                view.onRelease?(geometry.picks(forDrag: finger.velocity(at: time)))
             } else if time - finger.began < 0.3, hypot(finger.last.x - finger.start.x, finger.last.y - finger.start.y) < 12 {
                 view.onTap?()
             }
         }
         if fingers.isEmpty, ended.contains(where: { $0.0.dragging }) == false, !ended.isEmpty {
-            view.onRelease?()
+            view.onRelease?(0)
         }
     }
 }

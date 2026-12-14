@@ -1,5 +1,17 @@
 # Device checklist
 
+The owner records results on a page that can be ticked: https://claude.ai/artifact/7vgRcBCfLqi6ogFCFEeaJ9. Results, notes and replies live there, not in this file. When a check is added or changed here, change the page too, and keep the ids of the checks already on it.
+
+## Second round: touch, the shuttle and scrolling
+
+- [ ] Hold a finger on the cloth by daylight. Soft folds spread out from it and bend the figures slightly. They settle within a second of lifting. No rectangle anywhere.
+- [ ] Touch a figure by daylight. A soft light comes up around its own outline, then fades over about two seconds. It is faint, not grey.
+- [ ] Watch the first minute of a story. The small shuttle drifts across in about two seconds and is easy to ignore. New rows fade in. It feels calm.
+- [ ] Flick back through a long cloth, then flick again. It glides and slows like any good scroll, with no stutter. A finger laid on it stops it at once.
+- [ ] Scroll back while the story is still weaving and hold still. What you are looking at stays exactly where it is. After you let go it waits about two and a half seconds, then eases home to the growing edge.
+- [ ] Try to scroll back early in a story, while the whole cloth still fits on the screen. Nothing moves: there is nothing to go back to, and no empty space appears.
+- [ ] Open a finished cloth in the Gallery and flick along it. It glides the same way and stays where you leave it.
+
 Nothing on this page has been checked. The code was written and tested without a device or a simulator screen: CI proves that it builds and that the logic tests pass, not how it looks, sounds or feels. Each line below is for the owner to try on real hardware.
 
 ## When to move to a full Metal renderer
@@ -19,7 +31,7 @@ Try each of these on the iPhone 14 Pro, the iPhone 16 Pro and the iPad Air.
 - [ ] Start a story in portrait. The cloth hangs and grows downward; threads look woven, not like flat squares, and nothing shimmers when the cloth moves.
 - [ ] Start a story in landscape. The cloth is a frieze growing to the right. Turning the device mid-story does not change the layout.
 - [ ] Figures are recognisable at arm's length: you can tell Theseus from the Minotaur and a ship from a temple.
-- [ ] The shuttle pass at the growing edge is visible and calm, not jittery. Beyond it are bare warp threads and, on the hanging cloth, loom weights.
+- [ ] The shuttle at the growing edge is faint and calm, not jittery. Beyond it are bare warp threads and, on the hanging cloth, loom weights.
 - [ ] Leave a story running for five minutes. Scrolling stays smooth and the device does not get warm.
 - [ ] One slip thread runs unbroken through the whole cloth, and somewhere in it there is a single red thread out of place.
 - [ ] Turn on Reduce Motion. The weave arrives a whole pick at a time and nothing ripples.
@@ -27,8 +39,8 @@ Try each of these on the iPhone 14 Pro, the iPhone 16 Pro and the iPad Air.
 ### Touch
 
 - [ ] Touch a figure by daylight: it glows a little and fades over about two seconds after you lift.
-- [ ] Rest a finger on the cloth by daylight: the weave ripples gently around it. Up to four fingers each ripple.
-- [ ] Drag along the cloth to look back at what was woven; let go and it eases home in about three seconds.
+- [ ] Rest a finger on the cloth by daylight: soft folds spread out around it. Up to four fingers each ripple.
+- [ ] Drag along the cloth to look back at what was woven; let go and, after a short rest, it eases home in about three seconds.
 - [ ] None of this pauses or moves the story.
 
 ### Firelight and daylight
