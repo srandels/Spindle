@@ -72,7 +72,9 @@ struct HomeView: View {
                             .font(.fell(FellSize.caption, italic: true, relativeTo: .footnote))
                             .foregroundStyle(Theme.parchment.opacity(0.75))
                             .fixedSize(horizontal: false, vertical: true)
-                            .padding(.bottom, 16)
+                        PublicPageLinks()
+                            .padding(.top, -12)
+                            .padding(.bottom, 8)
                     }
                     .padding(.horizontal, 26)
                     .frame(maxWidth: 900, alignment: .leading)

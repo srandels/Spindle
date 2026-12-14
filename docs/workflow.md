@@ -80,6 +80,19 @@ Anything the owner has to do, test, decide or confirm goes on a page you both wo
 
 `scripts/phone.sh` builds what would ship, installs it on the connected device and opens it. It needs a Mac with `Config/Local.xcconfig` filled in (see `README.md`). Cloud sessions cannot do this: say so, and leave it for a session on the owner's Mac.
 
+## Help and privacy pages
+
+Apple requires a privacy policy and a help page, each at a public address, and the policy must also be reachable inside the app (the links at the foot of Home).
+
+- Privacy policy: https://magiama9.github.io/spindle-app/privacy/
+- Help: https://magiama9.github.io/spindle-app/support/
+
+They are plain HTML in a small public repository of their own, `magiama9/spindle-app`, served by GitHub Pages from its `main`. They cannot come from this one: free GitHub Pages needs a public repository. A push there is live in about a minute.
+
+- **Never rename that repository or its `privacy` and `support` folders.** The App Store listing and every released copy of the app point there.
+- **The policy must be true of the app.** It says Spindle collects nothing, never goes online, asks for no permissions, and keeps tapestries only on the device. A change that makes any of that untrue changes the policy and its date first, and the App Store's privacy answers with it.
+- The App Store's privacy answer today is "Data Not Collected".
+
 ## Releases
 
 Once TestFlight is set up:
