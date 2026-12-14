@@ -32,6 +32,9 @@ for children.
   reproduced exactly later.
 - It is calm. Nothing in the app asks the listener to do anything once a
   session has started.
+- The whole app feels almost handcrafted and looks like nothing else
+  **(decided)**. This applies to every screen, not only the tapestry. See
+  "Made by hand" under Visual design.
 - It uses only Apple frameworks, with no third-party runtime dependencies
   **(decided: "as iOS native as possible")**.
 - It works fully offline.
@@ -177,10 +180,35 @@ until the product owner approves the mockups.
 | Kiln | `#120D0A` | App background and unwoven warp. |
 | Parchment | `#CDB68C` | Secondary text on Kiln. |
 
-**Type.** Titles in New York (the system serif), medium weight: 34 pt for
-screen titles, 21 pt for myth names. Controls and captions in San Francisco:
-15 to 17 pt and 13 to 14 pt. Both follow Dynamic Type. No text appears on
-the tapestry.
+**Type (call).** Every word in the app is set in IM Fell DW Pica, a revival
+of worn seventeenth-century metal type with slightly uneven letters, bundled
+with the app (it is under the SIL Open Font License). 30 to 34 pt for screen
+titles, 22 pt for myth names, 17 pt for controls, and its italic at 16 pt
+for captions. All sizes follow Dynamic Type. No text appears on the
+tapestry. This replaces the system fonts first proposed; a bundled font is
+the one place the app steps away from system defaults, for the sake of the
+handcrafted feel.
+
+**Made by hand (the principle is decided; the rules are calls).**
+
+- *Uneven weave.* No row is perfectly straight. Every thread sits a fraction
+  off its place, differently in each tapestry, driven by the seed.
+- *Dye lots.* Faint streaks run along the ground where one batch of thread
+  gave way to the next.
+- *Painted controls.* Buttons, icons and the progress thread look brushed in
+  slip with a slightly unsteady hand. No stock system shapes are visible: no
+  standard navigation bars, sheets, pill buttons, sliders or SF Symbols.
+  They are still real SwiftUI controls with custom styles, so VoiceOver,
+  Dynamic Type and 44 pt touch targets are kept.
+- *Fired ground.* App backgrounds have the grain of fired clay, never a flat
+  colour.
+- *A weaver's rhythm.* The weave advances in small pulls with a breath
+  between them, not at machine speed.
+- *Cloth, not panels.* Screens unroll and roll away like cloth. Nothing
+  slides in as a card or sheet.
+- *Sound and touch.* Music and haptics follow the same rule: plucked notes
+  vary slightly in timing and loudness, and haptic ticks vary slightly in
+  strength.
 
 **Frieze anatomy.** 130 threads tall, as long as the story. On an iPhone in
 landscape one thread is 3 pt. Top to bottom: rim (3 threads), gap (1),
