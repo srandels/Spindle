@@ -23,7 +23,7 @@ private func closedCurve(_ points: [CGPoint]) -> Path {
     return path
 }
 
-struct RoughRectangle: Shape {
+struct RoughRectangle: SwiftUI.Shape {
     var seed: UInt64
     var wobble: CGFloat = 1.6
     var cornerRadius: CGFloat = 4
@@ -60,7 +60,7 @@ struct RoughRectangle: Shape {
     }
 }
 
-struct RoughCircle: Shape {
+struct RoughCircle: SwiftUI.Shape {
     var seed: UInt64
     var wobble: CGFloat = 1.6
 
@@ -85,7 +85,7 @@ struct RoughCircle: Shape {
 }
 
 /// A horizontal brushed line across the width of its rectangle.
-struct RoughLine: Shape {
+struct RoughLine: SwiftUI.Shape {
     var seed: UInt64
     var wobble: CGFloat = 1.2
 
