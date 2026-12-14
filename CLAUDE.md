@@ -43,9 +43,9 @@ Given one task from the plan, read this file, that task, and the Interfaces bloc
 1. `swift test --package-path LoomKit` (works on Linux and macOS).
    To judge drawings by eye: `swift run --package-path LoomKit loom-preview story theseus hanging out.ppm --scale 2` (also `story loom` for the endless loom, `figures`, `cast`, `scene "<spec>"`; `--firelight`, `--seed N`).
 2. CI on every push: job `loomkit` runs the package tests; job `app` generates the project, builds for the simulator and runs `SpindleTests`. Read it with:
-   - `gh api "repos/magiama9/Ted/actions/runs?branch=<branch>&per_page=5"`
-   - `gh api repos/magiama9/Ted/actions/runs/<id>/jobs`
-   - `gh api repos/magiama9/Ted/actions/jobs/<job_id>/logs`
+   - `gh api "repos/magiama9/Spindle/actions/runs?branch=<branch>&per_page=5"`
+   - `gh api repos/magiama9/Spindle/actions/runs/<id>/jobs`
+   - `gh api repos/magiama9/Spindle/actions/jobs/<job_id>/logs`
    App code is not done until its CI run is green.
 3. Anything only a device can show (look, feel, haptics, locked-screen audio, battery) goes in `docs/device-checklist.md` for the owner to check. Say plainly that it is unverified.
 
