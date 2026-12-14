@@ -1,0 +1,280 @@
+# Ted: a self-weaving tapestry for Greek myths (design)
+
+Date: 2026-12-14. "Ted" is the repository name and the working title; the
+shipping name is undecided.
+
+Items marked **(decided)** were chosen by the product owner in conversation.
+Items marked **(call)** were proposed by the designer and not objected to, or
+settled by the designer; they can be changed without reopening the design.
+
+## Intent
+
+A native iOS app in which a Greek myth is told aloud while a tapestry weaves
+itself on screen in step with the telling. The tapestry is "visual white
+noise": something calm to rest the eyes on while listening, in the way an
+audiobook listener wants something undemanding to look at.
+
+It is used in two ways, by adults and by children **(decided)**:
+
+- **Passive**: the device is propped up or lying nearby. Nobody touches it.
+- **Held**: an adult or child holds the device. The tapestry responds gently
+  to touch, which gives restless hands something to do and helps the listener
+  stay with the story.
+
+It is for winding down, often at bedtime, but not only for sleep and not only
+for children.
+
+## Goals
+
+- Telling and weaving feel like one thing: the tapestry visibly follows the
+  story, word by word.
+- No two tellings weave the same tapestry, but a finished tapestry can be
+  reproduced exactly later.
+- It is calm. Nothing in the app asks the listener to do anything once a
+  session has started.
+- It uses only Apple frameworks, with no third-party runtime dependencies
+  **(decided: "as iOS native as possible")**.
+- It works fully offline.
+
+## Non-goals (first version)
+
+- Guided meditations or breathing exercises **(decided: later version)**.
+- Mythologies other than Greek **(decided: Greek first)**. The look must be
+  swappable so Norse, Egyptian and others can be added later.
+- Pictorial scenes with figures. The tapestry is symbolic, not illustrative
+  **(decided)**.
+- Playing the user's own audio, or generating stories or voices on the fly.
+- Accounts, sync, purchases, analytics, or any network use **(call)**.
+
+## Anti-goals
+
+These would make the app a failure even if it works:
+
+- Rewards, streaks, scores, goals, or anything that turns listening into a
+  task.
+- Touch that can interrupt, pause or derail the story by accident.
+- Bright, fast or attention-grabbing visuals. If the eye is pulled, it has
+  failed as white noise.
+- Music that audibly loops.
+- Any prompt, dialog or call to action at the end of a story.
+
+## What the listener sees and does
+
+### Home
+
+A short list of myths (three in the first version) and one entry for the
+Endless Loom. A sleep-timer control and a way into the Gallery. Kept sparse
+and dark **(call)**.
+
+### A story session
+
+1. The listener picks a myth. The screen becomes the tapestry, full screen.
+2. Narration begins over quiet generated music.
+3. The tapestry is a long horizontal frieze that weaves in thread by thread
+   at a growing edge and scrolls slowly so the growing edge stays in view,
+   like a frieze unrolling **(decided)**.
+
+   ```
+    ╔═╗╔═╗╔═╗╔═╗╔═╗╔═╗╔═╗╔═╗╔═╗╔═╗╔═╗╔═    meander border
+    ─────────────────────────────────────
+        ship        star         bull  ░░   motifs appear as named;
+     ~~~~~~~~~   ~~~~~~~~    ~~~~~~~ ░░░░   the weave fills in at the
+    ─────────────────────────────────░░░░   growing edge
+    ∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿    wave border
+   ```
+
+4. The look is Greek black-figure pottery rendered as weaving **(decided)**:
+   terracotta ground, black silhouettes, cream and a little ochre as accents.
+   Patterned borders (meander, wave, palmette, and similar) run along the top
+   and bottom. The middle band carries silhouette motifs.
+5. Motifs appear as the story names them **(decided)**: when the narrator
+   says "ship", a ship is woven at the growing edge within the next few
+   seconds. Someone glancing at a finished tapestry could recognise the myth.
+6. The mood of the passage changes the weave **(call)**: for example a storm
+   tightens and darkens it, calm loosens and lightens it; the border pattern
+   may change between sections of the story.
+7. A single tap shows minimal controls (pause, close, sleep timer) that fade
+   after a few seconds **(call)**.
+
+### Touch (held mode)
+
+Gentle response only **(decided)**:
+
+- Threads ripple under a finger and settle.
+- A motif that is touched glows faintly and settles.
+- Dragging horizontally slides the frieze back to look at what has already
+  been woven; on release it drifts back to the growing edge.
+- Soft haptic ticks as a finger crosses threads **(decided)**.
+
+Touch never changes what is woven, never pauses or seeks the narration, and
+never triggers any reward. The passive mode is the same screen with nobody
+touching it.
+
+### When a story ends
+
+**(call)** Narration stops. Music and weaving continue as the Endless Loom,
+with the screen slowly dimming. Nothing asks the listener to do anything. If
+a sleep timer is set, screen and sound fade out when it expires. The finished
+story tapestry is saved to the Gallery at the moment the story ends.
+
+### Endless Loom
+
+**(decided)** A mode with no narration: generated ambient music and a
+tapestry that weaves abstract bands and borders, with occasional motifs, for
+as long as it is left running. Optional sleep timer.
+
+### Gallery
+
+**(call)** Finished story tapestries, each shown as a scrollable frieze with
+the myth's name and the date. A tapestry is stored as the woven thread grid
+itself (a compact grid of palette indices, well under a megabyte), together
+with its story, seed, style and a thumbnail. Storing the grid means later
+changes to motifs, styles or weaving rules never alter a saved tapestry. The
+seed is what makes a weave repeatable in tests and during a session.
+
+### Sleep timer
+
+**(call)** Off, 15, 30, 45 or 60 minutes, or "end of story". On expiry the
+screen and sound fade out over about a minute and the device is allowed to
+sleep. While a session is running the device is kept awake.
+
+## Content
+
+- **Texts** **(call)**: fresh retellings written for listening, based on
+  public-domain sources (for example Bulfinch, Andrew Lang, Hesiod and Ovid
+  in old translations). Modern retellings are not copied. Tone suits children
+  and adults at bedtime: violence is softened, endings are settled.
+- **First three myths** **(call)**: Theseus and the thread of Ariadne;
+  Persephone and the seasons; Arachne and Athena. Each about ten minutes
+  when read aloud (roughly 1,200 to 1,500 words). All three have weaving or
+  thread in them. The builder may substitute if a retelling does not work.
+- **Narration** **(decided: AI voice; the rest is a call)**: generated ahead
+  of time with a high-quality voice service that returns word or character
+  timings (ElevenLabs is the assumed service), and shipped in the app as
+  audio plus a timing file. Generating it needs an API key from the product
+  owner; that step is a developer-side script, not part of the app.
+- **Fallback narrator** **(call)**: if a story has no bundled audio, the app
+  narrates it with Apple's built-in speech synthesiser, which reports the
+  word being spoken. This keeps the whole app working before any narration
+  has been generated, and it is how development proceeds until a key exists.
+
+## How it is built
+
+### Approaches considered
+
+All three use only Apple frameworks; they differ in how the tapestry is
+drawn.
+
+- **A. SwiftUI drawing with a small shader on top.** The weave is drawn with
+  SwiftUI `Canvas`. Finished sections are baked into images so only the
+  growing edge is redrawn each frame. A small Metal shader applied as a
+  SwiftUI layer effect adds thread texture and the touch ripple. Least code,
+  easiest to adjust while finding the look. Limit: very fine thread detail
+  across a full iPad screen has a ceiling.
+- **B. Full Metal renderer.** Every thread drawn on the GPU. Richest look
+  and lowest battery use; two to three times the work and slowest to adjust.
+- **C. SpriteKit.** Good at animation and touch, but a tapestry is a grid of
+  threads, not a scene of moving objects, and it mixes less cleanly with
+  SwiftUI.
+
+**Chosen: A, built so that B can replace it (decided).** The product owner
+expects that a move to full Metal may be needed. The renderer must therefore
+sit behind a narrow boundary: nothing outside the renderer may depend on
+SwiftUI `Canvas`, and the weaving logic must not know how it is drawn.
+
+### Parts
+
+1. **Weaving logic (a Swift package with no UI dependencies)** **(call)**.
+   Given a seed, a style and a stream of cues over time, it decides the
+   colour of every thread crossing in the frieze, column by column. The same
+   seed, style and cues always give the same tapestry. It imports only
+   Foundation so it can be unit-tested without a device, and it uses its own
+   seeded random number generator, not the system one.
+
+   Weaving is driven by progress through the story (the index of the word
+   being spoken), not by the clock. Each word advances the frieze by a set
+   number of columns and cues are attached to word positions. Pausing, a
+   slower voice, or swapping the fallback narrator for generated audio
+   therefore never changes what is woven. Between words the renderer
+   animates smoothly toward the current position. The Endless Loom has no
+   words and advances on a steady tick instead.
+
+2. **Style** **(call)**. A value describing one visual tradition: palette,
+   the set of border patterns, the set of motifs, band layout, and how moods
+   map to weave changes. "Greek black-figure" is the only style in the first
+   version. Adding a tradition later means adding a style and stories, not
+   changing the weaving logic or the renderer.
+
+3. **Motifs** **(call)**. Each motif is a small grid of thread colours, like
+   a cross-stitch chart (on the order of 24 by 24 crossings), so that it is
+   woven, not pasted on. A first set of about 20 to 30 covers the three
+   myths: for example ship, labyrinth, bull, thread spool, sword, crown,
+   pomegranate, torch, wheat, flower, chariot, loom, spider, owl, olive
+   branch, star, wave, sun, moon. Motifs are stored as data files.
+
+4. **Story files** **(call)**. Each myth is a script: the text, with cue
+   marks placed at words for motifs ("weave a ship here") and for mood or
+   section changes. It is paired with the narration audio and the timing
+   file. At playback, cue marks are resolved to times through the word
+   timings and fed to the weaving logic.
+
+5. **Renderer (approach A)**. Draws the frieze the weaving logic describes,
+   bakes completed columns into image tiles, animates the growing edge, and
+   applies the thread-texture and ripple shader. Exposes only: "show this
+   frieze state at this scroll position, with these touch points".
+
+6. **Narration player** **(call)**. Plays bundled audio with AVFoundation
+   and reports the current word from the timing file; or, in fallback, drives
+   `AVSpeechSynthesizer` and reports the word from its callbacks. Both sit
+   behind one interface.
+
+7. **Music** **(call)**. Generated live with `AVAudioEngine`: slow, sparse
+   plucked notes with a lyre-like tone in an ancient Greek mode, over a soft
+   drone, with seeded randomness so it never audibly loops. Mood cues shift
+   register, density and mode. Music ducks slightly under narration.
+
+8. **Haptics** **(call)**. Core Haptics; soft transient ticks as a finger
+   crosses threads, rate-limited so they stay gentle. Silent on devices
+   without haptic hardware (iPad).
+
+9. **App shell** **(call)**. SwiftUI throughout. Gallery stored on the
+   device with SwiftData. Audio continues with the screen locked and
+   responds to the system's lock-screen controls.
+
+### Platform **(call)**
+
+iPhone and iPad, iOS 18 or later, both orientations (the frieze suits
+landscape; portrait shows a taller band stack). Dark appearance only.
+Respects Reduce Motion (weave appears in larger, slower steps with no
+ripple) and VoiceOver on the non-tapestry screens.
+
+## Constraints
+
+- The development session that produces the first version runs on Linux with
+  no Swift toolchain, Xcode or simulator. Code can be written there but not
+  compiled or run. Building, running and judging the look happen on the
+  product owner's Mac. The plan should therefore favour small pieces that
+  can be verified quickly on the Mac, keep the weaving logic free of UI
+  imports so it is testable with `swift test`, and expect a round of fixes
+  after the first real build.
+- No narration API key is available yet; the fallback narrator covers this.
+- The project must be openable in Xcode without manual project surgery (for
+  example a generated or hand-written Xcode project checked in, or a Swift
+  package plus a thin app target). The builder chooses the mechanism.
+
+## Left to the builder
+
+- Exact thread resolution, column rate, scroll speed, dimming curve and
+  fade timings, tuned on a device.
+- The exact motif list and the motif drawings.
+- The exact musical mode, tuning and synthesis method.
+- File formats for stories, timings, motifs and styles.
+- How mood maps to weave density, colour and border choice.
+- Project layout, module names and Xcode project mechanism.
+- Home, Gallery and controls layout, within "sparse and dark".
+- Which three myths, if a listed one does not retell well.
+
+## Open questions for the product owner
+
+None blocking. To be raised when they matter: the shipping name; the choice
+of narration voice; whether the app is free or paid.
