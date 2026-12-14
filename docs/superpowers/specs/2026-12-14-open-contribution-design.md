@@ -393,5 +393,5 @@ code. It cannot be done alongside other work in those places.
    `reserved`. Contributed recordings are CC BY 4.0. The owner's reading of
    ElevenLabs' terms is that commercial use is allowed on the plan; whether
    output may be released under an open licence is unresolved, so it is not.
-3. **Settled:** the repository is `magiama9/Spindle`. The owner is setting
+3. **Settled:** the repository is `srandels/Spindle`. The owner is setting
    up CI and branches; branch names are theirs.

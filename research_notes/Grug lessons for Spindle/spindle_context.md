@@ -46,9 +46,9 @@ Given one task from the plan, read this file, that task, and the Interfaces bloc
 1. `swift test --package-path LoomKit` (works on Linux and macOS).
    To judge drawings by eye: `swift run --package-path LoomKit loom-preview story theseus hanging out.ppm --scale 2` (also `story loom` for the endless loom, `figures`, `cast`, `scene "<spec>"`; `--firelight`, `--seed N`).
 2. CI on every push: job `loomkit` runs the package tests; job `app` generates the project, builds for the simulator and runs `SpindleTests`. Read it with:
-   - `gh api "repos/magiama9/Spindle/actions/runs?branch=<branch>&per_page=5"`
-   - `gh api repos/magiama9/Spindle/actions/runs/<id>/jobs`
-   - `gh api repos/magiama9/Spindle/actions/jobs/<job_id>/logs`
+   - `gh api "repos/srandels/Spindle/actions/runs?branch=<branch>&per_page=5"`
+   - `gh api repos/srandels/Spindle/actions/runs/<id>/jobs`
+   - `gh api repos/srandels/Spindle/actions/jobs/<job_id>/logs`
    App code is not done until its CI run is green.
 3. Anything only a device can show (look, feel, haptics, locked-screen audio, battery) goes in `docs/device-checklist.md` for the owner to check, and on the checklist page linked at its top. Say plainly that it is unverified.
 4. Whenever the owner has to do, test or confirm something, in development as well as testing, put it on a shared page that both of you can tick and write notes on, not in a list in chat.
@@ -1079,4 +1079,4 @@ code. It cannot be done alongside other work in those places.
    in the repository under their own notice, or are left out of the public
    one.
 3. The repository is named `Ted` while `CLAUDE.md` and CI read runs from
-   `magiama9/Spindle`. Which is it to be when it goes public?
+   `srandels/Spindle`. Which is it to be when it goes public?

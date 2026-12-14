@@ -16,7 +16,7 @@ run() { say "$*"; "$@"; }
 
 content() { run swift test --package-path Packs; }
 engine() { run swift test --package-path LoomKit; content; }
-tools() { run python3 -m unittest scripts/test_narration.py; }
+tools() { run python3 -m unittest scripts/test_narration.py scripts/test_guard_main.py; }
 
 app() {
   if [ "$(uname)" != Darwin ]; then
