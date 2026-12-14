@@ -1,25 +1,11 @@
 import Foundation
 import LoomKit
 import Packs
+import PreviewKit
 
 // Developer tool: renders a pack's cast, scenes and stories to a picture so
 // they can be judged without a device.
-//   swift run --package-path Packs loom-preview story theseus hanging out.ppm [--pack greek] [--seed N] [--firelight] [--scale N]
-
-func writePPM(_ panel: Panel, to path: String, palette: Palette, scale: Int, firelight: Bool) throws {
-    var data = Data("P6\n\(panel.width * scale) \(panel.height * scale)\n255\n".utf8)
-    data.reserveCapacity(panel.width * panel.height * scale * scale * 3 + 32)
-    for y in 0..<panel.height {
-        var row = [UInt8]()
-        row.reserveCapacity(panel.width * scale * 3)
-        for x in 0..<panel.width {
-            let hex = palette.hex(panel[x, y], firelight: firelight)
-            for _ in 0..<scale { row += [UInt8(hex >> 16 & 0xFF), UInt8(hex >> 8 & 0xFF), UInt8(hex & 0xFF)] }
-        }
-        for _ in 0..<scale { data.append(contentsOf: row) }
-    }
-    try data.write(to: URL(fileURLWithPath: path))
-}
+//   swift run --package-path Packs loom-preview story theseus hanging out.png [--pack greek] [--seed N] [--firelight] [--scale N]
 
 /// The figures that look different from one another: many names in a cast are
 /// one drawing under another name, and the first stands for them all.
@@ -129,7 +115,7 @@ if let s = take("--mood"), let v = Mood(rawValue: s) { mood = v }
 if let i = args.firstIndex(of: "--firelight") { firelight = true; args.remove(at: i) }
 
 guard args.count >= 2 else {
-    FileHandle.standardError.write(Data("usage: loom-preview [--pack <id>] figures|cast|story <id> [hanging|frieze]|scene \"<spec>\" <out.ppm> (or: words <id> <out.json>) [--flow down|right] [--mood calm|wonder|storm|dark] [--seed N] [--firelight] [--scale N]\n".utf8))
+    FileHandle.standardError.write(Data("usage: loom-preview [--pack <id>] figures|cast|story <id> [hanging|frieze]|scene \"<spec>\" <out.png|out.ppm> (or: words <id> <out.json>) [--flow down|right] [--mood calm|wonder|storm|dark] [--seed N] [--firelight] [--scale N]\n".utf8))
     exit(2)
 }
 let pack: Pack
@@ -181,7 +167,7 @@ default:
     exit(2)
 }
 do {
-    try writePPM(panel, to: args[1], palette: pack.style.palette, scale: scale, firelight: firelight)
+    try PanelPicture(panel, palette: pack.style.palette, firelight: firelight, scale: scale).write(to: URL(fileURLWithPath: args[1]))
 } catch {
     FileHandle.standardError.write(Data("could not write \(args[1]): \(error)\n".utf8))
     exit(1)

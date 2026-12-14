@@ -17,9 +17,13 @@ let package = Package(
     targets: [
         .target(name: "GreekPack", dependencies: ["LoomKit"], path: "Greek", exclude: ["README.md", "Tests"], sources: ["Sources"],
                 resources: [.copy("Stories"), .copy("Motifs"), .copy("Narration")]),
-        .testTarget(name: "GreekPackTests", dependencies: ["GreekPack", "Packs", "LoomKit"], path: "Greek/Tests"),
+        .testTarget(name: "GreekPackTests", dependencies: ["GreekPack", "Packs", "PreviewKit", "LoomKit"], path: "Greek/Tests"),
 
         .target(name: "Packs", dependencies: ["LoomKit", "GreekPack"], path: "Registry"),
-        .executableTarget(name: "loom-preview", dependencies: ["LoomKit", "Packs"], path: "Tools/loom-preview"),
+        // The rules every pack, story and recording must keep.
+        .testTarget(name: "PackChecks", dependencies: ["LoomKit", "Packs"], path: "Checks"),
+
+        .target(name: "PreviewKit", dependencies: ["LoomKit"], path: "Tools/PreviewKit"),
+        .executableTarget(name: "loom-preview", dependencies: ["LoomKit", "Packs", "PreviewKit"], path: "Tools/loom-preview"),
     ]
 )
