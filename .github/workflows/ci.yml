@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  loomkit:
+    name: LoomKit tests
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swift version
+        run: swift --version
+      - name: Test
+        run: swift test --package-path LoomKit
+
+  app:
+    name: App build and tests
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode version
+        run: xcodebuild -version
+      - name: Generate project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Pick a simulator
+        run: |
+          SIM=$(xcrun simctl list devices available --json | python3 -c "
+          import json, sys
+          devices = json.load(sys.stdin)['devices']
+          best = None
+          for runtime in sorted(devices):
+              if 'iOS' not in runtime:
+                  continue
+              for d in devices[runtime]:
+                  if d['name'].startswith('iPhone'):
+                      best = d['udid']
+          print(best or '')")
+          test -n "$SIM"
+          echo "SIM=$SIM" >> "$GITHUB_ENV"
+      - name: Build and test
+        run: |
+          set -o pipefail
+          xcodebuild test -project Ted.xcodeproj -scheme Ted \
+            -destination "platform=iOS Simulator,id=$SIM" \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log | grep -E "error|warning: unre|Test Suite|Executed|BUILD|\*\*" || true
+          grep -q "TEST SUCCEEDED" build.log
+      - name: Errors
+        if: failure()
+        run: grep -E "error:|failed|FAILED" build.log | head -100 || tail -100 build.log

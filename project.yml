@@ -1,0 +1,72 @@
+name: Ted
+options:
+  bundleIdPrefix: com.magiama9
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+packages:
+  LoomKit:
+    path: LoomKit
+targets:
+  Ted:
+    type: application
+    platform: iOS
+    sources:
+      - path: Ted
+    dependencies:
+      - package: LoomKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.magiama9.ted
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+    info:
+      path: Ted/Info.plist
+      properties:
+        CFBundleDisplayName: Ted
+        UILaunchScreen: {}
+        UIUserInterfaceStyle: Dark
+        UIBackgroundModes: [audio]
+        UIStatusBarHidden: true
+        UIAppFonts:
+          - IMFellDWPica-Regular.ttf
+          - IMFellDWPica-Italic.ttf
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+  TedTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: TedTests
+    dependencies:
+      - target: Ted
+      - package: LoomKit
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.magiama9.ted.tests
+schemes:
+  Ted:
+    build:
+      targets:
+        Ted: all
+        TedTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - TedTests
