@@ -113,7 +113,12 @@ cloth is; the ragged edge of the first mockups is dropped.
 
 ### Controls and copy
 
-- Home's title is "Tonight's myth".
+- Home's title is "Tonight's myth", and one story is put forward under it,
+  larger than the rest **(decided)**. The date alone chooses it: every story
+  has a turn before any comes round again, and it changes at five in the
+  morning. Nothing is fetched. An unfinished story can be taken up from Home.
+- A tapestry in the Gallery opens by daylight or firelight according to the
+  hour, and can be switched while it is open.
 - Numbers in the interface are spelled out ("eleven minutes"), because the
   typeface's numerals read as letters at small sizes.
 - The session overlay gains "Back thirty seconds". Going back never unweaves
