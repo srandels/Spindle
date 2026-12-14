@@ -37,11 +37,18 @@ The owner has decided the repository will be public. It is **not public yet**. W
 - The code is under the MIT licence and the content under CC BY 4.0 (`LICENSE-CONTENT`). The owner's own recordings are covered by neither: all rights reserved.
 - Still for the owner to decide: a private way to report a breach of `CODE_OF_CONDUCT.md`. It points to the issue tracker, which everyone can read.
 
-Before the switch: run that check again over every branch, and delete merged branches. Changing the visibility needs the owner's yes at the time. Straight after it, have GitHub guard `main`:
+Before the switch: run that check again over every branch, and delete merged branches. Changing the visibility needs the owner's yes at the time. Straight after it, have GitHub guard `main` (next section).
 
-```sh
-gh api -X POST repos/magiama9/Spindle/rulesets --input .github/ruleset-main.json
-```
+## The rules for main
+
+`.github/ruleset-main.json` is the rule itself: `main` cannot be deleted or rewritten, changes only through a pull request, by a merge commit, once "LoomKit tests" and "App build and tests" have passed. It asks for no approving review, so the owner can merge their own pull requests. Anyone may open a pull request from their own copy; nobody but the owner can merge one.
+
+GitHub does not read that file by itself. `scripts/guard-main` hands it over: it adds the rules if the repository has none by that name and replaces them if it has, so it is safe to run again. Two things run it:
+
+- **By hand, once**, straight after the repository goes public, from the owner's Mac: `scripts/guard-main`. GitHub offers these rules only on a public repository or a paid plan, so before that it answers 403.
+- **The "Guard main" workflow**, whenever the file changes on `main`. To change the rules, change the file in a pull request; nobody edits them on the website. The workflow needs a secret named `RULESET_TOKEN`: a fine-grained token for this repository alone with "Administration: read and write", which the built-in token cannot have. The owner makes it and saves it under Settings, Secrets and variables, Actions. Without it the workflow says so and does nothing. It runs only from `main`, never for a pull request, so a contribution cannot reach the token.
+
+If the names of the checks in `ci.yml` change, change them in the file too; a test in `scripts/test_guard_main.py` fails otherwise.
 
 Write everything here as if it were public already: no personal details, and nothing about the owner's accounts.
 

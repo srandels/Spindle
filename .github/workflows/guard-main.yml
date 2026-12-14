@@ -1,0 +1,43 @@
+# Keeps GitHub's rules for main the same as .github/ruleset-main.json.
+# Why, and the secret it needs, are in docs/workflow.md.
+name: Guard main
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/ruleset-main.json', 'scripts/guard-main', '.github/workflows/guard-main.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guard-main
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    name: Apply the rules for main
+    # Only ever from main itself, so a pull request cannot reach the secret.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      SHA: ${{ github.sha }}
+      GH_TOKEN: ${{ secrets.RULESET_TOKEN }}
+    steps:
+      - name: Is there a token to do it with?
+        id: token
+        run: |
+          if [ -n "$GH_TOKEN" ]; then echo "have=yes" >> "$GITHUB_OUTPUT"
+          else echo "::warning::No RULESET_TOKEN secret, so the rules for main were not applied. See docs/workflow.md."; fi
+      - name: Check out
+        if: steps.token.outputs.have == 'yes'
+        run: |
+          git clone --quiet "https://x-access-token:${TOKEN}@github.com/${REPO}.git" .
+          git checkout --quiet "$SHA"
+      - name: Apply
+        if: steps.token.outputs.have == 'yes'
+        run: scripts/guard-main
