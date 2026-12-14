@@ -7,7 +7,7 @@ struct GalleryItem: Identifiable {
     let saved: SavedTapestry
     let cloth: Cloth
     var id: UUID { saved.id }
-    var layout: Layout { saved.clothLayout }
+    var layout: LoomKit.Layout { saved.clothLayout }
 }
 
 enum GalleryLayout {

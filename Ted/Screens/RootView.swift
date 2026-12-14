@@ -6,7 +6,7 @@ import LoomKit
 struct RootView: View {
     private enum Screen {
         case home
-        case session(HomeEntry, Layout)
+        case session(HomeEntry, LoomKit.Layout)
         case gallery
         case detail(GalleryItem)
 

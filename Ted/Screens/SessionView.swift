@@ -7,7 +7,7 @@ import LoomKit
 /// is tapped.
 struct SessionView: View {
     let entry: HomeEntry
-    let layout: Layout
+    let layout: LoomKit.Layout
     @Binding var sleep: SleepSetting
     let onClose: () -> Void
 

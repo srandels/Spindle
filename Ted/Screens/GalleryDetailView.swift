@@ -41,7 +41,7 @@ struct GalleryDetailView: View {
     }
 
     /// How far back shows the cloth's first pick at the view's leading edge.
-    static func mostLookBack(cloth: Cloth, layout: Layout, size: CGSize) -> Double {
+    static func mostLookBack(cloth: Cloth, layout: LoomKit.Layout, size: CGSize) -> Double {
         let geometry = ClothGeometry(layout: layout, viewSize: size, edgePick: Double(cloth.endPick), lookBack: 0)
         let firstAt = geometry.position(ofPick: Double(cloth.firstPick))
         guard geometry.threadSize > 0, firstAt < 0 else { return 0 }

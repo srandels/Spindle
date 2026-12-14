@@ -4,7 +4,7 @@ import LoomKit
 /// A still picture of a whole cloth, scaled to whatever space it is given.
 struct ClothPicture: View {
     let cloth: Cloth
-    let layout: Layout
+    let layout: LoomKit.Layout
     var firelight = false
 
     @State private var image: CGImage?

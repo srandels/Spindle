@@ -5,7 +5,7 @@ import LoomKit
 struct HomeView: View {
     let entries: [HomeEntry]
     @Binding var sleep: SleepSetting
-    let onPick: (HomeEntry, Layout) -> Void
+    let onPick: (HomeEntry, LoomKit.Layout) -> Void
     let onGallery: () -> Void
 
     var body: some View {
