@@ -6,6 +6,10 @@ Nothing here ships in the app.
 
 Writes the border and ornament charts in `LoomKit/Sources/LoomKit/Resources/Motifs/` from the drawings in `docs/superpowers/mockups/`.
 
+## icon.py
+
+Weaves the app icon from the cloth's four thread colours: `python3 scripts/icon.py owl Spindle/Assets.xcassets/AppIcon.appiconset/icon.png`. The designs are `owl`, `spindle` and `loom`.
+
 ## narration.py
 
 Makes the recorded narration the app bundles: one audio file and one timings file for each story, in `Spindle/Resources/Narration/`. The timings say when each word is spoken, which is how the loom keeps pace with the voice.
