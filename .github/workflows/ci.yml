@@ -13,7 +13,11 @@ jobs:
     name: LoomKit tests
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      # This repository uses SHA-256 object ids, which checkout cannot fetch
+      # by commit id, so fetch the branch by name.
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
       - name: Swift version
         run: swift --version
       - name: Test
@@ -23,7 +27,11 @@ jobs:
     name: App build and tests
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      # This repository uses SHA-256 object ids, which checkout cannot fetch
+      # by commit id, so fetch the branch by name.
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
       - name: Xcode version
         run: xcodebuild -version
       - name: Generate project
