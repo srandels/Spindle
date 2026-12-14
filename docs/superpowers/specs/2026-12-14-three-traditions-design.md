@@ -96,19 +96,18 @@ less figurative; Egyptian registers are too close to Greek.
 On rune stones a serpent's body forms the band that frames the stone. Here
 it frames the story.
 
-- One serpent runs the whole length of the cloth. Its body is the border: on
-  a hanging cloth it runs down the selvedges and crosses between registers;
-  on a frieze it runs along the top and bottom bands and crosses between
-  scenes. Each scene therefore sits inside a loop of its body.
+- One serpent runs the whole length of the cloth, folded double **(call)**.
+  Its bend is at the first pick; from there the two halves of its body run
+  down the two selvedges of a hanging cloth (the top and bottom bands of a
+  frieze) and cross over each other between scenes. Each scene therefore
+  sits inside a loop of its body. Head and tail are both at the far end.
 - It replaces the Greek wandering thread: the cloth still has one unbroken
-  line from first pick to last, and here it has a head and a tail. The tail
-  is at the first pick.
+  line, here bent double, with a head and a tail.
 - Mood shapes it. Calm: long open waves. Wonder: loose loops, with small
   tendrils. Storm: tight knots. Dark: dense braid. The change happens at the
   crossing between scenes, never mid-scene **(call)**.
-- At the last scene the head comes round and takes the tail in its mouth.
-  That needs the tail drawn so the ending can be shown without re-weaving old
-  cloth: the final crossing shows head and tail-tip together **(call)**.
+- After the last scene the two halves meet and the head takes the tail in
+  its mouth. Nothing already woven is changed.
 - Figures follow the Överhogdal and picture-stone manner: small, profile,
   stiff and lively; men in tunics and wide trousers, women in trailing gowns
   with a knotted pony-tail, horses with high-stepping legs. They stand on a
@@ -166,6 +165,9 @@ closes one moment and opens the next.
   into wind and wave lines. Dark: the mist lies thick and low and hides the
   far ground.
 - At the end the mist closes over the land. Nothing is framed.
+- A story says what the stream is by what its scene names **(call)**: a
+  scene with `river` has the stream drawn as a river, with `road` as a road,
+  with `sea` it widens into the sea. The story format gains no new mark.
 - Edges are plain, like a scroll's silk mount: a narrow solid band and one
   accent line. No pattern.
 - A frieze is the scroll as it is unrolled. A hanging cloth is a hanging
@@ -198,8 +200,10 @@ moon, stars, the river of stars. Held: peach, banner, millet dumplings, fan,
 sword, shuttle, basket, staff.
 
 Stories **(call on the second; Momotarō decided)**, retold in our own words
-from the common stock, with Yei Theodora Ozaki's *Japanese Fairy Book* (1903,
-public domain) as the named source:
+from the common stock. Named sources, both public domain: for Momotarō, Yei
+Theodora Ozaki's *Japanese Fairy Book* (1903); for Tanabata, Lafcadio
+Hearn's *The Romance of the Milky Way* (1905). The builder confirms each
+source holds the tale before the story's header names it.
 
 1. *Momotarō, the peach boy*: the peach in the river, the three companions
    won with dumplings, the island. The oni give in rather than being cut
@@ -234,6 +238,21 @@ change what Greek weaves.
 6. Touch regions, word timing, both layouts, turning mid-story, Reduce
    Motion, the kept mistake and saved cloth work for every style without
    special cases in the app.
+
+Sizes are fixed for every style **(call)**: 240 and 178 threads across, 152
+and 236 picks a scene, 24 picks of register border, 12 of frieze gap, 8
+threads of selvedge. Stored cloth and turning mid-story rest on them. Where
+a device needs more room than its border gives (a knot, a drift of mist), the
+style claims a margin inside the scene panel, a few threads at most, and the
+composer keeps figures out of it.
+
+**Endings (call).** A style may weave a tailpiece after the last word: one
+more crossing (24 picks hanging, 12 frieze) in which the serpent bites its
+tail or the mist closes. It comes after the story's last pick, so word
+timing is untouched. Greek has none. After it the cloth carries on as it
+does today, in its own tradition's style and calm cast: the border goes on
+in its calm form (an open serpent band with no head, thin mist). "The
+Endless Loom stays Greek" is only about the loom chosen from Home.
 
 `LoomKit` still imports only `Foundation` and weaving stays a pure function
 of seed, style, cast, layout and story.
