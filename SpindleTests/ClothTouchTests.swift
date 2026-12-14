@@ -1,6 +1,6 @@
 import XCTest
 import LoomKit
-@testable import Ted
+@testable import Spindle
 
 final class ClothTouchTests: XCTestCase {
     // A hanging cloth in a 240 × 600 pt view: one point a thread, the cloth 500 picks long so far.

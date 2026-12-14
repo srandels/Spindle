@@ -1,6 +1,6 @@
-# Ted
+# Spindle
 
-Ted tells Greek myths aloud while a tapestry weaves itself on screen in step with the words. It is a native iOS app for winding down: something calm to look at while you listen.
+Spindle tells Greek myths aloud while a tapestry weaves itself on screen in step with the words. It is a native iOS app for winding down: something calm to look at while you listen.
 
 ## Open it in Xcode
 
@@ -9,10 +9,16 @@ The Xcode project is generated from `project.yml`.
 ```sh
 brew install xcodegen
 xcodegen generate
-open Ted.xcodeproj
+open Spindle.xcodeproj
 ```
 
-Then pick your team under Signing & Capabilities for the Ted target, and run on a device or simulator. iOS 18 or later.
+The simulator needs nothing more. To run on a device, set your signing details once:
+
+```sh
+cp Config/Local.xcconfig.example Config/Local.xcconfig
+```
+
+Put your own bundle identifier prefix and Apple team ID in `Config/Local.xcconfig`, then run `xcodegen generate` again. Git ignores that file, so your details stay on your machine and survive regenerating the project. iOS 18 or later.
 
 ## Tests
 
@@ -37,7 +43,7 @@ Add `--firelight` for the night palette and `--seed N` for a different weaving o
 
 The five retellings are plain text in `LoomKit/Sources/LoomKit/Resources/Stories/`. Marks in double square brackets stage the scenes, set the mood, direct the voice and say which narrator speaks; everything else is read aloud. Edit the prose freely: the tests in `BundledStoriesTests` say if a story has grown too long or a scene names someone the loom cannot draw.
 
-Recorded narration lives in `Ted/Resources/Narration/` as `<id>.m4a` with `<id>.timings.json` beside it. A story without a recording is read by the device's own voice. `scripts/README.md` says how recordings are made.
+Recorded narration lives in `Spindle/Resources/Narration/` as `<id>.m4a` with `<id>.timings.json` beside it. A story without a recording is read by the device's own voice. `scripts/README.md` says how recordings are made.
 
 ## Trying it on a device
 

@@ -33,7 +33,7 @@ final class AudioSession {
     func setNowPlaying(title: String) {
         MPNowPlayingInfoCenter.default().nowPlayingInfo = [
             MPMediaItemPropertyTitle: title,
-            MPMediaItemPropertyArtist: "Ted",
+            MPMediaItemPropertyArtist: "Spindle",
         ]
     }
 

@@ -1,4 +1,4 @@
-# Ted (self-weaving Greek myth tapestry) Implementation Plan
+# Spindle (self-weaving Greek myth tapestry) Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -23,7 +23,7 @@
 - No stock system chrome is visible: no navigation bars, sheets, pill buttons, sliders or SF Symbols. Controls are real SwiftUI controls with custom styles, 44 pt minimum targets, and VoiceOver labels.
 - Touch never changes what is woven and never pauses or seeks narration. No rewards, scores, streaks or end-of-story prompts.
 - Reduce Motion: no ripple; the weave arrives in whole columns without easing.
-- Bundle identifier `com.magiama9.ted`; display name `Ted`. No development team is set in the repo.
+- Bundle identifier `<prefix>.spindle`, where the prefix defaults to `app.spindle` (`Config/Base.xcconfig`) and each developer sets their own prefix and team in the git-ignored `Config/Local.xcconfig`; display name `Spindle`.
 - Never commit an API key. Narration generation reads the key from the environment or relies on the session's network proxy.
 - Develop on branch `claude/trusting-brahmagupta-dh99dd`. Commit after every task. Do not open a pull request unless asked.
 
@@ -54,11 +54,11 @@ Tasks that depend only on Task 1 or on finished `LoomKit` types can run side by 
 | Lane | Tasks, in order | Owns |
 |---|---|---|
 | Weaving | 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10 | `LoomKit/Sources/LoomKit/` except `Melody.swift`, `LoomKit/Sources/loom-preview/`, and their tests |
-| Drawing | 11 → 12 (after Task 9) | `Ted/Frieze/` |
-| Chrome | 13 (after Task 1) | `Ted/Theme/` except `Theme.swift`, `Ted/Resources/Fonts/` |
-| Sound | 14, 15, 16 (14 after Task 10; 16 after Task 15) | `Ted/Audio/`, `Ted/Haptics/`, `LoomKit/.../Melody.swift` |
-| Stories | 20 (after Task 7), then 21 | `LoomKit/.../Resources/Stories/`, `Ted/Resources/Narration/`, `scripts/` |
-| Assembly | 17 → 18 → 19, then 22 → 23 (after every other lane) | `Ted/Session/`, `Ted/Screens/`, `Ted/Store/`, `TedTests/` |
+| Drawing | 11 → 12 (after Task 9) | `Spindle/Frieze/` |
+| Chrome | 13 (after Task 1) | `Spindle/Theme/` except `Theme.swift`, `Spindle/Resources/Fonts/` |
+| Sound | 14, 15, 16 (14 after Task 10; 16 after Task 15) | `Spindle/Audio/`, `Spindle/Haptics/`, `LoomKit/.../Melody.swift` |
+| Stories | 20 (after Task 7), then 21 | `LoomKit/.../Resources/Stories/`, `Spindle/Resources/Narration/`, `scripts/` |
+| Assembly | 17 → 18 → 19, then 22 → 23 (after every other lane) | `Spindle/Session/`, `Spindle/Screens/`, `Spindle/Store/`, `SpindleTests/` |
 
 `project.yml` picks up sources by folder, so adding a file never requires editing it. Only Tasks 1 and 10 edit `project.yml`.
 
@@ -93,8 +93,8 @@ LoomKit/
     Melody.swift            note generation (no audio)
     Resources/Motifs/*.motif, Resources/Stories/*.story
   Tests/LoomKitTests/*.swift
-Ted/
-  TedApp.swift, Info.plist values in project.yml
+Spindle/
+  SpindleApp.swift, Info.plist values in project.yml
   Theme/        Theme.swift, Fonts.swift, RoughShape.swift, PaintedButtonStyle.swift,
                 Icons.swift, ClayGrain.swift, ClothTransition.swift
   Frieze/       FriezeViewState.swift, FriezeView.swift, TileCache.swift,
@@ -107,7 +107,7 @@ Ted/
                 GalleryView.swift, GalleryDetailView.swift
   Store/        SavedTapestry.swift
   Resources/    Fonts/*.ttf, Narration/<id>.m4a, Narration/<id>.timings.json
-TedTests/*.swift
+SpindleTests/*.swift
 project.yml                 XcodeGen spec
 scripts/generate_narration.py, scripts/export_motifs.py
 .github/workflows/ci.yml
@@ -120,20 +120,20 @@ docs/device-checklist.md, README.md
 
 **Files:**
 - Create: `LoomKit/Package.swift`, `LoomKit/Sources/LoomKit/ThreadColor.swift`, `LoomKit/Tests/LoomKitTests/ThreadColorTests.swift`
-- Create: `project.yml`, `Ted/TedApp.swift`, `TedTests/SmokeTests.swift`
+- Create: `project.yml`, `Spindle/SpindleApp.swift`, `SpindleTests/SmokeTests.swift`
 - Create: `.github/workflows/ci.yml`, `.gitignore`, `README.md`, `CLAUDE.md`
 
 **Interfaces:**
 - Produces: `public enum ThreadColor: UInt8, CaseIterable, Codable, Sendable { case clay = 0, glaze = 1, slip = 2, red = 3 }`
-- Produces: package `LoomKit` (library product `LoomKit`, resources `.process("Resources")`), app target `Ted`, test target `TedTests`, scheme `Ted`.
+- Produces: package `LoomKit` (library product `LoomKit`, resources `.process("Resources")`), app target `Spindle`, test target `SpindleTests`, scheme `Spindle`.
 
 - [ ] **Step 1:** Try to install a Linux Swift toolchain with swiftly from `download.swift.org`. If it installs, record the `swift test --package-path LoomKit` command in `README.md`. If the download is refused, note that in `README.md` and rely on CI. Do not ask for network changes for this.
 - [ ] **Step 2: Write the failing test** `ThreadColorTests.testRawValuesAreStable`: asserts `ThreadColor.clay.rawValue == 0`, `.glaze == 1`, `.slip == 2`, `.red == 3`, and `ThreadColor.allCases.count == 4`. (Raw values are stored in saved tapestries, so they must never change.)
 - [ ] **Step 3:** Write `Package.swift` (`// swift-tools-version:5.10`, platforms `.iOS(.v18)`, `.macOS(.v14)`), `ThreadColor.swift`. Run tests; expect pass.
-- [ ] **Step 4:** Write `project.yml`: app target `Ted` (iOS 18.0, sources `Ted`, local package `LoomKit`, `SWIFT_VERSION: 5`, bundle id `com.magiama9.ted`, `UIBackgroundModes: [audio]`, `UIUserInterfaceStyle: Dark`, `UIAppFonts` listing the two font files from Task 13, all four orientations on iPhone and iPad, `UILaunchScreen: {}`), unit-test target `TedTests`, shared scheme `Ted`. `.gitignore` ignores `*.xcodeproj`, `.build`, `DerivedData`.
-- [ ] **Step 5:** `TedApp.swift`: a `@main` app showing an empty Kiln-coloured view. `SmokeTests.testLoomKitLinks` asserts `ThreadColor.allCases.count == 4`.
-- [ ] **Step 6:** `ci.yml`, on push and pull request, two jobs on `macos-latest`. Job `loomkit`: checkout; `swift test --package-path LoomKit`. Job `app`: checkout; `brew install xcodegen && xcodegen generate`; pick the first available iPhone simulator from `xcrun simctl list devices available`; `xcodebuild test -project Ted.xcodeproj -scheme Ted -destination "platform=iOS Simulator,id=$SIM" CODE_SIGNING_ALLOWED=NO`.
-- [ ] **Step 7:** `README.md`: what the app is (two sentences), and how to open it: `brew install xcodegen && xcodegen generate && open Ted.xcodeproj`, then choose a team under Signing.
+- [ ] **Step 4:** Write `project.yml`: app target `Spindle` (iOS 18.0, sources `Spindle`, local package `LoomKit`, `SWIFT_VERSION: 5`, bundle id `$(BUNDLE_ID_PREFIX).spindle`, `UIBackgroundModes: [audio]`, `UIUserInterfaceStyle: Dark`, `UIAppFonts` listing the two font files from Task 13, all four orientations on iPhone and iPad, `UILaunchScreen: {}`), unit-test target `SpindleTests`, shared scheme `Spindle`. `.gitignore` ignores `*.xcodeproj`, `.build`, `DerivedData`.
+- [ ] **Step 5:** `SpindleApp.swift`: a `@main` app showing an empty Kiln-coloured view. `SmokeTests.testLoomKitLinks` asserts `ThreadColor.allCases.count == 4`.
+- [ ] **Step 6:** `ci.yml`, on push and pull request, two jobs on `macos-latest`. Job `loomkit`: checkout; `swift test --package-path LoomKit`. Job `app`: checkout; `brew install xcodegen && xcodegen generate`; pick the first available iPhone simulator from `xcrun simctl list devices available`; `xcodebuild test -project Spindle.xcodeproj -scheme Spindle -destination "platform=iOS Simulator,id=$SIM" CODE_SIGNING_ALLOWED=NO`.
+- [ ] **Step 7:** `README.md`: what the app is (two sentences), and how to open it: `brew install xcodegen && xcodegen generate && open Spindle.xcodeproj`, then choose a team under Signing.
 - [ ] **Step 8:** `CLAUDE.md`, under 80 lines: one paragraph on what the app is; the module map (the File Structure tree with one line per folder); the Global Constraints verbatim; the three verification loops with the exact commands and the `gh api` calls for reading CI; the lane ownership table; links to the spec, this plan and the mockups. State that an agent given one task reads `CLAUDE.md`, that task, and the Interfaces blocks of the tasks it consumes.
 - [ ] **Step 9:** Commit, push, read the CI run. Fix until green. If pushing a workflow file is refused for lack of permission, stop and tell the product owner; do not work around it.
 
@@ -459,8 +459,8 @@ Rules:
 ### Task 11: Drawing the frieze (approach A)
 
 **Files:**
-- Create: `Ted/Frieze/FriezeViewState.swift`, `FriezeView.swift`, `TileCache.swift`, `Ted/Theme/Theme.swift`
-- Test: `TedTests/TileCacheTests.swift`
+- Create: `Spindle/Frieze/FriezeViewState.swift`, `FriezeView.swift`, `TileCache.swift`, `Spindle/Theme/Theme.swift`
+- Test: `SpindleTests/TileCacheTests.swift`
 
 **Interfaces:**
 - Consumes: `Frieze`, `MotifPlacement`, `threadOffset`, `ThreadColor`.
@@ -485,7 +485,7 @@ Rules:
       func image(tile index: Int, frieze: Frieze, seed: UInt64, threadSize: CGFloat, scale: CGFloat) -> CGImage?
       func invalidate(from column: Int); var count: Int { get } }
   ```
-- Nothing outside `Ted/Frieze/` may import or mention `Canvas`, `TileCache` or the shader. This is the seam a full Metal renderer would replace.
+- Nothing outside `Spindle/Frieze/` may import or mention `Canvas`, `TileCache` or the shader. This is the seam a full Metal renderer would replace.
 
 Drawing rules:
 
@@ -505,9 +505,9 @@ Drawing rules:
 ### Task 12: Thread texture, ripple and touch
 
 **Files:**
-- Create: `Ted/Frieze/Weave.metal`, `Ted/Frieze/FriezeTouch.swift`
-- Modify: `Ted/Frieze/FriezeView.swift`
-- Test: `TedTests/FriezeTouchTests.swift`
+- Create: `Spindle/Frieze/Weave.metal`, `Spindle/Frieze/FriezeTouch.swift`
+- Modify: `Spindle/Frieze/FriezeView.swift`
+- Test: `SpindleTests/FriezeTouchTests.swift`
 
 **Interfaces:**
 - Produces:
@@ -544,9 +544,9 @@ Rules:
 ### Task 13: The handcrafted chrome
 
 **Files:**
-- Create: `Ted/Theme/Fonts.swift`, `RoughShape.swift`, `PaintedButtonStyle.swift`, `Icons.swift`, `ClayGrain.swift`, `ClothTransition.swift`
-- Create: `Ted/Resources/Fonts/IMFellDWPica-Regular.ttf`, `IMFellDWPica-Italic.ttf`, `Ted/Resources/Fonts/OFL.txt`
-- Test: `TedTests/ThemeTests.swift`
+- Create: `Spindle/Theme/Fonts.swift`, `RoughShape.swift`, `PaintedButtonStyle.swift`, `Icons.swift`, `ClayGrain.swift`, `ClothTransition.swift`
+- Create: `Spindle/Resources/Fonts/IMFellDWPica-Regular.ttf`, `IMFellDWPica-Italic.ttf`, `Spindle/Resources/Fonts/OFL.txt`
+- Test: `SpindleTests/ThemeTests.swift`
 
 **Interfaces:**
 - Produces:
@@ -580,8 +580,8 @@ Rules:
 ### Task 14: Narration
 
 **Files:**
-- Create: `Ted/Audio/NarrationPlayer.swift`, `BundledNarrationPlayer.swift`, `SpeechNarrationPlayer.swift`, `AudioSession.swift`
-- Test: `TedTests/NarrationTests.swift`
+- Create: `Spindle/Audio/NarrationPlayer.swift`, `BundledNarrationPlayer.swift`, `SpeechNarrationPlayer.swift`, `AudioSession.swift`
+- Test: `SpindleTests/NarrationTests.swift`
 
 **Interfaces:**
 - Produces:
@@ -622,7 +622,7 @@ Rules:
 ### Task 15: Music
 
 **Files:**
-- Create: `LoomKit/Sources/LoomKit/Melody.swift`, `Ted/Audio/MusicEngine.swift`
+- Create: `LoomKit/Sources/LoomKit/Melody.swift`, `Spindle/Audio/MusicEngine.swift`
 - Test: `LoomKit/Tests/LoomKitTests/MelodyTests.swift`
 
 **Interfaces:**
@@ -652,8 +652,8 @@ Rules:
 ### Task 16: Haptics
 
 **Files:**
-- Create: `Ted/Haptics/LoomHaptics.swift`
-- Test: `TedTests/HapticsTests.swift`
+- Create: `Spindle/Haptics/LoomHaptics.swift`
+- Test: `SpindleTests/HapticsTests.swift`
 
 **Interfaces:**
 - Consumes: `TouchEvent`.
@@ -668,8 +668,8 @@ Rules: one soft transient (intensity 0.25–0.4 chosen at random per tick, sharp
 ### Task 17: The session model
 
 **Files:**
-- Create: `Ted/Session/SessionModel.swift`, `SleepTimer.swift`
-- Test: `TedTests/SessionModelTests.swift`, `SleepTimerTests.swift`
+- Create: `Spindle/Session/SessionModel.swift`, `SleepTimer.swift`
+- Test: `SpindleTests/SessionModelTests.swift`, `SleepTimerTests.swift`
 
 **Interfaces:**
 - Consumes: `Weaver`, `Story`, `Style`, `NarrationPlayer`, `MusicEngine`, `FriezeTouchModel`, `FriezeViewState`, `AudioSession`.
@@ -719,9 +719,9 @@ Rules:
 ### Task 18: Home and the session screen
 
 **Files:**
-- Create: `Ted/Screens/HomeView.swift`, `SessionView.swift`, `ControlsOverlay.swift`
-- Modify: `Ted/TedApp.swift`
-- Test: `TedTests/HomeModelTests.swift`
+- Create: `Spindle/Screens/HomeView.swift`, `SessionView.swift`, `ControlsOverlay.swift`
+- Modify: `Spindle/SpindleApp.swift`
+- Test: `SpindleTests/HomeModelTests.swift`
 
 **Interfaces:**
 - Consumes: everything from Tasks 11–14.
@@ -744,9 +744,9 @@ Screens, matching the mockups:
 ### Task 19: Gallery
 
 **Files:**
-- Create: `Ted/Store/SavedTapestry.swift`, `Ted/Screens/GalleryView.swift`, `GalleryDetailView.swift`
-- Modify: `Ted/TedApp.swift` (model container), `Ted/Screens/SessionView.swift` (save on finish)
-- Test: `TedTests/SavedTapestryTests.swift`
+- Create: `Spindle/Store/SavedTapestry.swift`, `Spindle/Screens/GalleryView.swift`, `GalleryDetailView.swift`
+- Modify: `Spindle/SpindleApp.swift` (model container), `Spindle/Screens/SessionView.swift` (save on finish)
+- Test: `SpindleTests/SavedTapestryTests.swift`
 
 **Interfaces:**
 - Produces:
@@ -794,8 +794,8 @@ Writing rules (from the spec):
 
 **Files:**
 - Create: `scripts/generate_narration.py`, `scripts/README.md`
-- Create: `Ted/Resources/Narration/<id>.mp3` and `<id>.timings.json` for the three stories
-- Test: `TedTests/BundledNarrationTests.swift`
+- Create: `Spindle/Resources/Narration/<id>.mp3` and `<id>.timings.json` for the three stories
+- Test: `SpindleTests/BundledNarrationTests.swift`
 
 **Interfaces:**
 - Consumes: `Story.narrationText`, `Story.words`, `WordTimings.fromCharacterAlignment`.

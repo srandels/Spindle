@@ -1,5 +1,5 @@
 import XCTest
-@testable import Ted
+@testable import Spindle
 
 final class SleepTimerTests: XCTestCase {
     func testOffNeverFades() {

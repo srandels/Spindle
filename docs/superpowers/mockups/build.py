@@ -208,7 +208,7 @@ f'''<div style="width: 1440px; height: 1810px; box-sizing: border-box; padding: 
 </div>
 </div>'''))
 
-idx={"v":3,"createdOnFiles":{"v":1,"at":"2026-12-14T06:30:00Z"},"title":"Ted: tapestry mockups","launch":{"view":"canvas"},"pages":[],
+idx={"v":3,"createdOnFiles":{"v":1,"at":"2026-12-14T06:30:00Z"},"title":"Spindle: tapestry mockups","launch":{"view":"canvas"},"pages":[],
 "boards":{
 "Main.dc.html":{"x":0,"y":0,"w":844,"h":390,"title":"Story session","is_interactive":True},
 "Controls.dc.html":{"x":924,"y":0,"w":844,"h":390,"title":"Story session, after a tap","is_interactive":True},

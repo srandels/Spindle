@@ -2,7 +2,7 @@ import XCTest
 import SwiftUI
 import UIKit
 import LoomKit
-@testable import Ted
+@testable import Spindle
 
 final class ThemeTests: XCTestCase {
     func testFontsAreRegistered() {

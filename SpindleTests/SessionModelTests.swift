@@ -1,6 +1,6 @@
 import XCTest
 import LoomKit
-@testable import Ted
+@testable import Spindle
 
 final class FakeNarration: NarrationPlayer {
     var currentWordIndex: Int?

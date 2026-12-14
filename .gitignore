@@ -4,7 +4,8 @@ DerivedData/
 .swiftpm/
 .DS_Store
 xcuserdata/
-Ted/Info.plist
+Spindle/Info.plist
 scratch/
 .superpowers/
 __pycache__/
+Config/Local.xcconfig

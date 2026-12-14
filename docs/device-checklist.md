@@ -4,7 +4,7 @@ Nothing on this page has been checked. The code was written and tested without a
 
 ## When to move to a full Metal renderer
 
-The cloth is drawn with SwiftUI `Canvas` and one shader. Replace `Ted/Frieze/` with a Metal renderer if any of these is true:
+The cloth is drawn with SwiftUI `Canvas` and one shader. Replace `Spindle/Frieze/` with a Metal renderer if any of these is true:
 
 - under 30 frames a second on the iPad Air (4th generation) during a session;
 - the thread detail looks blurred rather than woven;

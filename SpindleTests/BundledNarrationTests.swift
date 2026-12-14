@@ -1,7 +1,7 @@
 import XCTest
 import AVFoundation
 import LoomKit
-@testable import Ted
+@testable import Spindle
 
 /// The recordings shipped in the app: one audio file and one timings file a story.
 final class BundledNarrationTests: XCTestCase {

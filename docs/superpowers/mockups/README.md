@@ -84,10 +84,10 @@ Engine output, pixel for pixel (flat thread colours, as `loom-preview` writes th
 
 Redrawn from the app's own code, so the construction is the app's but the picture is not a capture of it:
 
-- The shuttle, the bare warp and the loom weights (`Ted/Frieze/ClothView.swift`: same formulas, opacities and colours).
-- The icons (`Ted/Theme/Icons.swift`: the same curves).
-- The brushed button outlines, pause disc, progress thread and thumbnail outlines (`Ted/Theme/RoughShape.swift`: the same construction, different random numbers, so each wobble differs from the app's).
-- Layout of Home, Gallery and the controls (`Ted/Screens/`: the same paddings, spacings and sizes, with a 59 pt safe area above and 34 pt below assumed).
+- The shuttle, the bare warp and the loom weights (`Spindle/Frieze/ClothView.swift`: same formulas, opacities and colours).
+- The icons (`Spindle/Theme/Icons.swift`: the same curves).
+- The brushed button outlines, pause disc, progress thread and thumbnail outlines (`Spindle/Theme/RoughShape.swift`: the same construction, different random numbers, so each wobble differs from the app's).
+- Layout of Home, Gallery and the controls (`Spindle/Screens/`: the same paddings, spacings and sizes, with a 59 pt safe area above and 34 pt below assumed).
 
 Drawn by hand:
 

@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 
 @main
-struct TedApp: App {
+struct SpindleApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()

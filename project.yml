@@ -1,9 +1,13 @@
-name: Ted
+name: Spindle
 options:
-  bundleIdPrefix: com.magiama9
+  bundleIdPrefix: app.spindle
   deploymentTarget:
     iOS: "18.0"
   createIntermediateGroups: true
+# Signing details live in Config/, so they survive regenerating the project.
+configFiles:
+  Debug: Config/Base.xcconfig
+  Release: Config/Base.xcconfig
 settings:
   base:
     SWIFT_VERSION: "5"
@@ -13,22 +17,22 @@ packages:
   LoomKit:
     path: LoomKit
 targets:
-  Ted:
+  Spindle:
     type: application
     platform: iOS
     sources:
-      - path: Ted
+      - path: Spindle
     dependencies:
       - package: LoomKit
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.magiama9.ted
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).spindle
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: YES
     info:
-      path: Ted/Info.plist
+      path: Spindle/Info.plist
       properties:
-        CFBundleDisplayName: Ted
+        CFBundleDisplayName: Spindle
         UILaunchScreen: {}
         UIUserInterfaceStyle: Dark
         UIBackgroundModes: [audio]
@@ -46,27 +50,27 @@ targets:
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
-  TedTests:
+  SpindleTests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - path: TedTests
+      - path: SpindleTests
     dependencies:
-      - target: Ted
+      - target: Spindle
       - package: LoomKit
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
-        PRODUCT_BUNDLE_IDENTIFIER: com.magiama9.ted.tests
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).spindle.tests
 schemes:
-  Ted:
+  Spindle:
     build:
       targets:
-        Ted: all
-        TedTests: [test]
+        Spindle: all
+        SpindleTests: [test]
     run:
       config: Debug
     test:
       config: Debug
       targets:
-        - TedTests
+        - SpindleTests

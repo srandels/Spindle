@@ -1,6 +1,6 @@
 import XCTest
 import LoomKit
-@testable import Ted
+@testable import Spindle
 
 final class NarrationTests: XCTestCase {
     private func story() throws -> Story {

@@ -8,7 +8,7 @@ Writes the border and ornament charts in `LoomKit/Sources/LoomKit/Resources/Moti
 
 ## narration.py
 
-Makes the recorded narration the app bundles: one audio file and one timings file for each story, in `Ted/Resources/Narration/`. The timings say when each word is spoken, which is how the loom keeps pace with the voice.
+Makes the recorded narration the app bundles: one audio file and one timings file for each story, in `Spindle/Resources/Narration/`. The timings say when each word is spoken, which is how the loom keeps pace with the voice.
 
 The speech itself comes from ElevenLabs. It was generated through the ElevenLabs connector in a Claude session, so no API key is kept in this repository or needed by these tools. The time of each word is worked out afterwards on the developer's machine.
 
@@ -76,7 +76,7 @@ pip install -r scripts/requirements-listen.txt
 python3 scripts/listen.py theseus
 ```
 
-It reads `Ted/Resources/Narration/theseus.m4a` and its timings, and the part texts and word files in `scratch/narration/theseus/`. It writes `scratch/listening/theseus/report.md` and prints a short summary. A story takes about a minute on a laptop; the first run downloads a 1.6 GB speech model. It spends nothing and calls no service.
+It reads `Spindle/Resources/Narration/theseus.m4a` and its timings, and the part texts and word files in `scratch/narration/theseus/`. It writes `scratch/listening/theseus/report.md` and prints a short summary. A story takes about a minute on a laptop; the first run downloads a 1.6 GB speech model. It spends nothing and calls no service.
 
 | Option | What it does |
 |---|---|

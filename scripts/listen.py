@@ -3,7 +3,7 @@
 
   python3 scripts/listen.py theseus
 
-reads Ted/Resources/Narration/theseus.m4a and theseus.timings.json, and the
+reads Spindle/Resources/Narration/theseus.m4a and theseus.timings.json, and the
 part texts and word files in scratch/narration/theseus/, and writes
 scratch/listening/theseus/report.md with pictures beside it.
 
@@ -30,7 +30,7 @@ import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PARTS = ROOT / "scratch" / "narration"
-BUNDLE = ROOT / "Ted" / "Resources" / "Narration"
+BUNDLE = ROOT / "Spindle" / "Resources" / "Narration"
 OUT = ROOT / "scratch" / "listening"
 
 RATE = 24000          # analysis sample rate; a whole number of samples in every HOP

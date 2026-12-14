@@ -63,7 +63,7 @@ jobs:
       - name: Build and test
         run: |
           set -o pipefail
-          xcodebuild test -project Ted.xcodeproj -scheme Ted \
+          xcodebuild test -project Spindle.xcodeproj -scheme Spindle \
             -destination "platform=iOS Simulator,id=$SIM" \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log | grep -E "error|warning: unre|Test Suite|Executed|BUILD|\*\*" || true
           grep -q "TEST SUCCEEDED" build.log

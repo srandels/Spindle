@@ -11,11 +11,11 @@ FONT="font-family: 'IM Fell DW Pica', 'Iowan Old Style', Georgia, serif"
 KILN,SLIP,PARCH,CLAY='#120D0A','#EAD9B5','#CDB68C','#C2622D'
 FIREINK='#8A7A5C'
 def tw(text,size,italic=False):
-    f=ImageFont.truetype('/home/user/Ted/Ted/Resources/Fonts/IMFellDWPica-%s.ttf'%('Italic' if italic else 'Regular'),size*4)
+    f=ImageFont.truetype('/home/user/Spindle/Spindle/Resources/Fonts/IMFellDWPica-%s.ttf'%('Italic' if italic else 'Regular'),size*4)
     return f.getlength(text)/4
 def n(v): return ('%.2f'%v).rstrip('0').rstrip('.')
 
-# ---- brushed shapes, after Ted/Theme/RoughShape.swift (same construction, different random numbers)
+# ---- brushed shapes, after Spindle/Theme/RoughShape.swift (same construction, different random numbers)
 def closed(points):
     mid=lambda a,b:((a[0]+b[0])/2,(a[1]+b[1])/2)
     m=mid(points[-1],points[0]); d='M%s %s'%(n(m[0]),n(m[1]))
@@ -52,7 +52,7 @@ def rough_line(x,y,w,seed,wobble=1.2,upto=1.0):
         if (a[0]-x)/w>upto: break
         d+='Q%s %s %s %s'%(n(a[0]),n(a[1]),n((a[0]+b[0])/2),n((a[1]+b[1])/2))
     return d
-# ---- icons, from Ted/Theme/Icons.swift (unit square)
+# ---- icons, from Spindle/Theme/Icons.swift (unit square)
 ICON={
  'close':'M.16 .14Q.47 .53 .86 .84M.85 .15Q.53 .47 .14 .86',
  'pause':'M.33 .14Q.35 .5 .32 .86M.67 .15Q.65 .5 .68 .85',
@@ -97,7 +97,7 @@ renderVals() {{ return {{}}; }}
 </body>
 </html>
 '''
-# ---- the growing edge, after Ted/Frieze/ClothView.swift: shuttle, bare warp, loom weights
+# ---- the growing edge, after Spindle/Frieze/ClothView.swift: shuttle, bare warp, loom weights
 def edge_hanging(W,H,edge,fire=False,reach=148,across=240,far=None):
     ts=W/across; far=H if far is None else far
     ink=FIREINK if fire else SLIP

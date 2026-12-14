@@ -1,5 +1,5 @@
 import XCTest
-@testable import Ted
+@testable import Spindle
 
 final class HapticsTests: XCTestCase {
     func testRateLimitEightPerSecond() {

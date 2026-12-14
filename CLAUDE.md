@@ -1,4 +1,4 @@
-# Ted
+# Spindle
 
 A native iOS app that narrates Greek myths while a black-figure tapestry weaves itself in step with the words. Design: `docs/superpowers/specs/2026-12-14-mythic-loom-design.md`. Plan: `docs/superpowers/plans/2026-12-14-mythic-loom.md`. Mockups: https://claude.ai/artifact/5ZCPDCSURmfmXfcXGeb8ft
 
@@ -11,14 +11,14 @@ Given one task from the plan, read this file, that task, and the Interfaces bloc
 | `LoomKit/Sources/LoomKit/` | Weaving logic: seed + style + story scenes -> cloth. Figures, cast, staging, weaver. Foundation only. |
 | `LoomKit/Sources/loom-preview/` | Developer tool: renders figures, cast, scenes and whole stories to a picture. |
 | `LoomKit/Sources/LoomKit/Resources/` | Motif charts (`Motifs/*.motif`) and story scripts (`Stories/*.story`). |
-| `Ted/Frieze/` | Drawing the frieze. The only place that knows about `Canvas`, tiles or the shader. |
-| `Ted/Theme/` | Colours, the typeface, brushed shapes, buttons, icons, transitions. |
-| `Ted/Audio/` | Narration players, audio session, generated music. |
-| `Ted/Haptics/` | Core Haptics. |
-| `Ted/Session/` | The session model that ties narration to weaving; sleep timer. |
-| `Ted/Screens/` | Home, session, controls, gallery. |
-| `Ted/Store/` | SwiftData model for saved tapestries. |
-| `TedTests/` | App unit tests. |
+| `Spindle/Frieze/` | Drawing the frieze. The only place that knows about `Canvas`, tiles or the shader. |
+| `Spindle/Theme/` | Colours, the typeface, brushed shapes, buttons, icons, transitions. |
+| `Spindle/Audio/` | Narration players, audio session, generated music. |
+| `Spindle/Haptics/` | Core Haptics. |
+| `Spindle/Session/` | The session model that ties narration to weaving; sleep timer. |
+| `Spindle/Screens/` | Home, session, controls, gallery. |
+| `Spindle/Store/` | SwiftData model for saved tapestries. |
+| `SpindleTests/` | App unit tests. |
 | `scripts/` | Developer-side tools (motif export, narration generation). Not shipped. |
 
 `project.yml` picks up sources by folder; adding a file never needs an edit to it.
@@ -42,7 +42,7 @@ Given one task from the plan, read this file, that task, and the Interfaces bloc
 
 1. `swift test --package-path LoomKit` (works on Linux and macOS).
    To judge drawings by eye: `swift run --package-path LoomKit loom-preview story theseus hanging out.ppm --scale 2` (also `figures`, `cast`, `scene "<spec>"`; `--firelight`, `--seed N`).
-2. CI on every push: job `loomkit` runs the package tests; job `app` generates the project, builds for the simulator and runs `TedTests`. Read it with:
+2. CI on every push: job `loomkit` runs the package tests; job `app` generates the project, builds for the simulator and runs `SpindleTests`. Read it with:
    - `gh api "repos/magiama9/Ted/actions/runs?branch=<branch>&per_page=5"`
    - `gh api repos/magiama9/Ted/actions/runs/<id>/jobs`
    - `gh api repos/magiama9/Ted/actions/jobs/<job_id>/logs`
@@ -56,8 +56,8 @@ Each lane owns its folders; lanes can run side by side once their prerequisite i
 | Lane | Plan tasks | Owns |
 |---|---|---|
 | Weaving | 2-10 | `LoomKit/Sources/LoomKit/` except `Melody.swift`, `LoomKit/Sources/loom-preview/` |
-| Drawing | 11-12 | `Ted/Frieze/` |
-| Chrome | 13 | `Ted/Theme/` except `Theme.swift`, `Ted/Resources/Fonts/` |
-| Sound | 14-16 | `Ted/Audio/`, `Ted/Haptics/`, `Melody.swift` |
-| Stories | 20-21 | `Resources/Stories/`, `Ted/Resources/Narration/`, `scripts/` |
-| Assembly | 17-19, 22-23 | `Ted/Session/`, `Ted/Screens/`, `Ted/Store/` |
+| Drawing | 11-12 | `Spindle/Frieze/` |
+| Chrome | 13 | `Spindle/Theme/` except `Theme.swift`, `Spindle/Resources/Fonts/` |
+| Sound | 14-16 | `Spindle/Audio/`, `Spindle/Haptics/`, `Melody.swift` |
+| Stories | 20-21 | `Resources/Stories/`, `Spindle/Resources/Narration/`, `scripts/` |
+| Assembly | 17-19, 22-23 | `Spindle/Session/`, `Spindle/Screens/`, `Spindle/Store/` |

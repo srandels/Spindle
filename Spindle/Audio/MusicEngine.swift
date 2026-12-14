@@ -205,7 +205,7 @@ final class MusicEngine {
     private var source: AVAudioSourceNode?
     private var generator: MelodyGenerator
     private let seed: UInt64
-    private let scheduler = DispatchQueue(label: "ted.music")
+    private let scheduler = DispatchQueue(label: "spindle.music")
     private var timer: DispatchSourceTimer?
     private var running = false
     private var generation = 0

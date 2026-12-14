@@ -1,7 +1,7 @@
 import XCTest
 import SwiftData
 import LoomKit
-@testable import Ted
+@testable import Spindle
 
 final class SavedTapestryTests: XCTestCase {
     private func finished(layout: Layout = .hanging) throws -> FinishedTapestry {

@@ -1,6 +1,6 @@
-# Ted: a self-weaving tapestry for Greek myths (design)
+# Spindle: a self-weaving tapestry for Greek myths (design)
 
-Date: 2026-12-14. "Ted" is the repository name and the working title; the
+Date: 2026-12-14. "Spindle" is the repository name and the working title; the
 shipping name is undecided.
 
 Items marked **(decided)** were chosen by the product owner in conversation.

@@ -8,7 +8,7 @@ Two steps, with the speech generated in between (see scripts/README.md):
 
   python3 scripts/narration.py build theseus
       reads part-NN.mp3 and part-NN.words.json from the same folder and
-      writes Ted/Resources/Narration/theseus.m4a and theseus.timings.json
+      writes Spindle/Resources/Narration/theseus.m4a and theseus.timings.json
 
 A words file is a JSON list of {"text", "start", "end"} in seconds, one entry
 for each spoken word, as the speech service reports them.
@@ -24,7 +24,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCRATCH = ROOT / "scratch" / "narration"
-OUT = ROOT / "Ted" / "Resources" / "Narration"
+OUT = ROOT / "Spindle" / "Resources" / "Narration"
 
 
 def story(story_id):

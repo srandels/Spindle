@@ -1,6 +1,6 @@
 import XCTest
 import LoomKit
-@testable import Ted
+@testable import Spindle
 
 final class TileCacheTests: XCTestCase {
     private func cloth(_ layout: Layout, picks: Int) -> Cloth {
