@@ -237,6 +237,32 @@ final class DressingTests: XCTestCase {
         }
     }
 
+    func testTheDressingIsToldTheStoryAndWhoIsInTheScene() {
+        struct Checking: Dressing {
+            func crossing(_ s: Stretch) -> Panel? {
+                let expected: [[String]] = [["walker", "wall"], ["shepherd", "walker"], ["walker", "shepherd"], ["hare", "comet"]]
+                let ok = s.story == "t" && s.scene < expected.count && s.names == expected[s.scene]
+                let size = Stretch.crossingSize(s.layout)
+                return Panel(width: size.width, height: size.height, fill: ok ? .red : .clay)
+            }
+        }
+        for layout in [Layout.hanging, .frieze] {
+            let w = weave(style(Checking()), layout)
+            XCTAssertEqual((0..<4).map { crossing(w, scene: $0) }, [.red, .red, .red, .red], "\(layout)")
+        }
+    }
+
+    func testAClothWithNoStoryNamesNone() {
+        struct Checking: Dressing {
+            func crossing(_ s: Stretch) -> Panel? {
+                let size = Stretch.crossingSize(s.layout)
+                return Panel(width: size.width, height: size.height, fill: s.story == nil ? .red : .clay)
+            }
+        }
+        let w = loom(style(Checking()), .hanging, scenes: 2)
+        XCTAssertEqual(crossing(w, scene: 0), .red)
+    }
+
     func testAnswersOfTheWrongSizeAreIgnored() {
         let wrong = Plain(crossingColour: { _ in .red }, backdropColour: .red, edgeThreads: { _ in [] }, wrongSizes: true)
         for layout in [Layout.hanging, .frieze] {

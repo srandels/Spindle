@@ -183,7 +183,8 @@ public struct Weaver: Sendable {
             let closes = count.map { layout == .hanging ? k == $0 : k == $0 - 1 } ?? false
             let here = Stretch(layout: layout, scene: k, mood: mood, previousMood: k == 0 ? mood : previousMood, seed: seed,
                                afterStory: count.map { k >= $0 } ?? true, closesStory: closes,
-                               threadIn: threadIn, threadOut: composed.threadOut)
+                               threadIn: threadIn, threadOut: composed.threadOut,
+                               story: story?.id, names: spec.actors.map(\.name))
             stretch = here
             let size = Stretch.crossingSize(layout)
             if let panel = dressing.crossing(here), panel.width == size.width, panel.height == size.height { crossing = panel }

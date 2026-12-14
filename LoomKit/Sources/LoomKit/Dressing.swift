@@ -19,9 +19,18 @@ public struct Stretch: Equatable, Sendable {
     /// Where the running thread enters the scene, and where it leaves.
     public let threadIn: Int
     public let threadOut: Int
+    /// The id of the story on the cloth, so that a dressing can keep one
+    /// season, or one weather, from its first scene to its last. Nil on a
+    /// cloth with no story.
+    public let story: String?
+    /// Who and what is in the scene, by name, left to right as the script
+    /// has them: a dressing can put water under a boat and stone under a gate.
+    public let names: [String]
 
     public init(layout: Layout, scene: Int, mood: Mood, previousMood: Mood, seed: UInt64, afterStory: Bool,
-                closesStory: Bool, threadIn: Int, threadOut: Int) {
+                closesStory: Bool, threadIn: Int, threadOut: Int, story: String? = nil, names: [String] = []) {
+        self.story = story
+        self.names = names
         self.layout = layout
         self.scene = scene
         self.mood = mood
