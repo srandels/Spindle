@@ -95,7 +95,8 @@ final class FingerprintTests: XCTestCase {
         }
         // Compared whole, both ways; only what differs is named.
         let drifted = Set(now.keys).union(Self.recorded.keys).filter { now[$0] != Self.recorded[$0] }.sorted()
-        XCTAssertEqual(drifted, [], "\(drifted.count) of \(now.count) fingerprints differ from the recorded ones")
+        let found = drifted.map { "\($0): \(now[$0] ?? "not woven")" }.joined(separator: "\n")
+        XCTAssertEqual(drifted, [], "\(drifted.count) of \(now.count) fingerprints differ from the recorded ones. Woven now:\n\(found)")
     }
 
     /// "story/<id>/<layout>/<seed>", "loom/<layout>/<seed>", "cast/<name>/<pose or ->"
