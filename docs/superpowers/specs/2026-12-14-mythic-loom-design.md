@@ -7,6 +7,151 @@ Items marked **(decided)** were chosen by the product owner in conversation.
 Items marked **(call)** were proposed by the designer and not objected to, or
 settled by the designer; they can be changed without reopening the design.
 
+## Revision 2: what changed after the mockup review
+
+Eight fresh reviewers and a second session reviewed the mockups. The product
+owner then decided the three points marked **(decided)** below. **Where this
+section disagrees with anything later in the document, this section wins.**
+The later sections still describe the look, the palette, the sound, the
+session behaviour and the build approach, and those stand.
+
+What the review found: the look is distinctive (six of eight gave it 4 of 5)
+but not yet handcrafted (nobody above 3). All eight disbelieved "no two are
+woven the same": two weavings of one myth looked like the same stamps
+shuffled. Seven of eight read the motifs as icons, and six asked for people.
+Seven of eight read it as pixel art, not cloth. All who were asked wanted it
+upright. It is too bright and too busy for bed. Five of eight said the
+narrator decides whether they stay.
+
+### The cloth hangs and is woven downward (decided: vertical is the default)
+
+- In portrait the cloth hangs from the top of the screen and grows downward,
+  row by row, as on the warp-weighted loom of ancient Greece. Loose warp
+  threads hang below the growing edge, gathered and weighted near the bottom
+  of the screen. This is the default and the layout the app is designed
+  around.
+- A tall cloth is composed as stacked **registers**, as on the body of a
+  vase: one scene per register, read top to bottom, with a patterned border
+  between registers and a narrow selvedge down each side.
+- The sideways frieze remains as the option. A session started with the
+  device in landscape weaves one long register sideways, with the meander
+  above and the rays below, as in the first mockups. A cloth keeps the
+  layout it started with if the device is turned mid-session.
+- The weaving logic treats direction and layout as parameters. A cloth is a
+  grid with a fixed number of threads **across** and a growing number of
+  **picks** (one pass of the weft). Nothing in it assumes which way is up.
+- Home and Gallery work in both orientations, so nothing forces a rotation.
+
+### Scenes with figures, not stamps (decided: staged figures, and many more drawings)
+
+- The unit the loom weaves is a **scene**: figures in profile, standing on a
+  ground line, overlapping and acting on each other, with the objects they
+  hold or stand beside. Black-figure people are faceless silhouettes, so
+  they are still symbols; this keeps the "symbolic, not illustrative" choice
+  and replaces "objects only" with "figures with objects".
+- Figures are drawn as shapes (limbs, torsos, garments, heads) posed from a
+  small vocabulary (stand, stride, reach, grapple, kneel, sit, carry, fall)
+  and turned into threads at weave time. Each weaving varies the staging:
+  who stands where, how large, the exact gesture, what overlaps, and what
+  breaks into the border. This is where "no two are woven the same" becomes
+  visible.
+- Black-figure conventions are followed: men in glaze; women's skin in slip;
+  garment bands, beards and details in added red; details incised as single
+  slip threads.
+- The cast is broad from the start **(decided: "a lot more drawings and
+  figures")**: people (hero, youth, maiden, king, queen, old woman, sailor,
+  weaver), gods (Athena with helmet, spear and shield; Zeus or Hades with
+  beard and sceptre; Demeter veiled; Hermes with hat and staff; Persephone;
+  Dionysus), monsters and animals (the Minotaur with a bull's head, bull,
+  horse and chariot, owl, spider, dolphin, birds, snake, the three-headed
+  dog, deer), and set pieces and objects (ship, labyrinth, warp-weighted
+  loom, tapestry on the loom, tree, column and temple, throne, gate, rock
+  and mountain, waves, sun, moon, stars, pomegranate tree, wheat field,
+  flowers, torch, sword, spear, shield, thread, crown, spindle, basket).
+  Theseus is staged and judged first; the other two myths follow.
+- The fourteen charts from the first mockups stay as small ornaments that
+  fill the ground and the borders.
+- One continuous slip thread runs through the whole cloth, from scene to
+  scene, passing through the hand of any figure who holds it.
+- **One kept mistake.** Each tapestry has one wrong-coloured thread, placed
+  by the seed, as a hand weaver leaves one.
+- Threads are finer: 240 across in portrait (about 1.6 pt on an iPhone), so
+  outlines stop stair-stepping.
+- A story's script marks each scene and who is in it. The loom weaves a
+  scene over exactly the words of its passage, so each register finishes as
+  its part of the story does. Each woven scene remembers the words that wove
+  it, so that touching a figure to hear its line is possible later.
+
+### The shuttle
+
+Each new pick arrives as a pass across the cloth, alternating direction from
+one pick to the next, with a beat after it. The growing edge is straight, as
+cloth is; the ragged edge of the first mockups is dropped.
+
+### By firelight (night rendering)
+
+- The cloth has two renderings of the same threads. **By daylight** is
+  black-figure: glaze figures on clay. **By firelight** is red-figure: dim
+  clay figures on a black ground, much darker overall. Red-figure is the
+  other great Attic style, so the night mode is as true to the source as the
+  day mode.
+- Firelight is the default from seven in the evening to seven in the
+  morning; daylight otherwise. One control in the session overlay switches
+  between them.
+- By firelight, the ripple, the glow and the haptics are off. Dragging to
+  look back still works.
+- Dimming after the story ends and the sleep timer apply to both.
+
+### The telling
+
+- The narration is fixed for each myth: a hand-written retelling read by a
+  generated ElevenLabs voice **(decided: keep ElevenLabs)**. Only the cloth
+  changes from night to night.
+- The app says so. Each myth names its sources, and Home carries a plain
+  line saying the stories are read by a synthetic voice and that the words
+  are the same each night while the cloth never is.
+
+### Controls and copy
+
+- Home's title is "Tonight's myth".
+- Numbers in the interface are spelled out ("eleven minutes"), because the
+  typeface's numerals read as letters at small sizes.
+- The session overlay gains "Back thirty seconds". Going back never unweaves
+  the cloth; the loom waits for the story to catch up.
+- Touch targets are at least 48 pt and the close and progress marks are
+  drawn heavier.
+- Gallery shows each finished tapestry whole, as a hanging cloth; opening
+  one lets it be scrolled from top to bottom.
+
+### Considered and not taken
+
+- A hand weaver's build order, with each shape woven separately, slit joins
+  and hatching: a large cost for the renderer, and weaving row by row
+  downward already answers the objection that the sideways edge looked
+  like a printer head.
+- Replacing the painted controls and fired-clay ground because they are
+  pottery, not cloth: one reviewer's view; the product owner approved them.
+- More than three myths in the first version: a matter of writing more
+  later, not of how it is built.
+
+### Later: a telling that differs each night (saved idea, not in this version)
+
+The product owner likes this and wants it kept for a later version. The
+ancient sources disagree with each other: Ariadne is abandoned on Naxos, or
+taken by Dionysus, or dies on Cyprus; the number of pomegranate seeds
+Persephone eats varies. A myth would be written as a spine with a few
+**variant passages** at the points where the sources part, each variant
+hand-written and recorded ahead of time. The same seed that stages the cloth
+chooses the variants, so the loom "tells it a little differently tonight"
+with every word still written by hand and nothing generated on the fly.
+
+What it needs when its time comes: a story format in which a passage can
+have alternatives, each with its own scenes; narration recorded per passage
+and stitched in order at playback, with timings per passage; and a Gallery
+entry that records which variants were told. The scene-per-passage structure
+adopted in this revision is the first step toward it, since a scene is
+already tied to exactly the words that weave it.
+
 ## Intent
 
 A native iOS app in which a Greek myth is told aloud while a tapestry weaves
@@ -32,8 +177,7 @@ for children.
   reproduced exactly later.
 - It is calm. Nothing in the app asks the listener to do anything once a
   session has started.
-- The whole app feels almost handcrafted and looks like nothing else
-  **(decided)**. This applies to every screen, not only the tapestry. See
+- The whole app feels handcrafted, immersive and distinctive **(decided)**. This applies to every screen, not only the tapestry. See
   "Made by hand" under Visual design.
 - It uses only Apple frameworks, with no third-party runtime dependencies
   **(decided: "as iOS native as possible")**.
@@ -44,8 +188,8 @@ for children.
 - Guided meditations or breathing exercises **(decided: later version)**.
 - Mythologies other than Greek **(decided: Greek first)**. The look must be
   swappable so Norse, Egyptian and others can be added later.
-- Pictorial scenes with figures. The tapestry is symbolic, not illustrative
-  **(decided)**.
+- Illustrative, shaded or realistic pictures. The tapestry is symbolic
+  **(decided)**; see Revision 2 for figures in silhouette.
 - Playing the user's own audio, or generating stories or voices on the fly.
 - Accounts, sync, purchases, analytics, or any network use **(call)**.
 
