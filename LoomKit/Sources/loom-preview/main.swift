@@ -69,6 +69,24 @@ func cast(seed: UInt64) -> Panel {
     return panel
 }
 
+func scene(_ spec: String, seed: UInt64, flow: Flow, mood: Mood) -> Panel {
+    let ornaments = (try? MotifLibrary.bundled()) ?? (try! MotifLibrary(charts: [:]))
+    guard let story = try? Story(id: "preview", markup: "title: Preview\n\n[[scene: \(spec)]] word"), let first = story.scenes.first else {
+        return Panel(width: 8, height: 8, fill: .red)
+    }
+    for warning in story.warnings { FileHandle.standardError.write(Data("warning: \(warning)\n".utf8)) }
+    let columns = 3, rows = 2, gap = 10
+    let cellH = Composer.height + Composer.overhangRows
+    var sheet = Panel(width: columns * (Composer.width + gap) + gap, height: rows * (cellH + gap) + gap, fill: .glaze)
+    for i in 0..<(columns * rows) {
+        let c = Composer.compose(first, mood: mood, ornaments: ornaments, flow: flow, threadIn: 60, seed: seed &+ UInt64(i), mistake: i == 0)
+        let ox = gap + (i % columns) * (Composer.width + gap), oy = gap + (i / columns) * (cellH + gap)
+        for y in 0..<Composer.overhangRows { for x in 0..<Composer.width { sheet[ox + x, oy + y] = c.overhang[x, y] } }
+        for y in 0..<Composer.height { for x in 0..<Composer.width { sheet[ox + x, oy + Composer.overhangRows + y] = c.panel[x, y] } }
+    }
+    return sheet
+}
+
 var args = Array(CommandLine.arguments.dropFirst())
 var seed: UInt64 = 1, scale = 4, firelight = false
 func take(_ flag: String) -> String? {
@@ -79,16 +97,22 @@ func take(_ flag: String) -> String? {
 }
 if let s = take("--seed"), let v = UInt64(s) { seed = v }
 if let s = take("--scale"), let v = Int(s), v > 0 { scale = v }
+var flow = Flow.down, mood = Mood.calm
+if let s = take("--flow"), let v = Flow(rawValue: s) { flow = v }
+if let s = take("--mood"), let v = Mood(rawValue: s) { mood = v }
 if let i = args.firstIndex(of: "--firelight") { firelight = true; args.remove(at: i) }
 
 guard args.count >= 2 else {
-    FileHandle.standardError.write(Data("usage: loom-preview figures|cast <out.ppm> [--seed N] [--firelight] [--scale N]\n".utf8))
+    FileHandle.standardError.write(Data("usage: loom-preview figures|cast|scene \"<spec>\" <out.ppm> [--flow down|right] [--mood calm|wonder|storm|dark] [--seed N] [--firelight] [--scale N]\n".utf8))
     exit(2)
 }
 let panel: Panel
 switch args[0] {
 case "figures": panel = figures(seed: seed)
 case "cast": panel = cast(seed: seed)
+case "scene" where args.count >= 3:
+    panel = scene(args[1], seed: seed, flow: flow, mood: mood)
+    args.remove(at: 1)
 default:
     FileHandle.standardError.write(Data("unknown picture: \(args[0])\n".utf8))
     exit(2)
