@@ -64,6 +64,16 @@ final class BundledStoriesTests: XCTestCase {
         }
     }
 
+    func testNarratorDirections() throws {
+        try each { story in
+            let count = story.voiceDirections.values.reduce(0) { $0 + $1.count }
+            XCTAssertTrue((12...30).contains(count), "\(story.id): \(count) directions")
+            XCTAssertNotNil(story.voiceDirections[0], "\(story.id) should say how to begin")
+            XCTAssertFalse(story.narrationText.contains("["), story.id)
+            XCTAssertTrue(story.directedText.hasPrefix("["), story.id)
+        }
+    }
+
     func testWeavesWholeStory() throws {
         let style = try Style.greekBlackFigure()
         try each { story in

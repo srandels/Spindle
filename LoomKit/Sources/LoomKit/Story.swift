@@ -25,6 +25,25 @@ public struct Story: Equatable, Sendable {
     public let scenes: [SceneSpec]
     /// By the index of the first word the mood applies to.
     public let moods: [Int: Mood]
+    /// How the narrator should speak, by the index of the word the direction
+    /// comes before: `[[voice: softly]]`. Never shown and never woven.
+    public let voiceDirections: [Int: [String]]
+    /// The prose with each direction in single square brackets before its
+    /// word, as a voice that understands such tags wants it.
+    public var directedText: String {
+        var out = ""
+        var index = 0
+        for (p, paragraph) in narrationText.components(separatedBy: "\n\n").enumerated() {
+            if p > 0 { out += "\n\n" }
+            for (w, word) in paragraph.split(separator: " ").enumerated() {
+                if w > 0 { out += " " }
+                for direction in voiceDirections[index] ?? [] { out += "[\(direction)] " }
+                out += word
+                index += 1
+            }
+        }
+        return out
+    }
     /// Problems in the script that were worked around.
     public let warnings: [String]
 
@@ -61,6 +80,7 @@ public struct Story: Equatable, Sendable {
         var warnings: [String] = []
         var moods: [Int: Mood] = [:]
         var pendingMood: Mood?
+        var voiceDirections: [Int: [String]] = [:]
         var scenes: [SceneSpec] = []
         var openActors: [ActorSpec] = []
         var openStart = 0
@@ -97,6 +117,13 @@ public struct Story: Equatable, Sendable {
             switch kind {
             case "mood":
                 if let mood = Mood(rawValue: value) { pendingMood = mood } else { warnings.append("Unknown mood \"\(value)\"") }
+            case "voice":
+                let allowed = value.allSatisfy { $0.isLetter || $0 == " " }
+                if value.isEmpty || !allowed {
+                    warnings.append("Unreadable voice direction \"\(value)\"")
+                } else {
+                    voiceDirections[words.count, default: []].append(value)
+                }
             case "scene":
                 var actors: [ActorSpec] = []
                 for part in value.split(separator: "|") {
@@ -154,6 +181,7 @@ public struct Story: Equatable, Sendable {
         self.narrationText = paragraphs.filter { !$0.isEmpty }.map { $0.joined(separator: " ") }.joined(separator: "\n\n")
         self.scenes = scenes
         self.moods = moods
+        self.voiceDirections = voiceDirections.filter { $0.key < words.count }
         self.warnings = warnings
     }
 }

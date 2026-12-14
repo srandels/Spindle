@@ -109,4 +109,26 @@ final class StoryTests: XCTestCase {
         }
         XCTAssertThrowsError(try Story.bundled(id: "nonesuch"))
     }
+
+    func testVoiceDirectionsAreKeptApartFromTheWords() throws {
+        let s = try story("[[scene: ship]] One two. [[voice: softly]] Three [[voice: long pause]] [[voice: whispers]] four.\n\nFive six.")
+        XCTAssertEqual(s.words, ["One", "two.", "Three", "four.", "Five", "six."])
+        XCTAssertEqual(s.narrationText, "One two. Three four.\n\nFive six.")
+        XCTAssertEqual(s.voiceDirections, [2: ["softly"], 3: ["long pause", "whispers"]])
+        XCTAssertEqual(s.directedText, "One two. [softly] Three [long pause] [whispers] four.\n\nFive six.")
+        XCTAssertEqual(s.warnings, [])
+        XCTAssertEqual(s.scenes.map(\.wordCount), [6])
+    }
+
+    func testBadVoiceDirectionIsSkippedWithAWarning() throws {
+        let s = try story("[[scene: ship]] One [[voice: so]ft]] two [[voice:]] three [[voice: softly]]")
+        XCTAssertEqual(s.words.first, "One")
+        XCTAssertEqual(s.voiceDirections, [:], "a direction with no word after it is dropped")
+        XCTAssertFalse(s.warnings.isEmpty)
+    }
+
+    func testStoryWithoutDirectionsReadsTheSameBothWays() throws {
+        let s = try story("[[scene: ship]] One two.\n\nThree.")
+        XCTAssertEqual(s.directedText, s.narrationText)
+    }
 }

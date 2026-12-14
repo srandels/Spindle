@@ -35,11 +35,20 @@ def story(story_id):
     return json.loads(target.read_text())
 
 
+def directed(data, first, count):
+    """Words first..first+count, each narrator direction in brackets before its word."""
+    out = []
+    for index in range(first, first + count):
+        out += [f"[{d}]" for d in data.get("voiceDirections", {}).get(str(index), [])]
+        out.append(data["words"][index])
+    return out
+
+
 def split_parts(data, max_chars):
     """Whole scenes gathered into parts no longer than max_chars."""
     parts, current = [], []
     for scene in data["scenes"]:
-        words = data["words"][scene["firstWord"]:scene["firstWord"] + scene["wordCount"]]
+        words = directed(data, scene["firstWord"], scene["wordCount"])
         if current and len(" ".join(current + words)) > max_chars:
             parts.append(current)
             current = []
@@ -109,7 +118,7 @@ def cmd_parts(args):
     parts = split_parts(data, args.max_chars)
     for n, words in enumerate(parts, 1):
         (folder / f"part-{n:02d}.txt").write_text(" ".join(words) + "\n")
-        print(f"part-{n:02d}.txt: {len(words)} words, {len(' '.join(words))} characters")
+        print(f"part-{n:02d}.txt: {len(' '.join(words))} characters")
 
 
 def cmd_build(args):
@@ -121,7 +130,8 @@ def cmd_build(args):
     starts, ends, offset, audio = [], [], 0.0, []
     silence = args.gap
     for text in texts:
-        words = text.read_text().split()
+        # Directions in square brackets are for the voice; they are not words of the story.
+        words = re.sub(r"\[[^\]]*\]", " ", text.read_text()).split()
         mp3 = text.with_suffix(".mp3")
         spoken = json.loads(text.with_suffix(".words.json").read_text())
         spoken = [w for w in spoken if w.get("type", "word") == "word"]

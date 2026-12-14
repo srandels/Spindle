@@ -30,6 +30,14 @@ The speech itself comes from ElevenLabs. It was generated through the ElevenLabs
 
    It stops with a message if the speech does not match the story's words, which means a part should be generated again.
 
+### Directions for the voice
+
+A story can tell the narrator how to speak: `[[voice: softly]]`, `[[voice: whispers]]`, `[[voice: long pause]]`. The parts step turns each into an audio tag in single square brackets before its word, which the `eleven_v4` model performs rather than reads. A direction holds until the next one. They are never shown, never woven, and are left out when the device's own voice reads the story.
+
+### Spending
+
+Speech costs ElevenLabs credits from the owner's monthly plan. The rule for this project while it is a prototype: stay inside the plan, never into overage. Check the remaining credits before a batch, price it first, make one take of each part, and never generate a part twice to "retry". A whole story is about 7,500 characters; all three were priced at roughly 11,000 credits.
+
 If a story's prose changes, its narration must be made again: the timings are one entry for each word.
 
 `scratch/` is not committed. Needs `ffmpeg` and a Swift toolchain.
