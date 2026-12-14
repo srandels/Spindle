@@ -48,31 +48,31 @@
 **Interfaces:**
 - Produces: `extension Panel { public func underlaid(with backdrop: Panel, rim: Int) -> Panel }`. Ground is `.clay`. A thread takes the backdrop's colour when it is clay, is joined to the panel's outer edge through clay threads (up, down, left, right), and has no non-clay thread within `rim` threads of it (counting diagonals). Everything else is unchanged. A backdrop of another size returns `self`.
 
-- [ ] **Step 1: failing tests** in `PanelTests.swift`:
+- [x] **Step 1: failing tests** in `PanelTests.swift`:
   - `testBackdropFillsOpenGround`: 20 by 20 clay panel, backdrop all `.slip`, rim 2: result is all slip.
   - `testBackdropKeepsARimRoundWhatIsDrawn`: one glaze thread at (10, 10), rim 2: (10,10) glaze; (8...12, 8...12) otherwise clay; (7,10) and (13,13) slip.
   - `testBackdropStaysOutOfEnclosedGround`: a glaze square outline from (4,4) to (15,15) one thread thick: (10,10) stays clay; (0,0) slip.
   - `testBackdropOfTheWrongSizeIsIgnored`: 10 by 10 backdrop on a 20 by 20 panel returns the panel unchanged.
-- [ ] **Step 2:** `swift test --package-path LoomKit --filter PanelTests` fails to compile: no `underlaid`.
-- [ ] **Step 3:** implement with a flood fill from the border threads and a box test for the rim.
-- [ ] **Step 4:** the filter passes.
-- [ ] **Step 5:** commit "A backdrop can be laid under a panel's open ground".
+- [x] **Step 2:** `swift test --package-path LoomKit --filter PanelTests` fails to compile: no `underlaid`.
+- [x] **Step 3:** implement with a flood fill from the border threads and a box test for the rim.
+- [x] **Step 4:** the filter passes.
+- [x] **Step 5:** commit "A backdrop can be laid under a panel's open ground".
 
 ### Task 2: A scene without the vase painters' marks
 
 **Files:** `Composer.swift`, `ComposerTests.swift`
 
 **Interfaces:**
-- Produces: `Composer.compose(_:mood:ornaments:cast:flow:threadIn:seed:mistake:marks:)` with `marks: Bool = true` as the last parameter. With `false`, `filler` draws nothing, in scattered ground and in ornament registers alike; the random draws are made as before, so the thread's path is the same either way.
+- Produces: `Composer.compose(_:mood:ornaments:cast:flow:threadIn:seed:mistake:marks:)` with `marks: Bool = true` as the last parameter. With `false`, `filler` draws nothing, in scattered ground and in ornament registers alike; the random draws are made as before, so the thread leaves the scene at the same place either way (its path between may differ, since it has less to go round).
 
-- [ ] **Step 1: failing tests** in `ComposerTests.swift`:
+- [x] **Step 1: failing tests** in `ComposerTests.swift`:
   - `testWithoutMarksNothingIsScattered`: empty `MotifLibrary`, `SceneSpec` with no actors, each mood, `marks: false`, `mistake: false`: the panel holds no `.glaze` and no `.red`.
-  - `testMarksDoNotMoveTheThread`: the same call with `marks: true` and `false` gives the same `threadOut`.
+  - `testMarksDoNotMoveWhereTheThreadLeaves`: the same call with `marks: true` and `false` gives the same `threadOut`.
   - `testMarksAreOnUnlessAsked`: the call without `marks:` equals the call with `marks: true`.
-- [ ] **Step 2:** the filter `ComposerTests` fails to compile.
-- [ ] **Step 3:** thread `marks` through `compose`, `ornamentRegister` and `filler`.
-- [ ] **Step 4:** `swift test --package-path LoomKit` passes.
-- [ ] **Step 5:** commit "The composer can leave out the vase painters' marks".
+- [x] **Step 2:** the filter `ComposerTests` fails to compile.
+- [x] **Step 3:** thread `marks` through `compose`, `ornamentRegister` and `filler`.
+- [x] **Step 4:** `swift test --package-path LoomKit` passes.
+- [x] **Step 5:** commit "The composer can leave out the vase painters' marks".
 
 ### Task 3: The dressing, and the weaver asking it
 
@@ -111,7 +111,7 @@ public protocol Dressing: Sendable {
 - `Style.init` gains two trailing parameters: `scattersVaseMarks: Bool = true`, `dressing: (any Dressing)? = nil`, stored as public lets.
 - The weaver builds the stretch in `begin(scene:)`, asks for crossing and backdrop once there, and keeps them with the composed scene. A crossing or backdrop of the wrong size, or an edge of the wrong count, is treated as nil. The running thread and any overhang are woven over the crossing as they are over bands now. `Composer.compose` is called with `marks: style.scattersVaseMarks`.
 
-- [ ] **Step 1: failing tests** in `DressingTests.swift`, using a private `Plain` dressing whose answers are fixed colours set by its properties, on `Style.test` rebuilt with it:
+- [x] **Step 1: failing tests** in `DressingTests.swift`, using a private `Plain` dressing whose answers are fixed colours set by its properties, on `Style.test` rebuilt with it:
   - `testAStyleThatDeclinesIsWovenAsBefore`: a dressing using only the defaults gives the same cloth and scenes as `Style.test`, both layouts.
   - `testTheCrossingIsWoven`: crossing all `.red`. Hanging: in picks 0..<24 of each scene, threads 8..<232 are red, except the thread's column (slip) and any thread where the undressed cloth shows an overhang. Frieze: picks 224..<236 of each scene, field rows are red except row `threadOut`.
   - `testTheEdgesAreWoven`: edge all `.slip`. Hanging: threads 0..<8 and 232..<240 of every pick are slip. Frieze: every thread outside the field rows is slip.
@@ -124,15 +124,15 @@ public protocol Dressing: Sendable {
   - `testTurningAndTakingUpADressedCloth`: woven hanging then `turned(to: .frieze)` equals the frieze woven directly; a fresh weaver `takeUp`s the dressed cloth and returns true.
   - `testLettingOldClothGoKeepsTheDressingInStep`: `maxPicks = 200`, weave the story: the picks kept equal the same picks of the cloth woven without `maxPicks`.
   - `testAStyleCanRefuseTheVaseMarks`: `scattersVaseMarks: false`, no ornaments, no story, empty calm cast, 2 scenes: no red thread in any scene panel except the one kept mistake.
-- [ ] **Step 2:** `swift test --package-path LoomKit --filter DressingTests` fails to compile: no `Dressing`.
-- [ ] **Step 3:** implement.
-- [ ] **Step 4:** `swift test --package-path LoomKit` passes; `swift test --package-path Packs` passes with no fingerprint changed.
-- [ ] **Step 5:** commit "A style can dress the cloth: crossings, edges and the ground behind figures".
+- [x] **Step 2:** `swift test --package-path LoomKit --filter DressingTests` fails to compile: no `Dressing`.
+- [x] **Step 3:** implement.
+- [x] **Step 4:** `swift test --package-path LoomKit` passes; `swift test --package-path Packs` passes with no fingerprint changed.
+- [x] **Step 5:** commit "A style can dress the cloth: crossings, edges and the ground behind figures".
 
 ### Task 4: The rule every dressed pack must pass
 
 **Files:** `Packs/Checks/PackRules.swift`
 
-- [ ] **Step 1:** add `testDressingFits`: for every pack whose style has a dressing, every layout and mood, and stretches 0, 1 and a closing one: a crossing that is not nil has the size in Task 3; a backdrop that is not nil is 224 by 128; an edge that is not nil has `count` threads; asking twice gives equal answers.
-- [ ] **Step 2:** `scripts/check engine` ends with `OK:`.
-- [ ] **Step 3:** commit "Pack rules: a dressing's answers fit the cloth".
+- [x] **Step 1:** add `testDressingFits`: for every pack whose style has a dressing, every layout and mood, and stretches 0, 1 and a closing one: a crossing that is not nil has the size in Task 3; a backdrop that is not nil is 224 by 128; an edge that is not nil has `count` threads; asking twice gives equal answers.
+- [x] **Step 2:** `scripts/check engine` ends with `OK:`.
+- [x] **Step 3:** commit "Pack rules: a dressing's answers fit the cloth".
