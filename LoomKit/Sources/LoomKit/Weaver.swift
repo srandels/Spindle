@@ -41,6 +41,10 @@ public struct Weaver: Sendable {
     private let story: Story?
     private var current: ComposedScene?
     private var currentIndex = -1
+    /// What the style's dressing asked for in the current stretch.
+    private var stretch: Stretch?
+    private var crossing: Panel?
+    private var previousMood: Mood = .calm
     private var threadIn: Int
     private var threadCarry: Int
     private var moodHolds = 0
@@ -168,9 +172,27 @@ public struct Weaver: Sendable {
             moodHolds -= 1
         }
         threadIn = threadCarry
-        let composed = Composer.compose(spec, mood: mood, ornaments: style.ornaments, cast: cast, flow: layout.flow,
-                                        threadIn: threadIn, seed: hash2(k, 0x5CE0, seed: seed), mistake: k == mistakeScene)
+        var composed = Composer.compose(spec, mood: mood, ornaments: style.ornaments, cast: cast, flow: layout.flow,
+                                        threadIn: threadIn, seed: hash2(k, 0x5CE0, seed: seed), mistake: k == mistakeScene,
+                                        marks: style.scattersVaseMarks)
         threadCarry = composed.threadOut
+        stretch = nil
+        crossing = nil
+        if let dressing = style.dressing {
+            let count = story?.scenes.count
+            let closes = count.map { layout == .hanging ? k == $0 : k == $0 - 1 } ?? false
+            let here = Stretch(layout: layout, scene: k, mood: mood, previousMood: k == 0 ? mood : previousMood, seed: seed,
+                               afterStory: count.map { k >= $0 } ?? true, closesStory: closes,
+                               threadIn: threadIn, threadOut: composed.threadOut)
+            stretch = here
+            let size = Stretch.crossingSize(layout)
+            if let panel = dressing.crossing(here), panel.width == size.width, panel.height == size.height { crossing = panel }
+            if let backdrop = dressing.backdrop(here) {
+                composed = ComposedScene(panel: composed.panel.underlaid(with: backdrop, rim: 2), overhang: composed.overhang,
+                                         regions: composed.regions, threadOut: composed.threadOut)
+            }
+        }
+        previousMood = mood
         current = composed
         currentIndex = k
         let per = layout.picksPerScene
@@ -209,7 +231,10 @@ public struct Weaver: Sendable {
         let border = borderPicks
         if j < border {
             var at = 0
-            for band in style.registerBorder {
+            if let crossing {
+                for x in 0..<W { field[x] = crossing[x, j] }
+            }
+            for band in style.registerBorder where crossing == nil {
                 if j < at + band.count {
                     switch band.kind {
                     case .solid(let colour):
@@ -239,13 +264,27 @@ public struct Weaver: Sendable {
             let y = j - border
             for x in 0..<W { field[x] = scene.panel[x, y] }
         }
-        return style.selvedge + field + style.selvedge.reversed()
+        let left = edge(.leading, at: j, count: style.selvedge.count) ?? style.selvedge
+        let right = edge(.trailing, at: j, count: style.selvedge.count) ?? style.selvedge
+        return left + field + right.reversed()
+    }
+
+    /// The dressing's threads for one edge, if it gives the right number.
+    private func edge(_ side: EdgeSide, at j: Int, count: Int) -> [ThreadColor]? {
+        guard let stretch, let threads = style.dressing?.edge(stretch, side: side, at: j, count: count), threads.count == count else { return nil }
+        return threads
     }
 
     private func friezePick(_ p: Int, _ j: Int, _ scene: ComposedScene) -> [ThreadColor] {
         var pick: [ThreadColor] = []
         pick.reserveCapacity(layout.across)
+        let above = fieldStart
+        let below = layout.across - above - Composer.height
+        let top = edge(.leading, at: j, count: above), bottom = edge(.trailing, at: j, count: below)
+        if let top { pick += top }
+        var pastField = false
         for band in style.friezeBands {
+            if band.kind != .field, (pastField ? bottom : top) != nil { continue }
             switch band.kind {
             case .solid(let colour):
                 pick += [ThreadColor](repeating: colour, count: band.count)
@@ -256,14 +295,20 @@ public struct Weaver: Sendable {
                 let tile = style.rays(for: mood)
                 for r in 0..<band.count { pick.append(tile.isSet(x: p % tile.width, y: r % tile.height) ? .glaze : .clay) }
             case .field:
+                pastField = true
                 if j < Composer.width {
                     for y in 0..<band.count { pick.append(scene.panel[j, y]) }
+                } else if let crossing {
+                    var gap = (0..<band.count).map { crossing[j - Composer.width, $0] }
+                    if scene.threadOut >= 0, scene.threadOut < band.count { gap[scene.threadOut] = .slip }
+                    pick += gap
                 } else {
                     // The gap between scenes: plain ground, the thread running on.
                     var gap = [ThreadColor](repeating: .clay, count: band.count)
                     if scene.threadOut >= 0, scene.threadOut < band.count { gap[scene.threadOut] = .slip }
                     pick += gap
                 }
+                if let bottom { pick += bottom.reversed() }
             }
         }
         return pick

@@ -35,6 +35,13 @@ public struct Style: Sendable {
     public let registerBorder: [Band]
     /// The 8 threads at each side of a hanging cloth, outer edge first.
     public let selvedge: [ThreadColor]
+    /// Whether the small marks of the Greek vase painters (rosettes, crosses,
+    /// diamonds, zigzags) are scattered in empty ground. The style's own
+    /// ornament charts are scattered either way.
+    public let scattersVaseMarks: Bool
+    /// The style's own drawing of crossings, edges and the ground behind
+    /// figures. With none, the bands and selvedge above are all there is.
+    public let dressing: (any Dressing)?
 
     let meanders: [Mood: Motif]
     let rayTiles: [Mood: Motif]
@@ -42,7 +49,8 @@ public struct Style: Sendable {
     /// `meanders` (14 tall) and `rayTiles` (12 tall) each need a `.calm`
     /// chart, which stands in for any mood without its own.
     public init(id: String, palette: Palette, ornaments: MotifLibrary, friezeBands: [Band], registerBorder: [Band],
-                selvedge: [ThreadColor], meanders: [Mood: Motif], rayTiles: [Mood: Motif]) {
+                selvedge: [ThreadColor], meanders: [Mood: Motif], rayTiles: [Mood: Motif],
+                scattersVaseMarks: Bool = true, dressing: (any Dressing)? = nil) {
         self.id = id
         self.palette = palette
         self.ornaments = ornaments
@@ -51,6 +59,8 @@ public struct Style: Sendable {
         self.selvedge = selvedge
         self.meanders = meanders
         self.rayTiles = rayTiles
+        self.scattersVaseMarks = scattersVaseMarks
+        self.dressing = dressing
     }
 
     /// 14 tall.
