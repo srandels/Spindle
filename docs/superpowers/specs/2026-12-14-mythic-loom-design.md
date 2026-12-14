@@ -88,6 +88,11 @@ Each new pick arrives as a pass across the cloth, alternating direction from
 one pick to the next, with a beat after it. The growing edge is straight, as
 cloth is; the ragged edge of the first mockups is dropped.
 
+The weft is carried by a hand spindle drawn thread by thread, as the figures
+are: a wooden shaft, a cop of wound thread that turns as it travels, and a clay
+whorl banded with red. The weft trails from the side it last left and is beaten
+in as the pass ends **(decided: a plain ellipse looked unfinished)**.
+
 ### By firelight (night rendering)
 
 - The cloth has two renderings of the same threads. **By daylight** is
@@ -441,7 +446,7 @@ two seconds.
 Looking back: the cloth glides on after a flick, what is being looked at stays
 still while the loom weaves on, and after a rest of two and a half seconds it
 drifts back to the edge over three seconds (up to six from far back). The
-shuttle keeps its own pace, about two seconds a crossing at 40% strength,
+spindle keeps its own pace, about two seconds a crossing at 55% strength,
 however fast picks are laid, and each pick fades in rather than being swept
 across. Haptics: a soft tick as a finger crosses a motif edge, at
 most eight a second. Controls: appear on a single tap and fade after a few

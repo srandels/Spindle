@@ -516,6 +516,7 @@ final class SessionModelTests: XCTestCase {
             let state = model.viewState
             let moved = state.shuttle - shuttle
             quickest = max(quickest, abs(moved))
+            if abs(moved) > 0.001 { XCTAssertEqual(state.shuttleGoesOut, moved > 0) }
             if moved * direction < 0 { turns += 1; direction = -direction }
             XCTAssertGreaterThanOrEqual(state.edgePick, edge)
             XCTAssertLessThanOrEqual(state.wovenPicks - state.edgePick, 24.001)
