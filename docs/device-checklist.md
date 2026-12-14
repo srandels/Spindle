@@ -1,6 +1,6 @@
 # Device checklist
 
-The owner records results on a page that can be ticked: https://claude.ai/artifact/7vgRcBCfLqi6ogFCFEeaJ9. Results, notes and replies live there, not in this file. When a check is added or changed here, change the page too, and keep the ids of the checks already on it.
+The owner records results on a page that can be ticked: https://claude.ai/artifact/7vgRcBCfLqi6ogFCFEeaJ9. Results, notes and replies live there, not in this file. When a check is added or changed here, change the page too (`checklist/index.html`; how is in `docs/workflow.md`), and keep the ids of the checks already on it.
 
 ## Third round: keeping stories, turning the phone, touch and the Gallery
 
@@ -27,7 +27,7 @@ The owner records results on a page that can be ticked: https://claude.ai/artifa
 - [ ] Try to scroll back early in a story, while the whole cloth still fits on the screen. Nothing moves: there is nothing to go back to, and no empty space appears.
 - [ ] Open a finished cloth in the Gallery and flick along it. It glides the same way and stays where you leave it.
 
-Nothing on this page has been checked. The code was written and tested without a device or a simulator screen: CI proves that it builds and that the logic tests pass, not how it looks, sounds or feels. Each line below is for the owner to try on real hardware.
+CI proves that the app builds and that the logic tests pass, not how it looks, sounds or feels. Each line below is for the owner to try on real hardware.
 
 ## When to move to a full Metal renderer
 

@@ -4,6 +4,17 @@ A native iOS app that narrates Greek myths while a black-figure tapestry weaves 
 
 Given one task from the plan, read this file, that task, and the Interfaces blocks of the tasks it consumes. Interfaces are contracts: changing one means updating every consumer and the plan in the same commit.
 
+## How work reaches main
+
+`docs/workflow.md` has the whole process; read it before your first commit. In short:
+
+- Start from the latest `origin/main` on a branch of your own. Never commit or push to `main`: it changes only through a pull request whose checks are green.
+- There are no staging or production branches. TestFlight is staging and the App Store is production, both built from a version tag on `main`.
+- Merge with a merge commit, when the owner says so.
+- The owner's results, notes and decisions are on the checklist page. Read it at the start of work on the app, and answer there.
+- `scripts/phone.sh` puts the current commit on the owner's phone (from the owner's Mac only).
+- If the process changes, change `docs/workflow.md` in the same pull request. What future sessions need to know belongs in this repository, not in one session's memory.
+
 ## Module map
 
 | Path | What lives there |
@@ -19,7 +30,8 @@ Given one task from the plan, read this file, that task, and the Interfaces bloc
 | `Spindle/Screens/` | Home, session, controls, gallery. |
 | `Spindle/Store/` | SwiftData model for saved tapestries. |
 | `SpindleTests/` | App unit tests. |
-| `scripts/` | Developer-side tools (motif export, narration generation). Not shipped. |
+| `scripts/` | Developer-side tools: checks, installing on a phone, motif export, narration. Not shipped. |
+| `checklist/` | The page the owner ticks. Published as an artifact; see `docs/workflow.md`. |
 
 `project.yml` picks up sources by folder; adding a file never needs an edit to it.
 
@@ -42,11 +54,7 @@ Given one task from the plan, read this file, that task, and the Interfaces bloc
 
 1. `swift test --package-path LoomKit` (works on Linux and macOS).
    To judge drawings by eye: `swift run --package-path LoomKit loom-preview story theseus hanging out.ppm --scale 2` (also `story loom` for the endless loom, `figures`, `cast`, `scene "<spec>"`; `--firelight`, `--seed N`).
-2. CI on every push: job `loomkit` runs the package tests; job `app` generates the project, builds for the simulator and runs `SpindleTests`. Read it with:
-   - `gh api "repos/magiama9/Spindle/actions/runs?branch=<branch>&per_page=5"`
-   - `gh api repos/magiama9/Spindle/actions/runs/<id>/jobs`
-   - `gh api repos/magiama9/Spindle/actions/jobs/<job_id>/logs`
-   App code is not done until its CI run is green.
+2. CI on every pull request: the package tests on Linux, then the app's build and tests on a Mac. `scripts/check.sh` runs the same on the owner's Mac. App code is not done until these are green. Reading results, and what to do when GitHub has no Mac free: `docs/workflow.md`.
 3. Anything only a device can show (look, feel, haptics, locked-screen audio, battery) goes in `docs/device-checklist.md` for the owner to check, and on the checklist page linked at its top. Say plainly that it is unverified.
 4. Whenever the owner has to do, test or confirm something, in development as well as testing, put it on a shared page that both of you can tick and write notes on, not in a list in chat.
 

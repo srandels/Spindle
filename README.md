@@ -28,7 +28,7 @@ The weaving logic is a Swift package with no UI dependencies, so its tests run a
 swift test --package-path LoomKit
 ```
 
-The app's own tests run in Xcode (Product > Test) or in CI, which builds the app and runs every test on each push.
+The app's own tests run in Xcode (Product > Test) or in CI, which runs on every pull request. `scripts/check.sh` runs everything on your own Mac.
 
 To look at what the loom weaves without a device, render it to a picture:
 
@@ -47,11 +47,12 @@ Recorded narration lives in `Spindle/Resources/Narration/` as `<id>.m4a` with `<
 
 ## Trying it on a device
 
-`docs/device-checklist.md` lists everything that only real hardware can show. None of it has been checked yet.
+`scripts/phone.sh` builds the app, installs it on a connected iPhone or iPad and opens it. `docs/device-checklist.md` lists everything that only real hardware can show, and links to the page where results are kept.
 
 ## Where things are
 
 - `docs/superpowers/specs/2026-12-14-mythic-loom-design.md`: the design.
 - `docs/superpowers/plans/2026-12-14-mythic-loom.md`: the build plan.
 - `docs/superpowers/mockups/`: the generator for the mockups and the first motif drawings. The mockups themselves: https://claude.ai/artifact/5ZCPDCSURmfmXfcXGeb8ft
+- `docs/workflow.md`: how work gets from a branch to `main`, TestFlight and the App Store.
 - `CLAUDE.md`: what an agent needs to know before changing code.

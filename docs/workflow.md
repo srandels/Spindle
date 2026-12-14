@@ -1,0 +1,89 @@
+# How work reaches people
+
+Everything here is already set up. Follow it without asking the owner to explain it.
+
+## The path
+
+| Stage | What it is | Who sees it |
+|---|---|---|
+| Branch | One piece of work, tried on the owner's phone with `scripts/phone.sh` | The owner |
+| `main` | Always works. Changes only through a pull request | Every session starts here |
+| TestFlight (staging) | A build of a tagged commit on `main` | Invited testers |
+| App Store (production) | The same build, promoted once it has been lived with | Everyone |
+
+There are no staging or production branches. Spindle has no server: what differs between stages is who has the build, not the code. A tag on `main` says exactly what a build was made from.
+
+TestFlight and the App Store are **not set up yet**. Before the first build the app needs an icon and a record in App Store Connect, and the owner has to say go. See "Releases" below.
+
+## Doing a piece of work
+
+1. Begin from the latest `main`: `git fetch origin && git switch -c <topic> origin/main`. A session that has been given a branch name uses that name, started from `origin/main`.
+2. Commit after each task, with a message that says what is different for someone using the app, then why.
+3. If another session shares the branch, take in its work before committing: `git pull --rebase`. Never force-push a branch someone else may be using.
+4. Update `docs/device-checklist.md` and the checklist page (below) with anything only a device or the owner can judge.
+5. On a Mac, run `scripts/check.sh`. It runs what CI runs.
+6. Push and open a pull request into `main`. `.github/pull_request_template.md` says what to write.
+7. When its checks are green, the owner says when it merges, unless their request already did. Merge with `gh pr merge <number> --merge`. Merge commits keep each task's message and do not strand other branches, so the repository allows no other kind.
+8. The branch is deleted on merging. New work starts from `main` again at step 1, even under the same branch name.
+
+`main` is guarded by `.githooks/pre-push`, which `scripts/session-start.sh` turns on at the start of every Claude session; a person cloning by hand runs that script once. Do not get round it. Once the repository is public, GitHub enforces the same rules itself (next section).
+
+## Going public
+
+The owner has decided the repository will be public. It is **not public yet**. What was checked and settled on 2026-12-14:
+
+- No keys, passwords, device ids or signing details are in the files or the history.
+- Commits made on the owner's Mac use their GitHub no-reply address, never a personal one. Check `git config user.email` before committing there.
+- Still for the owner to decide: whether the MIT licence should cover the recordings in `Spindle/Resources/Narration/`.
+
+Before the switch: run that check again over every branch, and delete merged branches. Changing the visibility needs the owner's yes at the time. Straight after it, have GitHub guard `main`:
+
+```sh
+gh api -X POST repos/magiama9/Spindle/rulesets --input .github/ruleset-main.json
+```
+
+Write everything here as if it were public already: no personal details, and nothing about the owner's accounts.
+
+## CI
+
+`.github/workflows/ci.yml` runs on every pull request, testing it as it will be once merged.
+
+- **LoomKit tests** run on Linux, where machines are plentiful and cheap. They also run on `main` after a merge.
+- **App build and tests** need a Mac. GitHub's Macs are often scarce, and while the repository is private they use up its monthly allowance many times faster, so this job runs only when something other than documents changed, and not again on `main`. Run it on any branch by hand with `gh workflow run ci.yml --ref <branch>`.
+
+A pushed branch without a pull request runs nothing.
+
+Read results with `gh pr checks <number>` and `gh run view <run> --log-failed`. Without `gh`:
+
+- `gh api "repos/magiama9/Spindle/actions/runs?branch=<branch>&per_page=5"`
+- `gh api repos/magiama9/Spindle/actions/runs/<id>/jobs`
+- `gh api repos/magiama9/Spindle/actions/jobs/<job_id>/logs`
+
+"The job was not acquired by Runner" means GitHub had no machine free, not that anything failed. Run it again with `gh run rerun <run> --failed`. If that keeps happening, run `scripts/check.sh` on the owner's Mac and write the result and commit in the pull request; that counts as green.
+
+This repository uses SHA-256 object ids. `actions/checkout` cannot fetch it, so the jobs clone directly.
+
+## The checklist page
+
+Anything the owner has to do, test, decide or confirm goes on a page you both work on, never in a list in chat: https://claude.ai/artifact/7vgRcBCfLqi6ogFCFEeaJ9 (slug `38158c3e-648b-4211-a10c-02921e297c9e`). Use the claude-artifacts tools. Only the owner's account can open it.
+
+- **Read** the collection `results`. An id is `<device>~<check id>`, where device is `iphone14pro`, `iphone16pro`, `ipadair`, or `any` for checks that are the same everywhere. Fields: `state` (`pass`, `issue`, `skip`, or the key of a choice), `note`, `at`, and `by: "claude"` when a session filled it in. Compare `at` with when the build was installed: a note may be about an older one.
+- **Answer** every note by writing `{text}` to `replies/<the same id>`.
+- **Change the checks** in `checklist/index.html`, in the JSON block `id="data"`: newest section first. A section with `"any": true` is asked once, not for each device. An item with `choices` asks for a decision. Then publish that file to the same slug.
+- **Never change the id of a check that is already there**, or its saved result is lost.
+- `docs/device-checklist.md` holds the same checks in words. Keep the two in step.
+
+## Putting it on a phone
+
+`scripts/phone.sh` builds what would ship, installs it on the connected device and opens it. It needs a Mac with `Config/Local.xcconfig` filled in (see `README.md`). Cloud sessions cannot do this: say so, and leave it for a session on the owner's Mac.
+
+## Releases
+
+Once TestFlight is set up:
+
+1. In a pull request, set `MARKETING_VERSION` in `project.yml` (0.2.0 for new things, 0.2.1 for fixes) and raise `CURRENT_PROJECT_VERSION` by one. It never goes down or repeats: Apple refuses a build number it has seen.
+2. After it merges, tag that commit: `git tag -a v0.2.0 -m "<what is new, in a line>" && git push origin v0.2.0`.
+3. Build from the tag and upload. Uploading, inviting testers and sending anything to App Review each need the owner's yes.
+4. Promote to the App Store the same build the testers had. A fix is a new version through the same path, never a change to an old tag.
+
+Tapestries are kept on people's devices. Before any release, check that it opens what the last one saved: `SavedTapestryTests` holds the store as it was in 0.1.0, and each release that changes `SavedTapestry` adds its own.

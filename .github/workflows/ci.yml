@@ -1,8 +1,11 @@
+# What runs where, and why, is in docs/workflow.md.
 name: CI
 
 on:
-  push:
   pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -11,34 +14,62 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# This repository uses SHA-256 object ids. actions/checkout starts from a SHA-1
+# repository and cannot fetch into it, so every job clones directly. A pull
+# request is tested as it will be once merged: its commit, with main merged in.
+env:
+  TOKEN: ${{ github.token }}
+  REPO: ${{ github.repository }}
+  # A pull request from someone else's copy can only be reached by its number.
+  REF: ${{ github.event.pull_request.number && format('refs/pull/{0}/head', github.event.pull_request.number) || github.ref }}
+  SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+
 jobs:
   loomkit:
     name: LoomKit tests
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
+    container: swift:6.2
+    timeout-minutes: 30
+    outputs:
+      app: ${{ steps.changes.outputs.app }}
     steps:
-      # This repository uses SHA-256 object ids. actions/checkout starts from a
-      # SHA-1 repository and cannot fetch into it, so clone directly.
       - name: Check out
-        env:
-          TOKEN: ${{ github.token }}
-          BRANCH: ${{ github.head_ref || github.ref_name }}
-        run: git clone --depth 1 --branch "$BRANCH" "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" .
-      - name: Swift version
-        run: swift --version
+        run: |
+          git config --global --add safe.directory '*'
+          git clone --quiet "https://x-access-token:${TOKEN}@github.com/${REPO}.git" .
+          git fetch --quiet origin "$REF"
+          git checkout --quiet "$SHA"
+          git -c user.name=CI -c user.email=ci@localhost merge --no-edit origin/main
+      - name: Does the app need testing?
+        id: changes
+        run: |
+          # Mac machines are scarce and cost many times more, so changes that cannot affect the app skip them.
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            app=true
+          elif [ "$GITHUB_EVENT_NAME" = push ]; then
+            app=false   # main only ever receives what a pull request already tested
+          elif git diff --name-only origin/main HEAD | grep -qvE '^(docs|checklist|\.claude|\.githooks)/|\.md$'; then
+            app=true
+          else
+            app=false
+          fi
+          echo "app=$app" | tee -a "$GITHUB_OUTPUT"
       - name: Test
         run: swift test --package-path LoomKit
 
   app:
     name: App build and tests
+    needs: loomkit
+    if: needs.loomkit.outputs.app == 'true'
     runs-on: macos-latest
+    timeout-minutes: 45
     steps:
-      # This repository uses SHA-256 object ids. actions/checkout starts from a
-      # SHA-1 repository and cannot fetch into it, so clone directly.
       - name: Check out
-        env:
-          TOKEN: ${{ github.token }}
-          BRANCH: ${{ github.head_ref || github.ref_name }}
-        run: git clone --depth 1 --branch "$BRANCH" "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" .
+        run: |
+          git clone --quiet "https://x-access-token:${TOKEN}@github.com/${REPO}.git" .
+          git fetch --quiet origin "$REF"
+          git checkout --quiet "$SHA"
+          git -c user.name=CI -c user.email=ci@localhost merge --no-edit origin/main
       - name: Xcode version
         run: xcodebuild -version
       - name: Generate project

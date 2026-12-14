@@ -25,7 +25,7 @@
 - Reduce Motion: no ripple; the weave arrives in whole columns without easing.
 - Bundle identifier `<prefix>.spindle`, where the prefix defaults to `app.spindle` (`Config/Base.xcconfig`) and each developer sets their own prefix and team in the git-ignored `Config/Local.xcconfig`; display name `Spindle`.
 - Never commit an API key. Narration generation reads the key from the environment or relies on the session's network proxy.
-- Develop on branch `claude/trusting-brahmagupta-dh99dd`. Commit after every task. Do not open a pull request unless asked.
+- Branches and pull requests: `docs/workflow.md`. (This plan was first built on `claude/trusting-brahmagupta-dh99dd`, since merged.) Commit after every task.
 
 ## Revision 2
 
@@ -36,7 +36,7 @@ This plan was revised after the mockup review; the spec's "Revision 2" section i
 The writing session is Linux. Three loops, cheapest first:
 
 1. **Local `swift test`** for `LoomKit`, if a Linux Swift toolchain installs (Task 1 tries; `download.swift.org` was reachable when this plan was written).
-2. **CI** on every push: `swift test` for `LoomKit`, then an iOS Simulator build and the app's unit tests. Read results with `gh api repos/magiama9/Spindle/actions/runs?branch=claude/trusting-brahmagupta-dh99dd&per_page=5`, then `gh api repos/magiama9/Spindle/actions/runs/{id}/jobs` and `gh api repos/magiama9/Spindle/actions/jobs/{job_id}/logs`. A task that touches app code is not done until its CI run is green.
+2. **CI** on every pull request; see `docs/workflow.md`. A task that touches app code is not done until its CI run is green.
 3. **Device checks** by the product owner, collected in `docs/device-checklist.md` (Task 22). Tasks add lines to that file under a "Device checks" step; they do not block on them.
 
 Where a task below says "Run tests", it means loop 1 if available, and always loop 2 after pushing.
