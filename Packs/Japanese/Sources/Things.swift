@@ -285,22 +285,18 @@ enum Things {
         return k.done()
     }
 
-    /// The bridge of magpies: their wings laid tip to tip in an arch.
+    /// The bridge of magpies: a line of whole birds in flight, rising and
+    /// falling from bank to bank, each wing laid over the next bird's tail.
     static func bridge() -> Drawing {
-        var k = Ink()
-        k.group([poly(arcPts(0, 2, 104, 72, from: -90, to: 90, steps: 28) + arcPts(0, 2, 88, 56, from: 90, to: -90, steps: 28))], .clay)
-        for i in 0..<11 {
-            let a = (-75.0 + Double(i) * 15) * .pi / 180
-            let cx = sin(a) * 96, cy = 2 - cos(a) * 64
-            // Along the arch: each bird faces across, wings spread over the next.
-            let tx = cos(a) * 96, ty = sin(a) * 64, n = (tx * tx + ty * ty).squareRoot()
-            let ux = tx / n, uy = ty / n
-            let tilt = atan2(uy, ux) * 180 / .pi
-            k.group([ell(cx, cy, 11, 5, tilt)], .glaze)
-            k.group([ell(cx + ux * 9 - uy * -3, cy + uy * 9 + ux * -3, 3, 3)], .glaze)
-            k.line([(cx - ux * 7, cy - uy * 7), (cx + ux * 5, cy + uy * 5)], 1.4, .clay)
+        var d = Drawing()
+        let bird = magpie()
+        for i in 0..<6 {
+            let x = -80.0 + Double(i) * 32
+            let rise = 58 * (1 - (x / 96) * (x / 96))
+            d.append(bird.transformed(scale: 0.95, mirrored: false, dx: x, dy: 4 - rise))
         }
-        return k.done()
+        d.anchors["feet"] = Point(0, 0)
+        return d
     }
 
     /// Bamboo with wishes tied to it: strips of paper, red and bare, never written on.
