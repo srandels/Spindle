@@ -37,6 +37,29 @@ The writing session is Linux. Three loops, cheapest first:
 
 Where a task below says "Run tests", it means loop 1 if available, and always loop 2 after pushing.
 
+## Execution and parallel lanes
+
+The product owner chose native execution: one session does every task in order. The scaffold is nevertheless laid out so that fresh agents could take tasks later without reading the whole conversation. Three things make that possible, and Task 1 sets them up:
+
+- **`CLAUDE.md` at the repo root** carries what any agent needs before touching code: the module map, the Global Constraints, the three verification loops and how to read CI, and the ownership table below. It points to the spec and this plan and repeats neither.
+- **Each task owns its own files.** No two tasks create the same file. Where a task modifies another's file, it says so under Files.
+- **Interfaces are contracts.** A task's Produces block is what later tasks compile against. Changing one means updating every task that consumes it, in the same commit as the plan edit.
+
+Tasks that depend only on Task 1 or on finished `LoomKit` types can run side by side:
+
+| Lane | Tasks, in order | Owns |
+|---|---|---|
+| Weaving | 2 → 3 → 4 → 5 → 6 → 7 | `LoomKit/Sources/LoomKit/` except `Melody.swift`, and their tests |
+| Drawing | 8 → 9 (after Task 6) | `Ted/Frieze/` |
+| Chrome | 10 (after Task 1) | `Ted/Theme/` except `Theme.swift`, `Ted/Resources/Fonts/` |
+| Sound | 11, 12, 13 (11 after Task 7; 13 after Task 9) | `Ted/Audio/`, `Ted/Haptics/`, `LoomKit/.../Melody.swift` |
+| Stories | 17 (after Task 6), then 18 | `LoomKit/.../Resources/Stories/`, `Ted/Resources/Narration/`, `scripts/` |
+| Assembly | 14 → 15 → 16 → 19 (after all lanes) | `Ted/Session/`, `Ted/Screens/`, `Ted/Store/`, `docs/device-checklist.md` |
+
+`project.yml` picks up sources by folder, so adding a file never requires editing it. Only Tasks 1 and 10 edit `project.yml`.
+
+CI runs the `LoomKit` tests and the app build as two separate jobs, so a lane that only touches `LoomKit` gets its answer without waiting for the simulator.
+
 ## Review Focus
 
 Failure modes the spec implies but states no behaviour for. Each has a test in the task named.
@@ -94,7 +117,7 @@ docs/device-checklist.md, README.md
 **Files:**
 - Create: `LoomKit/Package.swift`, `LoomKit/Sources/LoomKit/ThreadColor.swift`, `LoomKit/Tests/LoomKitTests/ThreadColorTests.swift`
 - Create: `project.yml`, `Ted/TedApp.swift`, `TedTests/SmokeTests.swift`
-- Create: `.github/workflows/ci.yml`, `.gitignore`, `README.md`
+- Create: `.github/workflows/ci.yml`, `.gitignore`, `README.md`, `CLAUDE.md`
 
 **Interfaces:**
 - Produces: `public enum ThreadColor: UInt8, CaseIterable, Codable, Sendable { case clay = 0, glaze = 1, slip = 2, red = 3 }`
@@ -105,9 +128,10 @@ docs/device-checklist.md, README.md
 - [ ] **Step 3:** Write `Package.swift` (`// swift-tools-version:5.10`, platforms `.iOS(.v18)`, `.macOS(.v14)`), `ThreadColor.swift`. Run tests; expect pass.
 - [ ] **Step 4:** Write `project.yml`: app target `Ted` (iOS 18.0, sources `Ted`, local package `LoomKit`, `SWIFT_VERSION: 5`, bundle id `com.magiama9.ted`, `UIBackgroundModes: [audio]`, `UIUserInterfaceStyle: Dark`, `UIAppFonts` listing the two font files from Task 10, all four orientations on iPhone and iPad, `UILaunchScreen: {}`), unit-test target `TedTests`, shared scheme `Ted`. `.gitignore` ignores `*.xcodeproj`, `.build`, `DerivedData`.
 - [ ] **Step 5:** `TedApp.swift`: a `@main` app showing an empty Kiln-coloured view. `SmokeTests.testLoomKitLinks` asserts `ThreadColor.allCases.count == 4`.
-- [ ] **Step 6:** `ci.yml`, on push and pull request, `runs-on: macos-latest`, steps: checkout; `swift test --package-path LoomKit`; `brew install xcodegen && xcodegen generate`; pick the first available iPhone simulator from `xcrun simctl list devices available`; `xcodebuild test -project Ted.xcodeproj -scheme Ted -destination "platform=iOS Simulator,id=$SIM" CODE_SIGNING_ALLOWED=NO`.
+- [ ] **Step 6:** `ci.yml`, on push and pull request, two jobs on `macos-latest`. Job `loomkit`: checkout; `swift test --package-path LoomKit`. Job `app`: checkout; `brew install xcodegen && xcodegen generate`; pick the first available iPhone simulator from `xcrun simctl list devices available`; `xcodebuild test -project Ted.xcodeproj -scheme Ted -destination "platform=iOS Simulator,id=$SIM" CODE_SIGNING_ALLOWED=NO`.
 - [ ] **Step 7:** `README.md`: what the app is (two sentences), and how to open it: `brew install xcodegen && xcodegen generate && open Ted.xcodeproj`, then choose a team under Signing.
-- [ ] **Step 8:** Commit, push, read the CI run. Fix until green. If pushing a workflow file is refused for lack of permission, stop and tell the product owner; do not work around it.
+- [ ] **Step 8:** `CLAUDE.md`, under 80 lines: one paragraph on what the app is; the module map (the File Structure tree with one line per folder); the Global Constraints verbatim; the three verification loops with the exact commands and the `gh api` calls for reading CI; the lane ownership table; links to the spec, this plan and the mockups. State that an agent given one task reads `CLAUDE.md`, that task, and the Interfaces blocks of the tasks it consumes.
+- [ ] **Step 9:** Commit, push, read the CI run. Fix until green. If pushing a workflow file is refused for lack of permission, stop and tell the product owner; do not work around it.
 
 ### Task 2: Seeded randomness and the frieze grid
 
