@@ -29,6 +29,7 @@ final class SpeechNarrationPlayer: NSObject, NarrationPlayer, AVSpeechSynthesize
     }
 
     var remaining: TimeInterval? { nil }
+    var volume: Float = 1
 
     func play() {
         guard !finished else { return }

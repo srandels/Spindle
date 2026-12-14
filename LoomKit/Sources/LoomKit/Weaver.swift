@@ -11,6 +11,14 @@ public struct WovenScene: Equatable, Codable, Sendable {
     /// is the thread across and y the pick; for a frieze x is the pick and y
     /// the thread across.
     public let regions: [Region]
+
+    public init(index: Int, picks: Range<Int>, firstWord: Int, wordCount: Int, regions: [Region]) {
+        self.index = index
+        self.picks = picks
+        self.firstWord = firstWord
+        self.wordCount = wordCount
+        self.regions = regions
+    }
 }
 
 /// Weaves a cloth pick by pick: a story's scenes in step with its words, or
@@ -33,6 +41,7 @@ public struct Weaver: Sendable {
     private var threadIn: Int
     private var threadCarry: Int
     private var moodHolds = 0
+    private var endless = false
     private var moodRandom: SeededRandom
 
     public init(seed: UInt64, style: Style, layout: Layout, story: Story?) {
@@ -74,8 +83,14 @@ public struct Weaver: Sendable {
 
     /// Weaves one pick. For a story this stops at the story's end.
     public mutating func tick() {
-        if let totalPicks, cloth.endPick >= totalPicks { return }
+        if let totalPicks, !endless, cloth.endPick >= totalPicks { return }
         weavePick()
+    }
+
+    /// After a story's last scene, `tick()` goes on weaving as the endless
+    /// loom does, on the same cloth and with the same thread.
+    public mutating func carryOnEndlessly() {
+        endless = true
     }
 
     public static func weave(story: Story, seed: UInt64, style: Style, layout: Layout) -> Weaver {
@@ -99,7 +114,7 @@ public struct Weaver: Sendable {
 
     private mutating func begin(scene k: Int) {
         let spec: SceneSpec
-        if let story {
+        if let story, k < story.scenes.count {
             spec = story.scenes[k]
             mood = mood(forStoryScene: k, in: story)
         } else {
@@ -115,7 +130,7 @@ public struct Weaver: Sendable {
             spec = SceneSpec(actors: actors, firstWord: 0, wordCount: 0)
             if moodHolds == 0 {
                 mood = Mood.allCases[moodRandom.int(in: 0...(Mood.allCases.count - 1))]
-                if k == 0 { mood = .calm }
+                if k == 0 || (moodHolds == 0 && story != nil && scenes.count <= (story?.scenes.count ?? 0)) { mood = .calm }
                 moodHolds = moodRandom.int(in: 4...9)
             }
             moodHolds -= 1

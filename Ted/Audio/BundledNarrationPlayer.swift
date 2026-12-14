@@ -24,6 +24,11 @@ final class BundledNarrationPlayer: NSObject, NarrationPlayer, AVAudioPlayerDele
     }
 
     var isPlaying: Bool { player.isPlaying }
+
+    var volume: Float {
+        get { player.volume }
+        set { player.volume = min(max(newValue, 0), 1) }
+    }
     var isFinished: Bool { finished }
 
     var progress: Double {

@@ -222,6 +222,24 @@ final class WeaverTests: XCTestCase {
         XCTAssertEqual(w.cloth.endPick, 608)
     }
 
+    func testCarriesOnAsTheEndlessLoomAfterAStory() {
+        var w = Weaver.weave(story: story, seed: 9, style: style, layout: .hanging)
+        let finished = w.cloth
+        let end = finished.endPick
+        w.carryOnEndlessly()
+        for _ in 0..<400 { w.tick() }
+        XCTAssertEqual(w.cloth.endPick, end + 400)
+        // What was woven for the story is untouched.
+        for p in stride(from: 0, to: end, by: 37) {
+            for x in stride(from: 0, to: 240, by: 11) { XCTAssertEqual(w.cloth.color(pick: p, at: x), finished.color(pick: p, at: x)) }
+        }
+        XCTAssertGreaterThan(w.scenes.count, story.scenes.count)
+        var twin = Weaver.weave(story: story, seed: 9, style: style, layout: .hanging)
+        twin.carryOnEndlessly()
+        for _ in 0..<400 { twin.tick() }
+        XCTAssertEqual(twin.cloth, w.cloth)
+    }
+
     func testThreadOffsetRangeAndStability() {
         var distinct = Set<Float>()
         for pick in 0..<40 {

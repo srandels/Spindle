@@ -1,0 +1,422 @@
+import XCTest
+import LoomKit
+@testable import Ted
+
+final class FakeNarration: NarrationPlayer {
+    var currentWordIndex: Int?
+    var isPlaying = false
+    var isFinished = false
+    var progress = 0.0
+    var remaining: TimeInterval? = 100
+    var volume: Float = 1
+    var playCalls = 0, pauseCalls = 0, stopCalls = 0
+    var seeks: [TimeInterval] = []
+    func play() { playCalls += 1; isPlaying = true }
+    func pause() { pauseCalls += 1; isPlaying = false }
+    func stop() { stopCalls += 1; isPlaying = false }
+    func seek(by seconds: TimeInterval) { seeks.append(seconds) }
+}
+
+final class FakeMusic: MusicControlling {
+    var mood: Mood = .calm
+    var ducked = false
+    var volume: Float = 0
+    var running = false
+    var starts = 0, stops = 0
+    func start() { starts += 1; running = true }
+    func stop(fadeOver seconds: TimeInterval) { stops += 1; running = false }
+}
+
+final class SessionModelTests: XCTestCase {
+    private let style = try! Style.greekBlackFigure()
+    // Four scenes of 8, 4, 5 and 3 words: 20 words, 608 picks hanging.
+    private let story = try! Story(id: "t", markup: """
+        title: Short
+
+        [[scene: theseus stand | ship]]
+        one two three four five six seven eight
+        [[scene: ariadne reach thread | theseus stand]]
+        nine ten eleven twelve
+        [[scene: theseus grapple | minotaur grapple]]
+        thirteen fourteen fifteen sixteen seventeen
+        [[scene: owl | moon]]
+        eighteen nineteen twenty
+        """)
+
+    private var finished: [FinishedTapestry] = []
+    private var idle: [Bool] = []
+
+    override func setUp() {
+        finished = []
+        idle = []
+    }
+
+    private func make(loom: Bool = false, seed: UInt64 = 11, sleep: SleepSetting = .off, reduceMotion: Bool = false,
+                      firelight: Bool = false) -> (SessionModel, FakeNarration, FakeMusic) {
+        let narration = FakeNarration()
+        let music = FakeMusic()
+        let model = SessionModel(kind: loom ? .endlessLoom : .story(story), seed: seed, style: style, layout: .hanging,
+                                 firelight: firelight, narration: loom ? nil : narration, music: music, sleep: sleep,
+                                 reduceMotion: reduceMotion,
+                                 setIdleTimerDisabled: { [weak self] in self?.idle.append($0) },
+                                 onStoryFinished: { [weak self] in self?.finished.append($0) })
+        return (model, narration, music)
+    }
+
+    /// Steps from `from` to `to` in steps of `by`, returning the last time stepped.
+    @discardableResult
+    private func run(_ model: SessionModel, from: Double, to: Double, by: Double = 0.05) -> Double {
+        var now = from
+        while now < to {
+            now += by
+            model.step(now: now)
+        }
+        return now
+    }
+
+    func testStartPlaysNarrationAndMusic() {
+        let (model, narration, music) = make()
+        model.start(now: 0)
+        XCTAssertEqual(narration.playCalls, 1)
+        XCTAssertEqual(music.starts, 1)
+        XCTAssertEqual(model.phase, .telling)
+        model.step(now: 0.1)
+        XCTAssertTrue(music.ducked, "music sits under the voice")
+        XCTAssertEqual(model.viewState.cloth.endPick, 0, "nothing is woven before the first word")
+    }
+
+    func testWeaveFollowsWordIndex() {
+        let (model, narration, _) = make()
+        model.start(now: 0)
+        narration.currentWordIndex = 3
+        run(model, from: 0, to: 60)
+        // Four of the first scene's eight words: half of its 152 picks.
+        XCTAssertEqual(model.viewState.cloth.endPick, 76)
+        XCTAssertEqual(model.viewState.wovenPicks, 76, accuracy: 0.0001)
+        XCTAssertEqual(model.viewState.edgePick, model.viewState.wovenPicks)
+        XCTAssertFalse(model.viewState.scenes.isEmpty)
+    }
+
+    func testWovenPicksNeverRunAheadOfTheClothOrGoBack() {
+        let (model, narration, _) = make()
+        model.start(now: 0)
+        var last = 0.0
+        var now = 0.0
+        for index in 0..<20 {
+            narration.currentWordIndex = index
+            for _ in 0..<40 {
+                now += 1.0 / 60
+                model.step(now: now)
+                XCTAssertLessThanOrEqual(model.viewState.wovenPicks, Double(model.viewState.cloth.endPick))
+                XCTAssertGreaterThanOrEqual(model.viewState.wovenPicks, last)
+                last = model.viewState.wovenPicks
+            }
+        }
+    }
+
+    func testPauseStopsWeaving() {
+        let (model, narration, music) = make()
+        model.start(now: 0)
+        narration.currentWordIndex = 3
+        let now = run(model, from: 0, to: 30)
+        model.pause()
+        XCTAssertEqual(model.phase, .paused)
+        XCTAssertFalse(narration.isPlaying)
+        XCTAssertFalse(music.running)
+        let end = model.viewState.cloth.endPick
+        let later = run(model, from: now, to: now + 30)
+        XCTAssertEqual(model.viewState.cloth.endPick, end)
+        model.resume()
+        XCTAssertEqual(model.phase, .telling)
+        XCTAssertTrue(narration.isPlaying)
+        XCTAssertTrue(music.running)
+        narration.currentWordIndex = 7
+        run(model, from: later, to: later + 60)
+        XCTAssertEqual(model.viewState.cloth.endPick, 152)
+    }
+
+    func testTouchDoesNotAffectNarrationOrWeave() {
+        let (touched, narrationA, _) = make()
+        let (twin, narrationB, _) = make()
+        touched.start(now: 0)
+        twin.start(now: 0)
+        var now = 0.0
+        for index in 0..<12 {
+            narrationA.currentWordIndex = index
+            narrationB.currentWordIndex = index
+            for frame in 0..<30 {
+                now += 1.0 / 30
+                let geometry = touched.viewState.geometry(in: CGSize(width: 390, height: 844))
+                _ = touched.touches([CGPoint(x: 40 + frame * 9, y: 300 + index * 20)], geometry: geometry)
+                touched.drag(byPicks: frame % 2 == 0 ? 6 : -2)
+                if frame == 29 {
+                    _ = touched.touches([], geometry: geometry)
+                    touched.release()
+                }
+                touched.step(now: now)
+                twin.step(now: now)
+            }
+        }
+        XCTAssertEqual(touched.viewState.cloth, twin.viewState.cloth)
+        XCTAssertEqual(touched.viewState.wovenPicks, twin.viewState.wovenPicks)
+        XCTAssertEqual(narrationA.pauseCalls, 0)
+        XCTAssertEqual(narrationA.playCalls, 1)
+        XCTAssertEqual(narrationA.seeks, [])
+        XCTAssertEqual(touched.phase, .telling)
+    }
+
+    func testStoryEndCallsFinishedOnceAndEntersAfterStory() {
+        let (model, narration, music) = make()
+        model.start(now: 0)
+        narration.currentWordIndex = 19
+        narration.isFinished = true
+        narration.isPlaying = false
+        run(model, from: 0, to: 2)
+        XCTAssertEqual(finished.count, 1)
+        XCTAssertEqual(model.phase, .afterStory)
+        XCTAssertEqual(finished[0].cloth.endPick, 608)
+        XCTAssertEqual(finished[0].cloth.firstPick, 0)
+        XCTAssertEqual(finished[0].scenes.count, 4)
+        XCTAssertEqual(finished[0].storyID, "t")
+        XCTAssertEqual(finished[0].title, "Short")
+        XCTAssertEqual(finished[0].seed, 11)
+        XCTAssertEqual(finished[0].layout, .hanging)
+        XCTAssertFalse(music.ducked)
+        XCTAssertTrue(music.running)
+    }
+
+    func testFinishedClothMatchesAFreshWeaving() {
+        let (model, narration, _) = make()
+        model.start(now: 0)
+        var now = 0.0
+        for index in 0..<20 {
+            narration.currentWordIndex = index
+            now = run(model, from: now, to: now + 0.4)
+        }
+        narration.isFinished = true
+        model.step(now: now + 0.1)
+        XCTAssertEqual(finished.first?.cloth, Weaver.weave(story: story, seed: 11, style: style, layout: .hanging).cloth)
+    }
+
+    func testAfterStoryKeepsWeavingAndDims() {
+        let (model, narration, _) = make()
+        model.start(now: 0)
+        narration.currentWordIndex = 19
+        narration.isFinished = true
+        model.step(now: 1)
+        XCTAssertEqual(model.viewState.dim, 0, accuracy: 0.001)
+        run(model, from: 1, to: 301, by: 1)
+        XCTAssertEqual(model.viewState.dim, 0.3, accuracy: 0.02)
+        XCTAssertGreaterThan(model.viewState.cloth.endPick, 608 + 500)
+        XCTAssertEqual(finished.count, 1)
+        XCTAssertEqual(finished[0].cloth.endPick, 608, "the saved cloth is the story's, not what came after")
+        run(model, from: 301, to: 1500, by: 5)
+        XCTAssertEqual(model.viewState.dim, 0.6, accuracy: 0.001)
+    }
+
+    func testEndlessLoomNeverCallsFinished() {
+        let (model, _, music) = make(loom: true)
+        model.start(now: 0)
+        XCTAssertEqual(model.phase, .afterStory)
+        run(model, from: 0, to: 60, by: 0.1)
+        XCTAssertEqual(finished.count, 0)
+        XCTAssertEqual(Double(model.viewState.cloth.endPick), 120, accuracy: 3)
+        XCTAssertEqual(model.viewState.dim, 0)
+        XCTAssertFalse(music.ducked)
+        XCTAssertEqual(model.title, "The endless loom")
+    }
+
+    func testInterruptionPausesAndResumes() {
+        let (model, narration, music) = make()
+        model.start(now: 0)
+        narration.currentWordIndex = 2
+        model.step(now: 1)
+        model.interruptionBegan()
+        XCTAssertEqual(model.phase, .paused)
+        XCTAssertFalse(narration.isPlaying)
+        model.interruptionEnded(shouldResume: true)
+        XCTAssertEqual(model.phase, .telling)
+        XCTAssertTrue(narration.isPlaying)
+        XCTAssertTrue(music.running)
+    }
+
+    func testInterruptionWithoutResumeStaysPaused() {
+        let (model, narration, _) = make()
+        model.start(now: 0)
+        model.interruptionBegan()
+        model.interruptionEnded(shouldResume: false)
+        XCTAssertEqual(model.phase, .paused)
+        XCTAssertFalse(narration.isPlaying)
+        model.resume()
+        XCTAssertEqual(model.phase, .telling)
+    }
+
+    func testInterruptionDoesNotResumeAUserPause() {
+        let (model, narration, _) = make()
+        model.start(now: 0)
+        model.pause()
+        model.interruptionBegan()
+        model.interruptionEnded(shouldResume: true)
+        XCTAssertEqual(model.phase, .paused)
+        XCTAssertFalse(narration.isPlaying)
+    }
+
+    func testInterruptionAfterStoryRestartsMusic() {
+        let (model, _, music) = make(loom: true)
+        model.start(now: 0)
+        model.interruptionBegan()
+        XCTAssertFalse(music.running)
+        model.interruptionEnded(shouldResume: true)
+        XCTAssertTrue(music.running)
+        XCTAssertEqual(model.phase, .afterStory)
+    }
+
+    func testLargeJumpCatchesUpAtOnce() {
+        let (model, narration, _) = make()
+        model.start(now: 0)
+        narration.currentWordIndex = 1
+        let now = run(model, from: 0, to: 20)
+        XCTAssertEqual(model.viewState.cloth.endPick, 38)
+        narration.currentWordIndex = 19
+        model.step(now: now + 600)
+        XCTAssertEqual(model.viewState.cloth.endPick, 608)
+        XCTAssertGreaterThanOrEqual(model.viewState.wovenPicks, 604)
+        XCTAssertLessThanOrEqual(model.viewState.wovenPicks, 608)
+    }
+
+    func testReduceMotionJumpsWholePicks() {
+        let (model, narration, _) = make(reduceMotion: true)
+        model.start(now: 0)
+        var now = 0.0
+        for index in 0..<10 {
+            narration.currentWordIndex = index
+            for _ in 0..<20 {
+                now += 1.0 / 60
+                model.step(now: now)
+                let woven = model.viewState.wovenPicks
+                XCTAssertEqual(woven, woven.rounded())
+            }
+        }
+        XCTAssertEqual(model.viewState.wovenPicks, Double(model.viewState.cloth.endPick))
+    }
+
+    func testBackThirtyDoesNotUnweave() {
+        let (model, narration, _) = make()
+        model.start(now: 0)
+        narration.currentWordIndex = 14
+        let now = run(model, from: 0, to: 120)
+        let end = model.viewState.cloth.endPick
+        let woven = model.viewState.wovenPicks
+        XCTAssertEqual(woven, Double(end), accuracy: 0.0001)
+        model.backThirtySeconds()
+        XCTAssertEqual(narration.seeks, [-30])
+        narration.currentWordIndex = 2
+        run(model, from: now, to: now + 10)
+        XCTAssertEqual(model.viewState.cloth.endPick, end)
+        XCTAssertEqual(model.viewState.wovenPicks, woven, accuracy: 0.0001)
+        XCTAssertEqual(model.phase, .telling)
+    }
+
+    func testFirelightDefaultByHour() {
+        for hour in [19, 20, 23, 0, 3, 6] { XCTAssertTrue(Firelight.isDefault(hour: hour), "\(hour)") }
+        for hour in [7, 8, 12, 15, 18] { XCTAssertFalse(Firelight.isDefault(hour: hour), "\(hour)") }
+    }
+
+    func testFirelightToggleReachesViewState() {
+        let (model, _, _) = make(firelight: true)
+        XCTAssertTrue(model.viewState.firelight)
+        XCTAssertTrue(model.touch.firelight)
+        model.firelight = false
+        XCTAssertFalse(model.viewState.firelight)
+        XCTAssertFalse(model.touch.firelight)
+        model.start(now: 0)
+        model.firelight = true
+        model.step(now: 0.1)
+        XCTAssertTrue(model.viewState.firelight)
+        XCTAssertTrue(model.touch.firelight)
+    }
+
+    func testSleepFadeDimsAndQuietens() {
+        let (model, _, music) = make(loom: true, sleep: .minutes15)
+        model.start(now: 0)
+        run(model, from: 0, to: 15 * 60 + 30, by: 2)
+        XCTAssertEqual(model.viewState.dim, 0.5, accuracy: 0.05)
+        XCTAssertEqual(music.volume, SessionModel.musicVolume * 0.5, accuracy: 0.05)
+        XCTAssertEqual(model.phase, .afterStory)
+    }
+
+    func testModelGoesAsleepAndStopsMusic() {
+        let (model, _, music) = make(loom: true, sleep: .minutes15)
+        model.start(now: 0)
+        run(model, from: 0, to: 16 * 60 + 2, by: 2)
+        XCTAssertEqual(model.phase, .asleep)
+        XCTAssertFalse(music.running)
+        XCTAssertEqual(model.viewState.dim, 1)
+        let end = model.viewState.cloth.endPick
+        run(model, from: 16 * 60 + 2, to: 17 * 60, by: 2)
+        XCTAssertEqual(model.viewState.cloth.endPick, end, "the loom rests too")
+    }
+
+    func testSleepMidStoryQuietensAndPausesTheVoice() {
+        let (model, narration, _) = make(sleep: .minutes15)
+        model.start(now: 0)
+        narration.currentWordIndex = 5
+        run(model, from: 0, to: 15 * 60 + 30, by: 2)
+        XCTAssertEqual(narration.volume, 0.5, accuracy: 0.05)
+        run(model, from: 15 * 60 + 30, to: 16 * 60 + 2, by: 2)
+        XCTAssertEqual(model.phase, .asleep)
+        XCTAssertFalse(narration.isPlaying)
+        XCTAssertEqual(finished.count, 0)
+    }
+
+    func testEndOfStorySleepsAMinuteAfterTheStory() {
+        let (model, narration, _) = make(sleep: .endOfStory)
+        model.start(now: 0)
+        run(model, from: 0, to: 40 * 60, by: 10)
+        XCTAssertEqual(model.phase, .telling)
+        narration.currentWordIndex = 19
+        narration.isFinished = true
+        run(model, from: 40 * 60, to: 40 * 60 + 50, by: 1)
+        XCTAssertEqual(model.phase, .afterStory)
+        run(model, from: 40 * 60 + 50, to: 41 * 60 + 15, by: 1)
+        XCTAssertEqual(model.phase, .asleep)
+    }
+
+    func testChangingSleepSettingRestartsTheTimer() {
+        let (model, _, music) = make(loom: true, sleep: .minutes15)
+        model.start(now: 0)
+        run(model, from: 0, to: 15 * 60 + 30, by: 2)
+        model.sleepSetting = .off
+        model.step(now: 15 * 60 + 32)
+        XCTAssertEqual(model.viewState.dim, 0)
+        XCTAssertEqual(music.volume, SessionModel.musicVolume)
+        model.cycleSleep()
+        XCTAssertEqual(model.sleepSetting, .minutes15)
+    }
+
+    func testIdleTimerDisabledWhileTellingAndRestoredWhenAsleep() {
+        let (model, _, _) = make(sleep: .minutes15)
+        XCTAssertEqual(idle, [])
+        model.start(now: 0)
+        XCTAssertEqual(idle.last, true)
+        model.pause()
+        XCTAssertEqual(idle.last, false)
+        model.resume()
+        XCTAssertEqual(idle.last, true)
+        run(model, from: 0, to: 16 * 60 + 2, by: 2)
+        XCTAssertEqual(model.phase, .asleep)
+        XCTAssertEqual(idle.last, false)
+    }
+
+    func testCloseStopsEverything() {
+        let (model, narration, music) = make()
+        model.start(now: 0)
+        model.close()
+        XCTAssertEqual(narration.stopCalls, 1)
+        XCTAssertFalse(music.running)
+        XCTAssertEqual(idle.last, false)
+        narration.isFinished = true
+        model.step(now: 5)
+        XCTAssertEqual(finished.count, 0, "closing early saves nothing")
+    }
+}

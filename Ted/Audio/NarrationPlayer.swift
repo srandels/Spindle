@@ -12,6 +12,8 @@ protocol NarrationPlayer: AnyObject {
     var progress: Double { get }
     /// Nil when it cannot be known (the speech fallback).
     var remaining: TimeInterval? { get }
+    /// 0...1, for fading the voice out at the end of a sleep timer. Players that cannot, ignore it.
+    var volume: Float { get set }
     func play()
     func pause()
     func stop()
