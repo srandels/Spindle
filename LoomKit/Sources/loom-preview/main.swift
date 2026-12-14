@@ -54,6 +54,21 @@ func figures(seed: UInt64) -> Panel {
     return panel
 }
 
+func cast(seed: UInt64) -> Panel {
+    let names = Cast.entries.filter { $0.category != .figure }.map(\.name)
+    let cellW = 232, cellH = 136, columns = 4
+    let rows = (names.count + columns - 1) / columns
+    var panel = Panel(width: cellW * columns, height: cellH * rows, fill: .clay)
+    var rng = SeededRandom(seed: seed)
+    for (i, name) in names.enumerated() {
+        let pose: String? = name == "chariot" ? "driven" : nil
+        guard let drawing = Cast.draw(name, pose: pose, holds: nil, rng: &rng) else { continue }
+        panel.draw(drawing.transformed(scale: 1, mirrored: false,
+                                       dx: Double((i % columns) * cellW + cellW / 2), dy: Double((i / columns) * cellH + 130)))
+    }
+    return panel
+}
+
 var args = Array(CommandLine.arguments.dropFirst())
 var seed: UInt64 = 1, scale = 4, firelight = false
 func take(_ flag: String) -> String? {
@@ -67,12 +82,13 @@ if let s = take("--scale"), let v = Int(s), v > 0 { scale = v }
 if let i = args.firstIndex(of: "--firelight") { firelight = true; args.remove(at: i) }
 
 guard args.count >= 2 else {
-    FileHandle.standardError.write(Data("usage: loom-preview figures <out.ppm> [--seed N] [--firelight] [--scale N]\n".utf8))
+    FileHandle.standardError.write(Data("usage: loom-preview figures|cast <out.ppm> [--seed N] [--firelight] [--scale N]\n".utf8))
     exit(2)
 }
 let panel: Panel
 switch args[0] {
 case "figures": panel = figures(seed: seed)
+case "cast": panel = cast(seed: seed)
 default:
     FileHandle.standardError.write(Data("unknown picture: \(args[0])\n".utf8))
     exit(2)
