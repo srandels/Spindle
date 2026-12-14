@@ -2,6 +2,8 @@
 
 Spindle tells Greek myths aloud while a tapestry weaves itself on screen in step with the words. It is a native iOS app for winding down: something calm to look at while you listen.
 
+The project is open to build on. You can add a story, a recording, a whole tradition with its own look, or a change to the app: start with [CONTRIBUTING.md](CONTRIBUTING.md). To make a version of your own, read [docs/contributing/forking.md](docs/contributing/forking.md).
+
 ## Open it in Xcode
 
 The Xcode project is generated from `project.yml`.
@@ -42,9 +44,13 @@ Add `--firelight` for the night palette and `--seed N` for a different weaving o
 
 ## Stories and narration
 
-The ten retellings are plain text in `Packs/Greek/Stories/`. Marks in double square brackets stage the scenes, set the mood, direct the voice and say which narrator speaks; everything else is read aloud. Edit the prose freely: the tests in `Packs/Checks/` say if a story has grown too long or a scene names someone the loom cannot draw.
+The ten retellings are plain text in `Packs/Greek/Stories/`. Marks in double square brackets stage the scenes, set the mood, direct the voice and say which narrator speaks; everything else is read aloud. To add one, put its file in the folder: [docs/contributing/story.md](docs/contributing/story.md) has the format and the rules, and the tests in `Packs/Checks/` say if a story is too long or a scene names someone the loom cannot draw. If the prose of a recorded story changes, its recording no longer fits and must be made again.
 
-Recorded narration lives in `Packs/Greek/Narration/` as `<id>.m4a` with `<id>.timings.json` and `<id>.credits.json` beside it. A story without a recording is read by the device's own voice. `scripts/README.md` says how recordings are made.
+Recorded narration lives in `Packs/Greek/Narration/` as `<id>.m4a` with `<id>.timings.json` and `<id>.credits.json` beside it. A story without a recording is read by the device's own voice. [docs/contributing/narration.md](docs/contributing/narration.md) says how to add one, and `scripts/README.md` describes the tools.
+
+## Licences
+
+The code is under the MIT licence (`LICENSE`). Stories, charts, pictures and contributed recordings are under CC BY 4.0 (`LICENSE-CONTENT`). The ten recordings Spindle began with are all rights reserved, as `Packs/Greek/Narration/NOTICE.md` says.
 
 ## Trying it on a device
 
@@ -56,4 +62,5 @@ Recorded narration lives in `Packs/Greek/Narration/` as `<id>.m4a` with `<id>.ti
 - `docs/superpowers/plans/2026-12-14-mythic-loom.md`: the build plan.
 - `docs/superpowers/mockups/`: the generator for the mockups and the first motif drawings. The mockups themselves: https://claude.ai/artifact/5ZCPDCSURmfmXfcXGeb8ft
 - `docs/workflow.md`: how work gets from a branch to `main`, TestFlight and the App Store.
+- `CONTRIBUTING.md` and `docs/contributing/`: how to add to Spindle, or fork it.
 - `CLAUDE.md`: what an agent needs to know before changing code.
