@@ -320,7 +320,7 @@ Behaviour the tests do not fully determine:
 
 Drawing rules:
 
-- Thread size is `viewHeight / 130`. The view shows whatever number of columns fits its width. The resting position puts column `edgeColumn` at nine-tenths of the width; `lookBack` shifts everything right.
+- Thread size is `viewHeight / 130` when the view is wider than it is tall. When it is taller than wide (portrait, full screen), thread size is `viewWidth / 100` and the 130-thread frieze is centred vertically with `ClayGrain` above and below. Strips on Home and in the Gallery always use `viewHeight / 130`. The view shows whatever number of columns fits its width. The resting position puts column `edgeColumn` at nine-tenths of the width; `lookBack` shifts everything right.
 - A tile is 64 columns, rendered once into a `CGImage` at screen scale when all its columns are woven: each thread is a rectangle of its colour, displaced by `threadOffset` × thread size, with a 1-pixel darker line on its lower and right edges for the over-under look. Tiles containing unwoven columns are drawn directly, not cached.
 - The growing edge is ragged: each pair of rows ends `hash2(rowPair, 0, seed) % 17` columns short of `wovenColumns`. Beyond the weave: Kiln, with one slip-coloured vertical warp thread per column at 30% opacity.
 - `dim` draws Kiln over everything at that opacity.
@@ -425,7 +425,9 @@ Rules:
   final class AudioSession { static let shared: AudioSession
       func activate() throws                    // .playback, spoken-audio mode off (music plays too)
       var onInterruptionBegan: (() -> Void)?; var onInterruptionEnded: ((_ shouldResume: Bool) -> Void)?
-      var onRouteLost: (() -> Void)? }
+      var onRouteLost: (() -> Void)?
+      var onRemotePlay: (() -> Void)?; var onRemotePause: (() -> Void)?
+      func setNowPlaying(title: String) }
   ```
 
 Rules:
@@ -433,6 +435,7 @@ Rules:
 - `NarrationFactory.make` returns a `BundledNarrationPlayer` when both `Narration/<id>.m4a` (or `.mp3`) and `Narration/<id>.timings.json` are in the bundle, else a `SpeechNarrationPlayer`.
 - `BundledNarrationPlayer` uses `AVAudioPlayer`; `currentWordIndex` is `timings.clamped(toWordCount: wordCount).wordIndex(at: player.currentTime)`.
 - `SpeechNarrationPlayer` speaks `story.narrationText` with the default English voice at a rate of 0.45 and maps `willSpeakRangeOfSpeechString` character ranges to word indices by counting whitespace-separated words before the range. It is scaffolding: no voice picker, no tuning.
+- Lock screen: `AudioSession` also registers play and pause with `MPRemoteCommandCenter` (exposed as `onRemotePlay` and `onRemotePause` closures) and sets the now-playing title to the story title. No skip or seek commands are enabled.
 - **Review Focus 1:** on interruption began or route lost (headphones pulled), the owner pauses narration. On interruption ended with `shouldResume`, it resumes. `AudioSession` only reports; `SessionModel` (Task 14) decides.
 
 - [ ] **Step 1: Failing tests.** `testFactoryFallsBackToSpeechWhenNoAudio` (a bundle with no narration files); `testSpeechRangeToWordIndex` (a pure static helper `SpeechNarrationPlayer.wordIndex(forCharacterLocation:in:)`: location 0 gives 0, the first character of the third word gives 2, a location in trailing whitespace gives the previous word); `testBundledPlayerClampsTimings` (construct with a 1-second silent audio file generated in the test, timings for 3 words, `wordCount` 5: no crash, `currentWordIndex` nil before play).
