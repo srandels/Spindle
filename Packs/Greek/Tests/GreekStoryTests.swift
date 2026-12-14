@@ -7,8 +7,11 @@ import XCTest
 final class GreekStoryTests: XCTestCase {
     private let pack = try! Greek.pack()
 
-    func testStoriesNameTheirNarrators() throws {
-        for s in pack.stories() {
+    private func firstTen(_ stories: [Story]) -> [String] { stories.map(\.id).filter(GreekPackTests.firstTen.contains) }
+
+    /// The first ten have the same two narrators. Another story may have its own.
+    func testTheFirstTenNameTheirNarrators() throws {
+        for s in try GreekPackTests.firstTen.map(pack.story(id:)) {
             XCTAssertNotNil(s.narrators[0], "\(s.id) says who begins")
             XCTAssertTrue(Set(s.narrators.values).isSubset(of: ["man", "woman"]), s.id)
         }
@@ -28,10 +31,10 @@ final class GreekStoryTests: XCTestCase {
     }
 
     func testStoriesCanBeFoundByToneAndByCharacter() {
-        XCTAssertEqual(pack.stories(featuring: "Theseus").map(\.id), ["theseus", "theseus-stone"])
-        XCTAssertEqual(pack.stories(featuring: "persephone").map(\.id), ["persephone", "psyche", "orpheus"])
-        XCTAssertEqual(pack.stories(featuring: "Orpheus").map(\.id), ["orpheus", "orpheus-sirens"])
-        XCTAssertEqual(pack.stories(featuring: "Zeus").map(\.id), ["persephone", "baucis", "psyche"])
+        XCTAssertEqual(firstTen(pack.stories(featuring: "Theseus")), ["theseus", "theseus-stone"])
+        XCTAssertEqual(firstTen(pack.stories(featuring: "persephone")), ["persephone", "psyche", "orpheus"])
+        XCTAssertEqual(firstTen(pack.stories(featuring: "Orpheus")), ["orpheus", "orpheus-sirens"])
+        XCTAssertEqual(firstTen(pack.stories(featuring: "Zeus")), ["persephone", "baucis", "psyche"])
         XCTAssertEqual(pack.stories(featuring: "nobody"), [])
         XCTAssertTrue(pack.stories(tone: .fun).contains { $0.id == "arion" })
         XCTAssertTrue(pack.stories(tone: .calm).contains { $0.id == "baucis" })
@@ -42,7 +45,7 @@ final class GreekStoryTests: XCTestCase {
 
     func testEveryCharacterIsListedOnceInOrderOfFirstAppearance() {
         let all = pack.characters()
-        XCTAssertEqual(Array(all.prefix(2)), ["Theseus", "Aegeus"])
+        XCTAssertEqual(all.filter(["Theseus", "Aegeus"].contains), ["Theseus", "Aegeus"])
         XCTAssertEqual(Set(all).count, all.count)
         XCTAssertTrue(all.contains("Psyche"))
     }

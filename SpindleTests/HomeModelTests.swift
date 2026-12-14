@@ -14,14 +14,15 @@ final class HomeModelTests: XCTestCase {
         XCTAssertEqual(HomeModel.caption(wordCount: 4_000), "twenty-two minutes")
     }
 
-    func testEntriesListTheStoriesThenLoom() throws {
-        let entries = HomeModel.entries(packs: try Packs.all())
-        XCTAssertEqual(entries.map(\.id), ["theseus", "persephone", "arachne", "baucis", "echo", "theseus-stone", "arion", "psyche", "orpheus",
-                                           "orpheus-sirens"].map { "greek/\($0)" } + ["loom"])
+    func testEntriesListEveryPacksStoriesThenLoom() throws {
+        let packs = try Packs.all()
+        let entries = HomeModel.entries(packs: packs)
+        XCTAssertEqual(entries.map(\.id), packs.flatMap { pack in pack.stories().map { "\(pack.id)/\($0.id)" } } + ["loom"])
         XCTAssertEqual(entries.last?.caption, "Music, no story")
         XCTAssertEqual(entries.last?.title, "The endless loom")
         XCTAssertEqual(entries.last?.source, "")
-        XCTAssertEqual(entries.first?.storyID, "theseus")
+        XCTAssertEqual(entries.last?.pack.id, packs.first?.id)
+        XCTAssertEqual(entries.first?.storyID, packs.first?.stories().first?.id)
         for entry in entries.dropLast() {
             XCTAssertTrue(entry.caption.hasSuffix("minutes"), entry.caption)
             XCTAssertFalse(entry.title.isEmpty)
@@ -31,7 +32,7 @@ final class HomeModelTests: XCTestCase {
         for entry in entries {
             XCTAssertEqual(entry.preview.cloth.endPick, 3 * Layout.hanging.picksPerScene)
             XCTAssertEqual(entry.preview.layout, .hanging)
-            XCTAssertEqual(entry.preview.palette, greek.style.palette)
+            XCTAssertEqual(entry.preview.palette, entry.pack.style.palette)
             XCTAssertFalse(entry.preview.showsGrowingEdge)
         }
     }
@@ -74,6 +75,46 @@ final class HomeModelTests: XCTestCase {
         let loom = try XCTUnwrap(HomeModel.entries(packs: [one, two]).last)
         XCTAssertEqual(loom.id, HomeModel.loomID)
         XCTAssertEqual(loom.pack.id, "one")
+    }
+
+    // MARK: Tonight's myth
+
+    func testTonightPutsOneStoryForwardAndLosesNone() throws {
+        let entries = HomeModel.entries(packs: [try pack("one", stories: ["a": script("A"), "b": script("B"), "c": script("C")])])
+        for day in 20_000..<20_006 {
+            let (tonight, others) = HomeModel.tonight(from: entries, day: day)
+            let chosen = try XCTUnwrap(tonight)
+            XCTAssertNotNil(chosen.storyID, "the loom is never tonight's myth")
+            XCTAssertEqual(others.map(\.id), entries.map(\.id).filter { $0 != chosen.id }, "the others keep their order")
+        }
+    }
+
+    func testWithNoStoriesNothingIsPutForward() throws {
+        let entries = HomeModel.entries(packs: [try pack("one", stories: [:])])
+        let (tonight, others) = HomeModel.tonight(from: entries, day: 20_000)
+        XCTAssertNil(tonight)
+        XCTAssertEqual(others.map(\.id), ["loom"])
+    }
+
+    private func kept(_ storyID: String, finished: Bool, style: String = "one-cloth") throws -> SavedTapestry {
+        let one = try pack("one", stories: ["a": script("A")])
+        let weaver = Weaver.weave(story: try one.story(id: "a"), seed: 1, pack: one, layout: .hanging)
+        return SavedTapestry(WovenTapestry(storyID: storyID, title: storyID, seed: 1, styleID: style, layout: .hanging, cloth: weaver.cloth,
+                                           scenes: weaver.scenes, isFinished: finished), palette: greek.style.palette, date: .now)
+    }
+
+    func testTheNewestUnfinishedStoryCanBeCarriedOn() throws {
+        let entries = HomeModel.entries(packs: [try pack("one", stories: ["a": script("A"), "b": script("B")])])
+        let newestFirst = [try kept("a", finished: true), try kept("gone", finished: false), try kept("b", finished: false), try kept("a", finished: false)]
+        let found = try XCTUnwrap(HomeModel.toCarryOn(from: newestFirst, in: entries))
+        XCTAssertEqual(found.entry.id, "one/b")
+        XCTAssertEqual(found.saved.id, newestFirst[2].id)
+    }
+
+    func testNothingToCarryOnWhenAllAreFinished() throws {
+        let entries = HomeModel.entries(packs: [try pack("one", stories: ["a": script("A")])])
+        XCTAssertNil(HomeModel.toCarryOn(from: [try kept("a", finished: true)], in: entries))
+        XCTAssertNil(HomeModel.toCarryOn(from: [], in: entries))
     }
 
     // MARK: Carrying on with a saved cloth

@@ -9,6 +9,7 @@ enum Fell {
 
 enum FellSize {
     static let screenTitle: CGFloat = 32
+    static let tonight: CGFloat = 28
     static let mythName: CGFloat = 22
     static let control: CGFloat = 17
     static let caption: CGFloat = 16

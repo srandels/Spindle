@@ -7,15 +7,17 @@ import Packs
 struct RootView: View {
     private enum Screen {
         case home
-        /// With a tapestry from the Gallery, if it is one to carry on with.
-        case session(HomeEntry, LoomKit.Layout, SavedTapestry?)
+        /// With the unfinished tapestry, if it is one to carry on with, and where closing it leads.
+        case session(HomeEntry, LoomKit.Layout, SavedTapestry?, back: Way)
         case gallery
         case detail(GalleryItem)
+
+        enum Way { case home, gallery }
 
         var key: String {
             switch self {
             case .home: return "home"
-            case .session(let entry, _, _): return "session-\(entry.id)"
+            case .session(let entry, _, _, _): return "session-\(entry.id)"
             case .gallery: return "gallery"
             case .detail(let item): return "detail-\(item.id)"
             }
@@ -36,12 +38,13 @@ struct RootView: View {
             switch screen {
             case .home:
                 HomeView(entries: entries, message: loadFailed ? HomeModel.loadFailureMessage : nil, sleep: $sleep,
-                         onPick: { entry, layout in go(.session(entry, layout, nil)) },
+                         onPick: { entry, layout in go(.session(entry, layout, nil, back: .home)) },
+                         onCarryOn: { entry, saved in go(.session(entry, saved.clothLayout, saved, back: .home)) },
                          onGallery: { go(.gallery) })
                     .transition(.cloth(reduceMotion: reduceMotion))
-            case .session(let entry, let layout, let saved):
+            case .session(let entry, let layout, let saved, let back):
                 SessionView(entry: entry, layout: layout, resuming: saved, sleep: $sleep,
-                            onClose: { go(saved == nil ? .home : .gallery) })
+                            onClose: { go(back == .home ? .home : .gallery) })
                     .id(screen.key)
                     .transition(.cloth(reduceMotion: reduceMotion))
             case .gallery:
@@ -50,7 +53,7 @@ struct RootView: View {
             case .detail(let item):
                 GalleryDetailView(item: item, palette: GalleryPalette.palette(forStyleID: item.saved.styleID, packs: packs),
                                   onClose: { go(.gallery) }, onCarryOn: entry(for: item).map { entry in
-                    { go(.session(entry, item.layout, item.saved)) }
+                    { go(.session(entry, item.layout, item.saved, back: .gallery)) }
                 })
                     .transition(.cloth(reduceMotion: reduceMotion))
             }
