@@ -100,7 +100,7 @@ final class StoryTests: XCTestCase {
     }
 
     func testBundledStoriesParseCleanly() throws {
-        XCTAssertEqual(Story.bundledIDs, ["theseus", "persephone", "arachne"])
+        XCTAssertEqual(Story.bundledIDs, ["theseus", "persephone", "arachne", "baucis", "echo"])
         for id in Story.bundledIDs {
             let s = try Story.bundled(id: id)
             XCTAssertEqual(s.warnings, [], id)
@@ -130,5 +130,33 @@ final class StoryTests: XCTestCase {
     func testStoryWithoutDirectionsReadsTheSameBothWays() throws {
         let s = try story("[[scene: ship]] One two.\n\nThree.")
         XCTAssertEqual(s.directedText, s.narrationText)
+    }
+
+    func testNarratorHeaderAndMarks() throws {
+        let s = try Story(id: "x", markup: "title: T\nnarrator: man\n\n[[scene: hero]] One two three. [[narrator: woman]] Four five. [[narrator: man]] Six.")
+        XCTAssertEqual(s.narrators, [0: "man", 3: "woman", 5: "man"])
+        XCTAssertEqual(s.words.count, 6)
+        XCTAssertEqual(s.warnings, [])
+    }
+
+    func testNoNarratorMeansNone() throws {
+        let s = try Story(id: "x", markup: "title: T\n\n[[scene: hero]] One two.")
+        XCTAssertEqual(s.narrators, [:])
+    }
+
+    func testUnreadableNarratorWarns() throws {
+        let s = try Story(id: "x", markup: "title: T\n\n[[scene: hero]] One [[narrator: m4n!]] two. [[narrator: woman]]")
+        XCTAssertEqual(s.narrators, [:], "a bad name is ignored, and one with no words after it is dropped")
+        XCTAssertEqual(s.warnings.count, 1)
+    }
+
+    func testBundledStoriesNameTheirNarrators() throws {
+        for id in Story.bundledIDs {
+            let s = try Story.bundled(id: id)
+            XCTAssertNotNil(s.narrators[0], "\(id) says who begins")
+            XCTAssertTrue(Set(s.narrators.values).isSubset(of: ["man", "woman"]), id)
+        }
+        XCTAssertEqual(Set(try Story.bundled(id: "baucis").narrators.values), ["man", "woman"])
+        XCTAssertEqual(Set(try Story.bundled(id: "echo").narrators.values), ["man", "woman"])
     }
 }

@@ -1,5 +1,6 @@
 title: Theseus and the thread
 source: After Plutarch, Ovid and Bulfinch
+narrator: man
 
 [[scene: aegeus sit sceptre | theseus stand | column]]
 [[mood:calm]]

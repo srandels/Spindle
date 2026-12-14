@@ -459,4 +459,103 @@ enum SetPieces {
         d.ground()
         return d
     }
+
+    // MARK: For the two-voice stories
+
+    /// A poor cottage: mud walls in outline, a heavy thatch, an open door.
+    static func hut() -> Drawing {
+        var d = Drawing()
+        d.path([(-30, 0), (-30, -36), (30, -36), (30, 0)], 2.6)
+        d.poly([(-40, -34), (0, -70), (40, -34), (34, -30), (-34, -30)])
+        for x in stride(from: -28.0, through: 28.0, by: 8.0) {
+            d.path([(x * 0.25, -64 + abs(x) * 0.1), (x, -35)], 1, .slip)
+        }
+        d.poly([(-7, 0), (-7, -24), (7, -24), (7, 0)])
+        d.path([(-5, -1), (-5, -22), (5, -22), (5, -1)], 1, .slip)
+        d.poly([(14, -18), (24, -18), (24, -27), (14, -27)], .red)
+        d.poly([(-3, -70), (3, -70), (2, -76), (-2, -76)])
+        d.ground()
+        return d
+    }
+
+    /// Still water, seen a little from above, with a rim of reeds.
+    static func pool() -> Drawing {
+        var d = Drawing()
+        d.ell(0, -6, 44, 7.5)
+        d.path(arc(0, -6, 30, from: 200, to: 340, steps: 10).map { ($0.0, -6 + ($0.1 + 6) * 0.16) }, 1, .slip)
+        d.path([(-26, -7), (-8, -8)], 1, .slip)
+        d.path([(4, -4.5), (26, -5.5)], 1, .slip)
+        d.path([(-12, -3), (2, -2.6)], 1, .slip)
+        for (x, h, lean) in [(-46.0, 22.0, -3.0), (-41.0, 30.0, 2.0), (44.0, 26.0, 3.0), (49.0, 18.0, -2.0)] {
+            d.path([(x, 0), (x + lean, -h)], 1.5)
+            d.ell(x + lean, -h + 3, 1.6, 4)
+        }
+        d.ground()
+        return d
+    }
+
+    /// A three-legged table laid for a simple supper.
+    static func table() -> Drawing {
+        var d = Drawing()
+        d.poly([(-24, -28), (24, -28), (24, -24), (-24, -24)])
+        d.path([(-20, -24), (-23, 0)], 2.6)
+        d.path([(20, -24), (23, 0)], 2.6)
+        d.path([(0, -24), (0, -2)], 2.2)
+        d.path([(-22, -29.6), (22, -29.6)], 1.4, .red)
+        // A bowl, a loaf and a cup.
+        d.poly([(-18, -30), (-6, -30), (-8, -36), (-16, -36)])
+        d.ell(2, -32.5, 5.5, 3, .red)
+        d.poly([(12, -30), (18, -30), (19.5, -39), (10.5, -39)])
+        d.path([(-16, -34), (-8, -34)], 1, .slip)
+        d.path([(11.5, -37), (18.5, -37)], 1, .slip)
+        d.ground()
+        return d
+    }
+
+    /// An oak and a linden grown from one place, their trunks crossed.
+    static func twinTrees(rng: inout SeededRandom) -> Drawing {
+        var d = Drawing()
+        d.poly([(-26, 0), (-14, -5), (14, -5), (26, 0)])
+        d.limb([(-15, -3), (-7, -22), (6, -40), (12, -58)], [7, 6, 5, 4])
+        d.limb([(15, -3), (7, -22), (-6, -40), (-12, -58)], [6, 5, 4.2, 3.4])
+        d.path([(-12, -6), (-5, -22), (5, -38)], 1, .slip)
+        // The oak, in heavy rounded masses.
+        d.path([(12, -58), (30, -74)], 3)
+        d.path([(12, -58), (10, -86)], 3)
+        for (x, y, r) in [(32.0, -78.0, 14.0), (12.0, -94.0, 15.0), (24.0, -98.0, 11.0), (20.0, -68.0, 11.0), (40.0, -92.0, 9.0)] {
+            d.ell(x + rng.double(in: -1.5...1.5), y + rng.double(in: -1.5...1.5), r, r * 0.86)
+        }
+        for (x, y) in [(32.0, -80.0), (12.0, -96.0), (24.0, -70.0), (38.0, -92.0)] {
+            d.path(arc(x, y, 4.5, from: -60, to: 60, steps: 5), 1, .slip)
+        }
+        // The linden, in open sprays of leaves, some turned to red.
+        for (ex0, ey0) in [(-40.0, -70.0), (-32.0, -92.0), (-14.0, -104.0), (-22.0, -76.0), (-2.0, -84.0)] {
+            let ex = ex0 + rng.double(in: -2.5...2.5), ey = ey0 + rng.double(in: -2.5...2.5)
+            let mx = (-12 + ex) / 2 + rng.double(in: -3...3), my = (-58 + ey) / 2 - 3
+            d.path([(-12, -58), (mx, my), (ex, ey)], 1.8)
+            for (k, t) in [0.3, 0.6, 0.9, 1.08].enumerated() {
+                let px = mx + (ex - mx) * t, py = my + (ey - my) * t
+                d.ell(px - 3.4, py, 3, 3.6, k == 2 ? .red : .glaze)
+                d.ell(px + 3.4, py - 1.5, 3, 3.6)
+            }
+        }
+        d.ground()
+        return d
+    }
+
+    /// One tall flower with its head bowed.
+    static func narcissusFlower() -> Drawing {
+        var d = Drawing()
+        d.path([(0, 0), (-1, -22), (3, -36), (9, -40)], 1.8)
+        d.limb([(-1, 0), (-7, -14), (-9, -27)], [1.8, 2.2, 0.8])
+        d.limb([(1, 0), (8, -12), (13, -21)], [1.8, 2.2, 0.8])
+        for a in stride(from: 0.0, to: 360.0, by: 60.0) {
+            let r = a * .pi / 180
+            d.ell(11 + sin(r) * 5.4, -39 - cos(r) * 5.4, 2.6, 3.8, .slip, rot: a)
+        }
+        d.ell(11, -39, 2.6, 2.6, .red)
+        d.ell(11, -39, 1, 1)
+        d.ground()
+        return d
+    }
 }

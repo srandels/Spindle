@@ -16,12 +16,14 @@ public enum Cast {
     /// Story names that are a role under another name.
     private static let aliases: [(String, Role)] = [
         ("theseus", .hero), ("ariadne", .maiden), ("minos", .king), ("aegeus", .king),
-        ("persephone", .maiden), ("demeter", .queen), ("hades", .god), ("zeus", .god), ("arachne", .weaver)
+        ("persephone", .maiden), ("demeter", .queen), ("hades", .god), ("zeus", .god), ("arachne", .weaver),
+        ("baucis", .crone), ("philemon", .elder), ("echo", .maiden), ("narcissus", .youth), ("hera", .queen)
     ]
 
-    private static let creatures = ["bull", "horse", "chariot", "owl", "spider", "dolphin", "bird", "snake", "cerberus", "deer", "fish"]
+    private static let creatures = ["bull", "horse", "chariot", "owl", "spider", "dolphin", "bird", "snake", "cerberus", "deer", "fish", "goose"]
     private static let setPieces = ["ship", "labyrinth", "loom", "tapestry", "tree", "olive", "pomegranate-tree", "column",
-                                    "temple", "throne", "gate", "rock", "mountain", "cave", "amphora", "altar", "tripod"]
+                                    "temple", "throne", "gate", "rock", "mountain", "cave", "amphora", "altar", "tripod",
+                                    "hut", "pool", "table", "twin-trees", "narcissus-flower"]
     private static let grounds = ["waves", "wheat-field", "flowers", "reeds"]
     private static let skies = ["sun", "moon", "stars", "clouds"]
 
@@ -71,6 +73,7 @@ public enum Cast {
         case "cerberus": return Creatures.cerberus()
         case "deer": return Creatures.deer()
         case "fish": return Creatures.fish()
+        case "goose": return Creatures.goose()
         case "ship": return SetPieces.ship()
         case "labyrinth": return SetPieces.labyrinth()
         case "loom": return SetPieces.loom(woven: 0.3, picture: false)
@@ -88,6 +91,11 @@ public enum Cast {
         case "amphora": return SetPieces.amphora()
         case "altar": return SetPieces.altar()
         case "tripod": return SetPieces.tripod()
+        case "hut": return SetPieces.hut()
+        case "pool": return SetPieces.pool()
+        case "table": return SetPieces.table()
+        case "twin-trees": return SetPieces.twinTrees(rng: &rng)
+        case "narcissus-flower": return SetPieces.narcissusFlower()
         case "waves": return SetPieces.waves()
         case "wheat-field": return SetPieces.wheatField(rng: &rng)
         case "flowers": return SetPieces.flowers(rng: &rng)

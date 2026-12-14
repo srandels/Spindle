@@ -12,13 +12,13 @@ Makes the recorded narration the app bundles: one audio file and one timings fil
 
 The speech itself comes from ElevenLabs. It was generated through the ElevenLabs connector in a Claude session, so no API key is kept in this repository or needed by these tools. The time of each word is worked out afterwards on the developer's machine.
 
-1. Split the story into parts short enough to generate in one go. Parts break only between scenes.
+1. Split the story into parts short enough to generate in one go. A part is one voice: it ends where the narrator changes, and otherwise only between scenes.
 
    ```sh
    python3 scripts/narration.py parts theseus
    ```
 
-   This writes `scratch/narration/theseus/part-01.txt` and so on.
+   This writes `scratch/narration/theseus/part-01.txt` and so on, and `parts.json`, which says which narrator speaks each part.
 
 2. Generate speech for each part with its narrator's voice and the model below, one take, and save the audio beside its text as `part-01.mp3`.
 
@@ -56,7 +56,9 @@ Two narrators, model `eleven_v4`, chosen by the owner from samples:
 
 | Narrator | Library voice | Id | Tells |
 |---|---|---|---|
-| The man | Theo Silk, British, deep and slow | `UmQN7jS1Ee8B1czsUtQh` | Theseus |
-| The woman | Emily, British, calm and soft | `Pq1mYZe3vRvysasMNyaJ` | Persephone, Arachne |
+| `man` | Theo Silk, British, deep and slow | `UmQN7jS1Ee8B1czsUtQh` | Theseus; half of Baucis and Philemon and of Echo and Narcissus |
+| `woman` | Emily, British, calm and soft | `Pq1mYZe3vRvysasMNyaJ` | Persephone, Arachne; the other half of the two-voice stories |
+
+A story says who begins with `narrator: man` in its header and marks each change with `[[narrator: woman]]`. A direction for the voice does not carry across a change, so each stretch begins with its own. When the voice changes inside a scene the join gets a shorter silence (0.3 s) than between scenes (0.6 s).
 
 The app does not name its narrators. If it ever does, they get names of our own, not the library's.

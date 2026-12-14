@@ -152,19 +152,18 @@ entry that records which variants were told. The scene-per-passage structure
 adopted in this revision is the first step toward it, since a scene is
 already tied to exactly the words that weave it.
 
-### Later: a story told by two voices (saved idea, not in this version)
+### Stories told by two voices (added after the first three)
 
-The stories have two narrators, a man and a woman, one voice a story for
-now. A story told by both together could be a pleasure of its own. The
-best fit is probably **Baucis and Philemon**: an old couple who welcome two
-strangers, and end as an oak and a linden grown side by side. The two
-voices take turns scene by scene, and share the last line. **Echo and
-Narcissus** is the playful alternative, with the second voice repeating the
-ends of the first one's lines.
+The stories have two narrators, a man and a woman. Theseus is his;
+Persephone and Arachne are hers. Two more stories are told by both:
+**Baucis and Philemon**, where the voices take turns scene by scene and
+share the last lines, and **Echo and Narcissus**, where she tells Echo's
+part, he tells Narcissus's, and she speaks each echo.
 
-What it needs: a `[[narrator: name]]` mark in the story format, parts split
-wherever the narrator changes (the narration tool already joins parts), and
-one more retelling with its cast and staging. Nothing in the loom changes.
+A story names who begins with `narrator: man` or `narrator: woman` in its
+header and marks each change with `[[narrator: ...]]`. Only the recording
+tools read this; the weaving does not. Each stretch by one voice is recorded
+on its own and the stretches are joined.
 
 If narrators are ever named in the app, they get names of our own, not the
 voice library's.

@@ -92,4 +92,31 @@ final class CastTests: XCTestCase {
         var a = SeededRandom(seed: 11), b = SeededRandom(seed: 11)
         XCTAssertEqual(Cast.draw("olive", pose: nil, holds: nil, rng: &a), Cast.draw("olive", pose: nil, holds: nil, rng: &b))
     }
+
+    func testCastForTheTwoVoiceStories() {
+        XCTAssertEqual(Cast.role("philemon"), .elder)
+        XCTAssertEqual(Cast.role("baucis"), .crone)
+        XCTAssertEqual(Cast.role("echo"), .maiden)
+        XCTAssertEqual(Cast.role("narcissus"), .youth)
+        XCTAssertEqual(Cast.role("hera"), .queen)
+        for name in ["hut", "pool", "table", "twin-trees", "narcissus-flower"] {
+            XCTAssertEqual(Cast.entry(name)?.category, .setPiece, name)
+        }
+        XCTAssertEqual(Cast.entry("goose")?.category, .creature)
+    }
+
+    func testElderIsAnOldManWithAStaff() {
+        var a = SeededRandom(seed: 3), b = SeededRandom(seed: 3)
+        let elder = Cast.draw("elder", pose: "stand", holds: nil, rng: &a)!
+        let youth = Cast.draw("youth", pose: "stand", holds: nil, rng: &b)!
+        XCTAssertGreaterThan(elder.marks.count, youth.marks.count, "beard and staff")
+        XCTAssertFalse(Role.elder.isWoman)
+    }
+
+    func testTwinTreesAreTwoTrunksWide() {
+        var rng = SeededRandom(seed: 1)
+        let twins = Cast.draw("twin-trees", pose: nil, holds: nil, rng: &rng)!.bounds!
+        XCTAssertGreaterThan(twins.maxX - twins.minX, 60)
+        XCTAssertGreaterThan(-twins.minY, 90, "as tall as a person")
+    }
 }

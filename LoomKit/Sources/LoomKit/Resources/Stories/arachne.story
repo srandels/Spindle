@@ -1,5 +1,6 @@
 title: Arachne and Athena
 source: After Ovid and Bulfinch
+narrator: woman
 
 [[scene: weaver stand basket | arachne sit spindle | loom]]
 [[mood:calm]]

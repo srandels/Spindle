@@ -830,3 +830,16 @@ Writing rules (from the spec):
 - [ ] **Step 1:** With `loom-preview`, render the Theseus cloth hanging by daylight and by firelight, the same myth with two other seeds, and the frieze. Convert to PNG.
 - [ ] **Step 2:** Replace the canvas boards with portrait boards built around those pictures: the story session by firelight, the same by daylight, the session after a tap, Home ("Tonight's myth"), Gallery with hanging cloths, and one landscape frieze board. Keep the visual spec board and update its anatomy section to registers.
 - [ ] **Step 3:** Tell the product owner the boards now show real engine output, and which things remain drawn by hand (chrome, type).
+
+---
+
+## Addendum: two narrators and two more stories
+
+Added after Task 21 at the owner's request. Interfaces changed:
+
+- `Story.narrators: [Int: String]` — who speaks, by first word index. Header `narrator: man|woman`; mark `[[narrator: ...]]`. Read only by `loom-preview words` and `scripts/narration.py`.
+- `Story.bundledIDs` is now `["theseus", "persephone", "arachne", "baucis", "echo"]`. Home lists them all, then the loom.
+- `Role.elder` (an old man; carries a staff unless given something else).
+- Cast names added: figures `baucis`, `philemon`, `echo`, `narcissus`, `hera`; creature `goose`; set pieces `hut`, `pool`, `table`, `twin-trees`, `narcissus-flower`.
+- `scripts/narration.py parts` writes `parts.json` (narrator of each part); `build` takes `--answer-gap`. `scripts/align.py` finds word times.
+- `BundledStoriesTests` allows up to 45 voice directions in a story with two narrators.

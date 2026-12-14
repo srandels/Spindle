@@ -28,6 +28,10 @@ public struct Story: Equatable, Sendable {
     /// How the narrator should speak, by the index of the word the direction
     /// comes before: `[[voice: softly]]`. Never shown and never woven.
     public let voiceDirections: [Int: [String]]
+    /// Who speaks, by the index of the first word they say: `narrator: man`
+    /// in the header for the one who begins, `[[narrator: woman]]` for each
+    /// change. Only the recording tools read it; the weaving does not.
+    public let narrators: [Int: String]
     /// The prose with each direction in single square brackets before its
     /// word, as a voice that understands such tags wants it.
     public var directedText: String {
@@ -47,7 +51,7 @@ public struct Story: Equatable, Sendable {
     /// Problems in the script that were worked around.
     public let warnings: [String]
 
-    public static let bundledIDs = ["theseus", "persephone", "arachne"]
+    public static let bundledIDs = ["theseus", "persephone", "arachne", "baucis", "echo"]
 
     public static func bundled(id: String) throws -> Story {
         guard let folder = LoomResources.url(for: "Stories") else { throw StoryError.missingResources }
@@ -60,6 +64,7 @@ public struct Story: Equatable, Sendable {
         var lines = markup.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")
         var title: String?
         var source = ""
+        var firstNarrator: String?
         // Header: lines up to the first blank one.
         while let line = lines.first {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
@@ -68,6 +73,8 @@ public struct Story: Equatable, Sendable {
                 title = String(trimmed.dropFirst(6)).trimmingCharacters(in: .whitespaces)
             } else if trimmed.hasPrefix("source:") {
                 source = String(trimmed.dropFirst(7)).trimmingCharacters(in: .whitespaces)
+            } else if trimmed.hasPrefix("narrator:") {
+                firstNarrator = String(trimmed.dropFirst(9)).trimmingCharacters(in: .whitespaces)
             } else {
                 break
             }
@@ -81,6 +88,8 @@ public struct Story: Equatable, Sendable {
         var moods: [Int: Mood] = [:]
         var pendingMood: Mood?
         var voiceDirections: [Int: [String]] = [:]
+        var narrators: [Int: String] = [:]
+        if let firstNarrator, !firstNarrator.isEmpty, firstNarrator.allSatisfy(\.isLetter) { narrators[0] = firstNarrator }
         var scenes: [SceneSpec] = []
         var openActors: [ActorSpec] = []
         var openStart = 0
@@ -123,6 +132,12 @@ public struct Story: Equatable, Sendable {
                     warnings.append("Unreadable voice direction \"\(value)\"")
                 } else {
                     voiceDirections[words.count, default: []].append(value)
+                }
+            case "narrator":
+                if value.isEmpty || !value.allSatisfy(\.isLetter) {
+                    warnings.append("Unreadable narrator \"\(value)\"")
+                } else {
+                    narrators[words.count] = value
                 }
             case "scene":
                 var actors: [ActorSpec] = []
@@ -182,6 +197,7 @@ public struct Story: Equatable, Sendable {
         self.scenes = scenes
         self.moods = moods
         self.voiceDirections = voiceDirections.filter { $0.key < words.count }
+        self.narrators = narrators.filter { $0.key < words.count }
         self.warnings = warnings
     }
 }

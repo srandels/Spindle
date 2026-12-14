@@ -3,7 +3,7 @@ import Foundation
 /// Who a figure is. The first group is painted in glaze, as black-figure
 /// painters painted men; the second has slip skin, as they painted women.
 public enum Role: String, CaseIterable, Sendable {
-    case hero, youth, sailor, king, god, hermes, dionysus, minotaur
+    case hero, youth, sailor, king, god, hermes, dionysus, minotaur, elder
     case maiden, queen, goddess, athena, weaver, crone
 
     public var isWoman: Bool {
@@ -31,7 +31,7 @@ public enum Human {
     private static func dress(_ role: Role) -> Dress {
         switch role {
         case .hero, .youth, .sailor, .hermes: return .tunic
-        case .king, .god, .dionysus: return .robe
+        case .king, .god, .dionysus, .elder: return .robe
         case .minotaur: return .none
         default: return .peplos
         }
@@ -40,6 +40,7 @@ public enum Human {
     public static func draw(role: Role, pose requested: Pose, holds: Held?, rng: inout SeededRandom) -> Drawing {
         var pose = requested
         if role == .crone { pose.lean += 14; pose.headTilt += 6 }
+        if role == .elder { pose.lean += 9; pose.headTilt += 4 }
 
         let woman = role.isWoman
         let beast = role == .minotaur
@@ -257,6 +258,10 @@ public enum Human {
                     d.add(.polygon([head(-1, 4.5), head(6.6, 3.6), head(7.2, 12.5 + build * 2), head(1.5, 9.5)]), .glaze)
                 case .god, .dionysus:
                     d.add(.polygon([head(-2.5, 4), head(6.8, 3.6), head(8.5, 10), head(6.2, 17 + build * 2), head(0, 11)]), role == .god ? .red : .glaze)
+                case .elder:
+                    // White with age: a long beard and the hair at the back of the head.
+                    d.add(.polygon([head(-2, 4.5), head(6.8, 3.6), head(8, 10), head(5.6, 19 + build * 2), head(0.5, 12)]), .slip)
+                    d.add(.ellipse(center: head(-4.8, 1.6), rx: 3.6, ry: 5.2, rotation: 0), .slip)
                 default:
                     break
                 }
@@ -304,7 +309,7 @@ public enum Human {
         d.anchors["hand"] = fHand
         d.anchors["backHand"] = bHand
 
-        let carried = holds ?? (role == .crone ? .staff : nil)
+        let carried = holds ?? (role == .crone || role == .elder ? .staff : nil)
         if let carried {
             let grip = (carried == .basket || carried == .cup) ? fHand : fWrist.lerp(fHand, 0.6)
             let along = pose.frontArm + pose.frontElbow

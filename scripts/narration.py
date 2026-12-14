@@ -45,16 +45,30 @@ def directed(data, first, count):
 
 
 def split_parts(data, max_chars):
-    """Whole scenes gathered into parts no longer than max_chars."""
-    parts, current = [], []
+    """The story cut into parts: one voice each, no longer than max_chars.
+
+    A part ends where the narrator changes, and otherwise only between scenes.
+    Each part is (narrator, words, ends_scene).
+    """
+    changes = {int(k): v for k, v in data.get("narrators", {}).items()}
+    narrator = changes.get(0, "narrator")
+    parts, current, voice = [], [], narrator
     for scene in data["scenes"]:
-        words = directed(data, scene["firstWord"], scene["wordCount"])
-        if current and len(" ".join(current + words)) > max_chars:
-            parts.append(current)
-            current = []
-        current = current + words
+        first, count = scene["firstWord"], scene["wordCount"]
+        cuts = sorted(i for i in changes if first < i < first + count)
+        spans = list(zip([first] + cuts, cuts + [first + count]))
+        for n, (lo, hi) in enumerate(spans):
+            narrator = changes.get(lo, narrator)
+            words = directed(data, lo, hi - lo)
+            starts_scene = n == 0
+            too_long = len(" ".join(current + words)) > max_chars
+            if current and (narrator != voice or (starts_scene and too_long)):
+                parts.append((voice, current, starts_scene))
+                current = []
+            voice = narrator
+            current = current + words
     if current:
-        parts.append(current)
+        parts.append((voice, current, True))
     return parts
 
 
@@ -115,10 +129,17 @@ def duration(path):
 def cmd_parts(args):
     data = story(args.story)
     folder = SCRATCH / args.story
+    for old in folder.glob("part-*.txt"):
+        old.unlink()
     parts = split_parts(data, args.max_chars)
-    for n, words in enumerate(parts, 1):
-        (folder / f"part-{n:02d}.txt").write_text(" ".join(words) + "\n")
-        print(f"part-{n:02d}.txt: {len(' '.join(words))} characters")
+    manifest = []
+    for n, (voice, words, ends_scene) in enumerate(parts, 1):
+        name = f"part-{n:02d}"
+        (folder / f"{name}.txt").write_text(" ".join(words) + "\n")
+        manifest.append({"part": name, "narrator": voice, "endsScene": ends_scene})
+        print(f"{name}.txt: {voice}, {len(' '.join(words))} characters")
+    (folder / "parts.json").write_text(json.dumps(manifest, indent=1) + "\n")
+    print(f"{sum(len(' '.join(w)) for _, w, _ in parts)} characters in {len(parts)} parts")
 
 
 def cmd_build(args):
@@ -127,8 +148,9 @@ def cmd_build(args):
     texts = sorted(folder.glob("part-*.txt"))
     if not texts:
         sys.exit("No parts. Run the parts step first.")
-    starts, ends, offset, audio = [], [], 0.0, []
-    silence = args.gap
+    manifest_file = folder / "parts.json"
+    ends_scene = {m["part"]: m["endsScene"] for m in json.loads(manifest_file.read_text())} if manifest_file.exists() else {}
+    starts, ends, offset, audio, gaps = [], [], 0.0, [], []
     for text in texts:
         # Directions in square brackets are for the voice; they are not words of the story.
         words = re.sub(r"\[[^\]]*\]", " ", text.read_text()).split()
@@ -136,14 +158,17 @@ def cmd_build(args):
         spoken = json.loads(text.with_suffix(".words.json").read_text())
         spoken = [w for w in spoken if w.get("type", "word") == "word"]
         part_starts, part_ends, matched = align(words, spoken)
-        if matched < len(words) * 0.97:
-            sys.exit(f"{text.name}: only {matched} of {len(words)} words were found in the speech. Generate it again.")
+        if matched < len(words) * 0.97 and len(words) - matched > 1:
+            sys.exit(f"{text.name}: only {matched} of {len(words)} words were found in the speech. Listen to it, then align or generate it again.")
         if matched < len(words):
             print(f"{text.name}: {len(words) - matched} words placed by their neighbours")
         starts += [round(t + offset, 3) for t in part_starts]
         ends += [round(t + offset, 3) for t in part_ends]
+        # A full breath between scenes; less when the other voice answers within one.
+        silence = args.gap if ends_scene.get(text.stem, True) else args.answer_gap
         offset += duration(mp3) + silence
         audio.append(mp3)
+        gaps.append(silence)
     if len(starts) != len(data["words"]):
         sys.exit(f"The parts hold {len(starts)} words but the story has {len(data['words'])}. Run the parts step again.")
 
@@ -153,7 +178,7 @@ def cmd_build(args):
     for mp3 in audio:
         command += ["-i", str(mp3)]
     # Join the parts with a breath of silence between them, in one mono track.
-    chain = "".join(f"[{i}:a]aresample=44100,apad=pad_dur={silence}[a{i}];" for i in range(len(audio)))
+    chain = "".join(f"[{i}:a]aresample=44100,apad=pad_dur={gaps[i]}[a{i}];" for i in range(len(audio)))
     chain += "".join(f"[a{i}]" for i in range(len(audio))) + f"concat=n={len(audio)}:v=0:a=1[out]"
     command += ["-filter_complex", chain, "-map", "[out]", "-ac", "1", "-c:a", "aac", "-b:a", "72k", "-movflags", "+faststart", str(target)]
     subprocess.run(command, check=True)
@@ -172,6 +197,7 @@ def main():
     build = sub.add_parser("build")
     build.add_argument("story")
     build.add_argument("--gap", type=float, default=0.6, help="seconds of quiet between parts")
+    build.add_argument("--answer-gap", type=float, default=0.3, help="seconds of quiet when the voice changes inside a scene")
     build.set_defaults(run=cmd_build)
     args = parser.parse_args()
     args.run(args)

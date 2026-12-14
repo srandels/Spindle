@@ -97,4 +97,6 @@ Try each of these on the iPhone 14 Pro, the iPhone 16 Pro and the iPad Air.
 - [ ] Each story plays its recording: a man's voice for Theseus, a woman's for Persephone and Arachne. Nobody has listened to the full recordings yet, so listen to each once all the way through for a slip, a mispronounced name or an odd tone.
 - [ ] The weaving keeps pace with the voice: no long stall followed by a rush. The word times were worked out by a speech model, not checked by ear.
 - [ ] The joins between the three parts of a story (roughly every three minutes) sound natural, with no jump in tone or loudness.
+- [ ] Baucis and Philemon, and Echo and Narcissus, are told by both voices in turn. Each change of voice was recorded separately and joined, so listen for a change in loudness or in the room around the voice, and for a pause that is too long or too short.
+- [ ] In Echo and Narcissus the echoes ("Here!", "Come!", "Let us meet!", "Alas", "Farewell", "Good night") come soon enough after the line they answer to sound like an echo, and each is said the way the moment wants.
 - [ ] The whispered and slowed passages, and the long pause before each last line, sound right and not theatrical.
