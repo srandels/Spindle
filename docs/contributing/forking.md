@@ -8,7 +8,7 @@ You may take Spindle and make it your own. The licences are all you owe. The rul
 2. Add this repository as a second remote, so that you can take in later changes:
 
    ```sh
-   git remote add upstream https://github.com/magiama9/Spindle.git
+   git remote add upstream https://github.com/srandels/Spindle.git
    ```
 
 3. Make your signing file:

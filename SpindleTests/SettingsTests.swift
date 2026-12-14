@@ -5,8 +5,8 @@ final class SettingsTests: XCTestCase {
     /// Once a version is on the App Store, copies on people's devices keep
     /// opening these, so from then on they may never change.
     func testAddressesAreTheOnesPublished() {
-        XCTAssertEqual(PublicPages.privacy.absoluteString, "https://magiama9.github.io/spindle-app/privacy/")
-        XCTAssertEqual(PublicPages.help.absoluteString, "https://magiama9.github.io/spindle-app/support/")
+        XCTAssertEqual(PublicPages.privacy.absoluteString, "https://srandels.github.io/spindle-app/privacy/")
+        XCTAssertEqual(PublicPages.help.absoluteString, "https://srandels.github.io/spindle-app/support/")
     }
 
     func testVersionReadsFromTheApp() {

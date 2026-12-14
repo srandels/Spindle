@@ -37,11 +37,18 @@ The owner has decided the repository will be public. It is **not public yet**. W
 - The code is under the MIT licence and the content under CC BY 4.0 (`LICENSE-CONTENT`). The owner's own recordings are covered by neither: all rights reserved.
 - Still for the owner to decide: a private way to report a breach of `CODE_OF_CONDUCT.md`. It points to the issue tracker, which everyone can read.
 
-Before the switch: run that check again over every branch, and delete merged branches. Changing the visibility needs the owner's yes at the time. Straight after it, have GitHub guard `main`:
+Before the switch: run that check again over every branch, and delete merged branches. Changing the visibility needs the owner's yes at the time. Straight after it, have GitHub guard `main` (next section).
 
-```sh
-gh api -X POST repos/magiama9/Spindle/rulesets --input .github/ruleset-main.json
-```
+## The rules for main
+
+`.github/ruleset-main.json` is the rule itself: `main` cannot be deleted or rewritten, changes only through a pull request, by a merge commit, once "LoomKit tests" and "App build and tests" have passed. It asks for no approving review, so the owner can merge their own pull requests. Anyone may open a pull request from their own copy; nobody but the owner can merge one.
+
+GitHub does not read that file by itself. `scripts/guard-main` hands it over: it adds the rules if the repository has none by that name and replaces them if it has, so it is safe to run again. Two things run it:
+
+- **By hand, once**, straight after the repository goes public, from the owner's Mac: `scripts/guard-main`. GitHub offers these rules only on a public repository or a paid plan, so before that it answers 403.
+- **The "Guard main" workflow**, whenever the file changes on `main`. To change the rules, change the file in a pull request; nobody edits them on the website. The workflow needs a secret named `RULESET_TOKEN`: a fine-grained token for this repository alone with "Administration: read and write", which the built-in token cannot have. The owner makes it and saves it under Settings, Secrets and variables, Actions. Without it the workflow says so and does nothing. It runs only from `main`, never for a pull request, so a contribution cannot reach the token.
+
+If the names of the checks in `ci.yml` change, change them in the file too; a test in `scripts/test_guard_main.py` fails otherwise.
 
 Write everything here as if it were public already: no personal details, and nothing about the owner's accounts.
 
@@ -58,9 +65,9 @@ A pushed branch without a pull request runs nothing.
 
 Read results with `gh pr checks <number>` and `gh run view <run> --log-failed`. Without `gh`:
 
-- `gh api "repos/magiama9/Spindle/actions/runs?branch=<branch>&per_page=5"`
-- `gh api repos/magiama9/Spindle/actions/runs/<id>/jobs`
-- `gh api repos/magiama9/Spindle/actions/jobs/<job_id>/logs`
+- `gh api "repos/srandels/Spindle/actions/runs?branch=<branch>&per_page=5"`
+- `gh api repos/srandels/Spindle/actions/runs/<id>/jobs`
+- `gh api repos/srandels/Spindle/actions/jobs/<job_id>/logs`
 
 "The job was not acquired by Runner" means GitHub had no machine free, not that anything failed. Run it again with `gh run rerun <run> --failed`. If that keeps happening, run `scripts/check all` on the owner's Mac and write the result and commit in the pull request; that counts as green.
 
@@ -84,10 +91,10 @@ Anything the owner has to do, test, decide or confirm goes on a page you both wo
 
 Apple requires a privacy policy and a help page, each at a public address, and the policy must also be reachable inside the app (Settings, from the top right of Home).
 
-- Privacy policy: https://magiama9.github.io/spindle-app/privacy/
-- Help: https://magiama9.github.io/spindle-app/support/
+- Privacy policy: https://srandels.github.io/spindle-app/privacy/
+- Help: https://srandels.github.io/spindle-app/support/
 
-They are plain HTML in a small public repository of their own, `magiama9/spindle-app`, served by GitHub Pages from its `main`. They cannot come from this one: free GitHub Pages needs a public repository. A push there is live in about a minute.
+They are plain HTML in a small public repository of their own, `srandels/spindle-app`, served by GitHub Pages from its `main`. They cannot come from this one: free GitHub Pages needs a public repository. A push there is live in about a minute.
 
 - **Never rename that repository or its `privacy` and `support` folders.** The App Store listing and every released copy of the app point there.
 - **The policy must be true of the app.** It says Spindle collects nothing, never goes online, asks for no permissions, and keeps tapestries only on the device. A change that makes any of that untrue changes the policy and its date first, and the App Store's privacy answers with it.
