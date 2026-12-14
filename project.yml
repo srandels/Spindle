@@ -33,6 +33,11 @@ targets:
       path: Spindle/Info.plist
       properties:
         CFBundleDisplayName: Spindle
+        # Without these two the app calls itself 1.0, build 1, whatever the settings above say.
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # Answers Apple's export question once: Spindle contains no encryption and uses no network.
+        ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
         UIUserInterfaceStyle: Dark
         UIBackgroundModes: [audio]
