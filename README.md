@@ -37,7 +37,7 @@ Add `--firelight` for the night palette and `--seed N` for a different weaving o
 
 The three retellings are plain text in `LoomKit/Sources/LoomKit/Resources/Stories/`. Marks in double square brackets stage the scenes and set the mood; everything else is read aloud. Edit the prose freely: the tests in `BundledStoriesTests` say if a story has grown too long or a scene names someone the loom cannot draw.
 
-Recorded narration lives in `Ted/Resources/Narration/` as `<id>.mp3` with `<id>.timings.json` beside it. A story without a recording is read by the device's own voice. `scripts/README.md` says how recordings are made.
+Recorded narration lives in `Ted/Resources/Narration/` as `<id>.m4a` with `<id>.timings.json` beside it. A story without a recording is read by the device's own voice. `scripts/README.md` says how recordings are made.
 
 ## Trying it on a device
 
