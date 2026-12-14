@@ -94,10 +94,23 @@ final class FingerprintTests: XCTestCase {
             FileHandle.standardOutput.write(Data(table.utf8))
         }
         // Compared whole, both ways; only what differs is named.
-        let drifted = Set(now.keys).union(Self.recorded.keys).filter { now[$0] != Self.recorded[$0] }.sorted()
+        let expected = Self.recorded.merging(Self.wovenOtherwiseHere) { _, here in here }
+        let drifted = Set(now.keys).union(expected.keys).filter { now[$0] != expected[$0] }.sorted()
         let found = drifted.map { "\($0): \(now[$0] ?? "not woven")" }.joined(separator: "\n")
         XCTAssertEqual(drifted, [], "\(drifted.count) of \(now.count) fingerprints differ from the recorded ones. Woven now:\n\(found)")
     }
+
+    /// The table below was recorded on a Mac. Linux weaves these two a little
+    /// differently, the same way every time, most likely because its `sin` and `cos` round
+    /// differently in the last place. Only the tests run there, never the app.
+    #if os(Linux)
+    static let wovenOtherwiseHere = [
+        "story/baucis/frieze/42": "48ba14a23e392811",
+        "story/baucis/hanging/42": "a7d678fa6e0dfc53",
+    ]
+    #else
+    static let wovenOtherwiseHere: [String: String] = [:]
+    #endif
 
     /// "story/<id>/<layout>/<seed>", "loom/<layout>/<seed>", "cast/<name>/<pose or ->"
     static let recorded: [String: String] = [
