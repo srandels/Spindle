@@ -171,13 +171,31 @@ makes many pictures one piece. That is this tradition's storytelling device.
   scene and straight through the space between scenes, where Greek weaves
   its key pattern. Scenes are not framed; the story's pictures sit in one
   continuous field, as on a back or a sleeve.
-- **Mood chooses the background.** Calm: long level wind bars with open
-  ground between. Wonder: cloud that opens, with blossom falling through it.
-  Storm: waves with fingered crests and spray, wind bars driven close. Dark:
-  heavy black with little bare ground, as in the oldest pieces.
-- **The season is scattered through it** in the accent red: cherry petals in
-  the gentle scenes, maple leaves in the hard ones. They drift across scene
-  and crossing alike.
+- **Black is the body of it.** The background is black, and bare ground is
+  what the tattooer chose to leave out. A wind bar has one hard edge and
+  fades to skin on the other; a cloud is bare skin in a black sky; a wave is
+  a bare, clawed crest over a black hollow.
+- **One season to a story (asked for by the owner).** A tattoo that sets
+  cherry beside maple has two seasons on one body, and the tradition counts
+  that a fault. Each story names its season once, and the same thing drifts
+  through every scene and crossing of it, in the accent red or as bare
+  skin: blossom in spring, stars in the summer night, maple in autumn, snow
+  in winter. Momotaro is told in spring, when the peach is in flower.
+  Tanabata is told on its own summer night, under its own stars. The endless
+  loom keeps the one season its seed gives it.
+- **Mood changes the weather, never the season.** Calm: long level wind
+  bars with open ground between. Wonder: cloud that opens. Storm: cloud
+  driven close, wind bars packed, a crack of lightning. Dark: heavy black
+  with little bare ground, as in the oldest pieces.
+- **The order of the world.** What is low in the world is low in the piece:
+  water or stone at a scene's foot, wind, cloud and lightning above it.
+  Water is drawn only where the scene has water in it (a river, the sea, a
+  boat, an island), lying low when calm and lifted by a storm. On dry land
+  the foot of the scene is stone.
+- **One story, one piece.** Everything in a scene belongs to its tale or
+  sits with it by old custom (the peach with Momotaro, pine with the road).
+  The cast of a story is checked against this when the story is written, as
+  a tattooer would refuse a snake in the snow.
 - **Every picture keeps a rim of bare ground** between it and the
   background, the way a tattooer leaves skin around a figure so it reads.
 - **Figures are drawn as the prints draw them**: a heavy black outline,
@@ -187,9 +205,10 @@ makes many pictures one piece. That is this tradition's storytelling device.
 - **Shading is done with thread.** Irezumi's graded shading (*bokashi*) is
   woven as a dither of black and grey threads thinning into bare ground.
   Four thread colours are enough for it.
-- **Edges** end the way a piece ends on the body: the background stops in a
-  clean scalloped line a little short of the edge of the cloth, leaving a
-  band of bare ground. No patterned selvedge.
+- **Edges** end the way a piece ends on the body: the background stops a
+  little short of the edge of the cloth in a row of round lobes, the peony
+  edge (*botan-giri*), leaving a band of bare ground. One kind of edge for
+  the whole cloth, and no patterned selvedge.
 - **The end**: after the last scene the background closes to the same clean
   scalloped edge, and the cloth beyond it is bare.
 - The thin running thread stays, as in every tradition, and passes through
@@ -312,7 +331,9 @@ falls back to today's bands wherever it declines.
 1. **The crossing**: the space between two scenes (24 picks of border on a
    hanging cloth, the 12-pick gap on a frieze). The dressing is told the
    moods on each side, which scene comes next, whether the story has just
-   ended, and where the running thread passes. The serpent's knot and the
+   ended, where the running thread passes, the story's id and the names of
+   everything in the scene (so that a pack can keep one season through a
+   story and put water only under a boat). The serpent's knot and the
    tattoo's background are both this.
 2. **The edges**: the selvedge of a hanging cloth and the bands above and
    below a frieze, drawn pick by pick, so a serpent can run along them.

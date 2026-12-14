@@ -93,6 +93,8 @@ public struct Stretch: Equatable, Sendable {
     public let closesStory: Bool     // this stretch's crossing comes straight after the story's last scene
     public let threadIn: Int         // where the running thread enters the scene
     public let threadOut: Int        // and where it leaves
+    public let story: String?        // the story's id; nil on a cloth with no story. Defaults to nil in `init`
+    public let names: [String]       // the scene's actors by name, in script order. Defaults to `[]` in `init`
 }
 public enum EdgeSide: Sendable { case leading, trailing }
 
@@ -124,6 +126,8 @@ public protocol Dressing: Sendable {
   - `testTurningAndTakingUpADressedCloth`: woven hanging then `turned(to: .frieze)` equals the frieze woven directly; a fresh weaver `takeUp`s the dressed cloth and returns true.
   - `testLettingOldClothGoKeepsTheDressingInStep`: `maxPicks = 200`, weave the story: the picks kept equal the same picks of the cloth woven without `maxPicks`.
   - `testAStyleCanRefuseTheVaseMarks`: `scattersVaseMarks: false`, no ornaments, no story, empty calm cast, 2 scenes: no red thread in any scene panel except the one kept mistake.
+  - `testTheDressingIsToldTheStoryAndWhoIsInTheScene`: each stretch of the test story carries `story == "t"` and that scene's actor names in order.
+  - `testAClothWithNoStoryNamesNone`: on the endless loom `story` is nil.
 - [x] **Step 2:** `swift test --package-path LoomKit --filter DressingTests` fails to compile: no `Dressing`.
 - [x] **Step 3:** implement.
 - [x] **Step 4:** `swift test --package-path LoomKit` passes; `swift test --package-path Packs` passes with no fingerprint changed.
