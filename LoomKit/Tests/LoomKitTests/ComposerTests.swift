@@ -5,12 +5,12 @@ final class ComposerTests: XCTestCase {
     private let ornaments = try! MotifLibrary.bundled()
 
     private func scene(_ spec: String) -> SceneSpec {
-        try! Story(id: "t", markup: "title: T\n\n[[scene: \(spec)]] one two three").scenes[0]
+        try! Story(id: "t", markup: "title: T\n\n[[scene: \(spec)]] one two three", cast: GreekCast()).scenes[0]
     }
 
     private func compose(_ spec: String, seed: UInt64 = 7, flow: Flow = .down, threadIn: Int = 40,
                          mood: Mood = .calm, mistake: Bool = false) -> ComposedScene {
-        Composer.compose(scene(spec), mood: mood, ornaments: ornaments, flow: flow, threadIn: threadIn, seed: seed, mistake: mistake)
+        Composer.compose(scene(spec), mood: mood, ornaments: ornaments, cast: GreekCast(), flow: flow, threadIn: threadIn, seed: seed, mistake: mistake)
     }
 
     /// Every slip thread joined to `start` through slip threads.
@@ -152,7 +152,7 @@ final class ComposerTests: XCTestCase {
     func testOrnamentSceneHasNoRegions() {
         let empty = SceneSpec(actors: [], firstWord: 0, wordCount: 10)
         for flow in [Flow.down, .right] {
-            let c = Composer.compose(empty, mood: .wonder, ornaments: ornaments, flow: flow, threadIn: 60, seed: 3, mistake: false)
+            let c = Composer.compose(empty, mood: .wonder, ornaments: ornaments, cast: GreekCast(), flow: flow, threadIn: 60, seed: 3, mistake: false)
             XCTAssertTrue(c.regions.isEmpty)
             var glaze = 0
             for y in 0..<128 { for x in 0..<224 where c.panel[x, y] == .glaze { glaze += 1 } }
@@ -202,13 +202,13 @@ final class ComposerTests: XCTestCase {
         let none = try! MotifLibrary(charts: [:])
         for flow in [Flow.down, .right] {
             for threadIn in [-5, 0, 1, 127, 223, 500] {
-                let c = Composer.compose(empty, mood: .dark, ornaments: none, flow: flow, threadIn: threadIn, seed: 1, mistake: true)
+                let c = Composer.compose(empty, mood: .dark, ornaments: none, cast: GreekCast(), flow: flow, threadIn: threadIn, seed: 1, mistake: true)
                 XCTAssertTrue(c.regions.isEmpty)
             }
         }
         // An actor the cast does not know is left out rather than trusted.
         let odd = SceneSpec(actors: [ActorSpec(name: "kraken"), ActorSpec(name: "owl", pose: "cartwheel", holds: "anvil")], firstWord: 0, wordCount: 1)
-        let c = Composer.compose(odd, mood: .calm, ornaments: ornaments, flow: .down, threadIn: 10, seed: 1, mistake: false)
+        let c = Composer.compose(odd, mood: .calm, ornaments: ornaments, cast: GreekCast(), flow: .down, threadIn: 10, seed: 1, mistake: false)
         XCTAssertEqual(c.regions.map(\.name), ["owl"])
     }
 }

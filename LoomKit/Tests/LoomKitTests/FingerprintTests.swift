@@ -58,23 +58,23 @@ final class FingerprintTests: XCTestCase {
             for seed in Self.seeds {
                 for (id, story) in stories {
                     jobs.append(("story/\(id)/\(layout.rawValue)/\(seed)", {
-                        Fingerprint.of(Weaver.weave(story: story, seed: seed, style: style, layout: layout))
+                        Fingerprint.of(Weaver.weave(story: story, seed: seed, style: style, cast: GreekCast(), calmCast: GreekCast.calm, layout: layout))
                     }))
                 }
                 jobs.append(("loom/\(layout.rawValue)/\(seed)", {
-                    var loom = Weaver(seed: seed, style: style, layout: layout, story: nil)
+                    var loom = Weaver(seed: seed, style: style, cast: GreekCast(), calmCast: GreekCast.calm, layout: layout, story: nil)
                     for _ in 0..<1_200 { loom.tick() }
                     return Fingerprint.of(loom)
                 }))
             }
         }
-        for entry in Cast.entries {
+        for entry in GreekCast().entries {
             // Unposed as well: a chariot with no pose stands empty.
             for pose in [nil] + entry.poses.map(Optional.some) {
                 jobs.append(("cast/\(entry.name)/\(pose ?? "-")", {
                     let scene = SceneSpec(actors: [ActorSpec(name: entry.name, pose: pose)], firstWord: 0, wordCount: 1)
                     return Fingerprint.of(Composer.compose(
-                        scene, mood: .calm, ornaments: style.ornaments, flow: .down, threadIn: 40, seed: 5, mistake: false))
+                        scene, mood: .calm, ornaments: style.ornaments, cast: GreekCast(), flow: .down, threadIn: 40, seed: 5, mistake: false))
                 }))
             }
         }

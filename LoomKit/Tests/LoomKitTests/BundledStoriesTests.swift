@@ -59,14 +59,14 @@ final class BundledStoriesTests: XCTestCase {
         try each { story in
             for scene in story.scenes {
                 XCTAssertFalse(scene.actors.isEmpty, story.id)
-                for actor in scene.actors { XCTAssertNotNil(Cast.entry(actor.name), "\(story.id): \(actor.name)") }
+                for actor in scene.actors { XCTAssertNotNil(GreekCast().entry(actor.name), "\(story.id): \(actor.name)") }
             }
         }
     }
 
     func testMostScenesHaveFigures() throws {
         try each { story in
-            let without = story.scenes.filter { scene in !scene.actors.contains { Cast.role($0.name) != nil } }.count
+            let without = story.scenes.filter { scene in !scene.actors.contains { GreekCast().isFigure($0.name) } }.count
             XCTAssertLessThanOrEqual(without, 3, "\(story.id): \(without) scenes have nobody in them")
         }
     }
@@ -105,7 +105,7 @@ final class BundledStoriesTests: XCTestCase {
         let style = try Style.greekBlackFigure()
         try each { story in
             for layout in [Layout.hanging, .frieze] {
-                let weaver = Weaver.weave(story: story, seed: 3, style: style, layout: layout)
+                let weaver = Weaver.weave(story: story, seed: 3, style: style, cast: GreekCast(), calmCast: GreekCast.calm, layout: layout)
                 XCTAssertEqual(weaver.cloth.endPick, story.scenes.count * layout.picksPerScene)
                 XCTAssertEqual(weaver.scenes.count, story.scenes.count)
                 XCTAssertGreaterThanOrEqual(weaver.scenes.filter { !$0.regions.isEmpty }.count, story.scenes.count - 1)

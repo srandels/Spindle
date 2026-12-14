@@ -41,7 +41,10 @@ public enum Composer {
     private struct Item {
         let index: Int
         let name: String
+        /// Where it is staged, which is not always what it is.
         let category: CastCategory
+        let alwaysBehind: Bool
+        let flits: Bool
         let drawing: Drawing
         var scale: Double
         let interacts: Bool
@@ -49,7 +52,7 @@ public enum Composer {
         var h0: Double { drawing.bounds.map { -$0.minY } ?? 0 }
     }
 
-    public static func compose(_ scene: SceneSpec, mood: Mood, ornaments: MotifLibrary, flow: Flow,
+    public static func compose(_ scene: SceneSpec, mood: Mood, ornaments: MotifLibrary, cast: any Cast, flow: Flow,
                                threadIn: Int, seed: UInt64, mistake: Bool) -> ComposedScene {
         let W = width, H = height, O = overhangRows
         var rng = SeededRandom(seed: seed)
@@ -61,17 +64,16 @@ public enum Composer {
 
         var items: [Item] = []
         for (index, actor) in scene.actors.enumerated() {
-            guard let entry = Cast.entry(actor.name) else { continue }
-            var category = entry.category
-            if actor.name == "bird" { category = .sky }
+            guard let entry = cast.entry(actor.name) else { continue }
+            let category = entry.stagedAs
             let drawing: Drawing
             var interacts = false
-            if let role = Cast.role(actor.name) {
-                let base = actor.pose.flatMap(Pose.named) ?? Pose.named("stand")!
+            if entry.category == .figure {
+                let base = actor.pose.flatMap(cast.pose(named:)) ?? cast.pose(named: "stand") ?? Pose.named("stand")!
                 interacts = actor.pose == "grapple" || actor.pose == "reach"
-                drawing = Human.draw(role: role, pose: base.jittered(by: 7, using: &rng),
-                                     holds: actor.holds.flatMap(Held.init(rawValue:)), rng: &rng)
-            } else if let d = Cast.draw(actor.name, pose: actor.pose, holds: nil, rng: &rng) {
+                guard let d = cast.drawFigure(actor.name, pose: base.jittered(by: 7, using: &rng), holds: actor.holds, rng: &rng) else { continue }
+                drawing = d
+            } else if let d = cast.drawThing(actor.name, variant: actor.pose, rng: &rng) {
                 drawing = d
             } else {
                 continue
@@ -82,7 +84,8 @@ public enum Composer {
             case .setPiece: scale = rng.double(in: 0.9...1.0)
             case .sky, .ground: break
             }
-            var item = Item(index: index, name: actor.name, category: category, drawing: drawing, scale: scale, interacts: interacts)
+            var item = Item(index: index, name: actor.name, category: category, alwaysBehind: entry.alwaysBehind, flits: entry.flits,
+                            drawing: drawing, scale: scale, interacts: interacts)
             if item.h0 > 0 { item.scale = min(item.scale, heightCap / item.h0) }
             items.append(item)
         }
@@ -99,12 +102,13 @@ public enum Composer {
 
         // Everything stands side by side if it can. If the scene is too full
         // for that, the widest set pieces move behind and the rest stand
-        // before them. A mountain is always behind.
+        // before them. Some things, like a mountain, are always behind.
         let margin = 4.0, minGap = 3.0
         let avail = Double(W) - margin * 2
-        func standsInRow(_ item: Item) -> Bool {
-            item.category == .figure || item.category == .creature || (item.category == .setPiece && item.name != "mountain")
+        func stands(_ item: Item) -> Bool {
+            item.category == .figure || item.category == .creature || item.category == .setPiece
         }
+        func standsInRow(_ item: Item) -> Bool { stands(item) && !item.alwaysBehind }
         var behind = Set<Int>()
         while true {
             let standing = items.filter { standsInRow($0) && !behind.contains($0.index) }
@@ -114,7 +118,7 @@ public enum Composer {
             behind.insert(widest.index)
         }
         var row = items.filter { standsInRow($0) && !behind.contains($0.index) }
-        let backdrops = items.filter { $0.category == .setPiece && (!standsInRow($0) || behind.contains($0.index)) }
+        let backdrops = items.filter { stands($0) && ($0.alwaysBehind || behind.contains($0.index)) }
         let skies = items.filter { $0.category == .sky }
         let grounds = items.filter { $0.category == .ground }
 
@@ -240,8 +244,8 @@ public enum Composer {
                 usedSlots.append(best)
                 centre = best + jitter
             }
-            let top = Double(O) + 3 + (item.name == "bird" ? birdDrop : drop)
-            skyDrawings.append(place(item, scale: 1, mirrored: item.name == "bird" && flip, centre: centre, top: top))
+            let top = Double(O) + 3 + (item.flits ? birdDrop : drop)
+            skyDrawings.append(place(item, scale: 1, mirrored: item.flits && flip, centre: centre, top: top))
         }
 
         var groundDrawings: [Drawing] = []
