@@ -158,6 +158,61 @@ sleep. While a session is running the device is kept awake.
   word being spoken. This keeps the whole app working before any narration
   has been generated, and it is how development proceeds until a key exists.
 
+## Visual design
+
+Mockups and a visual spec sheet are on a design canvas:
+https://claude.ai/artifact/5ZCPDCSURmfmXfcXGeb8ft (private to the product
+owner). They show the story session, the session after a tap, Home, Gallery
+and the spec sheet. The values below are taken from it and are **(call)**
+until the product owner approves the mockups.
+
+**Palette**
+
+| Name | Hex | Use |
+|------|-----|-----|
+| Clay | `#C2622D` | The woven ground. Never used in app chrome. |
+| Glaze | `#1B1410` | Silhouettes, borders, stripes. |
+| Slip | `#EAD9B5` | The thread, highlights, and all primary text. |
+| Added red | `#7B2A22` | One accent motif in every few, and thin stripes. |
+| Kiln | `#120D0A` | App background and unwoven warp. |
+| Parchment | `#CDB68C` | Secondary text on Kiln. |
+
+**Type.** Titles in New York (the system serif), medium weight: 34 pt for
+screen titles, 21 pt for myth names. Controls and captions in San Francisco:
+15 to 17 pt and 13 to 14 pt. Both follow Dynamic Type. No text appears on
+the tapestry.
+
+**Frieze anatomy.** 130 threads tall, as long as the story. On an iPhone in
+landscape one thread is 3 pt. Top to bottom: rim (3 threads), gap (1),
+meander border (14), gap (1), two glaze stripes and one red stripe, the
+field for motifs and the thread (80), one red stripe and two glaze stripes,
+gap, ray border (12), gap, one slip stripe, foot (6). Motifs stand on the
+lower stripe. A single slip-coloured thread wanders through the field in
+right-angle steps and may lead into a motif (in the Theseus mockup it runs
+into the labyrinth's entrance).
+
+**Growing edge.** Rows end at slightly different lengths, so the edge is
+ragged. Beyond it the unwoven warp shows as faint vertical slip threads on
+Kiln. The edge rests about nine-tenths of the way across the screen.
+
+**Motifs.** Charts of thread crossings, roughly 30 to 70 threads on a side
+in the mockups (larger than the 24 by 24 first guessed above; the builder
+may settle the size). The mockup set of fourteen: ship, labyrinth, bull,
+sword, thread, crown, star, pomegranate, torch, wheat, flower, loom,
+spider, owl. They are placeholders to be redrawn.
+
+**Touch and motion (starting values, to tune on a device).** Ripple:
+threads within about 60 pt of a finger shift by up to 2 pt and settle in
+under a second. Glow: a touched motif lightens slightly and fades over two
+seconds. Looking back: on release the frieze drifts back to the edge over
+three seconds. Haptics: a soft tick as a finger crosses a motif edge, at
+most eight a second. Controls: appear on a single tap and fade after a few
+seconds; close, pause, sleep timer, title and a thin progress line.
+
+**Screens.** Home lists each myth as a strip of its tapestry with its name
+and length, then the Endless Loom, then Sleep timer and Gallery buttons.
+Gallery lists finished tapestries as strips with name and date.
+
 ## How it is built
 
 ### Approaches considered
