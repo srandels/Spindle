@@ -181,8 +181,11 @@ makes many pictures one piece. That is this tradition's storytelling device.
   through every scene and crossing of it, in the accent red or as bare
   skin: blossom in spring, stars in the summer night, maple in autumn, snow
   in winter. Momotaro is told in spring, when the peach is in flower.
-  Tanabata is told on its own summer night, under its own stars. The endless
-  loom keeps the one season its seed gives it.
+  Tanabata is told on its own summer night, under its own stars.
+- **The endless loom is a cherry blossom storm (decided by the owner).**
+  With no story on the cloth it is always spring, and blossom and loose
+  petals blow thick through wind and cloud, an old subject of the art
+  (*sakura fubuki*).
 - **Mood changes the weather, never the season.** Calm: long level wind
   bars with open ground between. Wonder: cloud that opens. Storm: cloud
   driven close, wind bars packed, a crack of lightning. Dark: heavy black
