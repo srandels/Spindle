@@ -315,11 +315,10 @@ of seed, style, cast, layout and story.
 These are separate pieces, each its own plan and pull request or run of pull
 requests.
 
-1. **Finish tradition folders.** Tasks 6 to 12 of
-   `docs/superpowers/plans/2026-12-14-open-contribution.md`: what a pack is,
-   Greek into `Packs/Greek`, the rules every pack must pass, the app taking
-   packs from a registry, scripts, CI, guides. Already designed and planned;
-   tasks 1 to 5 are in `main`.
+1. **Tradition folders (done).** Greek is in `Packs/Greek`, the rules every
+   pack must pass are in `Packs/Checks`, the app takes its packs from
+   `Packs/Registry/Packs.swift`, and `scripts/check content` runs the rules.
+   Merged to `main` in pull request 11.
 2. **Open the engine** (the section above), proved by Greek fingerprints and
    by a small test style that uses each opening.
 3. **Norse pack**: style and serpent, cast sheet, two stories. Pictures to
