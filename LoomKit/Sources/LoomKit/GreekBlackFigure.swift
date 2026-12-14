@@ -10,6 +10,10 @@ public extension Style {
         let raysWide = try Motif(name: "rays-wide", chart: rayChart(width: 12))
         return Style(
             id: "greek-black-figure",
+            // Clay, glaze, slip and added red. By firelight it is red-figure:
+            // the ground goes dark and the figures glow.
+            palette: try Palette(day: [0xC2622D, 0x1B1410, 0xEAD9B5, 0x7B2A22],
+                                 firelight: [0x140E0B, 0x8A4520, 0x6E5F45, 0x5A2018]),
             ornaments: try MotifLibrary.bundled(),
             friezeBands: [
                 Band(3, .solid(.glaze)), Band(1, .solid(.clay)), Band(14, .meander), Band(1, .solid(.clay)),
