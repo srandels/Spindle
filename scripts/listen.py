@@ -32,7 +32,7 @@ PARTS = ROOT / "scratch" / "narration"
 BUNDLE = ROOT / "Ted" / "Resources" / "Narration"
 OUT = ROOT / "scratch" / "listening"
 
-RATE = 22050          # analysis sample rate
+RATE = 24000          # analysis sample rate; a whole number of samples in every HOP
 HOP = 0.01            # seconds between analysis frames
 JOIN_GAP = 0.6        # the silence narration.py puts between parts
 JOIN_WINDOW = 10.0    # seconds compared on each side of a join
@@ -229,9 +229,8 @@ def measure(s):
     sound = parselmouth.Sound(x, sampling_frequency=RATE)
     rough = sound.to_pitch_ac(time_step=0.02, pitch_floor=50, pitch_ceiling=600).selected_array["frequency"]
     centre = float(np.median(rough[rough > 0]))
-    s.floor, s.ceiling = max(45.0, centre / 2.2), centre * 2.6
-    pitch = sound.to_pitch_ac(time_step=HOP, pitch_floor=s.floor, pitch_ceiling=s.ceiling)
-    s.f0 = np.interp(s.t, pitch.xs(), pitch.selected_array["frequency"], left=0, right=0)
+    s.floor, s.ceiling = max(45.0, centre / 1.9), centre * 2.6
+    pitch = sound.to_pitch_ac(time_step=HOP, pitch_floor=s.floor, pitch_ceiling=s.ceiling, voicing_threshold=0.5, octave_jump_cost=0.5)
     nearest = np.clip(np.round((s.t - pitch.xs()[0]) / HOP).astype(int), 0, len(pitch.xs()) - 1)
     s.f0 = pitch.selected_array["frequency"][nearest]
     s.f0[(s.t < pitch.xs()[0] - HOP) | (s.t > pitch.xs()[-1] + HOP)] = 0
@@ -325,6 +324,8 @@ def stretch(s, first, last, with_cpps=True):
         "pause_share": float(1 - speaking.sum() / max(j - i, 1)),
         "pauses": [(p, q) for p, q in s.pauses if p >= a and q <= b],
     }
+    if voiced.sum() * HOP < 0.3:
+        out["f0"] = out["f0_hz"] = out["range"] = float("nan")     # too little voice to name a pitch
     out["cpps"] = cpps(s, a, b) if with_cpps else float("nan")
     return out
 
@@ -332,18 +333,21 @@ def stretch(s, first, last, with_cpps=True):
 def spans(s):
     """The stretches each direction governs. A manner holds until the next manner; an event marks a moment."""
     s.events, s.spans = [], []
-    manner, first = ["(none)"], 0
+    manner, first, after = ["(none)"], 0, None
     for index in range(len(s.words) + 1):
         tags = s.tags_at.get(index, []) if index < len(s.words) else None
         if tags is None or tags:
             new_manner = [t for t in (tags or []) if t not in EVENTS]
-            for t in (tags or []):
-                if t in EVENTS:
-                    s.events.append({"tag": t, "word": index})
-            if tags is None or new_manner:
-                if index > first:
-                    s.spans.append({"tags": manner, "first": first, "last": index - 1})
-                manner, first = new_manner, index
+            moments = [t for t in (tags or []) if t in EVENTS]
+            for t in moments:
+                s.events.append({"tag": t, "word": index})
+            # A moment also ends a stretch, so what follows it is measured on its own:
+            # the voice sometimes drops the manner after one.
+            if index > first:
+                s.spans.append({"tags": manner, "first": first, "last": index - 1, "after": after})
+            if tags is not None:
+                after = moments[0] if moments and not new_manner else None
+                manner, first = (new_manner or manner), index
     for sp in s.spans:
         sp.update(stretch(s, sp["first"], sp["last"]))
         sp["part"] = next(n for n, p in enumerate(s.parts) if p["first"] <= sp["first"] < p["first"] + p["count"])
@@ -424,6 +428,27 @@ def judge(s):
                 verdict = "opposite"
             else:
                 verdict = "not heard"
+            if tag == "whispers":
+                # A whisper has no voice in it at all; a hushed voice is not one. The voice often
+                # whispers one sentence and then forgets, so each sentence is judged on its own.
+                inside = [sen for sen in s.sentences if sen["first"] >= sp["first"] and sen["last"] <= sp["last"]] or [sp]
+                true = [sen for sen in inside if sen["voiced"] < 0.15]
+                each = "; ".join(f"{at(sen['start'])} “{' '.join(s.words[sen['first']:sen['first'] + 4])}…” {sen['voiced'] * 100:.0f}% voiced, {sen['lufs']:.0f} LUFS"
+                                 for sen in inside if "first" in sen and sen is not sp)
+                if len(true) == len(inside):
+                    verdict = "performed"
+                    notes = [f"a true whisper throughout ({sp['voiced'] * 100:.0f}% voiced)"] + notes
+                elif true:
+                    verdict = "partly"
+                    notes = [f"{len(true)} of {len(inside)} sentences are a true whisper, the rest are voiced"] + notes
+                elif sp["voiced"] < pooled(s, others, "voiced") - 0.08:
+                    verdict = "partly"
+                    notes = [f"hushed but never a true whisper ({sp['voiced'] * 100:.0f}% voiced)"] + notes
+                else:
+                    verdict = "not heard"
+                    notes = [f"an ordinary voice ({sp['voiced'] * 100:.0f}% voiced)"] + notes
+                if each:
+                    notes.append("sentence by sentence: " + each)
             step = ""
             if previous:
                 key, sign, _ = max(cues, key=lambda c: c[2])
@@ -561,12 +586,15 @@ def find_faults(s):
     in_word = np.zeros(len(s.level), bool)
     for a, b in zip(s.starts, s.ends):
         in_word[int((a + 0.06) / HOP):max(int((b - 0.06) / HOP), 0)] = True
-    digital = db(frame_power(s.audio, RATE, HOP)) < -85
-    for a, b in runs(digital):
-        length, time = (b - a) * HOP, a * HOP
-        near_join = any(abs(time - j) < JOIN_GAP + 0.2 or abs(time + length - j) < JOIN_GAP + 0.2 for j in s.joins)
-        if length >= 0.03 and not near_join and time > 0.2 and time + length < s.length - 0.3 and in_word[a:b].mean() > 0.5:
-            add("dropout", time, f"{length * 1000:.0f} ms of digital silence inside a word")
+    fine = db(frame_power(s.audio, RATE, HOP))
+    for a, b in runs(fine < s.speech_level - 45):
+        length = (b - a) * HOP
+        if 0.02 <= length <= 0.25 and a > 3 and b < len(fine) - 3:
+            # A stop consonant also goes silent, but the voice fades into it; a dropout cuts a loud voiced sound dead.
+            cut_in = fine[a - 2] > s.speech_level - 8 and s.f0[a - 2] > 0
+            cut_out = fine[b + 1] > s.speech_level - 8 and s.f0[b + 1] > 0
+            if cut_in and cut_out and in_word[a:b].mean() > 0.5:
+                add("dropout", a * HOP, f"{length * 1000:.0f} ms of silence cut into a loud voiced sound")
 
     # Long silences that no direction or join asked for.
     asked = [ev["pause_at"] for ev in s.events if ev.get("pause_at")]
@@ -595,7 +623,7 @@ def find_faults(s):
         if abs(lufs_steps[n]) >= max(5.0, 3 * s.step_spread[0]):
             add("loudness jump", b["start"], f"{lufs_steps[n]:+.1f} dB from one sentence to the next{why}: “{words}…”",
                 b["start"] - 4, b["start"] + 4, serious=b["first"] not in tag_starts)
-        if abs(f0_steps[n]) >= max(5.0, 3 * s.step_spread[1]):
+        if not math.isnan(f0_steps[n]) and abs(f0_steps[n]) >= max(5.0, 3 * s.step_spread[1]):
             add("pitch jump", b["start"], f"{f0_steps[n]:+.1f} semitones from one sentence to the next{why}: “{words}…”",
                 b["start"] - 4, b["start"] + 4, serious=b["first"] not in tag_starts)
 
@@ -839,7 +867,9 @@ def overview(s, path, a=None, b=None, title=None):
     for ev in s.events:
         if "pause" in ev["tag"] and ev.get("pause_at") and a <= ev["time"] <= b:
             pause.plot([ev["pause_at"][0]] * 2, [0, ev["pause"]], color=FAULT, lw=3, solid_capstyle="butt")
-            pause.text(ev["pause_at"][0], ev["pause"], f" {ev['pause']:.1f} s asked", fontsize=11, va="center", color=INK)
+            late = ev["pause_at"][0] > a + 0.9 * (b - a)
+            pause.text(ev["pause_at"][0], ev["pause"] + 0.1, f"{ev['pause']:.1f} s, asked for" if late else f" {ev['pause']:.1f} s, asked for", fontsize=11,
+                       va="bottom", ha="right" if late else "left", color=INK)
     pause.set_ylabel("silences\nseconds")
     pause.set_ylim(0, max(3.0, max((q - p for p, q in s.pauses), default=1) * 1.1))
     pause.set_xlabel("time, minutes:seconds")
@@ -1087,7 +1117,8 @@ def write_report(s, folder, second_model):
     w("")
     for sp in s.spans:
         opening = " ".join(s.words[sp["first"]:sp["first"] + 6])
-        w(f"**{at(sp['start'])}–{at(sp['end'])} [{'] ['.join(sp['tags'])}]** “{opening}…” ({sp['words']} words, part {sp['part'] + 1})")
+        w(f"**{at(sp['start'])}–{at(sp['end'])} [{'] ['.join(sp['tags'])}]**" + (f" (after [{sp['after']}])" if sp.get("after") else "")
+          + f" “{opening}…” ({sp['words']} words, part {sp['part'] + 1})")
         w("")
         w(f"- {sp['wpm']:.0f} words/min, {sp['rate']:.2f} syll/s, {sp['lufs']:.1f} LUFS, pitch {fmt(sp['f0_hz'], 0)} Hz with {sp['range']:.1f} st range, "
           f"{sp['voiced'] * 100:.0f}% voiced, HNR {fmt(sp['hnr'])} dB, cepstral peak {fmt(sp['cpps'])} dB, tilt {fmt(sp['tilt'])} dB, "

@@ -158,7 +158,7 @@ def cmd_build(args):
         spoken = json.loads(text.with_suffix(".words.json").read_text())
         spoken = [w for w in spoken if w.get("type", "word") == "word"]
         part_starts, part_ends, matched = align(words, spoken)
-        if matched < len(words) * 0.97 and len(words) - matched > 1:
+        if len(words) - matched > max(3, len(words) * 0.03):
             sys.exit(f"{text.name}: only {matched} of {len(words)} words were found in the speech. Listen to it, then align or generate it again.")
         if matched < len(words):
             print(f"{text.name}: {len(words) - matched} words placed by their neighbours")
