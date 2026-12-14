@@ -33,6 +33,7 @@ Given one task from the plan, read this file, that task, and the Interfaces bloc
 | `Spindle/Store/` | SwiftData model for saved tapestries. |
 | `SpindleTests/` | App unit tests. |
 | `scripts/` | Developer-side tools: checks, installing on a phone, motif export, narration. Not shipped. |
+| `docs/contributing/` | One guide for each kind of contribution, and one for forks. |
 | `checklist/` | The page the owner ticks. Published as an artifact; see `docs/workflow.md`. |
 
 `project.yml` picks up sources by folder; adding a file never needs an edit to it.
@@ -41,6 +42,7 @@ Given one task from the plan, read this file, that task, and the Interfaces bloc
 
 - Apple frameworks only at runtime. No third-party Swift packages.
 - `LoomKit` and the app never name a tradition: the app takes its packs from `Packs.all()`. A saved tapestry remembers the story's own id and its style's id, so neither may change.
+- A story or a recording adds its own files and edits no other. A tradition edits nothing outside its folder but `Packs/Package.swift` and `Packs/Registry/Packs.swift`.
 - `LoomKit` imports only `Foundation`. It never reads the clock or the system random generator: weaving is a pure function of (seed, style, cues).
 - iOS 18.0 minimum, iPhone and iPad, both orientations, dark only. Swift language mode 5.
 - No network use, accounts, analytics or purchases in the app.
@@ -50,26 +52,28 @@ Given one task from the plan, read this file, that task, and the Interfaces bloc
 - Touch never changes what is woven and never pauses or seeks narration. No rewards, scores or prompts.
 - Reduce Motion: no ripple; the weave arrives in whole columns.
 - `ThreadColor` raw values and the `Cloth` encoding are stored on users' devices. Never change them incompatibly.
+- Recorded fingerprints never change, unless the pull request is about how Greek looks and says so. Something new has none yet, and that is no failure.
+- The coverage floor in `Packs/coverage-floor.txt` may go up and never down.
+- Every recording has credits that say who speaks and whether the voice was generated. It is AAC, mono, at most 12 MB, with one timing for each word. If a story's words change, its recording is removed or made again in the same pull request.
+- A change to one of these rules starts as an issue and needs the owner's yes before any work.
 - Never commit an API key.
 - Write the failing test first. Commit after each task.
 
 ## Verifying
 
-1. `swift test --package-path LoomKit` and `swift test --package-path Packs` (Linux and macOS). The second holds the fingerprints: if one changes, every cloth would weave differently.
-   To judge drawings by eye: `swift run --package-path Packs loom-preview story theseus hanging out.png --scale 2` (also `story loom` for the endless loom, `figures`, `cast`, `scene "<spec>"`; `--firelight`, `--seed N`).
+1. `scripts/check content` for a story, a recording or a tradition, and `scripts/check engine` for anything the loom weaves with. They run `swift test --package-path Packs`, and the second also `swift test --package-path LoomKit` (Linux and macOS). The tests of `Packs` hold the fingerprints: if one changes, every cloth would weave differently.
+   To judge drawings by eye: `swift run --package-path Packs loom-preview story theseus hanging out.png --scale 2` (also `story loom` for the endless loom, `figures`, `cast`, `scene "<spec>"`; `--pack <id>`, `--firelight`, `--seed N`).
 2. CI on every pull request: the package tests on Linux, then the app's build and tests on a Mac. `scripts/check all` runs the same on the owner's Mac; `content`, `engine` and `app` run less. App code is not done until these are green. Reading results, and what to do when GitHub has no Mac free: `docs/workflow.md`.
 3. Anything only a device can show (look, feel, haptics, locked-screen audio, battery) goes in `docs/device-checklist.md` for the owner to check, and on the checklist page linked at its top. Say plainly that it is unverified.
 4. Whenever the owner has to do, test or confirm something, in development as well as testing, put it on a shared page that both of you can tick and write notes on, not in a list in chat.
 
 ## Lanes
 
-Each lane owns its folders; lanes can run side by side once their prerequisite is done.
+A pull request keeps to one lane, and follows that lane's guide from top to bottom. `CONTRIBUTING.md` has what is and is not accepted.
 
-| Lane | Plan tasks | Owns |
-|---|---|---|
-| Weaving | 2-10 | `LoomKit/Sources/LoomKit/` except `Melody.swift`, `Packs/Greek/Sources/`, `Packs/Tools/` |
-| Drawing | 11-12 | `Spindle/Frieze/` |
-| Chrome | 13 | `Spindle/Theme/` except `Theme.swift`, `Spindle/Resources/Fonts/` |
-| Sound | 14-16 | `Spindle/Audio/`, `Spindle/Haptics/`, `Melody.swift` |
-| Stories | 20-21 | `Packs/Greek/Stories/`, `Packs/Greek/Narration/`, `scripts/` |
-| Assembly | 17-19, 22-23 | `Spindle/Session/`, `Spindle/Screens/`, `Spindle/Store/` |
+| Lane | Owns | Guide | Must pass |
+|---|---|---|---|
+| Story | One file in `Packs/<Folder>/Stories/` | `docs/contributing/story.md` | `scripts/check content` |
+| Recording | Three files in `Packs/<Folder>/Narration/` | `docs/contributing/narration.md` | `scripts/check content` |
+| Tradition | Its own folder in `Packs/`, and its lines in `Packs/Package.swift` and `Packs/Registry/Packs.swift` | `docs/contributing/tradition.md` | `scripts/check content` |
+| App | Everything else: `LoomKit/`, `Spindle/`, `SpindleTests/`, `Packs/Checks/`, `Packs/Tools/`, `scripts/`, CI | `docs/contributing/app.md` | `scripts/check app` |

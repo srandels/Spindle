@@ -45,7 +45,9 @@ enum Fingerprint {
 
 /// The same story, seed and layout must always give the same cloth. If this
 /// fails and the look was not meant to change, the change that broke it is
-/// wrong. If it was meant to, record again and say so in the pull request:
+/// wrong. If it was meant to, record again and say so in the pull request.
+/// Something new, such as a story just added, has no recorded fingerprint: it
+/// is printed, not refused, and can be recorded in the same way:
 ///
 ///     SPINDLE_RECORD_FINGERPRINTS=1 swift test --package-path Packs --filter FingerprintTests 2>&1 | grep '^        "'
 final class FingerprintTests: XCTestCase {
@@ -94,11 +96,22 @@ final class FingerprintTests: XCTestCase {
             let table = now.keys.sorted().map { "        \"\($0)\": \"\(now[$0]!)\",\n" }.joined()
             FileHandle.standardOutput.write(Data(table.utf8))
         }
-        // Compared whole, both ways; only what differs is named.
+        // Everything recorded must be woven still, and exactly so; only what differs is named.
         let expected = Self.recorded.merging(Self.wovenOtherwiseHere) { _, here in here }
-        let drifted = Set(now.keys).union(expected.keys).filter { now[$0] != expected[$0] }.sorted()
+        let drifted = expected.keys.filter { now[$0] != expected[$0] }.sorted()
         let found = drifted.map { "\($0): \(now[$0] ?? "not woven")" }.joined(separator: "\n")
         XCTAssertEqual(drifted, [], "\(drifted.count) of \(now.count) fingerprints differ from the recorded ones. Woven now:\n\(found)")
+
+        let new = now.keys.filter { expected[$0] == nil }.sorted()
+        if !new.isEmpty {
+            let table = new.map { "        \"\($0)\": \"\(now[$0]!)\",\n" }.joined()
+            FileHandle.standardOutput.write(Data("\(new.count) fingerprints are not recorded yet. That is no failure:\n\(table)".utf8))
+        }
+    }
+
+    /// Since a missing record is allowed, taking one away must not pass unseen.
+    func testNoFingerprintWasTakenAway() {
+        XCTAssertGreaterThanOrEqual(Self.recorded.count, 469)
     }
 
     /// The table below was recorded on a Mac. Linux weaves these two a little
