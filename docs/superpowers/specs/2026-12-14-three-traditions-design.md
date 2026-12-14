@@ -33,9 +33,6 @@ the first Japanese stories **(decided)**.
 
 ## Non-goals
 
-- Recordings. New stories are complete when read by the device's voice.
-  Recorded narration for them is a later decision for the owner (it costs
-  money and needs someone to listen for names such as Þjazi and Momotarō).
 - Music that differs by tradition. Worth doing, and noted under "Later", but
   the cloth comes first.
 - Changing the app's chrome by tradition. Kiln, Parchment, the typeface and
@@ -139,7 +136,7 @@ Stories **(call)**, retold in our own words from the Prose Edda (public
 domain translations: Brodeur 1916):
 
 1. *Sif's golden hair*: Loki's mischief, the dwarves' forge, and the six
-   gifts, ending with the hair that grows. Medium length.
+   gifts, ending with the hair that grows. Standard length.
 2. *Idun's apples*: the apples lost and brought home; the gods grow young
    again by the fire. Short. The giant's end is left out or softened so the
    story ends calm.
@@ -208,12 +205,68 @@ source holds the tale before the story's header names it.
 1. *Momotarō, the peach boy*: the peach in the river, the three companions
    won with dumplings, the island. The oni give in rather than being cut
    down, the treasure goes home, and it ends with the old couple at their
-   door. Medium length.
+   door. Standard length.
 2. *Tanabata, the weaver and the herdsman*: the weaver star at her loom, the
    river of stars, the bridge of magpies once a year. Short. A weaving story
    for a weaving app.
 
 Style id: `japanese-scroll`. Pack id: `japanese`.
+
+## A voice for each tradition **(raised by the owner; the rules are calls)**
+
+Each tradition is told by narrators of its own, so that the voice changes
+with the loom as the cloth does. The Greek stories keep the two they have.
+
+- **Japanese**: a narrator who is a Japanese speaker telling the story in
+  English, so that Momotarō, Orihime, Hikoboshi and *kibi dango* are said the
+  way they are said in Japan.
+- **Norse**: likewise a Scandinavian or Icelandic speaker telling it in
+  English, for Iðunn, Þjazi and Sif. What one tradition gets, the other gets.
+- What is chosen is a speaker, never an accent. A voice is picked because of
+  who speaks it: one shared in the voice library by a speaker of that
+  language, or a person recording their own. No voice is designed or
+  prompted to "sound Asian" or "sound Viking": that is the pastiche the
+  anti-goals rule out, and "Asian" is not one voice in any case. No voice
+  imitates a real person without their consent (open-contribution design).
+- A warm, unhurried storyteller first; where a candidate reads English
+  stiffly or theatrically, a plainer one wins. These are stories to fall
+  asleep to.
+- The owner chooses by ear from two or three short samples a tradition, the
+  same paragraph read by each, on the shared page.
+- Narrators belong to the pack. A story's `narrator:` line names one of its
+  pack's narrators (Greek's are `man` and `woman`); which library voice each
+  is stays out of the app and out of the story, as now. If narrators are
+  ever named in the app they get names of our own.
+- A story without a recording is still complete and is read by the device's
+  voice. The device voice will not say these names well, which is one more
+  reason to record.
+- Recordings made with ElevenLabs carry credits saying so and are `reserved`,
+  like the Greek ones. Spending follows `scripts/README.md`: inside the
+  plan, priced first, one take, with the owner's yes before any is spent.
+  Samples are about 1,000 credits in all; the four stories about 11,000.
+
+## Following the contribution process
+
+The new traditions are added the way a contributor would add them
+(`2026-12-14-open-contribution-design.md`), so the process is tried by its
+first two users before anyone else meets it:
+
+- Each tradition is proposed in an issue from the "Propose a tradition"
+  template before work on it starts.
+- One lane to a pull request: the folders refactor and the engine openings
+  are app pull requests; each pack is one tradition pull request that
+  changes nothing outside `Packs/<Name>/` except its lines in
+  `Packs/Package.swift` and `Packs/Registry/Packs.swift`; recordings are
+  recording pull requests; Home is an app pull request.
+- Each pack arrives with at least two stories, a cast sheet that reads at
+  cloth size, and a README naming its visual sources and story sources.
+- Stories keep to the three lengths (short 500 to 700 words, standard 1,200
+  to 1,500, long 2,400 to 2,800), end calm, carry `source:`, `tones:`,
+  `characters:` and `order:`, and name only what their pack's cast can draw.
+- `scripts/check content` passes, and the pictures CI renders are looked at.
+- A recording is audio, timings and credits, one timing a word, under 12 MB.
+- Where the process turns out wrong or missing for a second and third
+  tradition, the guide is corrected in the same pull request.
 
 ## What the engine must open
 
@@ -274,6 +327,8 @@ requests.
 4. **Japanese pack**: style, mist and land, cast sheet, two stories. Pictures
    to the owner likewise.
 5. **Home with three traditions**: mockups to the owner first, then build.
+6. **Voices**: samples for the owner to choose from, then the recordings,
+   one recording pull request a tradition.
 
 Pieces 3 and 4 can run side by side once 2 is merged; each stays inside its
 own pack folder.
@@ -306,7 +361,6 @@ already shown in the colours of the style it was woven in.
 
 ## Later
 
-- Recordings for the four new stories.
 - Music by tradition: a pack names its scale and plucked voice (for example
   a pentatonic scale for the Japanese pack).
 - The Endless Loom in the tradition last listened to.
@@ -327,4 +381,5 @@ already shown in the colours of the style it was woven in.
 1. Read the four story outlines above: are these the right first stories?
    (Momotarō is fixed.)
 2. Chrome and the Endless Loom staying as they are for now.
-3. Recordings: none in this round, unless you say otherwise.
+3. Voices: whether to spend about 1,000 credits on samples, and then which
+   narrators. Asked on the checklist page.
