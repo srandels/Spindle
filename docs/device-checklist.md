@@ -16,6 +16,10 @@ Asked once, not for each device. The design is `docs/superpowers/specs/2026-12-1
 - [ ] First sketch of the Japanese cloth as irezumi (pictures on the page): is this the right direction, or back to the scroll?
 - [ ] First sketch of the Norse cloth and its serpent (pictures on the page): is this the right direction?
 
+## Sixth round: settings
+
+- [ ] Tap the three threads at the top right of Home. Settings opens, with Help, Privacy and the version. Each page opens in the browser, and coming back finds Settings as you left it.
+
 ## Fifth round: tonight's myth, the spindle, and light in the Gallery
 
 - [ ] Look at the app's icon on the Home Screen. It is a spindle wound with thread, above a patterned border. It is easy to make out at that size.

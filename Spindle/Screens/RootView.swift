@@ -10,6 +10,7 @@ struct RootView: View {
         /// With the unfinished tapestry, if it is one to carry on with, and where closing it leads.
         case session(HomeEntry, LoomKit.Layout, SavedTapestry?, back: Way)
         case gallery
+        case settings
         case detail(GalleryItem)
 
         enum Way { case home, gallery }
@@ -19,6 +20,7 @@ struct RootView: View {
             case .home: return "home"
             case .session(let entry, _, _, _): return "session-\(entry.id)"
             case .gallery: return "gallery"
+            case .settings: return "settings"
             case .detail(let item): return "detail-\(item.id)"
             }
         }
@@ -40,7 +42,8 @@ struct RootView: View {
                 HomeView(entries: entries, message: loadFailed ? HomeModel.loadFailureMessage : nil, sleep: $sleep,
                          onPick: { entry, layout in go(.session(entry, layout, nil, back: .home)) },
                          onCarryOn: { entry, saved in go(.session(entry, saved.clothLayout, saved, back: .home)) },
-                         onGallery: { go(.gallery) })
+                         onGallery: { go(.gallery) },
+                         onSettings: { go(.settings) })
                     .transition(.cloth(reduceMotion: reduceMotion))
             case .session(let entry, let layout, let saved, let back):
                 SessionView(entry: entry, layout: layout, resuming: saved, sleep: $sleep,
@@ -49,6 +52,9 @@ struct RootView: View {
                     .transition(.cloth(reduceMotion: reduceMotion))
             case .gallery:
                 GalleryView(onBack: { go(.home) }, onOpen: { go(.detail($0)) })
+                    .transition(.cloth(reduceMotion: reduceMotion))
+            case .settings:
+                SettingsView(onBack: { go(.home) })
                     .transition(.cloth(reduceMotion: reduceMotion))
             case .detail(let item):
                 GalleryDetailView(item: item, palette: GalleryPalette.palette(forStyleID: item.saved.styleID, packs: packs),

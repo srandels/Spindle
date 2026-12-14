@@ -32,6 +32,45 @@ final class PackRules: XCTestCase {
         }
     }
 
+    /// A style that draws its own crossings, edges and backdrops must give
+    /// them at the cloth's sizes, and the same each time it is asked: a cloth
+    /// is woven again whenever it is turned or taken up.
+    func testDressingFits() throws {
+        for pack in try Packs.all() {
+            guard let dressing = pack.style.dressing else { continue }
+            let last = max(try pack.stories().map { $0.scenes.count }.max() ?? 1, 1)
+            for layout in [Layout.hanging, .frieze] {
+                let size = Stretch.crossingSize(layout)
+                let above = pack.style.friezeBands.prefix { $0.kind != .field }.reduce(0) { $0 + $1.count }
+                let counts = layout == .hanging ? (8, 8) : (above, 178 - 128 - above)
+                for mood in Mood.allCases {
+                    for (scene, after, closes) in [(0, false, false), (1, false, false), (last, true, true), (last + 3, true, false)] {
+                        let stretch = Stretch(layout: layout, scene: scene, mood: mood, previousMood: .calm, seed: 11, afterStory: after,
+                                              closesStory: closes, threadIn: 40, threadOut: 60)
+                        let what = "\(pack.id), \(layout), \(mood), scene \(scene)"
+                        let crossing = dressing.crossing(stretch)
+                        if let crossing {
+                            XCTAssertEqual([crossing.width, crossing.height], [size.width, size.height], "the crossing: \(what)")
+                        }
+                        XCTAssertEqual(crossing, dressing.crossing(stretch), "the crossing, asked twice: \(what)")
+                        let backdrop = dressing.backdrop(stretch)
+                        if let backdrop {
+                            XCTAssertEqual([backdrop.width, backdrop.height], [224, 128], "the backdrop: \(what)")
+                        }
+                        XCTAssertEqual(backdrop, dressing.backdrop(stretch), "the backdrop, asked twice: \(what)")
+                        for j in stride(from: 0, to: layout.picksPerScene, by: 7) {
+                            for (side, count) in [(EdgeSide.leading, counts.0), (.trailing, counts.1)] {
+                                let edge = dressing.edge(stretch, side: side, at: j, count: count)
+                                if let edge { XCTAssertEqual(edge.count, count, "the edge at pick \(j): \(what)") }
+                                XCTAssertEqual(edge, dressing.edge(stretch, side: side, at: j, count: count), "the edge, asked twice: \(what)")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     /// Firelight is for a dark room with the eyes nearly shut, so it may be dimmer than day.
     func testPaletteReads() throws {
         for pack in try Packs.all() {
