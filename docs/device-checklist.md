@@ -2,8 +2,9 @@
 
 The owner records results on a page that can be ticked: https://claude.ai/artifact/7vgRcBCfLqi6ogFCFEeaJ9. Results, notes and replies live there, not in this file. When a check is added or changed here, change the page too (`checklist/index.html`; how is in `docs/workflow.md`), and keep the ids of the checks already on it.
 
-## Fifth round: tonight's myth, and light in the Gallery
+## Fifth round: tonight's myth, the spindle, and light in the Gallery
 
+- [ ] Watch the weaving edge, by daylight and by firelight, upright and on its side. A small spindle wound with thread travels to and fro, turning as it goes, with its thread trailing behind. It looks made with care, and is still easy to ignore.
 - [ ] Open Home in the evening. One story stands at the top, larger than the rest, with all the others and the loom below it. It is the same one until five in the morning, and another the next day.
 - [ ] Leave a story part way through and go back to Home. A button under tonight's story offers to carry on with it. It picks up about five seconds before where you left, and closing it brings you back to Home.
 - [ ] Open a tapestry in the Gallery and tap the sun or flame at the top right. The cloth changes between daylight and firelight, and stays that way until you close it. Both buttons can be seen over the cloth.
@@ -36,7 +37,7 @@ Nothing here should look or sound different. Checked in the simulator only; not 
 
 - [ ] Hold a finger on the cloth by daylight. Soft folds spread out from it and bend the figures slightly. They settle within a second of lifting. No rectangle anywhere.
 - [ ] Touch a figure by daylight. A soft light comes up around its own outline, then fades over about two seconds. It is faint, not grey.
-- [ ] Watch the first minute of a story. The small shuttle drifts across in about two seconds and is easy to ignore. New rows fade in. It feels calm.
+- [ ] Watch the first minute of a story. The small spindle drifts across in about two seconds and is easy to ignore. New rows fade in. It feels calm.
 - [ ] Flick back through a long cloth, then flick again. It glides and slows like any good scroll, with no stutter. A finger laid on it stops it at once.
 - [ ] Scroll back while the story is still weaving and hold still. What you are looking at stays exactly where it is. After you let go it waits about two and a half seconds, then eases home to the growing edge.
 - [ ] Try to scroll back early in a story, while the whole cloth still fits on the screen. Nothing moves: there is nothing to go back to, and no empty space appears.
@@ -61,7 +62,7 @@ Try each of these on the iPhone 14 Pro, the iPhone 16 Pro and the iPad Air.
 - [ ] Start a story in portrait. The cloth hangs and grows downward; threads look woven, not like flat squares, and nothing shimmers when the cloth moves.
 - [ ] Start a story in landscape. The cloth is a frieze growing to the right. Turning the device mid-story lays the same scenes the other way, without a break in the voice.
 - [ ] Figures are recognisable at arm's length: you can tell Theseus from the Minotaur and a ship from a temple.
-- [ ] The shuttle at the growing edge is faint and calm, not jittery. Beyond it are bare warp threads and, on the hanging cloth, loom weights.
+- [ ] The spindle at the growing edge is faint and calm, not jittery. Beyond it are bare warp threads and, on the hanging cloth, loom weights.
 - [ ] Leave a story running for five minutes. Scrolling stays smooth and the device does not get warm.
 - [ ] One slip thread runs unbroken through the whole cloth, and somewhere in it there is a single red thread out of place.
 - [ ] Turn on Reduce Motion. The weave arrives a whole pick at a time and nothing ripples.

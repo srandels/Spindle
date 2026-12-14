@@ -143,17 +143,7 @@ struct ClothView: View {
                 }
             }
 
-            // The shuttle, passing quietly to and fro along the edge in its own time.
-            if state.shuttlePresence > 0.01 {
-                let along = geometry.position(ofPick: whole) + ts * 0.5
-                let cross = CGFloat(state.layout.across) * ts
-                let lead = side + cross * (0.03 + 0.94 * CGFloat(state.shuttle))
-                let long = ts * 12, thick = ts * 1.8
-                let boat = hanging ? CGRect(x: lead - long / 2, y: along - thick / 2, width: long, height: thick)
-                                   : CGRect(x: along - thick / 2, y: lead - long / 2, width: thick, height: long)
-                context.fill(Path(ellipseIn: boat),
-                             with: .color(Theme.ink(firelight: state.firelight).opacity(0.4 * state.shuttlePresence)))
-            }
+            if state.shuttlePresence > 0.01 { drawSpindle(&context, geometry, edge: geometry.position(ofPick: whole)) }
 
             // A little light gathers behind a figure under a finger.
             for (id, amount) in state.glow where amount > 0.01 {
@@ -177,6 +167,48 @@ struct ClothView: View {
             }
 
             dim(&context, size)
+        }
+    }
+
+    /// The spindle, passing quietly to and fro through the warp in its own time,
+    /// with the weft paid out behind it.
+    private func drawSpindle(_ context: inout GraphicsContext, _ geometry: ClothGeometry, edge: CGFloat) {
+        let ts = geometry.threadSize
+        let hanging = state.layout == .hanging
+        let width = CGFloat(state.layout.across) * ts
+        let reach = CGFloat(HandSpindle.halfLength) * ts
+        let middle = geometry.margin + reach + (width - 2 * reach) * CGFloat(state.shuttle)
+        let depth = edge + ts * 8
+        func point(_ along: CGFloat, _ out: CGFloat) -> CGPoint { hanging ? CGPoint(x: along, y: out) : CGPoint(x: out, y: along) }
+        func color(_ thread: ThreadColor) -> Color {
+            let shown = state.firelight ? HandSpindle.byFirelight(thread) : thread
+            return Color(hex: state.palette.hex(shown, firelight: state.firelight))
+        }
+
+        // The weft, from the side this pass began. It is beaten into the cloth as the pass ends.
+        let start = state.shuttleGoesOut ? geometry.margin : geometry.margin + width
+        let left = state.shuttleGoesOut ? 1 - state.shuttle : state.shuttle
+        var weft = Path()
+        weft.move(to: point(start, edge + ts * 0.5))
+        weft.addQuadCurve(to: point(middle, depth), control: point((start + middle) / 2, edge + ts * (1 + 9 * left)))
+
+        // It turns as it goes, as a spindle does.
+        let winding = Int((middle / ts / 12).rounded(.down))
+        var threads: [ThreadColor: Path] = [:]
+        for x in -HandSpindle.halfLength...HandSpindle.halfLength {
+            for y in -HandSpindle.halfWidth...HandSpindle.halfWidth {
+                guard let thread = HandSpindle.thread(x: x, y: y, winding: winding) else { continue }
+                let corner = point(middle + (CGFloat(x) - 0.5) * ts, depth + (CGFloat(y) - 0.5) * ts)
+                threads[thread, default: Path()].addRect(CGRect(origin: corner, size: CGSize(width: ts, height: ts)))
+            }
+        }
+
+        // Faded as one thing, so nothing shows through it.
+        var quiet = context
+        quiet.opacity = 0.55 * state.shuttlePresence
+        quiet.drawLayer { layer in
+            layer.stroke(weft, with: .color(color(.slip).opacity(min(left * 3, 1))), lineWidth: max(ts * 0.8, 0.75))
+            for (thread, path) in threads { layer.fill(path, with: .color(color(thread)), style: FillStyle(antialiased: false)) }
         }
     }
 

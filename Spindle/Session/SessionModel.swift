@@ -438,6 +438,7 @@ final class SessionModel {
         viewState.shuttlePresence += ((weaving ? 1 : 0) - viewState.shuttlePresence) * (1 - exp(-step / 0.5))
         shuttleTime += step * viewState.shuttlePresence
         viewState.shuttle = (1 - cos(.pi * shuttleTime / SessionModel.shuttleSeconds)) / 2
+        viewState.shuttleGoesOut = Int(shuttleTime / SessionModel.shuttleSeconds) % 2 == 0
     }
 
     /// The oldest pick to look back to: where a whole tile of cloth is still held.
