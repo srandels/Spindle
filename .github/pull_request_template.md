@@ -1,11 +1,26 @@
+**Lane** (keep one; split a pull request that needs two): story / recording / tradition / app and everything else
+
 ## What changes
 
-<!-- For the person using the app first, then the code. -->
+<!-- For the person using the app first, then the code. Two sentences will often do. -->
 
 ## How it was checked
 
-<!-- Tests run and where; what was looked at in the simulator. Say plainly what was not checked. -->
+<!-- Paste the end of what you ran: `swift test --package-path LoomKit` for a story or anything the loom weaves (Linux or Mac); `scripts/check.sh` on a Mac for the app. Say what was looked at in the simulator, and plainly what was not checked, such as anything only a device can show. -->
+
+## Who did the work
+
+<!-- One line: whether an AI agent wrote it, and whether a person has read the story, listened to the recording or read the code. -->
+
+- [ ] I may release this under CC BY 4.0 (content, `LICENSE-CONTENT`) and MIT (code, `LICENSE`), and I do.
+
+## Content only
+
+<!-- Delete this section if there is no story, recording, chart or picture here. -->
+
+- Source, in the public domain or your own retelling:
+- For a recording, who speaks, and whether the voice is generated and by which service:
 
 ## For the owner to try
 
-<!-- Checks added to the shared checklist page, or "nothing". -->
+<!-- Checks added to the shared checklist page, or "nothing". Contributors can leave this as it is. -->
