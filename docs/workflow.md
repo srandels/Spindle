@@ -13,7 +13,7 @@ Everything here is already set up. Follow it without asking the owner to explain
 
 There are no staging or production branches. Spindle has no server: what differs between stages is who has the build, not the code. A tag on `main` says exactly what a build was made from.
 
-TestFlight and the App Store are **not set up yet**. Before the first build the app needs an icon and a record in App Store Connect, and the owner has to say go. See "Releases" below.
+TestFlight and the App Store are **not set up yet**. The steps, who does each, and the owner's go-ahead are on a page of their own: https://claude.ai/artifact/LjGvRwsv4F9yB7d4FDFufH (slug `9fc4af46-bfa0-4de3-b807-ce4cbcfb846c`). It works like the checklist page below. Read it before any release work, and do not prepare or upload a build until the owner has said yes there. See "Releases" below.
 
 ## Doing a piece of work
 
@@ -81,7 +81,7 @@ Anything the owner has to do, test, decide or confirm goes on a page you both wo
 
 Once TestFlight is set up:
 
-1. In a pull request, set `MARKETING_VERSION` in `project.yml` (0.2.0 for new things, 0.2.1 for fixes) and raise `CURRENT_PROJECT_VERSION` by one. It never goes down or repeats: Apple refuses a build number it has seen.
+1. In a pull request, set `MARKETING_VERSION` in `project.yml` (0.2.0 for new things, 0.2.1 for fixes) and raise `CURRENT_PROJECT_VERSION` by one. It never goes down or repeats: Apple refuses a build number it has seen. (On 2026-12-14 the app still reported 1.0, build 1, whatever these say: `Info.plist` in `project.yml` has to take them from the settings first. That job is on the TestFlight page.)
 2. After it merges, tag that commit: `git tag -a v0.2.0 -m "<what is new, in a line>" && git push origin v0.2.0`.
 3. Build from the tag and upload. Uploading, inviting testers and sending anything to App Review each need the owner's yes.
 4. Promote to the App Store the same build the testers had. A fix is a new version through the same path, never a change to an old tag.
