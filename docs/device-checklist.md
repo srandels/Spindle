@@ -13,6 +13,8 @@ Asked once, not for each device. The design is `docs/superpowers/specs/2026-12-1
 - [ ] Read the four story drafts in `docs/drafts`. Do they sound right for bedtime? First drafts, not yet checked against their sources and not recorded; two endings are gentler than the old books (`docs/drafts/README.md` says where).
 - [ ] Which voice should tell the Japanese stories? Three samples on the page: Satsuki, Yuki, Kei.
 - [ ] Which voice should tell the Norse stories? Three samples on the page: Hansi, Johann, Carin.
+- [ ] First sketch of the Japanese cloth as irezumi (pictures on the page): is this the right direction, or back to the scroll?
+- [ ] First sketch of the Norse cloth and its serpent (pictures on the page): is this the right direction?
 
 ## Fourth round: the stories moved inside the app
 
