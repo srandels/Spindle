@@ -9,10 +9,15 @@ public enum StoryError: Error, Equatable {
     case missingResources
 }
 
+/// What a story feels like, for finding one to suit a night. Not shown yet.
+public enum Tone: String, CaseIterable, Sendable {
+    case calm, fun, dramatic, tender, bittersweet, wondrous
+}
+
 /// A retelling: the words to be spoken, and the scenes to weave as they are.
 ///
-/// A script starts with `title:` and optional `source:` lines, a blank line,
-/// then prose. Marks in double square brackets shape the weaving and are never
+/// A script starts with `title:` and optional `source:`, `narrator:`,
+/// `tones:` and `characters:` lines, a blank line, then prose. Marks in double square brackets shape the weaving and are never
 /// spoken: `[[scene: theseus stride sword | labyrinth]]` and `[[mood:storm]]`.
 public struct Story: Equatable, Sendable {
     public let id: String
@@ -32,6 +37,18 @@ public struct Story: Equatable, Sendable {
     /// in the header for the one who begins, `[[narrator: woman]]` for each
     /// change. Only the recording tools read it; the weaving does not.
     public let narrators: [Int: String]
+    /// One to three, from the header's `tones: calm, tender`.
+    public let tones: [Tone]
+    /// Who the story is about, by the name it gives them, from the header's
+    /// `characters: Theseus, Ariadne`. The most important first.
+    public let characters: [String]
+
+    /// Whether the story is tagged with this character, whatever the letters' case.
+    public func features(_ name: String) -> Bool {
+        let wanted = name.trimmingCharacters(in: .whitespaces).lowercased()
+        return characters.contains { $0.lowercased() == wanted }
+    }
+
     /// The prose with each direction in single square brackets before its
     /// word, as a voice that understands such tags wants it.
     public var directedText: String {
@@ -51,7 +68,28 @@ public struct Story: Equatable, Sendable {
     /// Problems in the script that were worked around.
     public let warnings: [String]
 
-    public static let bundledIDs = ["theseus", "persephone", "arachne", "baucis", "echo"]
+    public static let bundledIDs = ["theseus", "persephone", "arachne", "baucis", "echo", "theseus-stone", "arion", "psyche"]
+
+    /// The bundled stories with this tone, in their usual order.
+    public static func bundledIDs(tone: Tone) throws -> [String] {
+        try bundledIDs.filter { try bundled(id: $0).tones.contains(tone) }
+    }
+
+    /// The bundled stories this character is in, in their usual order.
+    public static func bundledIDs(featuring name: String) throws -> [String] {
+        try bundledIDs.filter { try bundled(id: $0).features(name) }
+    }
+
+    /// Everyone the bundled stories are tagged with, once each, in order of first appearance.
+    public static func bundledCharacters() throws -> [String] {
+        var all: [String] = []
+        for id in bundledIDs {
+            for name in try bundled(id: id).characters where !all.contains(where: { $0.lowercased() == name.lowercased() }) {
+                all.append(name)
+            }
+        }
+        return all
+    }
 
     public static func bundled(id: String) throws -> Story {
         guard let folder = LoomResources.url(for: "Stories") else { throw StoryError.missingResources }
@@ -65,6 +103,12 @@ public struct Story: Equatable, Sendable {
         var title: String?
         var source = ""
         var firstNarrator: String?
+        var tones: [Tone] = []
+        var characters: [String] = []
+        var headerWarnings: [String] = []
+        func list(_ text: Substring) -> [String] {
+            text.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        }
         // Header: lines up to the first blank one.
         while let line = lines.first {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
@@ -75,6 +119,16 @@ public struct Story: Equatable, Sendable {
                 source = String(trimmed.dropFirst(7)).trimmingCharacters(in: .whitespaces)
             } else if trimmed.hasPrefix("narrator:") {
                 firstNarrator = String(trimmed.dropFirst(9)).trimmingCharacters(in: .whitespaces)
+            } else if trimmed.hasPrefix("tones:") {
+                for name in list(trimmed.dropFirst(6)) {
+                    if let tone = Tone(rawValue: name.lowercased()) {
+                        if !tones.contains(tone) { tones.append(tone) }
+                    } else {
+                        headerWarnings.append("Unknown tone \"\(name)\"")
+                    }
+                }
+            } else if trimmed.hasPrefix("characters:") {
+                for name in list(trimmed.dropFirst(11)) where !characters.contains(name) { characters.append(name) }
             } else {
                 break
             }
@@ -84,7 +138,7 @@ public struct Story: Equatable, Sendable {
 
         var words: [String] = []
         var paragraphs: [[String]] = [[]]
-        var warnings: [String] = []
+        var warnings: [String] = headerWarnings
         var moods: [Int: Mood] = [:]
         var pendingMood: Mood?
         var voiceDirections: [Int: [String]] = [:]
@@ -198,6 +252,8 @@ public struct Story: Equatable, Sendable {
         self.moods = moods
         self.voiceDirections = voiceDirections.filter { $0.key < words.count }
         self.narrators = narrators.filter { $0.key < words.count }
+        self.tones = tones
+        self.characters = characters
         self.warnings = warnings
     }
 }

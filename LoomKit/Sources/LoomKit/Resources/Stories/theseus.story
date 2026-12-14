@@ -1,6 +1,8 @@
 title: Theseus and the thread
 source: After Plutarch, Ovid and Bulfinch
 narrator: man
+tones: dramatic, tender
+characters: Theseus, Aegeus, Ariadne, Minos, Minotaur, Dionysus
 
 [[scene: aegeus sit sceptre | theseus stand | column]]
 [[mood:calm]]

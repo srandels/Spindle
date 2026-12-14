@@ -1,6 +1,8 @@
 title: Baucis and Philemon
 source: After Ovid and Bulfinch
 narrator: man
+tones: calm, tender
+characters: Baucis, Philemon, Zeus, Hermes
 
 [[scene: twin-trees | sun | bird]]
 [[mood:calm]]

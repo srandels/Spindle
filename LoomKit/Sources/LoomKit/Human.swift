@@ -3,7 +3,7 @@ import Foundation
 /// Who a figure is. The first group is painted in glaze, as black-figure
 /// painters painted men; the second has slip skin, as they painted women.
 public enum Role: String, CaseIterable, Sendable {
-    case hero, youth, sailor, king, god, hermes, dionysus, minotaur, elder
+    case hero, youth, sailor, king, god, hermes, dionysus, minotaur, elder, eros
     case maiden, queen, goddess, athena, weaver, crone
 
     public var isWoman: Bool {
@@ -17,6 +17,7 @@ public enum Role: String, CaseIterable, Sendable {
 /// A thing carried in the front hand.
 public enum Held: String, CaseIterable, Sendable {
     case sword, spear, sceptre, thread, torch, wheat, pomegranate, flower, crown, spindle, shuttle, basket, staff, cup
+    case lyre, lamp, box
 }
 
 /// Draws people (and the Minotaur) from a pose. The figure faces right with
@@ -30,7 +31,7 @@ public enum Human {
 
     private static func dress(_ role: Role) -> Dress {
         switch role {
-        case .hero, .youth, .sailor, .hermes: return .tunic
+        case .hero, .youth, .sailor, .hermes, .eros: return .tunic
         case .king, .god, .dionysus, .elder: return .robe
         case .minotaur: return .none
         default: return .peplos
@@ -120,6 +121,19 @@ public enum Human {
             d.add(.ellipse(center: c, rx: 9.2, ry: 9.2, rotation: 0), .glaze)
             d.add(.ellipse(center: c, rx: 3.2, ry: 3.2, rotation: 0), .slip)
             d.add(.ellipse(center: c, rx: 1.4, ry: 1.4, rotation: 0), .glaze)
+        }
+
+        // Eros's wings rise from behind his shoulders: two long feathered blades, the far one a little lower.
+        if role == .eros {
+            let root = bShoulder + Point(-1, 2)
+            for (lift, colour) in [(0.0, ThreadColor.red), (6.0, ThreadColor.glaze)] {
+                let r = root + Point(0, -lift * 0.3)
+                d.add(.polygon([r + Point(2, 4), r + Point(-8, -18 - lift), r + Point(-24, -30 - lift), r + Point(-30, -16 - lift * 0.5),
+                                r + Point(-27, -4), r + Point(-22, 4), r + Point(-17, 2), r + Point(-14, 10), r + Point(-9, 8), r + Point(-5, 14)]), colour)
+            }
+            d.add(.line([root + Point(-6, -14), root + Point(-22, -24)], width: 1), incise)
+            d.add(.line([root + Point(-6, -6), root + Point(-24, -12)], width: 1), incise)
+            d.add(.line([root + Point(-5, 1), root + Point(-19, -1)], width: 1), incise)
         }
 
         // The Minotaur's tail.
@@ -267,7 +281,7 @@ public enum Human {
                 }
             }
             switch role {
-            case .youth:
+            case .youth, .eros:
                 d.add(.line([head(-6, -3.4), head(0.5, -7), head(5.6, -4.4)], width: 1.2), .red)
             case .sailor:
                 d.add(.polygon([head(-7.2, -3.6), head(6.6, -5), head(0.8, -14.5)]), .glaze)
@@ -311,7 +325,7 @@ public enum Human {
 
         let carried = holds ?? (role == .crone || role == .elder ? .staff : nil)
         if let carried {
-            let grip = (carried == .basket || carried == .cup) ? fHand : fWrist.lerp(fHand, 0.6)
+            let grip = (carried == .basket || carried == .cup || carried == .lamp || carried == .box) ? fHand : fWrist.lerp(fHand, 0.6)
             let along = pose.frontArm + pose.frontElbow
             hold(carried, at: grip, forearm: along, into: &d)
             // The hand closes over what it holds.
@@ -418,6 +432,32 @@ public enum Human {
             d.add(.line([c + Point(-7, 3.2), c + Point(7, 3.2)], width: 1), .slip)
             d.add(.line([c + Point(-6, 7.2), c + Point(6, 7.2)], width: 1), .slip)
             d.add(.line([c + Point(-8.5, 0.6), c + Point(8.5, 0.6)], width: 1.4), .red)
+        case .lyre:
+            // A tortoise-shell bowl, two curved arms, a crossbar and strings.
+            let c = h + Point(3, -3)
+            d.add(.ellipse(center: c + Point(0, 5), rx: 6.5, ry: 5.5, rotation: 0), .glaze)
+            d.add(.ellipse(center: c + Point(0, 5), rx: 4.2, ry: 3.4, rotation: 0), .red)
+            d.add(.line([c + Point(-5, 2), c + Point(-8, -8), c + Point(-6, -17)], width: 1.8), .glaze)
+            d.add(.line([c + Point(5, 2), c + Point(8, -8), c + Point(6, -17)], width: 1.8), .glaze)
+            d.add(.line([c + Point(-8, -15), c + Point(8, -15)], width: 1.8), .glaze)
+            for x in [-3.0, 0.0, 3.0] {
+                d.add(.line([c + Point(x, -14), c + Point(x * 0.6, 3)], width: 1), .slip)
+            }
+        case .lamp:
+            // A small clay lamp held flat, with its flame at the spout.
+            let c = h + Point(3, -3)
+            d.add(.ellipse(center: c, rx: 7, ry: 3.2, rotation: 0), .glaze)
+            d.add(.polygon([c + Point(5, -2), c + Point(11, -1.5), c + Point(11, 1.5), c + Point(5, 2)]), .glaze)
+            d.add(.line([c + Point(-7, 0), c + Point(-10, -3), c + Point(-7, -4)], width: 1.4), .glaze)
+            d.add(.polygon([c + Point(8.6, -2), c + Point(10.4, -10), c + Point(12.6, -2)]), .red)
+            d.add(.polygon([c + Point(9.6, -2), c + Point(10.5, -6.5), c + Point(11.6, -2)]), .slip)
+        case .box:
+            // A small lidded casket.
+            let c = h + Point(2, -5)
+            d.add(.polygon([c + Point(-7, -3), c + Point(7, -3), c + Point(7, 6), c + Point(-7, 6)]), .glaze)
+            d.add(.polygon([c + Point(-8, -6), c + Point(8, -6), c + Point(8, -3), c + Point(-8, -3)]), .red)
+            d.add(.ellipse(center: c + Point(0, -7.5), rx: 1.8, ry: 1.8, rotation: 0), .glaze)
+            d.add(.line([c + Point(-5.5, 1.5), c + Point(5.5, 1.5)], width: 1), .slip)
         case .cup:
             let c = h + Point(3, -5)
             d.add(.polygon([c + Point(-9, -4), c + Point(9, -4), c + Point(5, 0.6), c + Point(1.4, 2), c + Point(-1.4, 2), c + Point(-5, 0.6)]), .glaze)

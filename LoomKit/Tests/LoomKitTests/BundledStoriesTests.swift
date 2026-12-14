@@ -6,10 +6,25 @@ final class BundledStoriesTests: XCTestCase {
         for id in Story.bundledIDs { try body(try Story.bundled(id: id)) }
     }
 
+    /// Stories come in three lengths: about four minutes, about eight, and about fifteen.
+    private enum Length { case short, standard, long }
+    private func length(_ story: Story) -> Length {
+        story.words.count < 900 ? .short : story.words.count > 2_000 ? .long : .standard
+    }
+
+    func testThereAreStoriesOfEveryLength() throws {
+        var counts: [Length: Int] = [:]
+        try each { counts[length($0), default: 0] += 1 }
+        XCTAssertEqual(counts[.short], 2)
+        XCTAssertEqual(counts[.standard], 5)
+        XCTAssertEqual(counts[.long], 1)
+    }
+
     func testTitlesAndSources() throws {
         XCTAssertEqual(try Story.bundledIDs.map { try Story.bundled(id: $0).title },
                        ["Theseus and the thread", "Persephone and the seasons", "Arachne and Athena",
-                        "Baucis and Philemon", "Echo and Narcissus"])
+                        "Baucis and Philemon", "Echo and Narcissus",
+                        "Theseus and the stone", "Arion and the dolphin", "Psyche and Eros"])
         try each { XCTAssertFalse($0.source.isEmpty, $0.id) }
     }
 
@@ -18,11 +33,17 @@ final class BundledStoriesTests: XCTestCase {
     }
 
     func testWordCountInRange() throws {
-        try each { XCTAssertTrue((1_200...1_500).contains($0.words.count), "\($0.id): \($0.words.count) words") }
+        try each { story in
+            let range = [Length.short: 500...700, .standard: 1_200...1_500, .long: 2_400...2_800][length(story)]!
+            XCTAssertTrue(range.contains(story.words.count), "\(story.id): \(story.words.count) words")
+        }
     }
 
     func testSceneCount() throws {
-        try each { XCTAssertTrue((13...17).contains($0.scenes.count), "\($0.id): \($0.scenes.count) scenes") }
+        try each { story in
+            let range = [Length.short: 5...8, .standard: 13...17, .long: 26...31][length(story)]!
+            XCTAssertTrue(range.contains(story.scenes.count), "\(story.id): \(story.scenes.count) scenes")
+        }
     }
 
     func testSceneLengths() throws {
@@ -51,7 +72,8 @@ final class BundledStoriesTests: XCTestCase {
 
     func testMoodCueCount() throws {
         try each { story in
-            XCTAssertTrue((3...6).contains(story.moods.count), "\(story.id): \(story.moods.count) moods")
+            let range = [Length.short: 2...4, .standard: 3...6, .long: 5...9][length(story)]!
+            XCTAssertTrue(range.contains(story.moods.count), "\(story.id): \(story.moods.count) moods")
             let last = story.moods.max { $0.key < $1.key }?.value
             XCTAssertEqual(last, .calm, story.id)
         }
@@ -69,8 +91,9 @@ final class BundledStoriesTests: XCTestCase {
         try each { story in
             let count = story.voiceDirections.values.reduce(0) { $0 + $1.count }
             // A story for two voices needs one each time the voice changes.
-            let most = Set(story.narrators.values).count > 1 ? 45 : 30
-            XCTAssertTrue((12...most).contains(count), "\(story.id): \(count) directions")
+            let two = Set(story.narrators.values).count > 1
+            let range = [Length.short: 6...16, .standard: 12...(two ? 45 : 30), .long: 30...60][length(story)]!
+            XCTAssertTrue(range.contains(count), "\(story.id): \(count) directions")
             XCTAssertNotNil(story.voiceDirections[0], "\(story.id) should say how to begin")
             XCTAssertFalse(story.narrationText.contains("["), story.id)
             XCTAssertTrue(story.directedText.hasPrefix("["), story.id)

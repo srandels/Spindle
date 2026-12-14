@@ -119,4 +119,25 @@ final class CastTests: XCTestCase {
         XCTAssertGreaterThan(twins.maxX - twins.minX, 60)
         XCTAssertGreaterThan(-twins.minY, 90, "as tall as a person")
     }
+
+    func testCastForTheShortAndLongStories() {
+        XCTAssertEqual(Cast.role("arion"), .youth)
+        XCTAssertEqual(Cast.role("periander"), .king)
+        XCTAssertEqual(Cast.role("aethra"), .queen)
+        XCTAssertEqual(Cast.role("pittheus"), .elder)
+        XCTAssertEqual(Cast.role("psyche"), .maiden)
+        XCTAssertEqual(Cast.role("eros"), .eros)
+        XCTAssertEqual(Cast.role("aphrodite"), .goddess)
+        XCTAssertNotNil(Held(rawValue: "lyre"))
+        XCTAssertNotNil(Held(rawValue: "lamp"))
+        XCTAssertNotNil(Held(rawValue: "box"))
+    }
+
+    func testErosHasWingsBehindHim() {
+        var a = SeededRandom(seed: 3), b = SeededRandom(seed: 3)
+        let eros = Cast.draw("eros", pose: "stand", holds: nil, rng: &a)!.bounds!
+        let youth = Cast.draw("youth", pose: "stand", holds: nil, rng: &b)!.bounds!
+        XCTAssertLessThan(eros.minX, youth.minX - 12, "wings reach out behind the shoulders")
+        XCTAssertFalse(Role.eros.isWoman)
+    }
 }

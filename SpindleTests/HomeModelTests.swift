@@ -13,7 +13,7 @@ final class HomeModelTests: XCTestCase {
 
     func testEntriesListTheStoriesThenLoom() throws {
         let entries = try HomeModel.entries(style: try Style.greekBlackFigure())
-        XCTAssertEqual(entries.map(\.id), ["theseus", "persephone", "arachne", "baucis", "echo", "loom"])
+        XCTAssertEqual(entries.map(\.id), ["theseus", "persephone", "arachne", "baucis", "echo", "theseus-stone", "arion", "psyche", "loom"])
         XCTAssertEqual(entries.last?.caption, "Music, no story")
         XCTAssertEqual(entries.last?.title, "The endless loom")
         for entry in entries.dropLast() {

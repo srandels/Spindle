@@ -100,11 +100,11 @@ final class StoryTests: XCTestCase {
     }
 
     func testBundledStoriesParseCleanly() throws {
-        XCTAssertEqual(Story.bundledIDs, ["theseus", "persephone", "arachne", "baucis", "echo"])
+        XCTAssertEqual(Story.bundledIDs, ["theseus", "persephone", "arachne", "baucis", "echo", "theseus-stone", "arion", "psyche"])
         for id in Story.bundledIDs {
             let s = try Story.bundled(id: id)
             XCTAssertEqual(s.warnings, [], id)
-            XCTAssertGreaterThanOrEqual(s.scenes.count, 13, id)
+            XCTAssertGreaterThanOrEqual(s.scenes.count, 5, id)
             XCTAssertFalse(s.title.isEmpty, id)
         }
         XCTAssertThrowsError(try Story.bundled(id: "nonesuch"))
@@ -158,5 +158,66 @@ final class StoryTests: XCTestCase {
         }
         XCTAssertEqual(Set(try Story.bundled(id: "baucis").narrators.values), ["man", "woman"])
         XCTAssertEqual(Set(try Story.bundled(id: "echo").narrators.values), ["man", "woman"])
+    }
+
+    // MARK: Tags
+
+    func testHeaderTagsAreRead() throws {
+        let s = try Story(id: "x", markup: "title: T\ntones: calm, tender\ncharacters: Theseus, Aegeus\n\n[[scene: hero]] One two.")
+        XCTAssertEqual(s.tones, [.calm, .tender])
+        XCTAssertEqual(s.characters, ["Theseus", "Aegeus"])
+        XCTAssertEqual(s.warnings, [])
+        XCTAssertEqual(s.words, ["One", "two."], "tags are never spoken")
+    }
+
+    func testAStoryWithoutTagsHasNone() throws {
+        let s = try Story(id: "x", markup: "title: T\n\n[[scene: hero]] One two.")
+        XCTAssertEqual(s.tones, [])
+        XCTAssertEqual(s.characters, [])
+    }
+
+    func testAnUnknownToneIsLeftOutWithAWarning() throws {
+        let s = try Story(id: "x", markup: "title: T\ntones: calm, shouty, calm\n\n[[scene: hero]] One two.")
+        XCTAssertEqual(s.tones, [.calm], "unknown ones dropped, repeats kept once")
+        XCTAssertEqual(s.warnings, ["Unknown tone \"shouty\""])
+    }
+
+    func testFeaturingIgnoresCase() throws {
+        let s = try Story(id: "x", markup: "title: T\ncharacters: Theseus, King Minos\n\n[[scene: hero]] One two.")
+        XCTAssertTrue(s.features("theseus"))
+        XCTAssertTrue(s.features(" King minos "))
+        XCTAssertFalse(s.features("Minos"), "a whole name, not a part of one")
+        XCTAssertFalse(s.features("Ariadne"))
+    }
+
+    func testEveryBundledStoryIsTagged() throws {
+        for id in Story.bundledIDs {
+            let s = try Story.bundled(id: id)
+            XCTAssertTrue((1...3).contains(s.tones.count), "\(id): \(s.tones)")
+            XCTAssertGreaterThanOrEqual(s.characters.count, 2, id)
+            XCTAssertEqual(Set(s.characters).count, s.characters.count, id)
+            for name in s.characters {
+                XCTAssertTrue(s.narrationText.contains(name), "\(id) is tagged with \(name), who is never named in it")
+            }
+        }
+    }
+
+    func testStoriesCanBeFoundByToneAndByCharacter() throws {
+        XCTAssertEqual(try Story.bundledIDs(featuring: "Theseus"), ["theseus", "theseus-stone"])
+        XCTAssertEqual(try Story.bundledIDs(featuring: "persephone"), ["persephone", "psyche"])
+        XCTAssertEqual(try Story.bundledIDs(featuring: "Zeus"), ["persephone", "baucis", "psyche"])
+        XCTAssertEqual(try Story.bundledIDs(featuring: "nobody"), [])
+        XCTAssertTrue(try Story.bundledIDs(tone: .fun).contains("arion"))
+        XCTAssertTrue(try Story.bundledIDs(tone: .calm).contains("baucis"))
+        for tone in Tone.allCases {
+            XCTAssertFalse(try Story.bundledIDs(tone: tone).isEmpty, "no story is \(tone.rawValue)")
+        }
+    }
+
+    func testEveryCharacterIsListedOnceInOrderOfFirstAppearance() throws {
+        let all = try Story.bundledCharacters()
+        XCTAssertEqual(Array(all.prefix(2)), ["Theseus", "Aegeus"])
+        XCTAssertEqual(Set(all).count, all.count)
+        XCTAssertTrue(all.contains("Psyche"))
     }
 }

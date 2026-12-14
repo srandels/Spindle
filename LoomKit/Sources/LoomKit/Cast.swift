@@ -17,7 +17,9 @@ public enum Cast {
     private static let aliases: [(String, Role)] = [
         ("theseus", .hero), ("ariadne", .maiden), ("minos", .king), ("aegeus", .king),
         ("persephone", .maiden), ("demeter", .queen), ("hades", .god), ("zeus", .god), ("arachne", .weaver),
-        ("baucis", .crone), ("philemon", .elder), ("echo", .maiden), ("narcissus", .youth), ("hera", .queen)
+        ("baucis", .crone), ("philemon", .elder), ("echo", .maiden), ("narcissus", .youth), ("hera", .queen),
+        ("arion", .youth), ("periander", .king), ("aethra", .queen), ("pittheus", .elder),
+        ("psyche", .maiden), ("aphrodite", .goddess)
     ]
 
     private static let creatures = ["bull", "horse", "chariot", "owl", "spider", "dolphin", "bird", "snake", "cerberus", "deer", "fish", "goose"]

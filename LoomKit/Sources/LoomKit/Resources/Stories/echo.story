@@ -1,6 +1,8 @@
 title: Echo and Narcissus
 source: After Ovid and Bulfinch
 narrator: woman
+tones: bittersweet, tender
+characters: Echo, Narcissus, Hera
 
 [[scene: echo stand | mountain | maiden sit | tree]]
 [[mood:calm]]

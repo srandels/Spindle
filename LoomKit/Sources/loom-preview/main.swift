@@ -140,7 +140,7 @@ if args[0] == "words" {
     for (index, list) in story.voiceDirections { directions[String(index)] = list }
     var narrators: [String: String] = [:]
     for (index, name) in story.narrators { narrators[String(index)] = name }
-    let object: [String: Any] = ["id": story.id, "title": story.title, "text": story.narrationText, "directedText": story.directedText, "words": story.words, "scenes": scenes, "voiceDirections": directions, "narrators": narrators]
+    let object: [String: Any] = ["id": story.id, "title": story.title, "text": story.narrationText, "directedText": story.directedText, "words": story.words, "scenes": scenes, "voiceDirections": directions, "narrators": narrators, "tones": story.tones.map(\.rawValue), "characters": story.characters]
     let data = try! JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted, .sortedKeys])
     try! data.write(to: URL(fileURLWithPath: args[2]))
     print("\(story.words.count) words, \(story.narrationText.count) characters, \(story.scenes.count) scenes")
