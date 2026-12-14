@@ -7,9 +7,10 @@ struct GalleryDetailView: View {
     let item: GalleryItem
     let onClose: () -> Void
 
-    /// Picks back from the cloth's end. Nil until the view knows its size,
-    /// when it starts at the cloth's beginning.
-    @State private var lookBack: Double?
+    /// Nil until the cloth is first moved: it starts at its beginning.
+    @State private var touch: ClothTouchModel?
+    @State private var driver = FrameDriver()
+    @State private var scenes: [WovenScene] = []
 
     private var firelight: Bool {
         Firelight.isDefault(hour: Calendar.current.component(.hour, from: Date()))
@@ -27,11 +28,20 @@ struct GalleryDetailView: View {
                 if let cloth {
                     let end = Double(cloth.endPick)
                     let most = GalleryDetailView.mostLookBack(cloth: cloth, layout: item.layout, size: proxy.size)
-                    let back = min(lookBack ?? most, most)
-                    ClothView(state: ClothViewState(cloth: cloth, scenes: item.saved.scenes(), layout: item.layout,
+                    let back = min(touch?.lookBack ?? most, most)
+                    ClothView(state: ClothViewState(cloth: cloth, scenes: scenes, layout: item.layout,
                                                     seed: item.saved.clothSeed, wovenPicks: end, edgePick: end, lookBack: back,
                                                     showsGrowingEdge: false, firelight: firelight),
-                              onDrag: { picks in lookBack = min(max(back + picks, 0), most) })
+                              onTouches: { points, geometry in
+                                  var now = touch ?? GalleryDetailView.still(at: most)
+                                  _ = now.touchesChanged(points, geometry: geometry, scenes: [])
+                                  touch = now
+                              },
+                              onDrag: { touch?.dragged(byPicks: $0, maxLookBack: most) },
+                              onRelease: { velocity in
+                                  touch?.released(velocity: velocity)
+                                  if velocity != 0 { glide() }
+                              })
                         .accessibilityElement()
                         .accessibilityLabel("\(item.saved.title), a finished tapestry")
                         .accessibilityAddTraits(.isImage)
@@ -48,14 +58,38 @@ struct GalleryDetailView: View {
         }
         .ignoresSafeArea()
         .background(Theme.kiln.ignoresSafeArea())
+        .onDisappear { driver.stop() }
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
         .task {
             if let read = try? item.saved.cloth(), read.endPick > read.firstPick {
+                scenes = item.saved.scenes()
                 cloth = read
             } else {
                 unreadable = true
             }
+        }
+    }
+
+    /// A touch model for finished cloth: it glides, but has no edge to go home
+    /// to, and neither glows nor ripples.
+    private static func still(at lookBack: Double) -> ClothTouchModel {
+        var model = ClothTouchModel()
+        model.firelight = true
+        model.returnsHome = false
+        model.lookBack = lookBack
+        return model
+    }
+
+    /// Runs the screen's clock only for as long as the cloth is gliding.
+    private func glide() {
+        var last: TimeInterval?
+        driver.quick = true
+        driver.start { [driver] now in
+            let before = touch?.lookBack
+            touch?.step(dt: min(now - (last ?? now - 1.0 / 120), 0.1))
+            last = now
+            if touch?.lookBack == before { driver.stop() }
         }
     }
 

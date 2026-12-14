@@ -10,6 +10,26 @@ struct ClothGeometry: Equatable {
     var edgePick: Double
     /// Picks the listener has dragged back; 0 at rest.
     var lookBack: Double
+    /// Less than a pixel: moves the cloth so that its first thread starts on a
+    /// whole pixel. See `aligned(to:)`.
+    private(set) var nudge: CGFloat = 0
+
+    init(layout: Layout, viewSize: CGSize, edgePick: Double, lookBack: Double) {
+        self.layout = layout
+        self.viewSize = viewSize
+        self.edgePick = edgePick
+        self.lookBack = lookBack
+    }
+
+    /// The same cloth on whole pixels, so that drawn cloth is copied to the
+    /// screen as it is and neither blurs nor shimmers as it moves.
+    func aligned(to scale: CGFloat) -> ClothGeometry {
+        var moved = self
+        moved.nudge = 0
+        let start = moved.position(ofPick: 0)
+        moved.nudge = (start * scale).rounded() / scale - start
+        return moved
+    }
 
     /// The size of one thread, in points.
     var threadSize: CGFloat {
@@ -27,12 +47,12 @@ struct ClothGeometry: Equatable {
 
     /// The position along the growth axis of the start of `pick`.
     func position(ofPick pick: Double) -> CGFloat {
-        restingEdge - CGFloat(edgePick - pick - lookBack) * threadSize
+        restingEdge - CGFloat(edgePick - pick - lookBack) * threadSize + nudge
     }
 
     /// The pick lying at a position along the growth axis.
     func pick(atPosition position: CGFloat) -> Double {
-        edgePick - lookBack - Double((restingEdge - position) / threadSize)
+        edgePick - lookBack - Double((restingEdge + nudge - position) / threadSize)
     }
 
     /// The first and last picks that can be seen.

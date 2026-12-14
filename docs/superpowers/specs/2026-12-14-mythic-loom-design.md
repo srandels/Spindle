@@ -389,11 +389,16 @@ may settle the size). The mockup set of fourteen: ship, labyrinth, bull,
 sword, thread, crown, star, pomegranate, torch, wheat, flower, loom,
 spider, owl. They are placeholders to be redrawn.
 
-**Touch and motion (starting values, to tune on a device).** Ripple:
-threads within about 60 pt of a finger shift by up to 2 pt and settle in
-under a second. Glow: a touched motif lightens slightly and fades over two
-seconds. Looking back: on release the frieze drifts back to the edge over
-three seconds. Haptics: a soft tick as a finger crosses a motif edge, at
+**Touch and motion (second round, after the first try on a phone).** Ripple:
+low folds spread from a finger to about 130 pt, shifting threads by up to 5 pt
+and catching the light, and settle in under a second. Glow: a soft light round
+the touched figure's own outline, never a box, fading over two seconds.
+Looking back: the cloth glides on after a flick, what is being looked at stays
+still while the loom weaves on, and after a rest of two and a half seconds it
+drifts back to the edge over three seconds (up to six from far back). The
+shuttle keeps its own pace, about two seconds a crossing at 40% strength,
+however fast picks are laid, and each pick fades in rather than being swept
+across. Haptics: a soft tick as a finger crosses a motif edge, at
 most eight a second. Controls: appear on a single tap and fade after a few
 seconds; close, pause, sleep timer, title and a thin progress line.
 

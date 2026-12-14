@@ -41,6 +41,18 @@ final class ClothTouchTests: XCTestCase {
         XCTAssertEqual(frieze.pick(atPosition: 100), 50, accuracy: 0.001)
     }
 
+    func testAlignedClothStartsOnAWholePixel() {
+        let size = CGSize(width: 393, height: 852)
+        for step in 0..<40 {
+            let loose = ClothGeometry(layout: .hanging, viewSize: size, edgePick: 900 + Double(step) * 0.37, lookBack: 12.3)
+            let aligned = loose.aligned(to: 3)
+            let start = aligned.position(ofPick: 0) * 3
+            XCTAssertEqual(start, start.rounded(), accuracy: 0.001)
+            XCTAssertLessThanOrEqual(abs(aligned.nudge), 1.0 / 6 + 0.0001)
+            XCTAssertEqual(aligned.pick(atPosition: aligned.position(ofPick: 500)), 500, accuracy: 0.0001)
+        }
+    }
+
     func testTouchOnRegionSetsGlowAndEmitsEnter() {
         var model = ClothTouchModel()
         let events = model.touchesChanged([view(60, pick: 450)], geometry: geometry, scenes: scenes)
@@ -82,17 +94,95 @@ final class ClothTouchTests: XCTestCase {
         XCTAssertEqual(model.lookBack, 0)
     }
 
-    func testReleaseReturnsToZeroInThreeSeconds() {
+    func testReleaseRestsThenReturnsInThreeSeconds() {
         var model = ClothTouchModel()
         model.dragged(byPicks: 200, maxLookBack: 300)
         model.step(dt: 5)
         XCTAssertEqual(model.lookBack, 200, "it waits while the finger is down")
         model.released()
-        for _ in 0..<15 { model.step(dt: 0.1) }
+        for _ in 0..<24 { model.step(dt: 0.1) }
+        XCTAssertEqual(model.lookBack, 200, "there is a moment to look before it goes home")
+        for _ in 0..<16 { model.step(dt: 0.1) }
         XCTAssertGreaterThan(model.lookBack, 0)
         XCTAssertLessThan(model.lookBack, 200)
-        for _ in 0..<15 { model.step(dt: 0.1) }
+        for _ in 0..<17 { model.step(dt: 0.1) }
         XCTAssertEqual(model.lookBack, 0)
+        XCTAssertFalse(model.isMoving)
+    }
+
+    func testFlickGlidesOnAndSlowsTheSameAtAnyFrameRate() {
+        func glide(_ dt: Double) -> Double {
+            var model = ClothTouchModel()
+            model.dragged(byPicks: 100, maxLookBack: 2_000)
+            model.released(velocity: 600)
+            for _ in 0..<Int((1.0 / dt).rounded()) { model.step(dt: dt) }
+            return model.lookBack
+        }
+        XCTAssertEqual(glide(1.0 / 60), 100 + 600 * 0.5 * (1 - exp(-2)), accuracy: 0.5)
+        XCTAssertEqual(glide(1.0 / 60), glide(1.0 / 120), accuracy: 0.5)
+    }
+
+    func testGlideStopsAtTheBeginningAndAFingerCatchesIt() {
+        var model = ClothTouchModel()
+        model.dragged(byPicks: 100, maxLookBack: 150)
+        model.released(velocity: 1_000)
+        for _ in 0..<60 { model.step(dt: 1.0 / 60) }
+        XCTAssertEqual(model.lookBack, 150)
+        model.dragged(byPicks: -100, maxLookBack: 1_000)
+        model.released(velocity: 500)
+        model.step(dt: 0.1)
+        _ = model.touchesChanged([view(10, pick: 450)], geometry: geometry, scenes: scenes)
+        let caught = model.lookBack
+        model.step(dt: 0.5)
+        XCTAssertEqual(model.lookBack, caught)
+    }
+
+    /// The view is 600 picks long and the edge rests at 540.
+    func testWhatIsLookedAtStaysStillWhileTheClothGrows() {
+        var model = ClothTouchModel()
+        _ = model.touchesChanged([view(10, pick: 450)], geometry: geometry, scenes: scenes)
+        model.dragged(byPicks: 100, maxLookBack: 260)
+        func top(_ edge: Double) -> Double {
+            ClothGeometry(layout: .hanging, viewSize: CGSize(width: 240, height: 600), edgePick: edge, lookBack: model.lookBack).pick(atPosition: 0)
+        }
+        let before = top(800)
+        model.clothGrew(from: 800, to: 850, firstPick: 0)
+        XCTAssertEqual(top(850), before, accuracy: 0.001)
+        model.released()
+        model.clothGrew(from: 850, to: 860, firstPick: 0)
+        XCTAssertEqual(top(860), before, accuracy: 0.001, "and while it rests after the finger lifts")
+        model.clothGrew(from: 860, to: 860, firstPick: 250)
+        XCTAssertEqual(top(860), 250, accuracy: 0.001, "never past the oldest cloth still held")
+    }
+
+    func testShortClothHasNothingToLookBackAt() {
+        var model = ClothTouchModel()
+        _ = model.touchesChanged([view(10, pick: 450)], geometry: geometry, scenes: scenes)
+        XCTAssertEqual(model.hiddenPicks(edge: 500), 0)
+        XCTAssertEqual(model.hiddenPicks(edge: 700), 160, accuracy: 0.001)
+    }
+
+    func testAtTheEdgeTheClothIsFollowedEvenUnderAFinger() {
+        var model = ClothTouchModel()
+        _ = model.touchesChanged([view(10, pick: 450)], geometry: geometry, scenes: scenes)
+        model.clothGrew(from: 800, to: 850, firstPick: 0)
+        XCTAssertEqual(model.lookBack, 0)
+    }
+
+    func testRippleSpreadsFromTheFingerAndGlowComesUpSoftly() {
+        var model = ClothTouchModel()
+        _ = model.touchesChanged([view(60, pick: 450)], geometry: geometry, scenes: scenes)
+        XCTAssertEqual(model.ripples.first?.reach, 0)
+        XCTAssertNil(model.shownGlow[theseus])
+        model.step(dt: 0.1)
+        let early = model.ripples.first?.reach ?? 0
+        XCTAssertGreaterThan(early, 0)
+        XCTAssertLessThan(model.shownGlow[theseus] ?? 0, 0.7)
+        // Sliding a little is the same finger: its ripple does not start again.
+        _ = model.touchesChanged([view(70, pick: 450)], geometry: geometry, scenes: scenes)
+        model.step(dt: 0.7)
+        XCTAssertEqual(model.ripples.first?.reach ?? 0, ClothTouchModel.rippleReach, accuracy: 0.001)
+        XCTAssertGreaterThan(model.shownGlow[theseus] ?? 0, 0.95)
     }
 
     func testTouchOffRegionEmitsNothing() {

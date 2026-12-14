@@ -373,6 +373,64 @@ final class SessionModelTests: XCTestCase {
         XCTAssertGreaterThan(last, 500)
     }
 
+    /// The shuttle and the view keep an even pace while picks are laid quickly.
+    func testWeavingLooksCalmAtTheSpeedOfSpeech() throws {
+        let long = try Story.bundled(id: "theseus")
+        let narration = FakeNarration()
+        let model = SessionModel(kind: .story(long), seed: 4, style: style, layout: .hanging, firelight: false,
+                                 narration: narration, music: FakeMusic(), sleep: .off, reduceMotion: false,
+                                 onStoryFinished: { _ in })
+        model.start(now: 0)
+        var shuttle = 0.0, edge = 0.0, quickest = 0.0, turns = 0, direction = 1.0
+        for frame in 1...(60 * 60) {
+            let now = Double(frame) / 60
+            narration.currentWordIndex = Int(now * 2.7)
+            model.step(now: now)
+            let state = model.viewState
+            let moved = state.shuttle - shuttle
+            quickest = max(quickest, abs(moved))
+            if moved * direction < 0 { turns += 1; direction = -direction }
+            XCTAssertGreaterThanOrEqual(state.edgePick, edge)
+            XCTAssertLessThanOrEqual(state.wovenPicks - state.edgePick, 24.001)
+            shuttle = state.shuttle
+            edge = state.edgePick
+        }
+        XCTAssertLessThan(quickest, 0.015, "no faster than about a second and a half from side to side")
+        XCTAssertLessThanOrEqual(turns, 28)
+        XCTAssertGreaterThan(turns, 15)
+    }
+
+    func testLookingBackWhileWeavingHoldsThePlace() throws {
+        let long = try Story.bundled(id: "theseus")
+        let narration = FakeNarration()
+        let model = SessionModel(kind: .story(long), seed: 4, style: style, layout: .hanging, firelight: false,
+                                 narration: narration, music: FakeMusic(), sleep: .off, reduceMotion: false,
+                                 onStoryFinished: { _ in })
+        let size = CGSize(width: 390, height: 844)
+        model.start(now: 0)
+        var now = 0.0
+        func go(_ seconds: Double) {
+            for _ in 0..<Int(seconds * 60) {
+                now += 1.0 / 60
+                narration.currentWordIndex = Int(now * 2.7)
+                model.step(now: now)
+            }
+        }
+        go(80)
+        _ = model.touches([CGPoint(x: 100, y: 300)], geometry: model.viewState.geometry(in: size))
+        model.drag(byPicks: 120)
+        go(0.1)
+        let place = model.viewState.geometry(in: size).pick(atPosition: 100)
+        let woven = model.viewState.wovenPicks
+        go(5)
+        XCTAssertGreaterThan(model.viewState.wovenPicks, woven + 10, "the loom did not stop")
+        XCTAssertEqual(model.viewState.geometry(in: size).pick(atPosition: 100), place, accuracy: 0.01)
+        _ = model.touches([], geometry: model.viewState.geometry(in: size))
+        model.release()
+        go(8)
+        XCTAssertEqual(model.viewState.lookBack, 0)
+    }
+
     func testPassDurationShortensAsTheLoomFallsBehind() {
         XCTAssertEqual(SessionModel.passDuration(behind: 0), 0.5)
         XCTAssertEqual(SessionModel.passDuration(behind: 1), 0.5)

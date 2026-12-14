@@ -7,14 +7,19 @@ struct ClothViewState {
     var scenes: [WovenScene] = []
     var layout: Layout
     var seed: UInt64
-    /// Fractional: the last, partial pick is shown as a shuttle pass.
+    /// Fractional: the last, partial pick is shown fading in.
     var wovenPicks: Double
-    /// The pick shown at the resting edge position.
+    /// The pick shown at the resting edge position. It follows `wovenPicks`
+    /// softly, so the cloth moves evenly rather than pick by pick.
     var edgePick: Double
     /// Picks the listener has dragged back; 0 at rest.
     var lookBack: Double = 0
     var glow: [RegionID: Double] = [:]
-    var ripples: [(point: CGPoint, strength: Double)] = []
+    var ripples: [Ripple] = []
+    /// Where the shuttle is across the cloth, 0…1, and how plainly it shows.
+    /// It keeps its own unhurried time, however fast the picks are laid.
+    var shuttle: Double = 0
+    var shuttlePresence: Double = 0
     /// Seconds, for the ripple's motion.
     var time: Double = 0
     /// 0 none … 1 black.
