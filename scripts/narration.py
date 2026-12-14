@@ -126,6 +126,14 @@ def duration(path):
     return float(out.stdout.strip())
 
 
+def sounding(path):
+    """Seconds of sound in a file once decoded. A container's stated duration counts
+    padding the decoder throws away, a few hundredths of a second for each mp3."""
+    out = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-af", "aresample=44100", "-ac", "1", "-f", "s16le", "-"],
+                         check=True, capture_output=True)
+    return len(out.stdout) / 2 / 44100
+
+
 def cmd_parts(args):
     data = story(args.story)
     folder = SCRATCH / args.story
@@ -166,7 +174,7 @@ def cmd_build(args):
         ends += [round(t + offset, 3) for t in part_ends]
         # A full breath between scenes; less when the other voice answers within one.
         silence = args.gap if ends_scene.get(text.stem, True) else args.answer_gap
-        offset += duration(mp3) + silence
+        offset += sounding(mp3) + silence
         audio.append(mp3)
         gaps.append(silence)
     if len(starts) != len(data["words"]):
@@ -182,8 +190,10 @@ def cmd_build(args):
     chain += "".join(f"[a{i}]" for i in range(len(audio))) + f"concat=n={len(audio)}:v=0:a=1[out]"
     command += ["-filter_complex", chain, "-map", "[out]", "-ac", "1", "-c:a", "aac", "-b:a", "72k", "-movflags", "+faststart", str(target)]
     subprocess.run(command, check=True)
-    (OUT / f"{args.story}.timings.json").write_text(json.dumps({"starts": starts, "ends": ends}, separators=(",", ":")) + "\n")
     total = duration(target)
+    if abs(total - offset) > 0.1:
+        sys.exit(f"{target.name} runs {total:.2f} s but its parts and gaps add up to {offset:.2f} s: the word times would drift.")
+    (OUT / f"{args.story}.timings.json").write_text(json.dumps({"starts": starts, "ends": ends}, separators=(",", ":")) + "\n")
     print(f"{target.name}: {total / 60:.1f} minutes, {target.stat().st_size / 1e6:.1f} MB, {len(starts)} words, last word ends at {ends[-1]:.1f} s")
 
 

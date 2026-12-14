@@ -1,0 +1,12 @@
+# For scripts/listen.py. Nothing here ships in the app.
+#   pip install -r scripts/requirements-listen.txt
+# Also needs ffmpeg and ffprobe on the path.
+numpy
+scipy
+matplotlib
+praat-parselmouth
+faster-whisper
+
+# Only for `listen.py --opinions` (about 1.3 GB of wheels and 1 GB of models, CPU is enough):
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+#   pip install transformers

@@ -13,8 +13,9 @@ the speech models have downloaded once.
 
   --no-second-pass   skip the larger speech model (word check is then weaker)
   --second-model M   the larger faster-whisper model (default: turbo)
-  --opinions         also ask two small open models for a second opinion
-                     (needs torch, torchaudio, transformers; see the README)
+  --opinions         also ask two small open models: how roused and how pleasant
+                     each stretch sounds, and the sounds heard under each name
+                     (needs torch and transformers; see the README)
 """
 import argparse
 import difflib
@@ -35,10 +36,12 @@ OUT = ROOT / "scratch" / "listening"
 RATE = 24000          # analysis sample rate; a whole number of samples in every HOP
 HOP = 0.01            # seconds between analysis frames
 JOIN_GAP = 0.6        # the silence narration.py puts between parts
+ANSWER_GAP = 0.3      # and the shorter one where the voice changes inside a scene
 JOIN_WINDOW = 10.0    # seconds compared on each side of a join
 
 NAMES = ["Aegeus", "Theseus", "Ariadne", "Minos", "Dionysus", "Naxos", "Demeter", "Persephone",
-         "Hades", "Hermes", "Arachne", "Athena", "Lydia", "Crete", "Athens", "Minotaur", "Zeus", "Helios"]
+         "Hades", "Hermes", "Arachne", "Athena", "Lydia", "Crete", "Athens", "Minotaur", "Zeus", "Helios",
+         "Baucis", "Philemon", "Phrygia", "Echo", "Narcissus", "Hera", "Nemesis"]
 
 # Directions that mark a moment, not a manner of speaking.
 EVENTS = {"long pause", "pause", "short pause", "exhales", "sighs", "inhales", "breathes", "laughs"}
@@ -71,7 +74,8 @@ SAME = [("grey", "gray"), ("colour", "color"), ("honoured", "honored"), ("harbou
         ("night", "knight"), ("wove", "woe"), ("hair", "hare"), ("sail", "sale"), ("sails", "sales"),
         ("whole", "hole"), ("one", "won"), ("by", "bye"), ("our", "hour"), ("heard", "herd"),
         ("rode", "road"), ("through", "threw"), ("would", "wood"), ("no", "know"), ("dew", "due"),
-        ("towards", "toward"), ("ok", "okay"), ("o", "oh"), ("aegeus", "aegius"), ("aegeus", "agius"),
+        ("towards", "toward"), ("travellers", "travelers"), ("traveller", "traveler"), ("neighbours", "neighbors"),
+        ("neighbour", "neighbor"), ("goodnight", "good night"), ("ok", "okay"), ("o", "oh"), ("aegeus", "aegius"), ("aegeus", "agius"),
         ("aegeus", "aegis"), ("aegeus", "egeus")]
 
 
@@ -135,6 +139,8 @@ def load(story_id):
     s = Story()
     s.id = story_id
     s.m4a = BUNDLE / f"{story_id}.m4a"
+    if not s.m4a.exists() or not s.m4a.with_suffix(".timings.json").exists():
+        sys.exit(f"No narration for {story_id}: {s.m4a} and its timings must exist. Run scripts/narration.py build first.")
     timings = json.loads((BUNDLE / f"{story_id}.timings.json").read_text())
     s.starts, s.ends = np.array(timings["starts"]), np.array(timings["ends"])
     folder = PARTS / story_id
@@ -142,6 +148,9 @@ def load(story_id):
     if not texts or not s.m4a.exists():
         sys.exit(f"Nothing to listen to for {story_id}: need {s.m4a} and {folder}/part-*.txt")
     s.words, s.tags_at, s.parts, s.heard = [], {}, [], []
+    manifest = {}
+    if (folder / "parts.json").exists():
+        manifest = {m["part"]: m for m in json.loads((folder / "parts.json").read_text())}
     offset = 0.0
     for text in texts:
         first = len(s.words)
@@ -154,15 +163,19 @@ def load(story_id):
                     s.tags_at[len(s.words)] = pending
                     pending = []
                 s.words.append(token)
-        length = duration(text.with_suffix(".mp3"))
+        length = len(decode(text.with_suffix(".mp3"), 44100)) / 44100     # decoded, as narration.py counts it
         spoken = [w for w in json.loads(text.with_suffix(".words.json").read_text()) if w.get("type", "word") == "word"]
+        about = manifest.get(text.stem, {})
+        gap = JOIN_GAP if about.get("endsScene", True) else ANSWER_GAP
         s.parts.append({"name": text.stem, "first": first, "count": len(s.words) - first, "offset": offset,
-                        "length": length, "mp3": text.with_suffix(".mp3")})
+                        "length": length, "mp3": text.with_suffix(".mp3"), "gap": gap,
+                        "narrator": about.get("narrator", "narrator")})
         s.heard.append(spoken)
-        offset += length + JOIN_GAP
+        offset += length + gap
     if len(s.words) != len(s.starts):
         sys.exit(f"{story_id}: the parts hold {len(s.words)} words but the timings hold {len(s.starts)}. Build the narration again.")
-    s.joins = [p["offset"] - JOIN_GAP / 2 for p in s.parts[1:]]
+    s.joins = [after["offset"] - before["gap"] / 2 for before, after in zip(s.parts, s.parts[1:])]
+    s.narrators = list(dict.fromkeys(p["narrator"] for p in s.parts))
     s.audio = decode(s.m4a, RATE)
     s.length = len(s.audio) / RATE
     return s
@@ -227,17 +240,35 @@ def measure(s):
 
     # Pitch, in two passes: a wide search finds the voice, a second search fits it.
     sound = parselmouth.Sound(x, sampling_frequency=RATE)
-    rough = sound.to_pitch_ac(time_step=0.02, pitch_floor=50, pitch_ceiling=600).selected_array["frequency"]
-    centre = float(np.median(rough[rough > 0]))
-    s.floor, s.ceiling = max(45.0, centre / 1.9), centre * 2.6
-    pitch = sound.to_pitch_ac(time_step=HOP, pitch_floor=s.floor, pitch_ceiling=s.ceiling, voicing_threshold=0.5, octave_jump_cost=0.5)
-    nearest = np.clip(np.round((s.t - pitch.xs()[0]) / HOP).astype(int), 0, len(pitch.xs()) - 1)
-    s.f0 = pitch.selected_array["frequency"][nearest]
-    s.f0[(s.t < pitch.xs()[0] - HOP) | (s.t > pitch.xs()[-1] + HOP)] = 0
-    s.voice_centre = float(np.median(s.f0[s.f0 > 0]))
-    harm = sound.to_harmonicity_cc(time_step=HOP, minimum_pitch=s.floor)
-    nearest = np.clip(np.round((s.t - harm.xs()[0]) / HOP).astype(int), 0, len(harm.xs()) - 1)
-    s.hnr = harm.values[0][nearest]
+    wide = sound.to_pitch_ac(time_step=0.02, pitch_floor=50, pitch_ceiling=600)
+    rough = wide.selected_array["frequency"]
+    rough_t = wide.xs()
+    # Each voice is searched for in its own range, over the parts it speaks.
+    s.owner = np.zeros(n, int)
+    for k, part in enumerate(s.parts):
+        end = s.parts[k + 1]["offset"] if k + 1 < len(s.parts) else s.length + 1
+        s.owner[(s.t >= part["offset"]) & (s.t < end)] = s.narrators.index(part["narrator"])
+    s.f0, s.hnr, s.centre = np.zeros(n), np.full(n, -200.0), np.ones(n)
+    s.centres, s.floor, s.ceiling = {}, float("inf"), 0.0
+    for number, narrator in enumerate(s.narrators):
+        mine = s.owner == number
+        rough_mine = mine[np.clip((rough_t / HOP).astype(int), 0, n - 1)] & (rough > 0)
+        centre = float(np.median(rough[rough_mine]))
+        floor, ceiling = max(45.0, centre / 1.9), centre * 2.6
+        s.floor, s.ceiling = min(s.floor, floor), max(s.ceiling, ceiling)
+        pitch = sound.to_pitch_ac(time_step=HOP, pitch_floor=floor, pitch_ceiling=ceiling, voicing_threshold=0.5, octave_jump_cost=0.5)
+        nearest = np.clip(np.round((s.t - pitch.xs()[0]) / HOP).astype(int), 0, len(pitch.xs()) - 1)
+        f0 = pitch.selected_array["frequency"][nearest]
+        f0[(s.t < pitch.xs()[0] - HOP) | (s.t > pitch.xs()[-1] + HOP)] = 0
+        s.f0[mine] = f0[mine]
+        s.centres[narrator] = float(np.median(f0[mine & (f0 > 0)]))
+        s.centre[mine] = s.centres[narrator]
+        harm = sound.to_harmonicity_cc(time_step=HOP, minimum_pitch=floor)
+        nearest = np.clip(np.round((s.t - harm.xs()[0]) / HOP).astype(int), 0, len(harm.xs()) - 1)
+        s.hnr[mine] = harm.values[0][nearest][mine]
+    s.voice_centre = s.centres[s.narrators[0]]
+    s.voices = " and ".join(f"the {name}'s voice centred on {s.centres[name]:.0f} Hz" for name in s.narrators) if len(s.narrators) > 1 \
+        else f"voice centred on {s.voice_centre:.0f} Hz"
     s.sound = sound
 
     # Spectral tilt: how much stronger the low band is than the high band, in dB.
@@ -307,7 +338,7 @@ def stretch(s, first, last, with_cpps=True):
     voiced = (f0 > 0) & speaking
     words = last - first + 1
     spoken_time = max(speaking.sum() * HOP, 1e-3)
-    semis = 12 * np.log2(f0[voiced] / s.voice_centre) if voiced.any() else np.array([0.0])
+    semis = 12 * np.log2(f0[voiced] / s.centre[i:j][voiced]) if voiced.any() else np.array([0.0])
     hnr = s.hnr[i:j][voiced]
     hnr = hnr[hnr > -100]
     out = {
@@ -334,8 +365,14 @@ def spans(s):
     """The stretches each direction governs. A manner holds until the next manner; an event marks a moment."""
     s.events, s.spans = [], []
     manner, first, after = ["(none)"], 0, None
+    part_starts = {p["first"] for p in s.parts[1:]}
     for index in range(len(s.words) + 1):
         tags = s.tags_at.get(index, []) if index < len(s.words) else None
+        if index in part_starts:
+            # The voice is asked afresh for each part: a direction does not reach into the next one.
+            if index > first:
+                s.spans.append({"tags": manner, "first": first, "last": index - 1, "after": after})
+            manner, first, after = ["(none)"], index, None
         if tags is None or tags:
             new_manner = [t for t in (tags or []) if t not in EVENTS]
             moments = [t for t in (tags or []) if t in EVENTS]
@@ -351,6 +388,7 @@ def spans(s):
     for sp in s.spans:
         sp.update(stretch(s, sp["first"], sp["last"]))
         sp["part"] = next(n for n, p in enumerate(s.parts) if p["first"] <= sp["first"] < p["first"] + p["count"])
+        sp["narrator"] = s.parts[sp["part"]]["narrator"]
     s.whole = stretch(s, 0, len(s.words) - 1, with_cpps=False)
     s.whole["cpps"] = float(np.nansum([sp["cpps"] * sp["seconds"] for sp in s.spans]) / sum(sp["seconds"] for sp in s.spans))
 
@@ -406,12 +444,13 @@ def judge(s):
             if not cues:
                 sp["verdicts"].append((tag, "unmeasured", "warmth has no agreed acoustic measure; see the table for what changed"))
                 continue
-            others = [o for o in s.spans if tag not in o["tags"]]
+            # Against the same voice only: the man's ordinary reading is no measure of the woman's.
+            others = [o for o in s.spans if tag not in o["tags"] and o["narrator"] == sp["narrator"]]
             got = need = 0.0
             against = 0.0
             notes = []
             for key, sign, weight in cues:
-                size, text = change(key, sp[key], pooled(s, others, key) if others else s.whole[key])
+                size, text = change(key, sp[key], pooled(s, others, key) if others else pooled(s, [o for o in s.spans if o["narrator"] == sp["narrator"]], key))
                 need += weight
                 moved = size * sign
                 if moved >= 1:
@@ -624,11 +663,11 @@ def find_faults(s):
             add("loudness jump", b["start"], f"{lufs_steps[n]:+.1f} dB from one sentence to the next{why}: “{words}…”",
                 b["start"] - 4, b["start"] + 4, serious=b["first"] not in tag_starts)
         if not math.isnan(f0_steps[n]) and abs(f0_steps[n]) >= max(5.0, 3 * s.step_spread[1]):
-            add("pitch jump", b["start"], f"{f0_steps[n]:+.1f} semitones from one sentence to the next{why}: “{words}…”",
+            add("pitch jump", b["start"], f"{f0_steps[n]:+.1f} semitones from one sentence to the next{why} (a character's voice, or a slipped register): “{words}…”",
                 b["start"] - 4, b["start"] + 4, serious=b["first"] not in tag_starts)
 
     # Octave slips and odd registers inside a sentence: voiced stretches far from the voice's centre.
-    semis = np.where(s.f0 > 0, 12 * np.log2(np.maximum(s.f0, 1) / s.voice_centre), 0)
+    semis = np.where(s.f0 > 0, 12 * np.log2(np.maximum(s.f0, 1) / s.centre), 0)
     for a, b in runs((s.f0 > 0) & (np.abs(semis) > 13)):
         if (b - a) * HOP >= 0.25:
             k = int(np.searchsorted(s.starts, a * HOP)) - 1
@@ -649,7 +688,8 @@ def find_faults(s):
             voiced = float((s.f0[a:b] > 0).mean())
             sort = "voiced (speech or a hum)" if voiced > 0.5 else "unvoiced (a breath, a hiss or a click)"
             add("stray sound", time, f"{(b - a) * HOP:.2f} s of {sort} sound between “{s.words[max(k - 1, 0)]}” and “{s.words[min(k, len(s.words) - 1)]}” "
-                f"that belongs to no word" + (" (an [exhales] direction sits here)" if asked_for else ""), serious=not asked_for)
+                f"that the aligner gave to no word: a breath or noise, or the next word really starts here and its timing is late"
+                + (" (an [exhales] direction sits here)" if asked_for else ""), serious=not asked_for)
 
     for item in s.slips:
         heard = item.get("second_diff") or [(item["story"], item["first_heard"])]
@@ -678,14 +718,17 @@ def joins(s):
         before_part, after_part = s.parts[n], s.parts[n + 1]
         last = before_part["first"] + before_part["count"] - 1
         first = after_part["first"]
-        a0 = int(np.searchsorted(s.starts, s.ends[last] - JOIN_WINDOW))
-        b1 = int(np.searchsorted(s.ends, s.starts[first] + JOIN_WINDOW)) - 1
+        a0 = max(int(np.searchsorted(s.starts, s.ends[last] - JOIN_WINDOW)), before_part["first"])
+        b1 = min(int(np.searchsorted(s.ends, s.starts[first] + JOIN_WINDOW)) - 1, first + after_part["count"] - 1)
         before, after = stretch(s, a0, last), stretch(s, first, max(b1, first))
         silence = float(s.starts[first] - s.ends[last])
         gap = [(p, q) for p, q in s.pauses if p <= time <= q]
         if gap:
             silence = gap[0][1] - gap[0][0]
+        changes = before_part["narrator"] != after_part["narrator"]
         note = {"n": n + 1, "time": time, "silence": silence, "before": before, "after": after,
+                "voices": f"{before_part['narrator']} → {after_part['narrator']}" if changes else before_part["narrator"],
+                "asked": before_part["gap"],
                 "tags_before": next(sp["tags"] for sp in s.spans if sp["first"] <= last <= sp["last"]),
                 "tags_after": next(sp["tags"] for sp in s.spans if sp["first"] <= first <= sp["last"])}
         steps = {k: after[k] - before[k] for k in ("lufs", "f0", "tilt", "hnr", "cpps")}
@@ -694,41 +737,135 @@ def joins(s):
         flags = []
         if abs(steps["lufs"]) >= 3:
             flags.append(f"loudness steps {steps['lufs']:+.1f} dB")
-        if abs(steps["f0"]) >= 3:
+        # Between two voices only loudness and silence can be compared; pitch and tone differ by nature.
+        if abs(steps["f0"]) >= 3 and not changes:
             flags.append(f"pitch steps {steps['f0']:+.1f} semitones")
-        if abs(steps["tilt"]) >= 5:
+        if abs(steps["tilt"]) >= 5 and not changes:
             flags.append(f"tone steps {steps['tilt']:+.1f} dB of tilt")
         if silence > max(2.5, 3 * s.sentence_gap):
             flags.append(f"{silence:.2f} s of silence is long beside the story's {s.sentence_gap:.2f} s sentence pause")
-        if silence < 0.5 * s.sentence_gap:
+        if silence < 0.5 * s.sentence_gap and before_part["gap"] >= JOIN_GAP:
             flags.append(f"{silence:.2f} s of silence is short beside the story's {s.sentence_gap:.2f} s sentence pause")
+        if flags and note["tags_before"] != note["tags_after"]:
+            flags.append("the direction changes at this join, so some step is expected")
+        if flags and changes:
+            flags.append("the voice changes here")
         note["flags"] = flags
         s.join_notes.append(note)
+
+    # Each part is a separate take: does a voice stay itself from one of its parts to the next?
+    s.part_notes = []
+    for n, part in enumerate(s.parts):
+        m = stretch(s, part["first"], part["first"] + part["count"] - 1, with_cpps=False)
+        s.part_notes.append(m | {"n": n + 1, "narrator": part["narrator"], "drift": []})
+    for narrator in s.narrators:
+        mine = [m for m in s.part_notes if m["narrator"] == narrator and m["seconds"] >= 4]
+        if not mine:
+            continue
+        usual = {k: float(np.nanmedian([m[k] for m in mine])) for k in ("lufs", "f0", "wpm")}
+        for m in s.part_notes:
+            if m["narrator"] != narrator:
+                continue
+            m["usual"] = usual
+            if m["seconds"] < 4:
+                continue        # a line or two: too short to say
+            if abs(m["lufs"] - usual["lufs"]) >= 3:
+                m["drift"].append(f"loudness {m['lufs'] - usual['lufs']:+.1f} dB from the {narrator}'s usual")
+            if abs(m["f0"] - usual["f0"]) >= 3:
+                m["drift"].append(f"pitch {m['f0'] - usual['f0']:+.1f} semitones from the {narrator}'s usual")
 
 
 # ---------------------------------------------------------------- second opinions
 
+EMOTION_MODEL = "audeering/wav2vec2-large-robust-12-ft-emotion-msp-dim"
+PHONE_MODEL = "bookbot/wav2vec2-ljspeech-gruut"
+
+
 def opinions(s):
-    """Two small open models, kept because they gave steady answers on these voices. See the README."""
+    """Two small open models that gave steady, useful answers on these voices. See the README for the ones dropped."""
     import torch
-    import torchaudio
-    out = {}
-    wave = torch.tensor(decode(s.m4a, 16000), dtype=torch.float32)
+    from transformers import AutoModelForCTC, AutoProcessor, Wav2Vec2Processor
+    from transformers.models.wav2vec2.modeling_wav2vec2 import Wav2Vec2Model, Wav2Vec2PreTrainedModel
+    s.opinions = {}
+    wave = decode(s.m4a, 16000).astype(np.float32)
+
+    # 1. How roused, how commanding and how pleasant the voice sounds, each from 0 to 1.
+    class Head(torch.nn.Module):
+        def __init__(self, config):
+            super().__init__()
+            self.dense = torch.nn.Linear(config.hidden_size, config.hidden_size)
+            self.dropout = torch.nn.Dropout(config.final_dropout)
+            self.out_proj = torch.nn.Linear(config.hidden_size, config.num_labels)
+
+        def forward(self, x):
+            return self.out_proj(torch.tanh(self.dense(x)))
+
+    class Emotion(Wav2Vec2PreTrainedModel):
+        def __init__(self, config):
+            super().__init__(config)
+            self.wav2vec2 = Wav2Vec2Model(config)
+            self.classifier = Head(config)
+            self.post_init()
+
+        def forward(self, x):
+            return self.classifier(self.wav2vec2(x)[0].mean(dim=1))
+
     try:
-        squim = torchaudio.pipelines.SQUIM_OBJECTIVE.get_model()
-        rows = []
-        with torch.no_grad():
-            for part in s.parts:
-                a, b = part["offset"], part["offset"] + part["length"]
-                scores = []
-                for t in np.arange(a, b - 10, 10):
-                    stoi, pesq, sdr = squim(wave[int(t * 16000):int((t + 10) * 16000)].unsqueeze(0))
-                    scores.append((float(stoi), float(pesq), float(sdr), float(t)))
-                rows.append(scores)
-        out["squim"] = rows
+        processor = Wav2Vec2Processor.from_pretrained(EMOTION_MODEL)
+        model = Emotion.from_pretrained(EMOTION_MODEL).eval()
+        for sp in s.spans:
+            # Sentences gathered into pieces of about ten seconds; the spread between pieces says how steady the reading is.
+            pieces, first = [], None
+            for sen in s.sentences:
+                if sen["first"] < sp["first"] or sen["last"] > sp["last"]:
+                    continue
+                first = sen["start"] if first is None else first
+                if sen["end"] - first >= 8 or sen["last"] == sp["last"]:
+                    pieces.append((first, sen["end"]))
+                    first = None
+            pieces = pieces or [(sp["start"], sp["end"])]
+            scores = []
+            with torch.no_grad():
+                for a, b in pieces:
+                    clip = wave[int(a * 16000):int(b * 16000) + 1600]
+                    values = processor(clip, sampling_rate=16000)["input_values"][0]
+                    scores.append(model(torch.tensor(values).reshape(1, -1))[0].numpy())
+            lengths = np.array([b - a for a, b in pieces])
+            scores = np.array(scores)
+            sp["mood"] = (scores * lengths[:, None]).sum(axis=0) / lengths.sum()
+            sp["mood_spread"] = scores.std(axis=0) if len(scores) > 1 else np.zeros(3)
+            sp["mood_pieces"] = [(a, b, sc) for (a, b), sc in zip(pieces, scores)]
+        total = sum(sp["seconds"] for sp in s.spans)
+        s.opinions["mood"] = sum(sp["mood"] * sp["seconds"] for sp in s.spans) / total
+        del model
     except Exception as error:      # the models are an extra; never let them stop the report
-        out["squim_error"] = str(error)
-    s.opinions = out
+        s.opinions["mood_error"] = repr(error)[:200]
+
+    # 2. The sounds of each name, each time it is said, in phonetic letters.
+    try:
+        processor = AutoProcessor.from_pretrained(PHONE_MODEL)
+        model = AutoModelForCTC.from_pretrained(PHONE_MODEL).eval()
+        vocab = {v: k for k, v in processor.tokenizer.get_vocab().items()}
+        readings = {}
+        for i, word in enumerate(s.words):
+            name = next((n for n in NAMES if normal(word).startswith(normal(n))), None)
+            if not name:
+                continue
+            a, b = float(s.starts[i]), float(s.ends[i])
+            x0 = max(a - 1.0, 0.0)
+            values = processor(wave[int(x0 * 16000):int((b + 1.0) * 16000)], sampling_rate=16000, return_tensors="pt")
+            with torch.no_grad():
+                ids = model(values.input_values).logits.argmax(-1)[0].numpy()
+            times = np.arange(len(ids)) * 0.02 + 0.0125 + x0
+            sounds, previous = [], None
+            for time, index in zip(times, ids):
+                if index != previous and a - 0.08 <= time <= b + 0.06 and not vocab[index].startswith(("[", "<", "|")):
+                    sounds.append(vocab[index])
+                previous = index
+            readings.setdefault(name, []).append((a, b - a, "".join(sounds)))
+        s.opinions["names"] = readings
+    except Exception as error:
+        s.opinions["names_error"] = repr(error)[:200]
 
 
 # ---------------------------------------------------------------- pictures
@@ -880,7 +1017,7 @@ def overview(s, path, a=None, b=None, title=None):
     pause.xaxis.set_minor_locator(MultipleLocator(10 if span > 240 else 2))
     pause.xaxis.set_major_formatter(FuncFormatter(clock))
     pause.set_xlim(a, b)
-    fig.subplots_adjust(left=0.06, right=0.985, top=0.93, bottom=0.05)
+    fig.subplots_adjust(left=0.06, right=0.965, top=0.93, bottom=0.05)
     fig.savefig(path, dpi=100)
     plt.close(fig)
 
@@ -901,9 +1038,12 @@ def zoom(s, a, b, path, title, mark=None):
     for n, k in enumerate(range(k0, k1)):
         row = n % 3
         words.plot([s.starts[k], s.ends[k]], [0.15 + row * 0.95] * 2, color=SOFT, lw=2, solid_capstyle="butt")
-        tags = "".join(f"[{t}] " for t in s.tags_at.get(k, []))
-        words.text(s.starts[k], 0.25 + row * 0.95, tags + s.words[k], fontsize=size, va="bottom", ha="left",
-                   color=INK, fontweight="bold" if tags else "normal")
+        words.text(s.starts[k], 0.25 + row * 0.95, s.words[k], fontsize=size, va="bottom", ha="left", color=INK)
+        if k in s.tags_at:
+            spec.text(s.starts[k], 7900, " " + " ".join(f"[{t}]" for t in s.tags_at[k]), fontsize=13, fontweight="bold", va="top", ha="left",
+                      color=INK, bbox={"facecolor": PAPER, "edgecolor": SOFT, "pad": 3}, zorder=6)
+            for ax in (wave, spec, loud):
+                ax.axvline(s.starts[k], color=INK, lw=1.2, ls=":", zorder=5)
         for ax in (wave, spec, loud):
             ax.axvline(s.starts[k], color=GRID, lw=0.8, zorder=0)
     words.set_title("Story words where the aligner put them (grey bar = the word's span)", loc="left", fontsize=12, color=SOFT)
@@ -991,7 +1131,7 @@ def write_report(s, folder, second_model):
     w(f"# Listening report: {s.id}")
     w("")
     w(f"`{s.m4a.relative_to(ROOT)}` — {clock(s.length)} ({s.length:.1f} s), {len(s.words)} words in {len(s.parts)} parts, "
-      f"voice centred on {s.voice_centre:.0f} Hz.")
+      f"{s.voices}.")
     w("")
     w("These are measurements, not a listener's judgement. `scripts/README.md` says how far to trust each.")
     w("")
@@ -1013,9 +1153,18 @@ def write_report(s, folder, second_model):
     w("- Directions: " + "; ".join(f"[{tag}] " + ", ".join(f"{n} {v}" for v, n in sorted(c.items())) for tag, c in counts.items()) + ".")
     w(f"- Faults: {len(serious)} to check, {len(s.faults) - len(serious)} minor notes. "
       + (" ".join(f"#{f['n']} {f['kind']} at {at(f['time'])}." for f in serious) if serious else ""))
+    many = len(s.join_notes) > 6
     for note in s.join_notes:
+        if many and not note["flags"]:
+            continue
         w(f"- Join {note['n']} at {at(note['time'])}: " + ("; ".join(note["flags"]) if note["flags"] else "nothing stands out")
           + f" (silence {note['silence']:.2f} s, loudness {note['steps']['lufs']:+.1f} dB, pitch {note['steps']['f0']:+.1f} semitones).")
+    if many:
+        w(f"- Joins: {len(s.join_notes)} in all, {sum(1 for n in s.join_notes if not n['flags'])} with nothing standing out.")
+    drifted = [m for m in s.part_notes if m["drift"]]
+    if len(s.parts) > 1:
+        w(f"- Parts: {len(drifted)} of {len(s.parts)} sit apart from their voice's usual. "
+          + " ".join(f"Part {m['n']} at {at(m['start'])}: {'; '.join(m['drift'])}." for m in drifted))
     w("")
     w("## The whole story")
     w("")
@@ -1025,7 +1174,14 @@ def write_report(s, folder, second_model):
     spread = np.nanpercentile(s.short[s.short > -50], [10, 95])
     w(f"| Loudness range | {spread[1] - spread[0]:.1f} dB between the quiet tenth and the loud twentieth of 3 s windows |")
     w(f"| Pace | {s.whole['wpm']:.0f} words a minute with pauses, {s.whole['rate']:.2f} syllables a second without |")
-    w(f"| Pitch | median {s.whole['f0_hz']:.0f} Hz, range {s.whole['range']:.1f} semitones (5th to 95th percentile) |")
+    if len(s.narrators) == 1:
+        w(f"| Pitch | median {s.whole['f0_hz']:.0f} Hz, range {s.whole['range']:.1f} semitones (5th to 95th percentile) |")
+    for narrator in s.narrators if len(s.narrators) > 1 else []:
+        mine = [sp for sp in s.spans if sp["narrator"] == narrator]
+        w(f"| The {narrator} | {sum(sp['seconds'] for sp in mine):.0f} s in {sum(1 for q in s.parts if q['narrator'] == narrator)} parts: "
+          f"{pooled(s, mine, 'lufs'):.1f} LUFS, {pooled(s, mine, 'wpm'):.0f} words a minute, pitch {pooled(s, mine, 'f0_hz'):.0f} Hz "
+          f"with {pooled(s, mine, 'range'):.1f} semitones of range, {pooled(s, mine, 'voiced') * 100:.0f}% voiced, "
+          f"harmonics-to-noise {pooled(s, mine, 'hnr'):.1f} dB |")
     w(f"| Voice quality | {s.whole['voiced'] * 100:.0f}% of speaking time voiced, harmonics-to-noise {s.whole['hnr']:.1f} dB, cepstral peak {s.whole['cpps']:.1f} dB, tilt {s.whole['tilt']:.1f} dB |")
     lengths = [q - p for p, q in s.pauses]
     w(f"| Pauses | {len(lengths)} silences of 0.15 s or more, {s.whole['pause_share'] * 100:.0f}% of the time; between sentences the median is "
@@ -1092,7 +1248,8 @@ def write_report(s, folder, second_model):
     w("")
     w("### By direction")
     w("")
-    w("Every stretch under a direction, pooled, against every stretch not under it.")
+    w("Every stretch under a direction, pooled, against every stretch not under it."
+      + (" With two voices this table mixes them; the verdicts below compare each stretch with the same voice only." if len(s.narrators) > 1 else ""))
     w("")
     w("| Direction | Stretches | Seconds | Words/min | Syll/s | Loudness | Pitch | Pitch range | Voiced | HNR | Cepstral peak | Share paused |")
     w("|---|---|---|---|---|---|---|---|---|---|---|---|")
@@ -1118,7 +1275,8 @@ def write_report(s, folder, second_model):
     for sp in s.spans:
         opening = " ".join(s.words[sp["first"]:sp["first"] + 6])
         w(f"**{at(sp['start'])}–{at(sp['end'])} [{'] ['.join(sp['tags'])}]**" + (f" (after [{sp['after']}])" if sp.get("after") else "")
-          + f" “{opening}…” ({sp['words']} words, part {sp['part'] + 1})")
+          + f" “{opening}…” ({sp['words']} words, part {sp['part'] + 1}"
+          + (f", the {sp['narrator']}" if len(s.narrators) > 1 else "") + ")")
         w("")
         w(f"- {sp['wpm']:.0f} words/min, {sp['rate']:.2f} syll/s, {sp['lufs']:.1f} LUFS, pitch {fmt(sp['f0_hz'], 0)} Hz with {sp['range']:.1f} st range, "
           f"{sp['voiced'] * 100:.0f}% voiced, HNR {fmt(sp['hnr'])} dB, cepstral peak {fmt(sp['cpps'])} dB, tilt {fmt(sp['tilt'])} dB, "
@@ -1138,18 +1296,35 @@ def write_report(s, folder, second_model):
     w("")
     w(f"The last and the first {JOIN_WINDOW:.0f} s on each side. A step at a join is only a fault if the directions on both sides are alike.")
     w("")
-    w("| Join | Time | Silence | Directions | Loudness | Pitch | Pace | Tilt | HNR | Cepstral peak |")
-    w("|---|---|---|---|---|---|---|---|---|---|")
+    w("Pitch is counted in semitones from each voice's own centre, so a step between two voices means one is reading higher in its range than the other.")
+    w("")
+    w("| Join | Time | Voice | Silence (asked) | Directions | Loudness | Pitch | Pace | Tilt | HNR | Cepstral peak |")
+    w("|---|---|---|---|---|---|---|---|---|---|---|")
     for note in s.join_notes:
         b, a = note["before"], note["after"]
-        w(f"| {note['n']} | {at(note['time'])} | {note['silence']:.2f} s | [{'+'.join(note['tags_before'])}] → [{'+'.join(note['tags_after'])}] | "
+        w(f"| {note['n']} | {at(note['time'])} | {note['voices']} | {note['silence']:.2f} s ({note['asked']:.1f}) | [{'+'.join(note['tags_before'])}] → [{'+'.join(note['tags_after'])}] | "
           f"{b['lufs']:.1f} → {a['lufs']:.1f} LUFS ({note['steps']['lufs']:+.1f}) | {b['f0_hz']:.0f} → {a['f0_hz']:.0f} Hz ({note['steps']['f0']:+.1f} st) | "
           f"{b['rate']:.2f} → {a['rate']:.2f} syll/s ({note['steps']['rate'] * 100:+.0f}%) | {b['tilt']:.1f} → {a['tilt']:.1f} dB | "
           f"{b['hnr']:.1f} → {a['hnr']:.1f} dB | {b['cpps']:.1f} → {a['cpps']:.1f} dB |")
     w("")
     for note in s.join_notes:
-        w(f"- Join {note['n']}: " + ("; ".join(note["flags"]) if note["flags"] else "no step big enough to flag") + f". Picture: `join-{note['n']}.png`")
+        if note["flags"] or not many:
+            w(f"- Join {note['n']}: " + ("; ".join(note["flags"]) if note["flags"] else "no step big enough to flag")
+              + (f". Picture: `{note['png']}`" if note.get("png") else "."))
     w("")
+    if len(s.parts) > 1:
+        w("### Part by part")
+        w("")
+        w("Each part is a separate take. A voice should sound like itself in every one of its parts; parts under four seconds are too short to say.")
+        w("")
+        w("| Part | Time | Voice | Seconds | Loudness | Pitch | Words/min | Apart from its usual |")
+        w("|---|---|---|---|---|---|---|---|")
+        for m in s.part_notes:
+            usual = m.get("usual")
+            against = (f" ({m['lufs'] - usual['lufs']:+.1f})", f" ({m['f0'] - usual['f0']:+.1f} st)") if usual and m["seconds"] >= 4 else ("", "")
+            w(f"| {m['n']} | {at(m['start'])} | {m['narrator']} | {m['seconds']:.1f} | {m['lufs']:.1f} LUFS{against[0]} | {fmt(m['f0_hz'], 0)} Hz{against[1]} | "
+              f"{m['wpm']:.0f} | {'; '.join(m['drift']) or '–'} |")
+        w("")
     w(f"For scale, from one sentence to the next inside a part the loudness wobbles by {s.step_spread[0]:.1f} dB and the pitch by {s.step_spread[1]:.1f} semitones (standard deviation).")
     w("")
 
@@ -1170,27 +1345,56 @@ def write_report(s, folder, second_model):
     if getattr(s, "opinions", None):
         w("## Second opinions from small models")
         w("")
-        if "squim" in s.opinions:
-            w("TorchAudio SQUIM guesses, with no clean copy to compare against, how intelligible (STOI, 0–1), how clean (PESQ, 1–4.5) "
-              "and how free of noise (SI-SDR, dB) each 10 s of audio is. It is a check for damage, not for beauty.")
+        if "mood" in s.opinions:
+            story = s.opinions["mood"]
+            w(f"A speech-emotion model (`{EMOTION_MODEL}`) scores each stretch from 0 to 1 for how roused the voice sounds "
+              "(calm to excited), how commanding (meek to forceful) and how pleasant (unhappy to happy). It was trained on acted and "
+              "spoken American English, not on narration, so read the numbers against each other, not as absolutes. “Spread” is how "
+              "much the score moves between ten-second pieces of the same stretch; a difference smaller than the spread means nothing. "
+              "Roused and commanding are steady and follow the directions; pleasant is the weakest of the three.")
             w("")
-            w("| Part | STOI | PESQ | SI-SDR | Worst 10 s |")
-            w("|---|---|---|---|---|")
-            for part, scores in zip(s.parts, s.opinions["squim"]):
-                arr = np.array(scores)
-                worst = arr[np.argmin(arr[:, 1])]
-                w(f"| {part['name']} | {arr[:, 0].mean():.3f} | {arr[:, 1].mean():.2f} | {arr[:, 2].mean():.1f} dB | PESQ {worst[1]:.2f} at {at(worst[3])} |")
+            w(f"Whole story: roused {story[0]:.2f}, commanding {story[1]:.2f}, pleasant {story[2]:.2f}.")
+            w("")
+            w("| Time | Direction | Roused | Commanding | Pleasant | Spread (roused / pleasant) |")
+            w("|---|---|---|---|---|---|")
+            for sp in s.spans:
+                m, sd = sp["mood"], sp["mood_spread"]
+                w(f"| {at(sp['start'])} | [{'+'.join(sp['tags'])}]{' after [' + sp['after'] + ']' if sp.get('after') else ''} | {m[0]:.2f} ({m[0] - story[0]:+.2f}) | "
+                  f"{m[1]:.2f} | {m[2]:.2f} ({m[2] - story[2]:+.2f}) | {sd[0]:.2f} / {sd[2]:.2f} |")
+            w("")
+            w("| Direction | Roused | Commanding | Pleasant |")
+            w("|---|---|---|---|")
+            seen = []
+            for sp in s.spans:
+                for tag in sp["tags"]:
+                    if tag not in seen:
+                        seen.append(tag)
+            for tag in seen:
+                chosen = [sp for sp in s.spans if tag in sp["tags"]]
+                total = sum(sp["seconds"] for sp in chosen)
+                m = sum(sp["mood"] * sp["seconds"] for sp in chosen) / total
+                w(f"| [{tag}] ×{len(chosen)} | {m[0]:.2f} ({m[0] - story[0]:+.2f}) | {m[1]:.2f} | {m[2]:.2f} ({m[2] - story[2]:+.2f}) |")
             w("")
         else:
-            w(f"SQUIM did not run: {s.opinions.get('squim_error')}")
+            w(f"The emotion model did not run: {s.opinions.get('mood_error')}")
+            w("")
+        if "names" in s.opinions:
+            w(f"A phoneme recogniser (`{PHONE_MODEL}`) writes down the sounds it hears under each name, in phonetic letters, knowing "
+              "nothing of the spelling. It drops and swaps single sounds often (th/f, n/m, a lost first syllable), so one odd reading is "
+              "noise; the same reading several times is how the name is said. Look for a name whose stressed vowel changes between readings.")
+            w("")
+            for name, readings in s.opinions["names"].items():
+                w(f"- {name} ×{len(readings)}: " + ", ".join(f"/{sounds}/ {at(a)}" for a, length, sounds in readings))
+            w("")
+        else:
+            w(f"The phoneme recogniser did not run: {s.opinions.get('names_error')}")
             w("")
     w("## Pictures")
     w("")
     w("- `overview.png`: the whole story.")
-    for n, part in enumerate(s.parts, 1):
-        w(f"- `part-{n:02d}.png`: the same, for part {n} alone.")
+    w("- `part-NN.png`: the same, for one part alone (parts of ten seconds or more).")
     w("- `directions.png`: each direction's stretches against the story.")
-    w("- `join-N.png`: ten seconds around each join.")
+    w("- `join-N.png`: around a join" + (" (only the joins flagged above, and every voice change inside a scene)." if many else "."))
     w("- `fault-NN-….png`, `moment-….png`: close-ups, with the words, the spectrum and the pitch.")
     (folder / "report.md").write_text("\n".join(lines) + "\n")
 
@@ -1220,12 +1424,17 @@ def main():
 
     overview(s, folder / "overview.png")
     for n, part in enumerate(s.parts, 1):
+        if part["length"] < 10 and len(s.parts) > 6:
+            continue
         overview(s, folder / f"part-{n:02d}.png", part["offset"], min(part["offset"] + part["length"], s.length),
                  f"{s.id}: part {n}, {clock(part['offset'])} to {clock(part['offset'] + part['length'])}")
     directions_chart(s, folder / "directions.png")
     for note in s.join_notes:
+        if len(s.join_notes) > 6 and not note["flags"] and note["asked"] >= JOIN_GAP:
+            continue
+        note["png"] = f"join-{note['n']}.png"
         zoom(s, note["time"] - 6, note["time"] + 6, folder / f"join-{note['n']}.png",
-             f"{s.id}: join {note['n']} at {at(note['time'])} (dashed) — {note['silence']:.2f} s of silence, "
+             f"{s.id}: join {note['n']} at {at(note['time'])} (dashed, {note['voices']}) — {note['silence']:.2f} s of silence, "
              f"loudness {note['steps']['lufs']:+.1f} dB, pitch {note['steps']['f0']:+.1f} semitones across it")
     for ev in s.events:
         ev["png"] = f"moment-{ev['tag'].replace(' ', '-')}-{int(ev['time']):04d}.png"
@@ -1239,7 +1448,7 @@ def main():
     write_report(s, folder, second)
 
     serious = [f for f in s.faults if f["serious"]]
-    print(f"{s.id}: {clock(s.length)}, {s.lufs:.1f} LUFS, peak {s.peak:+.1f} dBFS, {s.whole['wpm']:.0f} words/min, voice at {s.voice_centre:.0f} Hz")
+    print(f"{s.id}: {clock(s.length)}, {s.lufs:.1f} LUFS, peak {s.peak:+.1f} dBFS, {s.whole['wpm']:.0f} words/min, {s.voices}")
     print(f"  words: {len(s.slips)} to listen to, {len(s.cleared)} cleared by the second model, {len(s.same)} spelling or sound-alike")
     for item in s.slips:
         print(f"    {at(item['at'])}  story “{item['story']}”  heard “{item['first_heard']}”"
@@ -1252,8 +1461,13 @@ def main():
         tally.setdefault(ev["tag"], []).append(f"{ev['verdict']} ({ev['pause']:.1f} s)" if "pause" in ev["tag"] else ev["verdict"])
     for tag, verdicts in tally.items():
         print(f"  [{tag}]: " + ", ".join(f"{verdicts.count(v)} {v}" for v in dict.fromkeys(verdicts)))
+    for m in s.part_notes:
+        if m["drift"]:
+            print(f"  part {m['n']} at {at(m['start'])} ({m['narrator']}): " + "; ".join(m["drift"]))
     for note in s.join_notes:
-        print(f"  join {note['n']} at {at(note['time'])}: silence {note['silence']:.2f} s, loudness {note['steps']['lufs']:+.1f} dB, "
+        if len(s.join_notes) > 6 and not note["flags"]:
+            continue
+        print(f"  join {note['n']} at {at(note['time'])} ({note['voices']}): silence {note['silence']:.2f} s, loudness {note['steps']['lufs']:+.1f} dB, "
               f"pitch {note['steps']['f0']:+.1f} st" + (" — " + "; ".join(note["flags"]) if note["flags"] else ""))
     print(f"  faults: {len(serious)} to check, {len(s.faults) - len(serious)} minor")
     for f in serious:

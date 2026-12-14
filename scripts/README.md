@@ -62,3 +62,70 @@ Two narrators, model `eleven_v4`, chosen by the owner from samples:
 A story says who begins with `narrator: man` in its header and marks each change with `[[narrator: woman]]`. A direction for the voice does not carry across a change, so each stretch begins with its own. When the voice changes inside a scene the join gets a shorter silence (0.3 s) than between scenes (0.6 s).
 
 The app does not name its narrators. If it ever does, they get names of our own, not the library's.
+
+## listen.py
+
+Tells someone who cannot hear the narration what is in it. It measures the finished audio and writes a report with pictures; it does not judge whether the telling is good.
+
+```sh
+pip install -r scripts/requirements-listen.txt
+python3 scripts/listen.py theseus
+```
+
+It reads `Ted/Resources/Narration/theseus.m4a` and its timings, and the part texts and word files in `scratch/narration/theseus/`. It writes `scratch/listening/theseus/report.md` and prints a short summary. A story takes about a minute on a laptop; the first run downloads a 1.6 GB speech model. It spends nothing and calls no service.
+
+| Option | What it does |
+|---|---|
+| `--no-second-pass` | Skips the larger speech model. Faster, but every mistake of the aligner then looks like a slip of the voice. |
+| `--second-model NAME` | Which faster-whisper model checks the disputed words. Default `turbo`. |
+| `--opinions` | Adds two small open models (below). About a minute more; needs `torch` and `transformers`. |
+
+### What the report holds
+
+1. **Words.** The aligner's transcript against the text sent to the voice. Spelling (grey, gray) and sound-alikes (quay, key) are set aside. Each remaining difference is listened to again by a second, larger model that is shown only the audio. If the second model hears the story's words, the first model was wrong and the voice was right. If both miss the word, it is listed as a place to listen to. Names are listed with every spelling the model gave them.
+2. **Directions.** For each stretch under a direction: pace (words a minute with pauses; syllables a second without), median pitch and pitch range, loudness, how much of the speaking time is voiced, harmonics-to-noise ratio, cepstral peak, spectral tilt, and pauses. Each direction is then called performed, partly, not heard or opposite, by comparing its stretch with all the stretches not under that direction. `[whispers]` is judged sentence by sentence, because the voice tends to whisper one sentence and then forget. `[long pause]` and `[exhales]` are judged by the silence or breath found at that moment. `[warmly]` has no agreed measure and is only reported.
+3. **Faults.** Clipping, silence cut into a voiced sound, long silences nobody asked for, loudness or pitch jumps from one sentence to the next, voiced sound more than an octave from the voice's centre, sound the aligner gave to no word, repeated phrases, and words the aligner had to stretch.
+4. **Joins.** The last and first ten seconds on each side of every join between parts: the step in loudness, pitch, pace and tone, and the length of the silence.
+5. **Pictures.** `overview.png` for the whole story and `part-NN.png` for each part (directions, waveform, loudness, pitch, pace, silences); `directions.png` (every stretch against the story); `join-N.png`; and a close-up for each fault and each moment, with the words, the spectrum and the pitch.
+
+### Stories told by two voices
+
+The tool reads `parts.json` to learn which voice speaks each part. Each voice's pitch is searched for in its own range, and a stretch under a direction is judged against the same voice's other stretches, never the other voice's. At a join where the voice changes, only the silence and the loudness are compared. A "Part by part" table shows whether each voice stays itself across its separate takes, and names any part 3 dB or 3 semitones from that voice's usual.
+
+It also caught a fault in the build: `narration.py` once added up each part's stated length, which for an mp3 is a few hundredths of a second longer than its sound, so word times ran late by 0.7 s at the end of a twenty-part story. The build now counts decoded sound and stops if the finished file and the sum disagree.
+
+### How far to trust each measure
+
+| Measure | Trust | Why |
+|---|---|---|
+| Loudness, clipping, silences | High | Plain arithmetic on the samples. Loudness follows the broadcast standard (BS.1770) and matches `pyloudnorm` to 0.1 dB. |
+| Pace | High for a stretch, lower for one sentence | Word times come from the aligner and are good to about a tenth of a second. Syllables are counted from spelling. |
+| Voiced share, and so whisper or not | High | A true whisper has almost no voiced frames (under 15%); ordinary speech here has 45 to 60%. |
+| Median pitch | High for the woman, fair for the man | The man's voice creaks at the ends of phrases and the tracker then halves or loses the pitch. |
+| Pitch range | Fair | Wide for the same reason. Compare stretches of one story with each other; do not compare the two voices. |
+| Harmonics-to-noise, cepstral peak, tilt | Fair | They move the right way for a true whisper. For `[softly]` they barely move, and that may be the voice or the measure. |
+| Words | High that a listed slip needs a listen; fair that an unlisted word is right | Speech models tidy what they hear. A slurred word that two models both guess correctly from context will not be listed. |
+| Names | Low | A steady spelling shows the name is said the same way each time. It cannot show that way is correct. |
+| Verdicts (performed, partly, not heard) | A summary of the numbers beside them, no more | The thresholds are rough guesses at what a listener would notice: 1.5 dB, 7% of pace, one semitone. |
+
+What it cannot tell at all: whether the reading is pleasant, moving, well-judged or right for a child at bedtime; whether a name is pronounced correctly; whether a pause feels natural. Those need ears.
+
+### Second opinions (`--opinions`)
+
+Several small open models were tried on the three stories. Two gave steady answers that the plain measures do not, and are kept:
+
+- **`audeering/wav2vec2-large-robust-12-ft-emotion-msp-dim`** scores each stretch from 0 to 1 for how roused, how commanding and how pleasant the voice sounds. Roused and commanding are steady (they move by about 0.05 between ten-second pieces of one stretch) and separate the directions well: in Theseus, `[softly]` 0.18, `[warmly]` 0.31, `[dramatically]` 0.70. Pleasant is weaker (it moves by about 0.1 within a stretch) and should be read only when the gap is large. Its licence allows research use only, which is what this is; never ship it.
+- **`bookbot/wav2vec2-ljspeech-gruut`** writes the sounds it hears under each name in phonetic letters. It is noisy on single sounds, so read it across all the times a name is said, not one at a time.
+
+Tried and dropped:
+
+| Model | Why dropped |
+|---|---|
+| emotion2vec+ base (through `funasr`) | Gives one label with a score of 1.00 for nearly everything, mostly "neutral", and flips between halves of the same stretch. It did find the sad and happy stretches, but the model above says the same with a number. Pulls in about forty packages. |
+| `superb/wav2vec2-base-superb-er` | Calls every stretch "happy". |
+| CLAP (`laion/clap-htsat-unfused`), prompts like "a calm bedtime narration" | Only "a person whispering" moved with the audio, and the voiced share already shows that more exactly. "Dramatic", "sad", "warm" and "soft" did not move. |
+| TorchAudio SQUIM | Its quality guess rose and fell with how loudly the narrator spoke, not with any damage. |
+| DNSMOS (through `speechmos`) | One score sat at 4.0 to 4.3 everywhere; the other wandered by half a point between halves of one stretch for no reason found. Both are built to hear noise and echo, and there is none. |
+| UTMOS, NISQA | Would not install here (their weights are fetched from GitHub, which this machine could not reach). Not tested. |
+
+A hosted model that takes audio in (Gemini, GPT-4o audio) would add the things this cannot: whether a name is said correctly, whether a stretch sounds sad or merely quiet, whether a pause feels natural, and a plain description of the voice. It costs money, sends the audio to a service, and gives a different answer each time, so use it for a second opinion on the places this report flags, not as a replacement.
