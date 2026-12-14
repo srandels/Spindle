@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** A native iOS app that narrates three Greek myths while a hand-woven-looking black-figure frieze weaves itself in step with the words, plus an endless loom mode, a sleep timer and a gallery.
+**Goal:** A native iOS app that narrates three Greek myths while a hanging cloth of staged black-figure scenes weaves itself downward in step with the words, plus an endless loom mode, a firelight night rendering, a sleep timer and a gallery.
 
 **Architecture:** A Foundation-only Swift package, `LoomKit`, decides every thread from a seed, a style and word-indexed cues; it knows nothing about drawing. A SwiftUI app draws the frieze behind one narrow view boundary (SwiftUI `Canvas` plus a small Metal layer-effect shader, replaceable by a full Metal renderer), and drives it from a session model fed by a narration player. Music is synthesised live with `AVAudioEngine`; finished friezes are stored with SwiftData.
 
@@ -18,7 +18,7 @@
 - Swift language mode 5 everywhere (`swift-tools-version:5.10`; `SWIFT_VERSION: 5`). The code is written without a local compiler, so strict concurrency is off on purpose.
 - No network use, accounts, analytics or purchases in the app.
 - Weaving is a pure function of (seed, style, word-indexed cues). Never read the clock or `SystemRandomNumberGenerator` inside `LoomKit`.
-- Frieze height is 130 threads. Palette, exactly: Clay `#C2622D`, Glaze `#1B1410`, Slip `#EAD9B5`, Added red `#7B2A22`, Kiln `#120D0A`, Parchment `#CDB68C`.
+- A cloth is 240 threads across hanging (portrait, the default) or 178 as a frieze (landscape). Scene panels are 224 × 128 threads. Palette, exactly: Clay `#C2622D`, Glaze `#1B1410`, Slip `#EAD9B5`, Added red `#7B2A22`, Kiln `#120D0A`, Parchment `#CDB68C`.
 - All text is set in IM Fell DW Pica (regular and italic), bundled; sizes follow Dynamic Type. No text on the tapestry.
 - No stock system chrome is visible: no navigation bars, sheets, pill buttons, sliders or SF Symbols. Controls are real SwiftUI controls with custom styles, 44 pt minimum targets, and VoiceOver labels.
 - Touch never changes what is woven and never pauses or seeks narration. No rewards, scores, streaks or end-of-story prompts.
@@ -27,13 +27,17 @@
 - Never commit an API key. Narration generation reads the key from the environment or relies on the session's network proxy.
 - Develop on branch `claude/trusting-brahmagupta-dh99dd`. Commit after every task. Do not open a pull request unless asked.
 
+## Revision 2
+
+This plan was revised after the mockup review; the spec's "Revision 2" section is the authority. Tasks 1 and 3 were already done and stand. Task 2 is redone as `Cloth`. Tasks 4 to 9 are new (shapes, figures, the cast, the story format with scenes, staging, layouts and the weaver). The app tasks were renumbered (old 7–19 are now 10–22) and each carries a "Revision 2" note where the review changed it. Task 23 is new. Firelight palette, exactly: ground `#140E0B`, figures (was glaze) `#8A4520`, slip `#6E5F45`, red `#5A2018`.
+
 ## How work is verified
 
 The writing session is Linux. Three loops, cheapest first:
 
 1. **Local `swift test`** for `LoomKit`, if a Linux Swift toolchain installs (Task 1 tries; `download.swift.org` was reachable when this plan was written).
 2. **CI** on every push: `swift test` for `LoomKit`, then an iOS Simulator build and the app's unit tests. Read results with `gh api repos/magiama9/Ted/actions/runs?branch=claude/trusting-brahmagupta-dh99dd&per_page=5`, then `gh api repos/magiama9/Ted/actions/runs/{id}/jobs` and `gh api repos/magiama9/Ted/actions/jobs/{job_id}/logs`. A task that touches app code is not done until its CI run is green.
-3. **Device checks** by the product owner, collected in `docs/device-checklist.md` (Task 19). Tasks add lines to that file under a "Device checks" step; they do not block on them.
+3. **Device checks** by the product owner, collected in `docs/device-checklist.md` (Task 22). Tasks add lines to that file under a "Device checks" step; they do not block on them.
 
 Where a task below says "Run tests", it means loop 1 if available, and always loop 2 after pushing.
 
@@ -49,10 +53,10 @@ Tasks that depend only on Task 1 or on finished `LoomKit` types can run side by 
 
 | Lane | Tasks, in order | Owns |
 |---|---|---|
-| Weaving | 2 → 3 → 4 → 5 → 6 → 7 | `LoomKit/Sources/LoomKit/` except `Melody.swift`, and their tests |
+| Weaving | 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10 | `LoomKit/Sources/LoomKit/` except `Melody.swift`, and their tests |
 | Drawing | 8 → 9 (after Task 6) | `Ted/Frieze/` |
 | Chrome | 10 (after Task 1) | `Ted/Theme/` except `Theme.swift`, `Ted/Resources/Fonts/` |
-| Sound | 11, 12, 13 (11 after Task 7; 13 after Task 9) | `Ted/Audio/`, `Ted/Haptics/`, `LoomKit/.../Melody.swift` |
+| Sound | 11, 12, 13 (11 after Task 10; 13 after Task 12) | `Ted/Audio/`, `Ted/Haptics/`, `LoomKit/.../Melody.swift` |
 | Stories | 17 (after Task 6), then 18 | `LoomKit/.../Resources/Stories/`, `Ted/Resources/Narration/`, `scripts/` |
 | Assembly | 14 → 15 → 16 → 19 (after all lanes) | `Ted/Session/`, `Ted/Screens/`, `Ted/Store/`, `docs/device-checklist.md` |
 
@@ -64,11 +68,11 @@ CI runs the `LoomKit` tests and the app build as two separate jobs, so a lane th
 
 Failure modes the spec implies but states no behaviour for. Each has a test in the task named.
 
-1. **Audio is interrupted mid-story** (a call, Siri, headphones pulled). Narration and weaving stop together and resume together; they never drift. Task 11 and Task 14.
-2. **The app returns from the background or a locked screen far behind the narration.** The weave catches up to the current word in one step without animation stutter or a crash, however many words were missed. Task 14.
+1. **Audio is interrupted mid-story** (a call, Siri, headphones pulled). Narration and weaving stop together and resume together; they never drift. Task 14 and Task 17.
+2. **The app returns from the background or a locked screen far behind the narration.** The weave catches up to the current word in one step without animation stutter or a crash, however many words were missed. Task 17.
 3. **A story names a motif the style does not have, or a cue is malformed.** The cue is skipped and the story still weaves; nothing crashes. Task 5 and Task 6.
-4. **The Endless Loom runs for hours.** Memory stays bounded: old columns are dropped and tile images evicted. Task 6 and Task 8.
-5. **Narration timings do not match the story text** (fewer or more words than the script, or times past the end of the audio). The word index is clamped; weaving never runs past the story or reads out of bounds. Task 7.
+4. **The Endless Loom runs for hours.** Memory stays bounded: old columns are dropped and tile images evicted. Task 6 and Task 11.
+5. **Narration timings do not match the story text** (fewer or more words than the script, or times past the end of the audio). The word index is clamped; weaving never runs past the story or reads out of bounds. Task 10.
 
 ## File Structure
 
@@ -126,41 +130,41 @@ docs/device-checklist.md, README.md
 - [ ] **Step 1:** Try to install a Linux Swift toolchain with swiftly from `download.swift.org`. If it installs, record the `swift test --package-path LoomKit` command in `README.md`. If the download is refused, note that in `README.md` and rely on CI. Do not ask for network changes for this.
 - [ ] **Step 2: Write the failing test** `ThreadColorTests.testRawValuesAreStable`: asserts `ThreadColor.clay.rawValue == 0`, `.glaze == 1`, `.slip == 2`, `.red == 3`, and `ThreadColor.allCases.count == 4`. (Raw values are stored in saved tapestries, so they must never change.)
 - [ ] **Step 3:** Write `Package.swift` (`// swift-tools-version:5.10`, platforms `.iOS(.v18)`, `.macOS(.v14)`), `ThreadColor.swift`. Run tests; expect pass.
-- [ ] **Step 4:** Write `project.yml`: app target `Ted` (iOS 18.0, sources `Ted`, local package `LoomKit`, `SWIFT_VERSION: 5`, bundle id `com.magiama9.ted`, `UIBackgroundModes: [audio]`, `UIUserInterfaceStyle: Dark`, `UIAppFonts` listing the two font files from Task 10, all four orientations on iPhone and iPad, `UILaunchScreen: {}`), unit-test target `TedTests`, shared scheme `Ted`. `.gitignore` ignores `*.xcodeproj`, `.build`, `DerivedData`.
+- [ ] **Step 4:** Write `project.yml`: app target `Ted` (iOS 18.0, sources `Ted`, local package `LoomKit`, `SWIFT_VERSION: 5`, bundle id `com.magiama9.ted`, `UIBackgroundModes: [audio]`, `UIUserInterfaceStyle: Dark`, `UIAppFonts` listing the two font files from Task 13, all four orientations on iPhone and iPad, `UILaunchScreen: {}`), unit-test target `TedTests`, shared scheme `Ted`. `.gitignore` ignores `*.xcodeproj`, `.build`, `DerivedData`.
 - [ ] **Step 5:** `TedApp.swift`: a `@main` app showing an empty Kiln-coloured view. `SmokeTests.testLoomKitLinks` asserts `ThreadColor.allCases.count == 4`.
 - [ ] **Step 6:** `ci.yml`, on push and pull request, two jobs on `macos-latest`. Job `loomkit`: checkout; `swift test --package-path LoomKit`. Job `app`: checkout; `brew install xcodegen && xcodegen generate`; pick the first available iPhone simulator from `xcrun simctl list devices available`; `xcodebuild test -project Ted.xcodeproj -scheme Ted -destination "platform=iOS Simulator,id=$SIM" CODE_SIGNING_ALLOWED=NO`.
 - [ ] **Step 7:** `README.md`: what the app is (two sentences), and how to open it: `brew install xcodegen && xcodegen generate && open Ted.xcodeproj`, then choose a team under Signing.
 - [ ] **Step 8:** `CLAUDE.md`, under 80 lines: one paragraph on what the app is; the module map (the File Structure tree with one line per folder); the Global Constraints verbatim; the three verification loops with the exact commands and the `gh api` calls for reading CI; the lane ownership table; links to the spec, this plan and the mockups. State that an agent given one task reads `CLAUDE.md`, that task, and the Interfaces blocks of the tasks it consumes.
 - [ ] **Step 9:** Commit, push, read the CI run. Fix until green. If pushing a workflow file is refused for lack of permission, stop and tell the product owner; do not work around it.
 
-### Task 2: Seeded randomness and the frieze grid
+### Task 2: Cloth (revised; replaces the Frieze grid)
+
+**Status:** `SeededRandom` and `hash2` are done. `Frieze` exists with a fixed height of 130; this task replaces it.
 
 **Files:**
-- Create: `LoomKit/Sources/LoomKit/SeededRandom.swift`, `Frieze.swift`
-- Test: `LoomKit/Tests/LoomKitTests/SeededRandomTests.swift`, `FriezeTests.swift`
+- Create: `LoomKit/Sources/LoomKit/Cloth.swift`; delete `Frieze.swift`
+- Test: `LoomKit/Tests/LoomKitTests/ClothTests.swift`; delete `FriezeTests.swift`
 
 **Interfaces:**
 - Produces:
   ```swift
-  public struct SeededRandom: RandomNumberGenerator { public init(seed: UInt64); public mutating func next() -> UInt64 } // SplitMix64
-  public func hash2(_ a: Int, _ b: Int, seed: UInt64) -> UInt64      // stateless, for per-thread values
-  public struct Frieze: Equatable, Sendable {
-      public static let rows = 130
-      public init()
-      public var firstColumn: Int { get }          // index of the oldest column still held
-      public var endColumn: Int { get }            // one past the newest column
-      public mutating func append(column: [ThreadColor])          // precondition: count == rows
-      public func color(column: Int, row: Int) -> ThreadColor     // precondition: firstColumn <= column < endColumn
-      public mutating func dropColumns(before column: Int)
+  public struct Cloth: Equatable, Sendable {
+      public let across: Int                       // threads across the cloth; fixed for its life
+      public init(across: Int)
+      public var firstPick: Int { get }            // oldest pick still held
+      public var endPick: Int { get }              // one past the newest
+      public mutating func append(pick: [ThreadColor])           // precondition: count == across
+      public func color(pick: Int, at index: Int) -> ThreadColor
+      public mutating func dropPicks(before pick: Int)
       public func encoded() -> Data
-      public init(decoding data: Data) throws      // throws FriezeError.corrupt
+      public init(decoding data: Data) throws      // ClothError.corrupt
   }
   ```
+- A pick is one pass of the weft. In a hanging cloth a pick is a row and `at` counts from the left; in a frieze a pick is a column and `at` counts from the top. `Cloth` does not know which.
+- Encoding: magic `TEDC`, version byte `1`, `across` as little-endian `UInt16`, `firstPick` and pick count as `UInt32`, then 2 bits per thread.
 
-- [ ] **Step 1: Failing tests.** `testSameSeedSameSequence` (two generators, seed 42, first 100 values equal); `testDifferentSeedsDiffer`; `testKnownVector` (seed 0 first value `0xE220A8397B1DCDAF`, the published SplitMix64 vector); `testHash2IsStableAndSpreads` (same inputs equal; 1,000 distinct inputs give at least 990 distinct outputs). Frieze: `testAppendAndRead`; `testDropKeepsIndices` (append 10, `dropColumns(before: 4)`, then `firstColumn == 4`, `endColumn == 10`, `color(column: 7, row: 3)` unchanged); `testRoundTrip` (`Frieze(decoding: f.encoded()) == f`, including a non-zero `firstColumn`); `testCorruptDataThrows` (3 random bytes).
-- [ ] **Step 2:** Run; expect failures.
-- [ ] **Step 3:** Implement. Storage is a flat `[UInt8]`, column-major. Encoding: magic `TEDF`, version byte `1`, `firstColumn` and column count as little-endian `UInt32`, then 2 bits per thread.
-- [ ] **Step 4:** Run; expect pass. Commit.
+- [ ] **Step 1: Failing tests.** `testAppendAndRead` (across 7); `testDropKeepsIndices`; `testRoundTrip` for across 240 and 178, including a non-zero `firstPick`; `testEmptyRoundTrip`; `testCorruptDataThrows`; `testWrongWidthPickIsRejected` is not testable (precondition) and is omitted.
+- [ ] **Step 2:** Implement by generalising `Frieze`. Run; expect pass. Commit.
 
 ### Task 3: Motif charts
 
@@ -189,105 +193,246 @@ docs/device-checklist.md, README.md
 - [ ] **Step 2:** `scripts/export_motifs.py`: import `MOTIFS` from `docs/superpowers/mockups/motifs.py` and write each image as a chart (pixel > 127 is `#`). Run it; commit the fourteen charts. These are the mockup placeholders; redrawing them is later art work, not part of this plan.
 - [ ] **Step 3:** Implement `Motif.swift`. Run; expect pass. Commit.
 
-### Task 4: Style and borders
+### Task 4: Shapes and panels
 
 **Files:**
-- Create: `LoomKit/Sources/LoomKit/Cue.swift`, `Style.swift`, `GreekBlackFigure.swift`
-- Test: `LoomKit/Tests/LoomKitTests/StyleTests.swift`
+- Create: `LoomKit/Sources/LoomKit/Drawing.swift`, `Panel.swift`
+- Test: `LoomKit/Tests/LoomKitTests/PanelTests.swift`
 
 **Interfaces:**
 - Produces:
   ```swift
-  public enum Mood: String, CaseIterable, Codable, Sendable { case calm, wonder, storm, dark }
-  public enum Cue: Equatable, Sendable { case motif(String, accent: Bool), mood(Mood), section }
-  public struct Band: Equatable, Sendable { public enum Kind: Equatable { case solid(ThreadColor), tile(Motif, on: ThreadColor), field }
-      public let firstRow: Int; public let rowCount: Int; public let kind: Kind }
-  public struct Style: Sendable {
-      public let id: String
-      public let bands: [Band]                  // cover rows 0..<130 exactly once, top to bottom
-      public let fieldRows: Range<Int>          // rows of the one .field band
-      public let groundRow: Int                 // motifs stand with their last row on groundRow - 1
-      public let motifs: MotifLibrary
-      public let accentEvery: Int               // one accent (red) motif in this many
-      public func borderVariants(for mood: Mood) -> (top: Motif, bottom: Motif)
-      public func density(for mood: Mood) -> Double   // filler rosettes per 100 columns
+  public struct Point: Equatable, Sendable { public var x: Double, y: Double; public init(_ x: Double, _ y: Double) }
+  public enum Shape: Equatable, Sendable {
+      case polygon([Point])
+      case ellipse(center: Point, rx: Double, ry: Double, rotation: Double)
+      case capsule(from: Point, to: Point, r0: Double, r1: Double)       // a tapered limb
+      case line([Point], width: Double)
   }
-  public extension Style { static func greekBlackFigure() throws -> Style }
+  public struct Drawing: Equatable, Sendable {
+      public var marks: [Mark]                     // painted in order, later over earlier
+      public var anchors: [String: Point]          // "feet", "head", "hand", "backHand", "thread"
+      public struct Mark: Equatable, Sendable { public var shape: Shape; public var color: ThreadColor }
+      public init()
+      public mutating func add(_ shape: Shape, _ color: ThreadColor)
+      public mutating func append(_ other: Drawing)                      // marks only
+      public var bounds: (minX: Double, minY: Double, maxX: Double, maxY: Double)?
+      public func transformed(scale: Double, mirrored: Bool, dx: Double, dy: Double) -> Drawing
+  }
+  public struct Panel: Equatable, Sendable {
+      public let width: Int, height: Int
+      public init(width: Int, height: Int, fill: ThreadColor)
+      public subscript(x: Int, y: Int) -> ThreadColor { get set }        // reads outside return the fill; writes outside are ignored
+      public mutating func draw(_ drawing: Drawing)
+      public mutating func draw(_ shape: Shape, _ color: ThreadColor)
+      public mutating func stamp(_ motif: Motif, x: Int, y: Int, _ color: ThreadColor)
+  }
   ```
-- Greek band table, rows from the top (spec "Frieze anatomy"): 0–2 solid glaze; 3 solid clay; 4–17 meander tile on clay; 18 clay; 19–20 glaze; 21 red; 22–101 field (80 rows); 102 red; 103–104 glaze; 105–107 clay; 108–119 ray tile on clay; 120–121 clay; 122 slip; 123 clay; 124–129 glaze. `groundRow = 102`. `accentEvery = 4`.
-- Meander tile: the 8×7 chart in `docs/superpowers/mockups/motifs.py` (`MEANDER`), each cell doubled to 16×14. Ray tile: 6 wide, 12 tall, a stepped triangle (widths 1…6, two rows each). Mood variants: `storm` and `dark` use a mirrored meander and rays doubled in width; `calm` and `wonder` use the base tiles. Density: calm 1.4, wonder 2.0, storm 3.0, dark 0.8.
+- Coordinates: x to the right, y downward, in threads. A thread at (x, y) is painted when its centre (x + 0.5, y + 0.5) lies inside the shape. Mirroring flips x about 0 before scaling and offsetting; anchors transform with the marks.
 
-- [ ] **Step 1: Failing tests.** `testBandsCoverAllRowsOnce` (sum of `rowCount` is 130, contiguous from 0); `testFieldIsEightyRows` (`fieldRows == 22..<102`); `testGroundRow`; `testEveryBundledMotifFitsField`; `testBorderVariantsDifferForStorm` (storm top tile `!=` calm top tile); `testMoodRoundTripsRawValue`.
+- [ ] **Step 1: Failing tests.** `testPolygonFillsSquareExactly` (square 2…6 fills 16 threads); `testPolygonIsEvenOddAndHandlesConcave` (an L shape's notch stays unfilled); `testEllipseAreaIsClose` (rx 10, ry 6: painted count within 4% of π·60); `testRotatedEllipseDiffers`; `testCapsuleTapers` (r0 4, r1 1: width near the start is greater than near the end; both end caps painted); `testLineWidth` (horizontal line width 3 paints 3 rows); `testWritesOutsideAreIgnored`; `testLaterMarksPaintOver`; `testMirrorFlipsAboutZero` (a mark at x 2…5 lands at −5…−2; anchors flip too); `testTransformScalesAndOffsets`; `testStampMotif`; `testBounds`.
 - [ ] **Step 2:** Implement. Run; expect pass. Commit.
 
-### Task 5: Story markup
+### Task 5: Human figures
 
 **Files:**
-- Create: `LoomKit/Sources/LoomKit/Story.swift`
+- Create: `LoomKit/Sources/LoomKit/Pose.swift`, `Human.swift`
+- Create: `LoomKit/Sources/loom-preview/main.swift` and an executable target `loom-preview` in `Package.swift`
+- Test: `LoomKit/Tests/LoomKitTests/HumanTests.swift`
+
+**Interfaces:**
+- Produces:
+  ```swift
+  public struct Pose: Equatable, Sendable {      // angles in degrees; 0 is straight down for limbs, upright for the torso; positive swings forward
+      public var lean, frontThigh, frontKnee, backThigh, backKnee: Double
+      public var frontArm, frontElbow, backArm, backElbow, headTilt: Double
+      public var hipDrop: Double                  // 0 standing … 1 seated or kneeling, as a fraction of leg length
+      public static let names = ["stand", "stride", "reach", "grapple", "kneel", "sit", "carry", "fall"]
+      public static func named(_ name: String) -> Pose?
+      public func jittered(by degrees: Double, using rng: inout SeededRandom) -> Pose
+  }
+  public enum Role: String, CaseIterable, Sendable {
+      case hero, youth, sailor, king, god, hermes, dionysus, minotaur            // drawn in glaze
+      case maiden, queen, goddess, athena, weaver, crone                         // skin in slip
+  }
+  public enum Held: String, CaseIterable, Sendable {
+      case sword, spear, sceptre, thread, torch, wheat, pomegranate, flower, crown, spindle, shuttle, basket, staff, cup
+  }
+  public enum Human {
+      public static let height = 104.0            // threads, standing, feet at y = 0, head toward negative y
+      public static func draw(role: Role, pose: Pose, holds: Held?, rng: inout SeededRandom) -> Drawing
+  }
+  ```
+- `loom-preview` (developer tool, Linux and macOS): `swift run --package-path LoomKit loom-preview <what> <out.ppm> [--seed N] [--firelight]` writes a PPM picture at 4 pixels a thread. `<what>` is `figures` (every role in every pose, in a grid) in this task; later tasks add `cast`, `scene "<spec>"`, and `story <id> [hanging|frieze]`. It is how the drawings are judged without a device: convert the PPM to PNG with Python and look at it.
+
+Drawing rules:
+
+- The figure faces right; the caller mirrors it. Feet rest on y = 0. Anchors: `feet` (0, 0), `head`, `hand` (front wrist), `backHand`, and `thread` when holding the thread.
+- Build from a skeleton: hip, knees, ankles, shoulders, elbows, wrists, head, placed from the pose angles. Limbs are tapered capsules; the chest is a polygon broad at the shoulders and narrow at the waist, as black-figure painters drew it; the head is in profile with nose and, by role, a pointed beard.
+- Dress by role: short tunic (hero, youth, sailor, hermes); long robe (king, god, dionysus); long peplos to the ankle (all the women); nothing but a tail for the minotaur, which has a bull's head with horns in place of the human head.
+- Marks of role: hero a sword belt; king a crown; god a wreath and full beard; hermes a brimmed hat and winged boots; dionysus an ivy wreath; athena a crested helmet and a round shield on the back arm; queen a veil; goddess a diadem; weaver hair bound up; crone a stoop (lean +14) and a stick if nothing else is held.
+- Colour: men's flesh and hair in glaze. Women's skin (face, arms, feet) in slip with glaze hair. Garment hems, belts, beards of gods and the minotaur's eye in red. Incised detail (eye, garment folds, belt, kneecap) as slip lines one thread wide on glaze, or glaze on slip.
+- Held things are drawn at the front hand, sized to the figure, and are part of the same drawing.
+
+- [ ] **Step 1: Failing tests.** `testEveryRoleInEveryPoseDraws` (non-empty marks; bounds height between 40 and 135; `feet`, `head` and `hand` anchors present); `testStandingHeight` (stand: bounds top within 8 of −104, bottom within 3 of 0); `testSittingIsShorterThanStanding`; `testWomenUseSlipAndMenDoNot` (maiden has slip marks covering more than 60 threads when rasterised; hero's slip area is under 40); `testMinotaurHasHorns` (its rasterised top 12 rows are wider than the hero's); `testHeldItemExtendsBounds` (hero with spear is taller than hero without); `testThreadAnchorOnlyWhenHoldingThread`; `testJitterChangesDrawingAndIsSeeded` (same seed equal; different seed differs; jitter never moves any angle by more than the given degrees); `testUnknownPoseNameIsNil`.
+- [ ] **Step 2:** Implement `Pose` and `Human`. Run; expect pass.
+- [ ] **Step 3:** Implement `loom-preview figures`. Render, convert to PNG, and look. Redraw until a stranger would name the figures: a striding hero, a seated king, a maiden reaching, the Minotaur. Commit the code, not the pictures.
+
+### Task 6: Creatures, set pieces and the cast
+
+**Files:**
+- Create: `LoomKit/Sources/LoomKit/Creatures.swift`, `SetPieces.swift`, `Cast.swift`
+- Modify: `LoomKit/Sources/loom-preview/main.swift` (add `cast`)
+- Test: `LoomKit/Tests/LoomKitTests/CastTests.swift`
+
+**Interfaces:**
+- Produces:
+  ```swift
+  public enum CastCategory: Sendable { case figure, creature, setPiece, sky, ground }
+  public struct CastEntry: Sendable { public let name: String; public let category: CastCategory
+      public let poses: [String]; public let canHold: Bool }
+  public enum Cast {
+      public static let entries: [CastEntry]
+      public static func entry(_ name: String) -> CastEntry?
+      public static func draw(_ name: String, pose: String?, holds: String?, rng: inout SeededRandom) -> Drawing?
+  }
+  ```
+- Names. Figures: every `Role` raw value, plus story names that alias a role and its usual marks: `theseus` (hero), `ariadne` (maiden), `minos` (king), `aegeus` (king), `persephone` (maiden), `demeter` (queen), `hades` (god), `zeus` (god), `arachne` (weaver), `athena`, `hermes`, `dionysus`, `minotaur`. Creatures: `bull`, `horse`, `chariot` (two horses and a car, driver optional by pose `driven`), `owl`, `spider`, `dolphin`, `bird`, `snake`, `cerberus`, `deer`. Set pieces: `ship`, `labyrinth`, `loom` (warp-weighted, with hanging weights), `tapestry` (a loom with a woven picture on it), `tree`, `olive`, `pomegranate-tree`, `column`, `temple`, `throne`, `gate`, `rock`, `mountain`, `cave`. Ground: `waves`, `wheat-field`, `flowers`, `reeds`. Sky: `sun`, `moon`, `stars`, `clouds`.
+- Sizes are in threads against a 128-thread field: creatures and set pieces are drawn at the size they should have beside a 104-thread figure (ship about 150 wide; labyrinth about 96 square; bull about 110 long; owl about 34 tall). Each has a `feet` anchor on its ground line at its centre.
+- An unknown name, pose or held thing returns `nil` for the name and falls back to the default pose or empty hand for the others.
+
+- [ ] **Step 1: Failing tests.** `testEveryEntryDraws` (non-empty; fits in 224 × 128 after its own bounds; has `feet`); `testAliasesMatchRoles` (`theseus` draws something for every hero pose); `testUnknownNameIsNil`; `testUnknownPoseFallsBack`; `testCategories` (`ship` is `.setPiece`, `sun` is `.sky`, `waves` is `.ground`, `bull` is `.creature`, `ariadne` is `.figure`); `testEntryNamesAreUnique`; `testAtLeastFortyFiveEntries`.
+- [ ] **Step 2:** Implement, one drawing at a time, looking at `loom-preview cast` as they accumulate. Run; expect pass. Commit.
+
+### Task 7: Story format with scenes
+
+**Files:**
+- Create: `LoomKit/Sources/LoomKit/Cue.swift` (replace), `Scene.swift`, `Story.swift`
 - Test: `LoomKit/Tests/LoomKitTests/StoryTests.swift`
 
 **Interfaces:**
 - Produces:
   ```swift
+  public enum Mood: String, CaseIterable, Codable, Sendable { case calm, wonder, storm, dark }
+  public struct ActorSpec: Equatable, Codable, Sendable { public let name: String; public let pose: String?; public let holds: String? }
+  public struct SceneSpec: Equatable, Codable, Sendable {
+      public let actors: [ActorSpec]              // left to right; empty means an ornament register
+      public let firstWord: Int; public let wordCount: Int
+  }
   public struct Story: Equatable, Sendable {
-      public let id: String; public let title: String
-      public let words: [String]                // narration words in order, punctuation attached
-      public let narrationText: String          // markup removed, paragraphs kept; what the voice reads
-      public let cues: [Int: [Cue]]             // keyed by index of the word that follows the mark
-      public let warnings: [String]             // skipped marks, human-readable
+      public let id: String; public let title: String; public let source: String
+      public let words: [String]; public let narrationText: String
+      public let scenes: [SceneSpec]              // contiguous, covering every word
+      public let moods: [Int: Mood]               // by word index
+      public let warnings: [String]
       public init(id: String, markup: String) throws     // StoryError.missingTitle, .noWords
       public static func bundled(id: String) throws -> Story
       public static let bundledIDs = ["theseus", "persephone", "arachne"]
   }
   ```
-- Markup: first line `title: <text>`, a blank line, then prose. Marks are `[[motif:ship]]`, `[[motif:sword!]]` (the `!` asks for the accent colour), `[[mood:storm]]`, `[[section]]`. A mark attaches to the next word; a mark after the last word attaches to the last word. Words split on whitespace.
+- Markup: header lines `title: …` and `source: …` (source optional, default empty), a blank line, then prose. Marks: `[[scene: theseus stride sword | minotaur grapple | labyrinth]]` and `[[mood:storm]]`. In a scene mark, actors are separated by `|`; each is a name, then an optional pose, then an optional held thing. A scene runs from its mark to the next scene mark. Words before the first scene mark form an ornament scene. A scene mark with no words before the next one is dropped with a warning.
+- **Review Focus 3:** a malformed mark, an unknown mood, or an actor whose name is not in `Cast` is skipped with a warning and never appears in `narrationText`; a scene whose actors were all skipped becomes an ornament scene.
 
-- [ ] **Step 1: Failing tests.** `testParsesTitleAndWords` (`"title: T\n\nOne [[motif:ship]]two three."` gives words `["One","two","three."]`, `cues[1] == [.motif("ship", accent: false)]`, `narrationText == "One two three."`); `testAccentMark`; `testMoodAndSection`; `testTwoMarksOnOneWord` keeps order; `testTrailingMarkAttachesToLastWord`; `testMissingTitleThrows`; `testNoWordsThrows`; **Review Focus 3:** `testMalformedMarksAreSkippedWithWarning` (`[[motif]]`, `[[mood:angry]]`, `[[bogus:x]]`, and an unclosed `[[motif:ship` each yield no cue, one warning, and are absent from `narrationText`).
+- [ ] **Step 1: Failing tests.** `testParsesHeaderWordsAndText`; `testSceneSpansToNextScene` (word ranges contiguous, summing to the word count); `testActorParsing` (`theseus stride sword` gives name, pose, holds; `labyrinth` gives name only); `testLeadingWordsBecomeOrnamentScene`; `testMoodByWord`; `testEmptySceneDroppedWithWarning`; `testUnknownActorSkippedWithWarning`; `testAllActorsUnknownBecomesOrnamentScene`; `testMalformedMarksAreSkippedWithWarning` (`[[scene]]`, `[[mood:angry]]`, `[[bogus:x]]`, unclosed `[[scene: ship`); `testMissingTitleThrows`; `testNoWordsThrows`.
 - [ ] **Step 2:** Implement. Run; expect pass. Commit.
 
-### Task 6: The weaver
+### Task 8: Staging a scene
 
 **Files:**
-- Create: `LoomKit/Sources/LoomKit/Weaver.swift`
-- Test: `LoomKit/Tests/LoomKitTests/WeaverTests.swift`
+- Create: `LoomKit/Sources/LoomKit/Composer.swift`
+- Modify: `LoomKit/Sources/loom-preview/main.swift` (add `scene`)
+- Test: `LoomKit/Tests/LoomKitTests/ComposerTests.swift`
 
 **Interfaces:**
-- Consumes: `SeededRandom`, `hash2`, `Frieze`, `Style`, `Cue`, `Mood`, `Motif`.
+- Consumes: `Cast`, `Panel`, `Drawing`, `SceneSpec`, `Mood`, `MotifLibrary`, `SeededRandom`.
 - Produces:
   ```swift
-  public struct MotifPlacement: Equatable, Codable, Sendable {
-      public let name: String; public let column: Int; public let row: Int
-      public let width: Int; public let height: Int; public let accent: Bool }
-  public struct Weaver: Sendable {
-      public static let columnsPerWord = 2
-      public init(seed: UInt64, style: Style)
-      public private(set) var frieze: Frieze
-      public private(set) var placements: [MotifPlacement]
-      public private(set) var mood: Mood                       // starts .calm
-      public var maxColumns: Int?                              // nil for stories; Endless Loom sets 4_000
-      public mutating func advance(throughWord index: Int, cues: [Int: [Cue]])
-      public mutating func tick()                              // Endless Loom: weave one column
-      public static func weave(story: Story, seed: UInt64, style: Style) -> Weaver   // whole story at once
+  public enum Flow: String, Codable, Sendable { case down, right }     // which way the cloth grows through the panel
+  public struct Region: Equatable, Codable, Sendable { public let name: String
+      public let x: Int, y: Int, width: Int, height: Int }             // in panel threads
+  public struct ComposedScene: Equatable, Sendable {
+      public let panel: Panel                     // 224 × 128, ground in clay
+      public let regions: [Region]                // one per actor that was drawn
+      public let threadOut: Int                   // where the wandering thread leaves, along the trailing edge
   }
-  public func threadOffset(column: Int, row: Int, seed: UInt64) -> (dx: Float, dy: Float)   // each in -0.18...0.18 threads
+  public enum Composer {
+      public static let width = 224, height = 128, groundY = 120
+      public static func compose(_ scene: SceneSpec, mood: Mood, ornaments: MotifLibrary, flow: Flow,
+                                 threadIn: Int, seed: UInt64, mistake: Bool) -> ComposedScene
+  }
   ```
 
-Behaviour the tests do not fully determine:
+Staging rules:
 
-- `advance(throughWord: i, …)` weaves every column up to `(i + 1) * columnsPerWord`, applying the cues of each word as its first column is reached. Calling it with an index already passed does nothing. Skipping ahead weaves all the columns in between, with their cues.
-- Each column is built by walking `style.bands`: solids, tiles (indexed by absolute column so the pattern is continuous; a mood or section change takes effect at the next tile boundary), and the field.
-- Field, in drawing order: clay ground; dye-lot streaks (runs of 1–5 rows, 80–400 columns long, drawn as an occasional single thread of glaze every 6–11 columns along the run, so the streak reads as a faint darker band); filler rosettes (a 3×3 plus sign of glaze, placed at `style.density(for: mood)` per 100 columns, never overlapping a motif); the wandering slip thread (one thread tall, moves in right-angle steps, changes row every 30–90 columns, stays inside the field, and when a motif with at least one unset edge cell on its left is queued it is routed to end on that motif's left edge); then motifs.
-- Motif cues join a queue. The next motif starts at the first column that is at least 8 columns after the previous motif's last column. It stands on `groundRow`, except motifs 34 threads tall or less (star, crown), which float 30–46 rows above the ground. Its colour is red if the cue asked for the accent or if it is the `accentEvery`-th motif since the last red one; otherwise glaze.
-- **Review Focus 3:** a motif cue whose name is not in `style.motifs` is dropped silently.
-- `tick()` weaves one column with no story: every 400–900 columns it changes mood at random, and every 120–300 columns it queues a random motif from `["star","wheat","flower","thread"]`.
-- **Review Focus 4:** after each appended column, if `maxColumns` is set and `frieze.endColumn - frieze.firstColumn > maxColumns`, drop the oldest columns and remove placements that lie wholly before `frieze.firstColumn`.
+- Paint order: sky (top quarter), set pieces and ground, creatures, figures, then the wandering thread, then ornaments in whatever ground is left empty.
+- Figures and creatures stand on `groundY`, in the order written, spread across the width with seeded gaps; each is scaled by a seeded factor between 0.88 and 1.06 and its pose jittered by up to 7 degrees. By default each faces the centre of the scene. Two neighbours where either is in pose `grapple` or `reach` overlap by 10 to 22 threads and face each other.
+- Set pieces sit behind and to the sides; a set piece wider than 120 threads is placed first and figures stand before it. If everything cannot fit, the actors are scaled down together, never below 0.7; past that, the last set piece is dropped.
+- With seeded probability one in three, the tallest figure is raised so that 3 to 6 threads of its head or spear cross the top edge (the caller lets this break into the border).
+- The thread enters on the leading edge at `threadIn`, moves in right-angle steps through empty ground, passes through the `thread` anchor of any figure holding it (ending in that hand's ball and leaving from it), and exits on the trailing edge at `threadOut`. It never crosses a figure's body except at that anchor.
+- Ornaments: by mood density (calm 3, wonder 5, storm 7, dark 2 per scene), small charts from `ornaments` placed in empty ground, never touching an actor's region. An ornament scene (no actors) is instead three rows of one repeated ornament with the thread weaving between them.
+- `mistake`: exactly one thread, at a seeded place in open ground, is woven red.
+- Everything is decided by `seed`; nothing else varies.
 
-- [ ] **Step 1: Failing tests.** `testDeterministic` (two weavers, same seed, same story: `frieze` and `placements` equal); `testDifferentSeedsDiffer`; `testColumnsPerWord` (`advance(throughWord: 9, …)` gives `endColumn == 20`); `testAdvanceIsIdempotentAndMonotonic` (advance to 9, then to 4: no change); `testSkippingAheadEqualsStepping` (advance 0…49 one at a time equals a single advance to 49, same seed); `testBordersMatchStyle` (row 0 is glaze and row 21 is red in every column; rows 4–17 at column 0…15 equal the meander tile); `testMotifCueProducesPlacement` (cue `.motif("ship", accent: false)` at word 3 gives one placement named `ship` with `column >= 6`, and its set cells read back as glaze from the frieze); `testAccentCueWeavesRed`; `testEveryFourthMotifIsRed` (eight plain star cues give exactly two red placements); `testMotifsDoNotOverlap` (twenty cues on consecutive words: placements' column ranges are disjoint with gaps `>= 8`); `testUnknownMotifIsSkipped` (cue `.motif("dragon", …)`: no placement, no crash, later cues still placed); `testMoodChangesBorder`; `testFieldOnlyUsesPaletteWithinFieldRows`; `testEndlessCapsMemory` (`maxColumns = 500`, 5,000 ticks: `endColumn - firstColumn <= 500`, `endColumn == 5000`, every placement ends at or after `firstColumn`); `testThreadOffsetRangeAndStability`; `testWeaveStoryMatchesIncremental`.
-- [ ] **Step 2:** Run; expect failures.
-- [ ] **Step 3:** Implement. Draw all randomness from one `SeededRandom` advanced in column order, plus `hash2` for anything that must not depend on call order.
-- [ ] **Step 4:** Run; expect pass. Commit.
+- [ ] **Step 1: Failing tests.** `testDeterministic`; `testDifferentSeedsStageDifferently` (regions differ for at least 9 of 10 seed pairs: this is the "no two the same" promise); `testActorsKeepWrittenOrder` (region centres ascend in x for the non-set-piece actors); `testRegionsInsidePanelExceptBorderBreak` (y may be as low as −6; nothing else leaves the panel); `testGrappleOverlapsAndOthersDoNot`; `testFiguresStandOnGround` (each figure region's bottom is within 2 of `groundY`); `testThreadConnectsEdges` (a slip path joins the leading edge at `threadIn` to the trailing edge at `threadOut`, for both flows); `testThreadPassesThroughHeldThread`; `testOrnamentSceneHasNoRegions`; `testCrowdedSceneStillFits` (six actors including two set pieces: no crash, at least four regions); `testMistakeIsExactlyOneThread` (panels with and without differ in exactly one thread, which is red); `testEmptyActorsDoNotCrash`.
+- [ ] **Step 2:** Implement. Add `loom-preview scene "<spec>"` rendering the same scene with six seeds side by side. Look at Theseus's scenes; adjust staging until the six read as six different stagings of one moment. Run; expect pass. Commit.
 
-### Task 7: Word timings
+### Task 9: Style, layouts and the weaver
+
+**Files:**
+- Modify: `LoomKit/Sources/LoomKit/Style.swift`, `GreekBlackFigure.swift`
+- Create: `LoomKit/Sources/LoomKit/Layout.swift`, `Weaver.swift`
+- Modify: `LoomKit/Sources/loom-preview/main.swift` (add `story`)
+- Test: `LoomKit/Tests/LoomKitTests/StyleTests.swift` (revise), `WeaverTests.swift`
+
+**Interfaces:**
+- Produces:
+  ```swift
+  public enum Layout: String, Codable, Sendable { case hanging, frieze
+      public var across: Int { get }              // hanging 240, frieze 178
+      public var picksPerScene: Int { get }       // hanging 152 (24 border + 128), frieze 236 (224 + 12 gap)
+      public var flow: Flow { get } }             // hanging .down, frieze .right
+  public struct Style: Sendable {                 // revised
+      public let id: String
+      public let ornaments: MotifLibrary
+      public func meander(for mood: Mood) -> Motif            // 14 tall
+      public func rays(for mood: Mood) -> Motif               // 12 tall
+      public let friezeBands: [Band]                          // 178 threads: 22 above, 128 field, 28 below
+      public let registerBorder: [Band]                       // 24 picks between hanging registers
+      public let selvedge: [ThreadColor]                      // 8 threads, outer edge first
+  }
+  public struct WovenScene: Equatable, Codable, Sendable {
+      public let index: Int; public let picks: Range<Int>     // including its border or gap
+      public let firstWord: Int; public let wordCount: Int
+      public let regions: [Region] }                          // translated into cloth coordinates: x is `at`, y is pick (hanging) or the reverse (frieze)
+  public struct Weaver: Sendable {
+      public init(seed: UInt64, style: Style, layout: Layout, story: Story?)     // nil story: the Endless Loom
+      public let layout: Layout
+      public private(set) var cloth: Cloth
+      public private(set) var scenes: [WovenScene]            // scenes begun so far
+      public private(set) var mood: Mood
+      public var maxPicks: Int?
+      public func targetPick(throughWord index: Int) -> Int
+      public mutating func advance(throughWord index: Int)
+      public mutating func tick()                             // Endless Loom: one pick
+      public var mistakeScene: Int { get }
+      public static func weave(story: Story, seed: UInt64, style: Style, layout: Layout) -> Weaver
+  }
+  public func threadOffset(pick: Int, at index: Int, seed: UInt64) -> (along: Float, across: Float)   // each −0.18…0.18 threads
+  ```
+
+Rules:
+
+- Hanging: each scene is `registerBorder` (24 picks: glaze 2, red 1, clay 1, meander 14, clay 1, red 1, glaze 2, clay 2) then the panel's 128 rows. Every pick is `selvedge` (glaze 3, clay 1, red 1, clay 3), 224 threads, then the selvedge reversed. Where a scene's figure breaks the top edge, those threads are woven over the last clay picks of the border above it.
+- Frieze: each scene is the panel's 224 columns then 12 picks of plain ground; every pick is the top bands (as the first mockups: rim 3, clay 1, meander 14, clay 1, glaze 2, red 1), 128 threads of field, then the bottom bands (red 1, glaze 2, clay 3, rays 12, clay 2, slip 1, clay 1, glaze 6).
+- Scenes are composed when first reached, with `Composer`, seeded from the weaver's seed and the scene index, the current mood, and the thread carried from the previous scene. One scene, chosen by the seed, carries the mistake.
+- **Timing.** Scene `k` occupies picks `k * picksPerScene ..< (k + 1) * picksPerScene`. `targetPick(throughWord: i)` for a word in scene `k` is the scene's first pick plus `picksPerScene * (i − firstWord + 1) / wordCount`, rounded down; so a scene finishes exactly as its last word is spoken. `advance` weaves up to the target and never back.
+- Mood: a mood mark takes effect at the next scene and chooses the border variant and ornament density.
+- Endless Loom: `tick()` weaves one pick. Scenes are invented from the seed: two ornament scenes in three; otherwise one or two creatures or set pieces from a calm list (`dolphin`, `bird`, `owl`, `deer`, `ship`, `tree`, `olive`, `waves`, `stars`, `moon`). Mood changes at random every 4 to 9 scenes. `maxPicks` drops the oldest picks and the scenes wholly before `cloth.firstPick` (**Review Focus 4**).
+
+- [ ] **Step 1: Failing tests.** Style: `testFriezeBandsCover178`, `testRegisterBorderIs24`, `testSelvedgeIs8`, `testBorderVariantsDifferForStorm`. Weaver: `testDeterministic` (cloth and scenes equal for the same seed, both layouts); `testDifferentSeedsDiffer`; `testAcrossMatchesLayout`; `testTargetPickEndsSceneOnItsLastWord`; `testAdvanceIsMonotonic`; `testSkippingAheadEqualsStepping`; `testWeaveStoryMatchesIncremental`; `testHangingSelvedgeOnEveryPick` (threads 0–2 and 237–239 are glaze in every pick); `testHangingBorderHasMeander` (picks 4–17 of each scene match the meander tile across the middle); `testFriezeBandsOnEveryPick`; `testRegionsAreInClothCoordinates` (every region lies inside its scene's picks, allowing the border break); `testExactlyOneMistakeInWholeStory`; `testMoodAppliesFromNextScene`; `testEndlessTickWeavesAndCapsMemory` (`maxPicks` 600, 6,000 ticks: `endPick == 6000`, held picks ≤ 600, every scene ends at or after `firstPick`); `testThreadOffsetRangeAndStability`.
+- [ ] **Step 2:** Implement. Add `loom-preview story <id> [hanging|frieze] [--firelight]`. Run; expect pass. Commit.
+
+### Task 10: Word timings
 
 **Files:**
 - Create: `LoomKit/Sources/LoomKit/WordTimings.swift`
@@ -311,7 +456,7 @@ Behaviour the tests do not fully determine:
 - [ ] **Step 1: Failing tests.** `testBeforeFirstWordIsNil`; `testDuringWord`; `testHoldsThroughSilence`; `testAfterEndIsLastWord`; `testAlignmentGroupsCharactersIntoWords` (characters of `"Hi there."` with rising times; words `["Hi","there."]`; starts equal the start of `H` and `t`, ends equal the end of `i` and `.`); `testAlignmentIgnoresWhitespaceRuns` (double spaces and newlines); `testAlignmentMismatchThrows` (characters spell different words); `testCodableRoundTrip`; **Review Focus 5:** `testClampToFewerWords` (10 timings clamped to 6 has 6); `testClampToMoreWordsPadsWithLastEnd` (6 timings clamped to 10 has 10, the extra starts equal the last end, so `wordIndex` never exceeds 9 and reaches 9 after the end); `testEmptyTimingsNeverCrash` (`wordIndex` is nil).
 - [ ] **Step 2:** Implement. Run; expect pass. Commit.
 
-### Task 8: Drawing the frieze (approach A)
+### Task 11: Drawing the frieze (approach A)
 
 **Files:**
 - Create: `Ted/Frieze/FriezeViewState.swift`, `FriezeView.swift`, `TileCache.swift`, `Ted/Theme/Theme.swift`
@@ -350,12 +495,14 @@ Drawing rules:
 - `dim` draws Kiln over everything at that opacity.
 - **Review Focus 4:** the cache holds at most `limit` tiles and evicts the tile furthest from the one most recently requested.
 
+- **Revision 2.** The state type is `ClothViewState` and the view `ClothView`; fields use `cloth`, `scenes: [WovenScene]`, `layout`, `wovenPicks`, `edgePick`, and add `firelight: Bool`. Drawing works along a growth axis: downward for `.hanging`, rightward for `.frieze`. Thread size is the view's extent across the growth axis divided by `layout.across`. The resting position puts `edgePick` nine-tenths of the way along the growth axis. The growing edge is straight. The last, partial pick is revealed as a shuttle pass: fraction `wovenPicks − floor(wovenPicks)` of it, from the left on even picks and the right on odd ones (top and bottom for a frieze). Beyond the edge: warp threads at 30% slip, gathered in groups of 12 and tied to a row of loom weights (small glaze trapezoids) near the far edge of the view in the hanging layout. `Theme.color(_:firelight:)` maps threads through the day or firelight palette. Tiles are 64 picks along the growth axis. Tests keep their names with picks in place of columns; `testRendersTileOfExpectedPixelSize` expects 64 picks × 240 threads at the given thread size and scale.
+
 - [ ] **Step 1: Failing tests** (`TileCacheTests`, app test target): `testRendersTileOfExpectedPixelSize` (thread size 3, scale 2: image is 384 × 780 pixels); `testCachesByIndex` (same index twice: `count == 1`, same image instance); `testEvictsBeyondLimit` (`limit: 4`, request tiles 0…9: `count == 4`, and tile 9 is still cached); `testInvalidateDropsLaterTiles`; `testPartialTileReturnsNil` (tile whose last column is not yet woven).
 - [ ] **Step 2:** Implement `Theme`, `TileCache`, `FriezeViewState`, `FriezeView` (a `Canvas` that draws cached tile images, then live columns, then warp, then dim). Add a `#Preview` showing `Weaver.weave(story:seed:style:)` for a 40-word inline story with three motif cues, at `wovenColumns` 60.
 - [ ] **Step 3:** Push; CI green. Commit.
 - [ ] **Step 4: Device checks** to add to the checklist: the frieze is sharp, not blurred, on all three devices; scrolling a finished frieze in the Gallery holds 60 frames a second on the iPad Air.
 
-### Task 9: Thread texture, ripple and touch
+### Task 12: Thread texture, ripple and touch
 
 **Files:**
 - Create: `Ted/Frieze/Weave.metal`, `Ted/Frieze/FriezeTouch.swift`
@@ -388,11 +535,13 @@ Rules:
 - A touch that ends within 0.3 s and 12 pt of where it began is a tap (`onTap`), used only to show the controls.
 - Touch input never reaches the narration or the weaver.
 
+- **Revision 2.** Regions come from `WovenScene.regions` (touching one glows that region and emits the events). Looking back is a drag along the growth axis. When `firelight` is true the model emits no events, sets no glow, and the shader's ripple is off; add `testFirelightDisablesGlowAndEvents`. Looking back still works by firelight.
+
 - [ ] **Step 1: Failing tests.** `testTouchOnMotifSetsGlowAndEmitsEnter`; `testGlowDecaysToZeroInTwoSeconds`; `testCrossingEdgeEmitsEvent`; `testDragClampsToRange` (drag by 10,000 columns with `maxLookBack` 300: `lookBack == 300`; drag by −10,000: `0`); `testReleaseReturnsToZeroInThreeSeconds` (after `step` totalling 3.0 s, `lookBack == 0`; after 1.5 s it is strictly between 0 and the start); `testTouchOffMotifEmitsNothing`.
 - [ ] **Step 2:** Implement the model, the shader and the gesture wiring. Push; CI green. Commit.
 - [ ] **Step 3: Device checks:** the ripple is visible but slight and never shows torn or stretched edges at the screen border; the sheen does not shimmer while the frieze scrolls; with Reduce Motion on there is no ripple; on the iPad Air the session holds a steady frame rate with four fingers down. If the iPad Air cannot hold 30 frames a second, record it: that is the trigger for the full Metal renderer.
 
-### Task 10: The handcrafted chrome
+### Task 13: The handcrafted chrome
 
 **Files:**
 - Create: `Ted/Theme/Fonts.swift`, `RoughShape.swift`, `PaintedButtonStyle.swift`, `Icons.swift`, `ClayGrain.swift`, `ClothTransition.swift`
@@ -422,11 +571,13 @@ Rules:
 - `ClayGrain`: Kiln base with a static noise overlay at about 16% opacity, generated once into an image and tiled.
 - `cloth` transition: the incoming view is revealed by a mask growing from the leading edge over 0.6 s with a slight ease; with Reduce Motion it is a plain 0.2 s opacity fade.
 
+- **Revision 2.** Add icons `flame`, `sun` and `backThirty` to `LoomIcon`, and draw `close` and the progress mark at a stroke of 3 pt. Minimum target 48 pt. Add `enum Spoken { static func number(_ n: Int) -> String; static func minutes(_ n: Int) -> String }` ("eleven", "eleven minutes", "one minute"; numbers above 99 fall back to digits) with tests `testSpellsOutNumbers` (0 "no", 1, 11, 21 "twenty-one", 45, 60, 99) and `testMinutesPlural`.
+
 - [ ] **Step 1: Failing tests.** `testFontsAreRegistered` (`UIFont(name: "IMFELLDWPica", size: 12)` and the italic name are non-nil; read the real PostScript names from the files and use them); `testRoughRectangleIsDeterministic` (same seed and rect: equal paths; different seed: different); `testRoughRectangleStaysNearRect` (bounding box within `wobble` of the rect on every side); `testRoughCircleDeterministic`.
 - [ ] **Step 2:** Implement. Add `#Preview`s for a button in both variants, each icon, and `ClayGrain`. Push; CI green. Commit.
 - [ ] **Step 3: Device checks:** text is readable at the largest Dynamic Type size; buttons look brushed, not jagged.
 
-### Task 11: Narration
+### Task 14: Narration
 
 **Files:**
 - Create: `Ted/Audio/NarrationPlayer.swift`, `BundledNarrationPlayer.swift`, `SpeechNarrationPlayer.swift`, `AudioSession.swift`
@@ -460,13 +611,15 @@ Rules:
 - `BundledNarrationPlayer` uses `AVAudioPlayer`; `currentWordIndex` is `timings.clamped(toWordCount: wordCount).wordIndex(at: player.currentTime)`.
 - `SpeechNarrationPlayer` speaks `story.narrationText` with the default English voice at a rate of 0.45 and maps `willSpeakRangeOfSpeechString` character ranges to word indices by counting whitespace-separated words before the range. It is scaffolding: no voice picker, no tuning.
 - Lock screen: `AudioSession` also registers play and pause with `MPRemoteCommandCenter` (exposed as `onRemotePlay` and `onRemotePause` closures) and sets the now-playing title to the story title. No skip or seek commands are enabled.
-- **Review Focus 1:** on interruption began or route lost (headphones pulled), the owner pauses narration. On interruption ended with `shouldResume`, it resumes. `AudioSession` only reports; `SessionModel` (Task 14) decides.
+- **Review Focus 1:** on interruption began or route lost (headphones pulled), the owner pauses narration. On interruption ended with `shouldResume`, it resumes. `AudioSession` only reports; `SessionModel` (Task 17) decides.
+
+- **Revision 2.** `NarrationPlayer` gains `func seek(by seconds: TimeInterval)`; the bundled player clamps to the start; the speech fallback ignores it. Add `testSeekBackClampsAtStart`.
 
 - [ ] **Step 1: Failing tests.** `testFactoryFallsBackToSpeechWhenNoAudio` (a bundle with no narration files); `testSpeechRangeToWordIndex` (a pure static helper `SpeechNarrationPlayer.wordIndex(forCharacterLocation:in:)`: location 0 gives 0, the first character of the third word gives 2, a location in trailing whitespace gives the previous word); `testBundledPlayerClampsTimings` (construct with a 1-second silent audio file generated in the test, timings for 3 words, `wordCount` 5: no crash, `currentWordIndex` nil before play).
 - [ ] **Step 2:** Implement. Push; CI green. Commit.
 - [ ] **Step 3: Device checks:** narration continues with the screen locked; lock-screen play and pause work; a phone call pauses the story and it resumes afterwards.
 
-### Task 12: Music
+### Task 15: Music
 
 **Files:**
 - Create: `LoomKit/Sources/LoomKit/Melody.swift`, `Ted/Audio/MusicEngine.swift`
@@ -496,7 +649,7 @@ Rules:
 - [ ] **Step 2:** Implement both. Push; CI green. Commit.
 - [ ] **Step 3: Device checks:** the music is quiet, never harsh, has no clicks at note starts, and does not audibly loop over ten minutes; it sits under the voice.
 
-### Task 13: Haptics
+### Task 16: Haptics
 
 **Files:**
 - Create: `Ted/Haptics/LoomHaptics.swift`
@@ -512,7 +665,7 @@ Rules: one soft transient (intensity 0.25–0.4 chosen at random per tick, sharp
 - [ ] **Step 2:** Implement. Push; CI green. Commit.
 - [ ] **Step 3: Device check:** ticks on both iPhones feel soft, not buzzy.
 
-### Task 14: The session model
+### Task 17: The session model
 
 **Files:**
 - Create: `Ted/Session/SessionModel.swift`, `SleepTimer.swift`
@@ -558,10 +711,12 @@ Rules:
 - Sleep: when the timer's fade begins, `dim` is the larger of its current value and the fade, and music volume is `1 − fade`. At expiry, phase becomes `.asleep`, music stops, and the idle timer is re-enabled. `endOfStory` expires its fade 60 s after the story ends. While phase is `.telling` or `.afterStory`, `UIApplication.shared.isIdleTimerDisabled` is true (set through an injected closure so tests do not touch `UIApplication`).
 - `pause()` and `resume()` are the controls' buttons. `close()` stops everything.
 
+- **Revision 2.** `SessionModel.init` takes `layout: Layout` and `firelight: Bool`; the weaver is built with the story (or `nil`) and advanced with `advance(throughWord:)`; state is in picks. `func backThirtySeconds()` calls `narration.seek(by: -30)`; the weave does not go back, so `wovenPicks` simply waits. `var firelight: Bool` can be toggled mid-session and is copied to the view state and the touch model. The pull is one pick: the shuttle pass takes 0.5 s, then a rest of 0.1–0.3 s, and if the target is more than 3 picks ahead the pass shortens to 0.12 s so the loom keeps up with speech (a scene needs about 4 picks a second). After the story the loom ticks at 2 picks a second with `maxPicks` 3,000. `FinishedTapestry` carries `cloth`, `scenes` and `layout`. `enum Firelight { static func isDefault(hour: Int) -> Bool }` is true for hours 19–23 and 0–6. Add tests `testBackThirtyDoesNotUnweave`, `testFirelightDefaultByHour`, `testFirelightToggleReachesViewState`.
+
 - [ ] **Step 1: Failing tests,** using a `FakeNarration` (settable word index, playing and finished flags), a `FakeMusic`, and explicit `now` values. `testWeaveFollowsWordIndex` (index 9 then enough steps: `viewState.frieze.endColumn == 20` and `wovenColumns` reaches 20); `testPauseStopsWeaving`; `testTouchDoesNotAffectNarrationOrWeave` (feeding touches and drags leaves the fake narration untouched and the frieze equal to an untouched twin with the same seed); `testStoryEndCallsFinishedOnceAndEntersAfterStory`; `testAfterStoryKeepsWeavingAndDims` (after 5 minutes of steps `dim` is within 0.02 of 0.3, and `endColumn` has grown); `testEndlessLoomNeverCallsFinished`; **RF1:** `testInterruptionPausesAndResumes`, `testInterruptionDoesNotResumeAUserPause`; **RF2:** `testLargeJumpCatchesUpAtOnce` (index goes from 10 to 600 in one step: after that one step `wovenColumns >= 1198 − 4` and `endColumn == 1202`, with no intermediate steps required); `testReduceMotionJumpsWholeColumns` (`wovenColumns` is always integral). Sleep timer: `testOffNeverFades`; `testThirtyMinutes` (fade 0 at 29:59, about 0.5 at 30:30, expired at 31:00); `testEndOfStoryFadesAfterStoryEnds`; `testModelGoesAsleepAndStopsMusic`; `testIdleTimerDisabledWhileTellingAndRestoredWhenAsleep`.
 - [ ] **Step 2:** Run; expect failures. Implement. Push; CI green. Commit.
 
-### Task 15: Home and the session screen
+### Task 18: Home and the session screen
 
 **Files:**
 - Create: `Ted/Screens/HomeView.swift`, `SessionView.swift`, `ControlsOverlay.swift`
@@ -569,7 +724,7 @@ Rules:
 - Test: `TedTests/HomeModelTests.swift`
 
 **Interfaces:**
-- Consumes: everything from Tasks 8–14.
+- Consumes: everything from Tasks 11–14.
 - Produces: `struct HomeEntry: Identifiable { let id: String; let title: String; let caption: String; let kind: SessionKind; let preview: FriezeViewState }`, `enum HomeModel { static func entries(style: Style) throws -> [HomeEntry]; static func caption(wordCount: Int) -> String }`.
 
 Screens, matching the mockups:
@@ -580,11 +735,13 @@ Screens, matching the mockups:
 - Navigation uses the `cloth` transition. No `NavigationStack` bar is visible.
 - VoiceOver: every button has a label; the tapestry is one element labelled "Tapestry being woven".
 
+- **Revision 2.** Home's title is "Tonight's myth". Each row shows a hanging-cloth thumbnail (the first three registers of that myth, fixed preview seed) beside the title, an italic caption from `Spoken.minutes`, and the story's `source` line. Under the list, one italic line: "Read by a synthetic voice. The words are the same each night; the cloth never is." Home lays out in both orientations (a two-column grid of rows in landscape). The session's layout is `.hanging` when started in portrait and `.frieze` in landscape, and does not change if the device turns. Firelight defaults from `Firelight.isDefault(hour:)`. The overlay adds "Back thirty seconds" (label the same) beside the pause button and a flame/sun toggle (labels "By firelight" and "By daylight") beside the sleep button; captions use `Spoken`. Entry ids and tests are unchanged except captions ("ten minutes").
+
 - [ ] **Step 1: Failing tests.** `testCaptionRoundsToMinutes` (1,300 words gives "10 minutes"; 1,170 gives "9 minutes"; 60 gives "1 minute"); `testEntriesListThreeStoriesThenLoom` (ids `["theseus","persephone","arachne","loom"]`; last caption "Music, no story"); `testPreviewsAreDeterministic` (two calls give equal `preview.frieze`).
 - [ ] **Step 2:** Implement. Push; CI green. Commit.
 - [ ] **Step 3: Device checks:** compare each screen with its mockup in both orientations and at the largest text size; nothing is clipped; the controls fade after four seconds.
 
-### Task 16: Gallery
+### Task 19: Gallery
 
 **Files:**
 - Create: `Ted/Store/SavedTapestry.swift`, `Ted/Screens/GalleryView.swift`, `GalleryDetailView.swift`
@@ -609,10 +766,12 @@ Rules:
 - Detail: the stored frieze full screen, horizontally scrollable by drag, with a close button. No narration, no music. A swipe-to-delete is not provided; deleting is a long press on a Gallery row followed by a "Remove" painted button in place of the date.
 - A stored frieze that fails to decode is skipped in the list, not fatal.
 
+- **Revision 2.** `SavedTapestry` stores `clothData`, `scenesData` (JSON of `[WovenScene]`) and `layout`. Gallery is a grid of hanging cloths (two columns in portrait, four in landscape), each drawn whole and scaled to fit a cell about 5:8, with title and date beneath; friezes are shown as a wide strip spanning the row. Detail scrolls along the cloth's growth axis, by daylight or firelight per the current default.
+
 - [ ] **Step 1: Failing tests** with an in-memory `ModelContainer`. `testRoundTripsFriezeAndPlacements`; `testCorruptFriezeThrowsNotCrashes`; `testDateLabels` (fixed `now` of Monday 14 December 2026 10:00: 02:00 the same day gives "Last night"; 21:00 the previous day gives "Last night"; 09:00 the same day gives "Today"; Saturday 12 December gives "Saturday"; 6 December gives "6 December").
 - [ ] **Step 2:** Implement. Push; CI green. Commit.
 
-### Task 17: The three retellings
+### Task 20: The three retellings
 
 **Files:**
 - Create: `LoomKit/Sources/LoomKit/Resources/Stories/theseus.story`, `persephone.story`, `arachne.story`
@@ -625,11 +784,13 @@ Writing rules (from the spec):
 - Titles: "Theseus and the thread", "Persephone and the seasons", "Arachne and Athena".
 - Cues: 12 to 20 motif marks per story, spread through it, each placed just before the word that names the thing; 3 to 6 mood marks; a `[[section]]` at each change of scene. Use only the fourteen bundled motifs. Every story's last mood is `calm`.
 
+- **Revision 2.** Each story has a `source:` line naming its public-domain sources, and 13 to 17 `[[scene: …]]` marks in place of motif marks, each scene 60 to 130 words long, using only names, poses and held things that `Cast` and `Pose` know. People appear in most scenes: no more than three scenes per story are without a figure. Tests: replace the motif-count tests with `testSceneCount` (13…17), `testSceneLengths` (40…150 words), `testEverySceneActorIsInCast` (no warnings), `testMostScenesHaveFigures`, and keep the word-count, mood and whole-story weaving tests.
+
 - [ ] **Step 1: Failing tests.** For each id in `Story.bundledIDs`: `testParsesWithoutWarnings`; `testWordCountInRange` (1,200…1,500); `testMotifCueCount` (12…20) and every motif name is in `MotifLibrary.bundled()`; `testMoodCueCount` (3…6) and the last one is `.calm`; `testNoMotifStarvation` (no gap of more than 250 words without a motif cue); `testWeavesWholeStory` (`Weaver.weave` places at least 10 motifs).
 - [ ] **Step 2:** Write the three stories. Run; expect pass. Commit.
 - [ ] **Step 3:** Tell the product owner the stories are ready to read, with their paths. Their edits to the prose are welcome at any time before narration is generated.
 
-### Task 18: Generated narration
+### Task 21: Generated narration
 
 **Files:**
 - Create: `scripts/generate_narration.py`, `scripts/README.md`
@@ -638,7 +799,7 @@ Writing rules (from the spec):
 
 **Interfaces:**
 - Consumes: `Story.narrationText`, `Story.words`, `WordTimings.fromCharacterAlignment`.
-- Script: `python3 scripts/generate_narration.py --story theseus --voice <voice_id> [--sample]`. It reads the `.story` file, strips marks the same way `Story` does, calls the ElevenLabs text-to-speech endpoint that returns character-level timestamps, and writes the audio and a timings file in the format of Task 7. `--sample` narrates only the first 60 words to `scratch/` for voice auditions. The key comes from the `ELEVENLABS_API_KEY` environment variable if set; otherwise the request is sent with a dummy key for the session's proxy to replace.
+- Script: `python3 scripts/generate_narration.py --story theseus --voice <voice_id> [--sample]`. It reads the `.story` file, strips marks the same way `Story` does, calls the ElevenLabs text-to-speech endpoint that returns character-level timestamps, and writes the audio and a timings file in the format of Task 10. `--sample` narrates only the first 60 words to `scratch/` for voice auditions. The key comes from the `ELEVENLABS_API_KEY` environment variable if set; otherwise the request is sent with a dummy key for the session's proxy to replace.
 
 - [ ] **Step 1:** Read the current ElevenLabs API reference for the with-timestamps endpoint, model ids and long-text limits before writing the script. Do not rely on memory for request or response field names.
 - [ ] **Step 2:** Ask the product owner to connect the key (the secure credential form for host `api.elevenlabs.io`, header `xi-api-key`). Do not ask for the key in chat.
@@ -646,15 +807,26 @@ Writing rules (from the spec):
 - [ ] **Step 4:** Generate the same 60-word sample in four or five calm, warm narrator voices. Send the samples to the product owner and let them choose. Record the chosen voice id and model in `scripts/README.md`.
 - [ ] **Step 5: Failing test** `BundledNarrationTests`: for each story id, the audio and timings exist in the app bundle; the timings decode; `starts.count == Story.bundled(id:).words.count`; starts are non-decreasing; the last end is within 2 s of the audio file's duration; `NarrationFactory.make` returns a `BundledNarrationPlayer`.
 - [ ] **Step 6:** Generate all three. Run; expect pass. Push; CI green. Commit the audio and timings.
-- [ ] **Step 7:** If the key is not available when this task is reached, finish Tasks 1–17 and 19 first; the app runs on the fallback voice until then. Say so plainly in the hand-over.
+- [ ] **Step 7:** If the key is not available when this task is reached, finish Tasks 1–20 and 22 first; the app runs on the fallback voice until then. Say so plainly in the hand-over.
 
-### Task 19: Device checklist and hand-over
+### Task 22: Device checklist and hand-over
 
 **Files:**
 - Create: `docs/device-checklist.md`
 - Modify: `README.md`
 
-- [ ] **Step 1:** Collect every "Device checks" line from Tasks 8–16 into `docs/device-checklist.md`, grouped by device (iPhone 14 Pro, iPhone 16 Pro, iPad Air 4th generation), each as a checkbox with what to do and what good looks like. Add: a full story end to end on each device; forty-five minutes of the Endless Loom on the iPad Air with battery percentage noted before and after; the story continues after locking the screen; the sleep timer fades screen and sound and the device then sleeps; a finished story appears in the Gallery and re-opens identical.
+- **Revision 2.** The checklist also covers: portrait hanging cloth and landscape frieze on each device; the shuttle pass is visible and calm; firelight is dark enough for a dark room at minimum brightness; switching firelight and daylight mid-story; back thirty seconds; figures are recognisable at arm's length.
+
+- [ ] **Step 1:** Collect every "Device checks" line from Tasks 11–16 into `docs/device-checklist.md`, grouped by device (iPhone 14 Pro, iPhone 16 Pro, iPad Air 4th generation), each as a checkbox with what to do and what good looks like. Add: a full story end to end on each device; forty-five minutes of the Endless Loom on the iPad Air with battery percentage noted before and after; the story continues after locking the screen; the sleep timer fades screen and sound and the device then sleeps; a finished story appears in the Gallery and re-opens identical.
 - [ ] **Step 2:** State at the top what would trigger the move to a full Metal renderer: under 30 frames a second on the iPad Air in a session, visible blur in the thread detail, or more than 15% battery an hour on an iPhone.
 - [ ] **Step 3:** `README.md`: add how to run the tests, how to regenerate narration, and where the spec, plan and mockups are.
 - [ ] **Step 4:** Push; CI green. Commit. Report to the product owner: what is built, what CI proves, and that everything on the checklist is unverified until they run it.
+
+### Task 23: Mockups from the real engine
+
+**Files:**
+- Modify: the design canvas (https://claude.ai/artifact/5ZCPDCSURmfmXfcXGeb8ft), and `docs/superpowers/mockups/README.md`
+
+- [ ] **Step 1:** With `loom-preview`, render the Theseus cloth hanging by daylight and by firelight, the same myth with two other seeds, and the frieze. Convert to PNG.
+- [ ] **Step 2:** Replace the canvas boards with portrait boards built around those pictures: the story session by firelight, the same by daylight, the session after a tap, Home ("Tonight's myth"), Gallery with hanging cloths, and one landscape frieze board. Keep the visual spec board and update its anatomy section to registers.
+- [ ] **Step 3:** Tell the product owner the boards now show real engine output, and which things remain drawn by hand (chrome, type).
