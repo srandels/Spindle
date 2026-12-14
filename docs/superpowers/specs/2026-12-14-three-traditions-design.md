@@ -90,12 +90,12 @@ less figurative; Egyptian registers are too close to Greek.
 
 | | Greek (as now) | Norse | Japanese |
 |---|---|---|---|
-| Drawn from | Attic black-figure pottery | Rune stones, Gotland picture stones, the Överhogdal and Oseberg weavings | Picture scrolls (emaki), indigo-dyed cloth |
-| Scenes are | A procession in a register | A picture held inside a loop of the serpent | Places along one unbroken landscape |
-| Between scenes | A band of key pattern | The serpent's knot | Mist |
-| The running thread | A thin thread wandering through | The serpent itself | A stream or path through the land |
-| Mood shows in | Which way the key turns, width of rays | How tightly the serpent knots | How the mist lies |
-| The end | The thread runs out | The serpent bites its tail | The mist closes |
+| Drawn from | Attic black-figure pottery | Rune stones, Gotland picture stones, the Överhogdal and Oseberg weavings | Irezumi, the full-body tattoo, and the woodblock prints it grew from |
+| Scenes are | A procession in a register | A picture held inside a loop of the serpent | The main pictures of one unbroken composition |
+| Between scenes | A band of key pattern | The serpent's knot | The background: wind bars, waves and cloud |
+| The running thread | A thin thread wandering through | A thin thread, as Greek; the serpent runs beside it | A thin thread, as Greek; the background flows around it |
+| Mood shows in | Which way the key turns, width of rays | How tightly the serpent knots | What the background is: wind, cloud, wave or heavy black |
+| The end | The thread runs out | The serpent bites its tail | The background closes to a clean edge |
 
 ### Norse: the serpent
 
@@ -107,8 +107,8 @@ it frames the story.
   down the two selvedges of a hanging cloth (the top and bottom bands of a
   frieze) and cross over each other between scenes. Each scene therefore
   sits inside a loop of its body. Head and tail are both at the far end.
-- It replaces the Greek wandering thread: the cloth still has one unbroken
-  line, here bent double, with a head and a tail.
+- The thin wandering thread stays, as in every tradition. The serpent is a
+  second unbroken line beside it, bent double, with a head and a tail.
 - Mood shapes it. Calm: long open waves. Wonder: loose loops, with small
   tendrils. Storm: tight knots. Dark: dense braid. The change happens at the
   crossing between scenes, never mid-scene **(call)**.
@@ -152,55 +152,69 @@ domain translations: Brodeur 1916):
 
 Style id: `norse-serpent`. Pack id: `norse`.
 
-### Japanese: the scroll
+### Japanese: one skin **(asked for by the owner)**
 
-A picture scroll has no frames. Time passes as the eye travels, and mist
-closes one moment and opens the next.
+The owner asked that this cloth look and feel like irezumi, the Japanese
+full-body tattoo. It suits the weaving better than the picture scroll first
+proposed, and keeps what was good in it: no frames, one unbroken piece.
 
-- No patterned border between scenes. Where Greek weaves the key pattern,
-  this cloth weaves mist: horizontal drifts with rounded ends (the scrolls'
-  *suyari-gasumi*), in the light thread, through which the land continues.
-- The land is continuous. Hills, shore, pines and water carry on from one
-  scene into the next through the mist, so the cloth reads as one journey.
-  The same traveller appears again and again along it.
-- The running thread is a stream or path. It enters each scene where it left
-  the last and the land is laid around it. In *Momotarō* it is the river the
-  peach comes down, then the road, then the sea.
-- Mood shapes the mist. Calm: a few long thin drifts. Wonder: the mist parts
-  wide and small things show in it (petals, stars). Storm: the drifts break
-  into wind and wave lines. Dark: the mist lies thick and low and hides the
-  far ground.
-- At the end the mist closes over the land. Nothing is framed.
-- A story says what the stream is by what its scene names **(call)**: a
-  scene with `river` has the stream drawn as a river, with `road` as a road,
-  with `sea` it widens into the sea. The story format gains no new mark.
-- Edges are plain, like a scroll's silk mount: a narrow solid band and one
-  accent line. No pattern.
-- A frieze is the scroll as it is unrolled. A hanging cloth is a hanging
-  scroll: the land steps downward, far above and near below, with mist
-  between **(call)**.
-- Figures follow the scrolls: small, rounded, a simple line for the face,
-  robes as broad shapes. White on indigo reverses Greek's dark on light,
-  which changes how figures must be drawn: shapes are solid light with detail
-  cut back into them in ground colour.
+Irezumi took its pictures from the woodblock prints of the nineteenth
+century, above all Utagawa Kuniyoshi's heroes, and Momotarō is one of its
+old subjects. A full piece has two parts. The main pictures (a hero, a koi,
+a peony) are drawn large in heavy black line. Behind and between them runs
+the background, *gakubori*: bars of wind, rolling cloud, and waves with
+fingered crests, shaded from black to bare skin. The background is what
+makes many pictures one piece. That is this tradition's storytelling device.
 
-Palette **(call; to be tuned by eye)**: indigo ground, undyed white figures,
-pale blue for mist and water, vermilion accent.
+- **The background never stops.** Wind bars, cloud and wave run behind every
+  scene and straight through the space between scenes, where Greek weaves
+  its key pattern. Scenes are not framed; the story's pictures sit in one
+  continuous field, as on a back or a sleeve.
+- **Mood chooses the background.** Calm: long level wind bars with open
+  ground between. Wonder: cloud that opens, with blossom falling through it.
+  Storm: waves with fingered crests and spray, wind bars driven close. Dark:
+  heavy black with little bare ground, as in the oldest pieces.
+- **The season is scattered through it** in the accent red: cherry petals in
+  the gentle scenes, maple leaves in the hard ones. They drift across scene
+  and crossing alike.
+- **Every picture keeps a rim of bare ground** between it and the
+  background, the way a tattooer leaves skin around a figure so it reads.
+- **Figures are drawn as the prints draw them**: a heavy black outline,
+  flat black and bare-ground shapes, grey shading inside, red kept for a few
+  things (the peach, the oni, a banner). Larger and bolder than the Greek
+  figures, fewer to a scene.
+- **Shading is done with thread.** Irezumi's graded shading (*bokashi*) is
+  woven as a dither of black and grey threads thinning into bare ground.
+  Four thread colours are enough for it.
+- **Edges** end the way a piece ends on the body: the background stops in a
+  clean scalloped line a little short of the edge of the cloth, leaving a
+  band of bare ground. No patterned selvedge.
+- **The end**: after the last scene the background closes to the same clean
+  scalloped edge, and the cloth beyond it is bare.
+- The thin running thread stays, as in every tradition, and passes through
+  the background.
+
+With respect: irezumi is a living art with living masters, and has been
+looked down on in its own country. This cloth draws on the tradition's
+public sources, the prints, and on its general grammar. It copies no
+artist's piece, uses no crime-film imagery, and the pack's README names its
+sources.
+
+Palette **(call; to be tuned by eye)**: bare ground the colour of unbleached
+paper, sumi black, a blue-grey for shading and background, vermilion.
 
 | Slot | Day | Firelight |
 |---|---|---|
-| Ground | `#1D2B4A` | `#0E0F16` |
-| Figure | `#EEE7D6` | `#8C8672` |
-| Light | `#8EA6C2` | `#3D4A60` |
-| Accent | `#C5432A` | `#7A2A1C` |
+| Ground | `#E8D8BE` | `#100E0D` |
+| Figure | `#16181D` | `#9AA0A8` |
+| Light | `#5F6E7E` | `#3E4651` |
+| Accent | `#C5382B` | `#7E2A20` |
 
-Because the ground is dark by day, "firelight" here is only dimmer and
-warmer, not a reversal. The session's flame and sun button behaves as for
-any tradition.
+By firelight the ground goes dark and the line glows grey, as Greek's does.
 
 Cast **(call)**: Momotarō, old man, old woman, a girl, a young man, a
 princess, a lord, an oni, a child; dog, monkey, pheasant, ox, magpie, crane,
-turtle, hare; farmhouse, loom, boat, bridge, gate, pine, plum tree, bamboo,
+turtle, hare, koi; peony; farmhouse, loom, boat, bridge, gate, pine, plum tree, bamboo,
 island, a far mountain, washing rock; river, sea, rice field, grass; sun,
 moon, stars, the river of stars. Held: peach, banner, millet dumplings, fan,
 sword, shuttle, basket, staff.
@@ -219,7 +233,7 @@ source holds the tale before the story's header names it.
    river of stars, the bridge of magpies once a year. Short. A weaving story
    for a weaving app.
 
-Style id: `japanese-scroll`. Pack id: `japanese`.
+Style id: `japanese-irezumi`. Pack id: `japanese`.
 
 ## A voice for each tradition **(raised by the owner; the rules are calls)**
 
@@ -279,41 +293,46 @@ first two users before anyone else meets it:
 
 ## What the engine must open
 
-How is the builder's; what must become possible is this. None of it may
-change what Greek weaves.
+None of it may change what Greek weaves: every Greek fingerprint stays as
+it is. A style that asks for nothing is woven exactly as today.
 
-1. **Border and edge patterns belong to the style.** Today a band is solid,
-   `meander` or `rays`, and the weaver knows those two names. A style must be
-   able to supply any patterned band, chosen by mood.
-2. **A style can draw the space between scenes itself**, knowing the mood on
-   each side, how far through the story the cloth is, whether this is the
-   first or last crossing, and where the running thread enters and leaves.
-   The serpent's knots and the mist are both this.
-3. **A style says what the running thread is**: a thin thread (Greek), a
-   broad body with a head and tail (Norse), or a stream the ground is laid
-   around (Japanese). It stays one unbroken line.
-4. **A style can ask for ground that carries across scenes** instead of each
-   scene starting clean, and may draw into the border space (Greek figures
-   already overhang a little).
-5. **Selvedge may be patterned along its length**, not only striped, so the
-   serpent can run in it.
-6. Touch regions, word timing, both layouts, turning mid-story, Reduce
-   Motion, the kept mistake and saved cloth work for every style without
-   special cases in the app.
+A style may carry a **dressing**: its own drawing of everything on the cloth
+that is not the scene's figures. The weaver asks it for four things and
+falls back to today's bands wherever it declines.
+
+1. **The crossing**: the space between two scenes (24 picks of border on a
+   hanging cloth, the 12-pick gap on a frieze). The dressing is told the
+   moods on each side, which scene comes next, whether the story has just
+   ended, and where the running thread passes. The serpent's knot and the
+   tattoo's background are both this.
+2. **The edges**: the selvedge of a hanging cloth and the bands above and
+   below a frieze, drawn pick by pick, so a serpent can run along them.
+3. **The backdrop**: what lies behind a scene's figures. The weaver lays it
+   only on open ground, never inside a figure, and keeps a rim of bare
+   ground around everything the composer drew.
+4. **No Greek marks.** The rosettes, crosses, diamonds and zigzags scattered
+   in empty ground are the vase painters'. A style says whether it wants
+   them; its own ornament charts are scattered either way.
+
+Not opened **(call, changed from the first draft)**: the running thread.
+One thin thread wanders unbroken through every cloth in every tradition. It
+is the app's own signature, and the serpent and the tattoo's background are
+drawn by the dressing beside it.
+
+Touch regions, word timing, both layouts, turning mid-story, Reduce Motion,
+the kept mistake and saved cloth work for every style without special cases
+in the app.
 
 Sizes are fixed for every style **(call)**: 240 and 178 threads across, 152
 and 236 picks a scene, 24 picks of register border, 12 of frieze gap, 8
-threads of selvedge. Stored cloth and turning mid-story rest on them. Where
-a device needs more room than its border gives (a knot, a drift of mist), the
-style claims a margin inside the scene panel, a few threads at most, and the
-composer keeps figures out of it.
+threads of selvedge. Stored cloth and turning mid-story rest on them.
 
-**Endings (call).** A style may weave a tailpiece after the last word: one
-more crossing (24 picks hanging, 12 frieze) in which the serpent bites its
-tail or the mist closes. It comes after the story's last pick, so word
+**Endings (call).** A style may weave a tailpiece after the last word: the
+crossing that follows the last scene, in which the serpent bites its tail or
+the background closes. It comes after the story's last pick, so word
 timing is untouched. Greek has none. After it the cloth carries on as it
 does today, in its own tradition's style and calm cast: the border goes on
-in its calm form (an open serpent band with no head, thin mist).
+in its calm form (an open serpent band with no head, level wind bars).
 
 **An endless loom for each tradition (decided).** The loom chosen from Home
 weaves in any tradition: its style, its calm cast, its border in the calm
@@ -336,7 +355,7 @@ requests.
    by a small test style that uses each opening.
 3. **Norse pack**: style and serpent, cast sheet, two stories. Pictures to
    the owner before stories are finalised.
-4. **Japanese pack**: style, mist and land, cast sheet, two stories. Pictures
+4. **Japanese pack**: style, the tattoo's background, cast sheet, two stories. Pictures
    to the owner likewise.
 5. **Home with three traditions, and a look for each**: mockups to the
    owner first, then build. Each tradition's endless loom is chosen here.
@@ -353,7 +372,7 @@ own pack folder.
 The open-contribution design left this for when a second tradition exists.
 Proposal: stories grouped by tradition, each group headed by the tradition's
 name and a short strip of its own border in its own colours (key pattern,
-serpent, mist) and ending with that tradition's endless loom, then the
+serpent, wind bars) and ending with that tradition's endless loom, then the
 sleep timer and Gallery as now. No
 tabs, no picker, no new chrome. Gallery is unchanged: each saved cloth is
 already shown in the colours of the style it was woven in.
@@ -366,7 +385,7 @@ from the tradition being told, as the cloth does.
 - A pack names its chrome colours beside its thread colours: a dark
   background and a text colour, by day and by firelight, in place of Kiln and
   Parchment. Proposed: Norse, a near-black blue with bleached-linen text;
-  Japanese, deep indigo with paper-white text. Greek keeps Kiln and
+  Japanese, sumi black with paper-coloured text and vermilion marks. Greek keeps Kiln and
   Parchment.
 - The brushed outline of buttons and panels may follow the tradition's line:
   Greek as now, Norse a little knotted at the corners, Japanese a dry brush
@@ -402,13 +421,13 @@ Both to be chosen by ear by the owner, from the app, before they are fixed.
   figure and ground far enough apart to read by day and by firelight; at
   least two stories; stories pass the story rules; weaving is the same twice.
 - New, for the devices: the serpent is one connected line from tail to head
-  in both layouts for every story and several seeds; the Japanese stream is
-  one connected line likewise; no scene's figures are hidden by mist or
-  serpent.
+  in both layouts for every story and several seeds; the tattoo's
+  background is unbroken across every crossing; no scene's figures are
+  hidden by background or serpent, and each keeps its rim of bare ground.
 - Looked at by the owner, on a shared page with the pictures: each cast
   sheet, each story in both layouts, by day and by firelight. Then on a
   device: legibility at arm's length, firelight dim enough to sleep beside,
-  turning mid-story, touch glow on light-on-dark figures.
+  turning mid-story, touch glow in each tradition.
 
 ## Later
 
@@ -421,8 +440,8 @@ Both to be chosen by ear by the owner, from the app, before they are fixed.
   is worth its cost.
 - Exact colours, tuned in `loom-preview` against the contrast rule.
 - The final cast lists: add what the stories need, drop what they do not.
-- Whether a Japanese hanging cloth steps the land downward as described or
-  finds a better reading of a hanging scroll.
+- How the tattoo's shading is dithered so that it reads as a gradient at
+  thread size and not as noise.
 
 ## For the owner
 
