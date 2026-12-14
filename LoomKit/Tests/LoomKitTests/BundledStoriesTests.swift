@@ -15,8 +15,8 @@ final class BundledStoriesTests: XCTestCase {
     func testThereAreStoriesOfEveryLength() throws {
         var counts: [Length: Int] = [:]
         try each { counts[length($0), default: 0] += 1 }
-        XCTAssertEqual(counts[.short], 2)
-        XCTAssertEqual(counts[.standard], 5)
+        XCTAssertEqual(counts[.short], 3)
+        XCTAssertEqual(counts[.standard], 6)
         XCTAssertEqual(counts[.long], 1)
     }
 
@@ -24,7 +24,8 @@ final class BundledStoriesTests: XCTestCase {
         XCTAssertEqual(try Story.bundledIDs.map { try Story.bundled(id: $0).title },
                        ["Theseus and the thread", "Persephone and the seasons", "Arachne and Athena",
                         "Baucis and Philemon", "Echo and Narcissus",
-                        "Theseus and the stone", "Arion and the dolphin", "Psyche and Eros"])
+                        "Theseus and the stone", "Arion and the dolphin", "Psyche and Eros",
+                        "Orpheus and Eurydice", "Orpheus and the Sirens"])
         try each { XCTAssertFalse($0.source.isEmpty, $0.id) }
     }
 

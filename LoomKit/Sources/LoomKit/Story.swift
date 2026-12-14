@@ -68,7 +68,8 @@ public struct Story: Equatable, Sendable {
     /// Problems in the script that were worked around.
     public let warnings: [String]
 
-    public static let bundledIDs = ["theseus", "persephone", "arachne", "baucis", "echo", "theseus-stone", "arion", "psyche"]
+    public static let bundledIDs = ["theseus", "persephone", "arachne", "baucis", "echo", "theseus-stone", "arion", "psyche",
+                                    "orpheus", "orpheus-sirens"]
 
     /// The bundled stories with this tone, in their usual order.
     public static func bundledIDs(tone: Tone) throws -> [String] {
