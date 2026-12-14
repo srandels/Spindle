@@ -33,12 +33,21 @@ the first Japanese stories **(decided)**.
 
 ## Non-goals
 
-- Music that differs by tradition. Worth doing, and noted under "Later", but
-  the cloth comes first.
-- Changing the app's chrome by tradition. Kiln, Parchment, the typeface and
-  the brushed controls stay as they are everywhere **(call)**.
-- The Endless Loom in other traditions. It stays Greek for now **(call)**.
 - More than two stories a tradition in this round.
+
+## Decided by the owner (14 December 2026)
+
+Answered on the checklist page.
+
+- **A voice for each tradition.** Yes. Samples were made (six, 935 credits)
+  and the owner chooses by ear on the page.
+- **The first stories** are the four named below, and the drafts in
+  `docs/drafts` are good as drafts.
+- **The app's look differs by tradition.** Each tradition has chrome of its
+  own, not one look for all. What that is, is shown as mockups before it is
+  built (see "A look for each tradition").
+- **An endless loom for each tradition**, not Greek's alone.
+- **Music for each tradition.**
 
 ## Anti-goals
 
@@ -304,8 +313,12 @@ more crossing (24 picks hanging, 12 frieze) in which the serpent bites its
 tail or the mist closes. It comes after the story's last pick, so word
 timing is untouched. Greek has none. After it the cloth carries on as it
 does today, in its own tradition's style and calm cast: the border goes on
-in its calm form (an open serpent band with no head, thin mist). "The
-Endless Loom stays Greek" is only about the loom chosen from Home.
+in its calm form (an open serpent band with no head, thin mist).
+
+**An endless loom for each tradition (decided).** The loom chosen from Home
+weaves in any tradition: its style, its calm cast, its border in the calm
+form, with no story and no ending. Each pack supplies the calm scenes its
+loom draws from, as Greek does now.
 
 `LoomKit` still imports only `Foundation` and weaving stays a pure function
 of seed, style, cast, layout and story.
@@ -325,9 +338,12 @@ requests.
    the owner before stories are finalised.
 4. **Japanese pack**: style, mist and land, cast sheet, two stories. Pictures
    to the owner likewise.
-5. **Home with three traditions**: mockups to the owner first, then build.
-6. **Voices**: samples for the owner to choose from, then the recordings,
-   one recording pull request a tradition.
+5. **Home with three traditions, and a look for each**: mockups to the
+   owner first, then build. Each tradition's endless loom is chosen here.
+6. **Music for each tradition**: a pack names its scale and pluck; chosen by
+   ear.
+7. **Voices**: the owner chooses from the samples, then the recordings, one
+   recording pull request a tradition.
 
 Pieces 3 and 4 can run side by side once 2 is merged; each stays inside its
 own pack folder.
@@ -337,9 +353,45 @@ own pack folder.
 The open-contribution design left this for when a second tradition exists.
 Proposal: stories grouped by tradition, each group headed by the tradition's
 name and a short strip of its own border in its own colours (key pattern,
-serpent, mist), then the Endless Loom, sleep timer and Gallery as now. No
+serpent, mist) and ending with that tradition's endless loom, then the
+sleep timer and Gallery as now. No
 tabs, no picker, no new chrome. Gallery is unchanged: each saved cloth is
 already shown in the colours of the style it was woven in.
+
+## A look for each tradition **(decided; the particulars are calls, to be shown as mockups)**
+
+The session, the controls and a tradition's part of Home take their colours
+from the tradition being told, as the cloth does.
+
+- A pack names its chrome colours beside its thread colours: a dark
+  background and a text colour, by day and by firelight, in place of Kiln and
+  Parchment. Proposed: Norse, a near-black blue with bleached-linen text;
+  Japanese, deep indigo with paper-white text. Greek keeps Kiln and
+  Parchment.
+- The brushed outline of buttons and panels may follow the tradition's line:
+  Greek as now, Norse a little knotted at the corners, Japanese a dry brush
+  stroke. Only if it reads at button size.
+- What does not change: the typeface (IM Fell DW Pica), the layout, the size
+  and place of every control, 44 pt targets, VoiceOver labels, dark only, no
+  stock chrome. A pack supplies colours and at most one stroke, never
+  layout or code that draws controls.
+- Chrome text meets the same contrast floor in every tradition.
+- The Gallery and the parts of Home that belong to no tradition keep the
+  Greek look, which is the app's own.
+
+## Music for each tradition **(decided; the particulars are calls)**
+
+The music is generated in the app from a scale and a plucked voice. A pack
+names its own: the scale, the register, how the pluck sounds and how sparse
+it is. It stays quiet, under the voice, never looping, shaped by the scene's
+mood as now. No recordings, no imitation of a named piece.
+
+- Greek: as now.
+- Japanese: a five-note scale of the kind used for koto music, a brighter
+  pluck with a longer ring, sparser.
+- Norse: a narrow minor scale over a drone, a darker pluck nearer a lyre.
+
+Both to be chosen by ear by the owner, from the app, before they are fixed.
 
 ## Checks
 
@@ -360,9 +412,6 @@ already shown in the colours of the style it was woven in.
 
 ## Later
 
-- Music by tradition: a pack names its scale and plucked voice (for example
-  a pentatonic scale for the Japanese pack).
-- The Endless Loom in the tradition last listened to.
 - More stories: Kaguya-hime, Urashima Tarō; Thor's journey to Utgard, the
   building of Asgard's wall.
 
@@ -377,8 +426,8 @@ already shown in the colours of the style it was woven in.
 
 ## For the owner
 
-1. Read the four story outlines above: are these the right first stories?
-   (Momotarō is fixed.)
-2. Chrome and the Endless Loom staying as they are for now.
-3. Voices: whether to spend about 1,000 credits on samples, and then which
-   narrators. Asked on the checklist page.
+1. Choose a voice for each tradition from the samples on the checklist page.
+2. Mockups of each tradition's look, and of Home, when they are made.
+3. The music of each tradition, by ear, when it can be heard in the app.
+4. The four stories cost about 11,000 credits to record. Asked separately,
+   after the voices are chosen and the stories are final.
