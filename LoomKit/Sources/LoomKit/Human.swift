@@ -20,9 +20,10 @@ public enum Held: String, CaseIterable, Sendable {
     case lyre, lamp, box
 }
 
-/// Draws people (and the Minotaur) from a pose. The figure faces right with
-/// its feet on y = 0 and its head toward negative y; the caller mirrors and
-/// places it.
+/// Draws people (and the Minotaur) from a pose: Greek dress, hair and
+/// attributes on the engine's posable body (`Skeleton`). The figure faces
+/// right with its feet on y = 0 and its head toward negative y; the caller
+/// mirrors and places it.
 public enum Human {
     /// Threads from the ground to the top of a standing head.
     public static let height = 104.0
@@ -51,61 +52,21 @@ public enum Human {
 
         // Small differences of build, so the same role is never cut from one stencil.
         let build = rng.double(in: -0.5...0.5)
-        let thighLen = 26.0, shinLen = 25.0
-        let torsoLen = (beast ? 33.0 : 31.0) + build * 0.8
-        let upperArm = 15.0, foreArm = 14.0
         let shoulderHalf = (beast ? 11.5 : woman ? 7.5 : 9.5) + build * 0.6
         let limb = beast ? 1.18 : woman ? 0.86 : 1.0
+        let body = Skeleton(pose: pose, build: Build(torso: (beast ? 33.0 : 31.0) + build * 0.8, shoulderHalf: shoulderHalf, limb: limb))
 
-        // Skeleton, hip at the origin for now.
-        let hip0 = Point(0, 0)
-        let fKnee0 = hip0.stepped(thighLen, degrees: pose.frontThigh)
-        let fShinAngle = pose.frontThigh - pose.frontKnee
-        let fAnkle0 = fKnee0.stepped(shinLen, degrees: fShinAngle)
-        let bKnee0 = hip0.stepped(thighLen, degrees: pose.backThigh)
-        let bShinAngle = pose.backThigh - pose.backKnee
-        let bAnkle0 = bKnee0.stepped(shinLen, degrees: bShinAngle)
-
-        func footAngle(_ shin: Double) -> Double { 90 + max(-62, min(0, shin)) * 0.95 }
-        let fToe0 = fAnkle0.stepped(7.5, degrees: footAngle(fShinAngle))
-        let bToe0 = bAnkle0.stepped(7.5, degrees: footAngle(bShinAngle))
-
-        // Stand the figure on the ground.
-        let lowest = max(fAnkle0.y + 2.4, bAnkle0.y + 2.4, fToe0.y + 1.8, bToe0.y + 1.8, fKnee0.y + 4.2, bKnee0.y + 4.2)
-        let shift = Point(0, -lowest)
-        let hip = hip0 + shift
-        let fKnee = fKnee0 + shift, fAnkle = fAnkle0 + shift, fToe = fToe0 + shift
-        let bKnee = bKnee0 + shift, bAnkle = bAnkle0 + shift, bToe = bToe0 + shift
-
-        let leanR = pose.lean * .pi / 180
-        let up = Point(sin(leanR), -cos(leanR))
-        let fwd = Point(cos(leanR), sin(leanR))
-        let waist = hip + up * 6
-        let shoulder = hip + up * torsoLen
-        let fShoulder = shoulder + fwd * (shoulderHalf - 3) + up * -2.5
-        let bShoulder = shoulder + fwd * -(shoulderHalf - 3) + up * -2.5
-
-        let fElbow = fShoulder.stepped(upperArm, degrees: pose.frontArm)
-        let fWrist = fElbow.stepped(foreArm, degrees: pose.frontArm + pose.frontElbow)
-        let fHand = fElbow.stepped(foreArm + 2.4, degrees: pose.frontArm + pose.frontElbow)
-        let bElbow = bShoulder.stepped(upperArm, degrees: pose.backArm)
-        let bWrist = bElbow.stepped(foreArm, degrees: pose.backArm + pose.backElbow)
-        let bHand = bElbow.stepped(foreArm + 2.4, degrees: pose.backArm + pose.backElbow)
-
-        let headAngle = pose.lean * 0.6 + pose.headTilt
-        let neckR = headAngle * .pi / 180
-        let neckTop = shoulder + Point(sin(neckR), -cos(neckR)) * 4.5
-        let headC = neckTop + Point(sin(neckR), -cos(neckR)) * 6.6
-        /// A point given in the head's own frame: x toward the face, y toward the chin.
-        func head(_ x: Double, _ y: Double) -> Point {
-            Point(headC.x + x * cos(neckR) - y * sin(neckR), headC.y + x * sin(neckR) + y * cos(neckR))
-        }
+        let hip = body.hip, waist = body.waist, shoulder = body.shoulder
+        let up = body.up, fwd = body.forward
+        let fKnee = body.frontKnee, fAnkle = body.frontAnkle, fToe = body.frontToe
+        let bKnee = body.backKnee, bAnkle = body.backAnkle, bToe = body.backToe
+        let headAngle = body.headAngle
+        func head(_ x: Double, _ y: Double) -> Point { body.head(x, y) }
 
         var d = Drawing()
-        let seated = pose.hipDrop > 0.3 && pose.frontThigh > 60 && pose.backThigh > 60
 
         // A stool for anyone sitting, so nobody sits on air.
-        if seated {
+        if body.isSeated {
             let seatY = hip.y + 7.5
             d.add(.polygon([Point(hip.x - 11, seatY), Point(hip.x + 12, seatY), Point(hip.x + 12, seatY + 3), Point(hip.x - 11, seatY + 3)]), .glaze)
             d.add(.line([Point(hip.x - 8, seatY + 2), Point(hip.x - 10.5, -0.8)], width: 2.4), .glaze)
@@ -115,7 +76,7 @@ public enum Human {
 
         // Athena's shield rides the back arm, behind her.
         if role == .athena {
-            let c = bElbow.lerp(bWrist, 0.4) + Point(-3, 0)
+            let c = body.backElbow.lerp(body.backWrist, 0.4) + Point(-3, 0)
             d.add(.ellipse(center: c, rx: 13.5, ry: 13.5, rotation: 0), .glaze)
             d.add(.ellipse(center: c, rx: 11, ry: 11, rotation: 0), .red)
             d.add(.ellipse(center: c, rx: 9.2, ry: 9.2, rotation: 0), .glaze)
@@ -125,7 +86,7 @@ public enum Human {
 
         // Eros's wings rise from behind his shoulders: two long feathered blades, the far one a little lower.
         if role == .eros {
-            let root = bShoulder + Point(-1, 2)
+            let root = body.backShoulder + Point(-1, 2)
             for (lift, colour) in [(0.0, ThreadColor.red), (6.0, ThreadColor.glaze)] {
                 let r = root + Point(0, -lift * 0.3)
                 d.add(.polygon([r + Point(2, 4), r + Point(-8, -18 - lift), r + Point(-24, -30 - lift), r + Point(-30, -16 - lift * 0.5),
@@ -143,25 +104,18 @@ public enum Human {
             d.add(.ellipse(center: root + Point(-11.5, 25), rx: 2.6, ry: 4.2, rotation: 10), .glaze)
         }
 
-        func arm(_ s: Point, _ e: Point, _ w: Point, _ h: Point) {
-            d.add(.capsule(from: s, to: e, r0: 3.5 * limb, r1: 2.7 * limb), skin)
-            d.add(.capsule(from: e, to: w, r0: 2.7 * limb, r1: 2.0 * limb), skin)
-            d.add(.ellipse(center: h, rx: 2.5 * limb, ry: 2.5 * limb, rotation: 0), skin)
-        }
-        func leg(_ knee: Point, _ ankle: Point, _ toe: Point, winged: Bool) {
-            d.add(.capsule(from: hip, to: knee, r0: 6.6 * limb, r1: 4.4 * limb), skin)
-            let calf = knee.lerp(ankle, 0.3)
-            d.add(.capsule(from: knee, to: calf, r0: 4.3 * limb, r1: 4.5 * limb), skin)
-            d.add(.capsule(from: calf, to: ankle, r0: 4.5 * limb, r1: 2.3 * limb), skin)
-            d.add(.capsule(from: ankle, to: toe, r0: 2.3, r1: 1.6), skin)
-            if winged {
+        // Hermes has wings at his ankles.
+        func leg(front: Bool) {
+            body.leg(front: front, into: &d, skin)
+            if role == .hermes {
+                let ankle = front ? fAnkle : bAnkle
                 d.add(.polygon([ankle + Point(-1, -3), ankle + Point(-9, -9), ankle + Point(-5, -3), ankle + Point(-10, -4), ankle + Point(-2, 0.5)]), .glaze)
             }
         }
 
         // Far side first.
-        arm(bShoulder, bElbow, bWrist, bHand)
-        leg(bKnee, bAnkle, bToe, winged: role == .hermes)
+        body.arm(front: false, into: &d, skin)
+        leg(front: false)
 
         // Trunk: broad at the shoulders, narrow at the waist.
         let trunk: ThreadColor = .glaze
@@ -170,7 +124,7 @@ public enum Human {
                         waist + fwd * 5.2, hip + fwd * 6.2, hip + fwd * -6.2, waist + fwd * -5.2]), trunk)
         d.add(.ellipse(center: shoulder + up * -1.5, rx: shoulderHalf, ry: 3.4, rotation: pose.lean), trunk)
 
-        leg(fKnee, fAnkle, fToe, winged: role == .hermes)
+        leg(front: true)
 
         // Clothes.
         switch dress {
@@ -234,7 +188,7 @@ public enum Human {
         }
 
         // Neck and head.
-        d.add(.capsule(from: shoulder + up * 1, to: neckTop, r0: 3.2 * (beast ? 1.5 : 1), r1: 2.7 * (beast ? 1.5 : 1)), skin)
+        d.add(.capsule(from: shoulder + up * 1, to: body.neckTop, r0: 3.2 * (beast ? 1.5 : 1), r1: 2.7 * (beast ? 1.5 : 1)), skin)
         if beast {
             d.add(.line([head(-3, -4), head(-10, -7), head(-13, -13), head(-10.5, -19)], width: 2.8), .glaze)
             d.add(.line([head(2, -5), head(8, -9), head(10.5, -14), head(8, -19.5)], width: 2.8), .glaze)
@@ -316,16 +270,16 @@ public enum Human {
         }
 
         // Near arm over everything, then whatever it holds.
-        arm(fShoulder, fElbow, fWrist, fHand)
+        body.arm(front: true, into: &d, skin)
 
         d.anchors["feet"] = Point(0, 0)
-        d.anchors["head"] = headC
-        d.anchors["hand"] = fHand
-        d.anchors["backHand"] = bHand
+        d.anchors["head"] = body.headCentre
+        d.anchors["hand"] = body.frontHand
+        d.anchors["backHand"] = body.backHand
 
         let carried = holds ?? (role == .crone || role == .elder ? .staff : nil)
         if let carried {
-            let grip = (carried == .basket || carried == .cup || carried == .lamp || carried == .box) ? fHand : fWrist.lerp(fHand, 0.6)
+            let grip = (carried == .basket || carried == .cup || carried == .lamp || carried == .box) ? body.frontHand : body.frontWrist.lerp(body.frontHand, 0.6)
             let along = pose.frontArm + pose.frontElbow
             hold(carried, at: grip, forearm: along, into: &d)
             // The hand closes over what it holds.

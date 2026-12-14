@@ -343,6 +343,8 @@ public struct Skeleton: Equatable, Sendable {
     public let neckTop, headCentre: Point
     /// Unit vectors of the leaning torso.
     public let up, forward: Point
+    /// How far the head is turned from upright, in degrees, leaning forward.
+    public let headAngle: Double
     public let isSeated: Bool
     /// A point in the head's own frame: x toward the face, y toward the chin.
     public func head(_ x: Double, _ y: Double) -> Point
