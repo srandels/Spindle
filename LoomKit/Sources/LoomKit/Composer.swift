@@ -53,7 +53,7 @@ public enum Composer {
     }
 
     public static func compose(_ scene: SceneSpec, mood: Mood, ornaments: MotifLibrary, cast: any Cast, flow: Flow,
-                               threadIn: Int, seed: UInt64, mistake: Bool) -> ComposedScene {
+                               threadIn: Int, seed: UInt64, mistake: Bool, marks: Bool = true) -> ComposedScene {
         let W = width, H = height, O = overhangRows
         var rng = SeededRandom(seed: seed)
         var canvas = Panel(width: W, height: H + O, fill: .clay)
@@ -294,7 +294,7 @@ public enum Composer {
 
         var waypoints: [(Int, Int)] = []
         if placed.isEmpty {
-            waypoints = ornamentRegister(&panel, ornaments: ornaments, flow: flow, rng: &rng)
+            waypoints = ornamentRegister(&panel, ornaments: ornaments, flow: flow, marks: marks, rng: &rng)
         }
 
         // MARK: The wandering thread
@@ -413,7 +413,7 @@ public enum Composer {
                 for _ in 0..<14 where !done {
                     let x = rng.int(in: 2...(W - 2)), y = rng.int(in: 2...(groundY - 2))
                     if free(x, y, 9, 9) {
-                        filler(&panel, kind: kind, cx: x + 4, cy: y + 4)
+                        if marks { filler(&panel, kind: kind, cx: x + 4, cy: y + 4) }
                         claim(x, y, 9, 9)
                         done = true
                     }
@@ -447,7 +447,7 @@ public enum Composer {
 
     /// Rows of one repeated ornament. Returns places between them for the
     /// thread to weave through, in grid cells.
-    private static func ornamentRegister(_ panel: inout Panel, ornaments: MotifLibrary, flow: Flow, rng: inout SeededRandom) -> [(Int, Int)] {
+    private static func ornamentRegister(_ panel: inout Panel, ornaments: MotifLibrary, flow: Flow, marks: Bool, rng: inout SeededRandom) -> [(Int, Int)] {
         let W = width, H = height
         let names = ornaments.names
         let pick = rng.int(in: 0...max(names.count - 1, 0))
@@ -464,11 +464,11 @@ public enum Composer {
                 let x = gapX * (c + 1) + w * c + shift
                 if let chart {
                     panel.stamp(chart, x: x, y: y, .glaze)
-                } else {
+                } else if marks {
                     filler(&panel, kind: kind, cx: x + 4, cy: y + 4)
                 }
                 // A small mark between neighbours.
-                if c + 1 < cols { filler(&panel, kind: (kind + 1) % 4, cx: x + w + gapX / 2, cy: y + h / 2) }
+                if marks, c + 1 < cols { filler(&panel, kind: (kind + 1) % 4, cx: x + w + gapX / 2, cy: y + h / 2) }
             }
         }
         var stops: [(Int, Int)] = []

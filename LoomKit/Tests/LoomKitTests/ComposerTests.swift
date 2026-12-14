@@ -211,4 +211,52 @@ final class ComposerTests: XCTestCase {
         let c = Composer.compose(odd, mood: .calm, ornaments: ornaments, cast: TestCast(), flow: .down, threadIn: 10, seed: 1, mistake: false)
         XCTAssertEqual(c.regions.map(\.name), ["hare"])
     }
+
+    // MARK: The vase painters' marks
+
+    private func bare(_ mood: Mood, marks: Bool?, seed: UInt64 = 7, flow: Flow = .down) -> ComposedScene {
+        let none = try! MotifLibrary(charts: [:])
+        let empty = SceneSpec(actors: [], firstWord: 0, wordCount: 0)
+        if let marks {
+            return Composer.compose(empty, mood: mood, ornaments: none, cast: TestCast(), flow: flow, threadIn: 40, seed: seed, mistake: false, marks: marks)
+        }
+        return Composer.compose(empty, mood: mood, ornaments: none, cast: TestCast(), flow: flow, threadIn: 40, seed: seed, mistake: false)
+    }
+
+    private func tally(_ panel: Panel, _ colour: ThreadColor) -> Int {
+        var n = 0
+        for y in 0..<panel.height { for x in 0..<panel.width where panel[x, y] == colour { n += 1 } }
+        return n
+    }
+
+    func testWithoutMarksNothingIsScattered() {
+        for mood in Mood.allCases {
+            for flow in [Flow.down, .right] {
+                let c = bare(mood, marks: false, flow: flow)
+                XCTAssertEqual(tally(c.panel, .glaze), 0, "\(mood)")
+                XCTAssertEqual(tally(c.panel, .red), 0, "\(mood)")
+                XCTAssertGreaterThan(tally(bare(mood, marks: true, flow: flow).panel, .glaze), 0, "\(mood)")
+            }
+        }
+    }
+
+    func testMarksDoNotMoveWhereTheThreadLeaves() {
+        for seed in [UInt64(1), 7, 99] {
+            let with = bare(.calm, marks: true, seed: seed), without = bare(.calm, marks: false, seed: seed)
+            XCTAssertEqual(with.threadOut, without.threadOut)
+            // It still wanders, though with nothing to go round it takes a shorter way.
+            XCTAssertGreaterThan(tally(without.panel, .slip), 100)
+        }
+        // With figures too.
+        let spec = scene("walker stand | wall")
+        let a = Composer.compose(spec, mood: .storm, ornaments: ornaments, cast: TestCast(), flow: .down, threadIn: 40, seed: 7, mistake: false, marks: true)
+        let b = Composer.compose(spec, mood: .storm, ornaments: ornaments, cast: TestCast(), flow: .down, threadIn: 40, seed: 7, mistake: false, marks: false)
+        XCTAssertEqual(a.threadOut, b.threadOut)
+        XCTAssertEqual(a.regions, b.regions)
+        XCTAssertLessThanOrEqual(tally(b.panel, .glaze), tally(a.panel, .glaze))
+    }
+
+    func testMarksAreOnUnlessAsked() {
+        XCTAssertEqual(bare(.wonder, marks: nil), bare(.wonder, marks: true))
+    }
 }

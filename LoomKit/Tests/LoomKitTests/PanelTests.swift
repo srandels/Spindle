@@ -124,4 +124,47 @@ final class PanelTests: XCTestCase {
         XCTAssertEqual(b.minY, -1, accuracy: 0.001)
         XCTAssertEqual(b.maxY, 21, accuracy: 0.001)
     }
+
+    // MARK: A backdrop
+
+    private func backdrop(_ w: Int, _ h: Int) -> Panel { Panel(width: w, height: h, fill: .slip) }
+
+    func testBackdropFillsOpenGround() {
+        let p = Panel(width: 20, height: 20, fill: .clay).underlaid(with: backdrop(20, 20), rim: 2)
+        XCTAssertEqual(count(p, .slip), 400)
+    }
+
+    func testBackdropKeepsARimRoundWhatIsDrawn() {
+        var p = Panel(width: 20, height: 20, fill: .clay)
+        p[10, 10] = .glaze
+        let d = p.underlaid(with: backdrop(20, 20), rim: 2)
+        XCTAssertEqual(d[10, 10], .glaze)
+        for y in 8...12 { for x in 8...12 where (x, y) != (10, 10) { XCTAssertEqual(d[x, y], .clay, "\(x),\(y)") } }
+        XCTAssertEqual(d[7, 10], .slip)
+        XCTAssertEqual(d[13, 13], .slip)
+        XCTAssertEqual(count(d, .slip), 400 - 25)
+    }
+
+    func testBackdropStaysOutOfEnclosedGround() {
+        var p = Panel(width: 20, height: 20, fill: .clay)
+        for i in 4...15 { p[i, 4] = .glaze; p[i, 15] = .glaze; p[4, i] = .glaze; p[15, i] = .glaze }
+        let d = p.underlaid(with: backdrop(20, 20), rim: 2)
+        XCTAssertEqual(d[10, 10], .clay)
+        XCTAssertEqual(d[0, 0], .slip)
+        XCTAssertEqual(d[4, 4], .glaze)
+    }
+
+    func testBackdropOfTheWrongSizeIsIgnored() {
+        var p = Panel(width: 20, height: 20, fill: .clay)
+        p[3, 3] = .red
+        XCTAssertEqual(p.underlaid(with: backdrop(10, 10), rim: 2), p)
+    }
+
+    func testBackdropMayLeaveGroundBare() {
+        var b = Panel(width: 20, height: 20, fill: .clay)
+        b[5, 5] = .red
+        let d = Panel(width: 20, height: 20, fill: .clay).underlaid(with: b, rim: 2)
+        XCTAssertEqual(count(d, .red), 1)
+        XCTAssertEqual(count(d, .clay), 399)
+    }
 }

@@ -61,6 +61,52 @@ public struct Panel: Equatable, Sendable {
         }
     }
 
+    // MARK: A backdrop
+
+    /// This panel with `backdrop` showing through its open ground: the clay
+    /// threads that are joined to the panel's edge through clay, and have
+    /// nothing drawn within `rim` threads of them. So whatever is drawn keeps
+    /// a rim of bare ground, and ground shut inside a figure stays bare. A
+    /// backdrop of another size is ignored.
+    public func underlaid(with backdrop: Panel, rim: Int) -> Panel {
+        guard backdrop.width == width, backdrop.height == height, width > 0, height > 0 else { return self }
+        let w = width, h = height
+        // Ground within `rim` of something drawn, by two passes of a running count.
+        var near = [Bool](repeating: false, count: w * h)
+        var rowHit = [Bool](repeating: false, count: w * h)
+        for y in 0..<h {
+            var last = Int.min / 2
+            for x in 0..<w { if threads[y * w + x] != .clay { last = x }; if x - last <= rim { rowHit[y * w + x] = true } }
+            last = Int.max / 2
+            for x in stride(from: w - 1, through: 0, by: -1) { if threads[y * w + x] != .clay { last = x }; if last - x <= rim { rowHit[y * w + x] = true } }
+        }
+        for x in 0..<w {
+            var last = Int.min / 2
+            for y in 0..<h { if rowHit[y * w + x] { last = y }; if y - last <= rim { near[y * w + x] = true } }
+            last = Int.max / 2
+            for y in stride(from: h - 1, through: 0, by: -1) { if rowHit[y * w + x] { last = y }; if last - y <= rim { near[y * w + x] = true } }
+        }
+        // Ground joined to the edge.
+        var open = [Bool](repeating: false, count: w * h)
+        var stack: [Int] = []
+        func visit(_ x: Int, _ y: Int) {
+            let i = y * w + x
+            if !open[i], threads[i] == .clay { open[i] = true; stack.append(i) }
+        }
+        for x in 0..<w { visit(x, 0); visit(x, h - 1) }
+        for y in 0..<h { visit(0, y); visit(w - 1, y) }
+        while let i = stack.popLast() {
+            let x = i % w, y = i / w
+            if x > 0 { visit(x - 1, y) }
+            if x < w - 1 { visit(x + 1, y) }
+            if y > 0 { visit(x, y - 1) }
+            if y < h - 1 { visit(x, y + 1) }
+        }
+        var result = self
+        for i in 0..<(w * h) where open[i] && !near[i] { result.threads[i] = backdrop.threads[i] }
+        return result
+    }
+
     // MARK: Filling
 
     private func clampedRows(_ minY: Double, _ maxY: Double) -> Range<Int> {
