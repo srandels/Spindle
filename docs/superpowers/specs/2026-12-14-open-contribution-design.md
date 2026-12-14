@@ -1,6 +1,7 @@
 # Spindle as a commons: traditions, contributions and forks
 
-Date: 2026-12-14. Status: awaiting the owner's approval.
+Date: 2026-12-14. Status: approved by the owner. Plan:
+`docs/superpowers/plans/2026-12-14-open-contribution.md`.
 
 Written against the app as it stands on `claude/trusting-brahmagupta-dh99dd`
 at `d3cad01`. The first design is
@@ -386,9 +387,11 @@ code. It cannot be done alongside other work in those places.
 
 1. Which branch is the trunk, and what the local agents are working on now
    (decides when step 3 can run). `main` holds only the licence today.
-2. Whether the existing ElevenLabs recordings may be published under CC BY
-   in a public repository on the plan they were made with. If not, they stay
-   in the repository under their own notice, or are left out of the public
-   one.
-3. The repository is named `Ted` while `CLAUDE.md` and CI read runs from
-   `magiama9/Spindle`. Which is it to be when it goes public?
+2. **Settled (decided):** the eight existing ElevenLabs recordings stay in
+   the public repository under their own notice, all rights reserved, and
+   are not covered by the content licence. Their credits files say
+   `reserved`. Contributed recordings are CC BY 4.0. The owner's reading of
+   ElevenLabs' terms is that commercial use is allowed on the plan; whether
+   output may be released under an open licence is unresolved, so it is not.
+3. **Settled:** the repository is `magiama9/Spindle`. The owner is setting
+   up CI and branches; branch names are theirs.
