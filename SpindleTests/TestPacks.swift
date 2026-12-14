@@ -3,7 +3,7 @@ import LoomKit
 import Packs
 
 /// The Greek pack as the app carries it.
-let greek = try! Packs.defaultPack()
+let greek = try! Packs.pack(id: "greek")!
 
 extension Palette {
     /// Nothing like the Greek one, by day or by firelight.

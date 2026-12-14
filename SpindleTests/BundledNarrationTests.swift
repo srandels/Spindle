@@ -1,14 +1,26 @@
 import XCTest
 import AVFoundation
 import LoomKit
+import Packs
 @testable import Spindle
 
-/// The recordings shipped in the app: one audio file and one timings file a story.
+/// The recordings shipped in the app: one audio file and one timings file a
+/// story. A story may have none, and is then read by the device's own voice.
 final class BundledNarrationTests: XCTestCase {
-    func testEveryStoryHasARecordingThatMatchesItsWords() throws {
-        for story in greek.stories() {
-            let id = story.id
-            let recording = try XCTUnwrap(greek.recording(for: id), "\(id) has no recording")
+    /// The recordings Spindle began with. One added since needs no line here.
+    private let firstTen = ["theseus", "persephone", "arachne", "baucis", "echo", "theseus-stone", "arion", "psyche", "orpheus", "orpheus-sirens"]
+
+    func testTheFirstTenPlayTheirRecordings() throws {
+        for id in firstTen {
+            XCTAssertNotNil(greek.recording(for: id), "\(id) has no recording")
+            XCTAssertTrue(NarrationFactory.make(for: try greek.story(id: id), in: greek) is BundledNarrationPlayer, "\(id) should play its recording")
+        }
+    }
+
+    func testEveryRecordingMatchesItsWords() throws {
+        for (pack, story) in try Packs.all().flatMap({ pack in pack.stories().map { (pack, $0) } }) {
+            let id = "\(pack.id)/\(story.id)"
+            guard let recording = pack.recording(for: story.id) else { continue }
             let audio = recording.audio
             let timings = try JSONDecoder().decode(WordTimings.self, from: Data(contentsOf: recording.timings))
             XCTAssertEqual(timings.starts.count, story.words.count, "\(id): one start for each word")
@@ -26,12 +38,15 @@ final class BundledNarrationTests: XCTestCase {
         }
     }
 
-    func testEveryRecordedStoryIsPlayedFromItsRecording() throws {
-        XCTAssertEqual(greek.stories().count, 10)
-        for story in greek.stories() {
-            let player = NarrationFactory.make(for: story, in: greek)
-            XCTAssertTrue(player is BundledNarrationPlayer, "\(story.id) should play its recording")
-            XCTAssertNotNil(player.remaining)
+    func testEveryStoryIsToldByItsRecordingOrElseTheDevicesVoice() throws {
+        for (pack, story) in try Packs.all().flatMap({ pack in pack.stories().map { (pack, $0) } }) {
+            let player = NarrationFactory.make(for: story, in: pack)
+            if pack.recording(for: story.id) != nil {
+                XCTAssertTrue(player is BundledNarrationPlayer, "\(pack.id)/\(story.id) should play its recording")
+                XCTAssertNotNil(player.remaining)
+            } else {
+                XCTAssertTrue(player is SpeechNarrationPlayer, "\(pack.id)/\(story.id) has no recording and should be spoken")
+            }
         }
     }
 
