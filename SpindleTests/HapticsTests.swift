@@ -25,6 +25,15 @@ final class HapticsTests: XCTestCase {
         }
     }
 
+    func testAStoppedEngineIsStartedAgainAtTheNextTick() {
+        let haptics = LoomHaptics(clock: { 1 })
+        XCTAssertFalse(haptics.needsRestart)
+        haptics.engineStopped()
+        XCTAssertTrue(haptics.needsRestart, "a phone call stops the engine; the next tick must start it again")
+        haptics.handle([.enteredRegion(RegionID(scene: 0, region: 0))])
+        XCTAssertFalse(haptics.needsRestart)
+    }
+
     func testHandlingEventsNeverThrowsWithoutHardware() {
         let haptics = LoomHaptics(clock: { 1 })
         haptics.handle(Array(repeating: .enteredRegion(RegionID(scene: 0, region: 0)), count: 30))

@@ -88,8 +88,17 @@ func scene(_ spec: String, seed: UInt64, flow: Flow, mood: Mood) -> Panel {
 }
 
 func storyCloth(_ id: String, layout: Layout, seed: UInt64) -> Panel? {
-    guard let story = try? Story.bundled(id: id), let style = try? Style.greekBlackFigure() else { return nil }
-    let woven = Weaver.weave(story: story, seed: seed, style: style, layout: layout)
+    guard let style = try? Style.greekBlackFigure() else { return nil }
+    let woven: Weaver
+    if id == "loom" {
+        // The endless loom, with no story: its first six scenes.
+        var loom = Weaver(seed: seed, style: style, layout: layout, story: nil)
+        for _ in 0..<(6 * layout.picksPerScene) { loom.tick() }
+        woven = loom
+    } else {
+        guard let story = try? Story.bundled(id: id) else { return nil }
+        woven = Weaver.weave(story: story, seed: seed, style: style, layout: layout)
+    }
     let picks = woven.cloth.endPick
     var panel = layout == .hanging ? Panel(width: layout.across, height: picks, fill: .clay)
                                    : Panel(width: picks, height: layout.across, fill: .clay)

@@ -8,6 +8,7 @@ final class BundledNarrationPlayer: NSObject, NarrationPlayer, AVAudioPlayerDele
     private let timings: WordTimings
     private var started = false
     private var finished = false
+    private(set) var hasFailed = false
 
     init(audioURL: URL, timings: WordTimings, wordCount: Int) throws {
         player = try AVAudioPlayer(contentsOf: audioURL)
@@ -62,6 +63,18 @@ final class BundledNarrationPlayer: NSObject, NarrationPlayer, AVAudioPlayerDele
     }
 
     func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+        if !flag { hasFailed = true }
+        finished = true
+    }
+
+    func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: Error?) {
+        decodeFailed()
+    }
+
+    /// The recording cannot be played any further. The session is told, so that it does not wait for ever.
+    func decodeFailed() {
+        player.stop()
+        hasFailed = true
         finished = true
     }
 }

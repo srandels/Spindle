@@ -4,6 +4,8 @@ import LoomKit
 /// The first screen: tonight's myths, the loom, the sleep timer and the Gallery.
 struct HomeView: View {
     let entries: [HomeEntry]
+    /// Said in place of the stories when they could not be loaded.
+    var message: String?
     @Binding var sleep: SleepSetting
     let onPick: (HomeEntry, LoomKit.Layout) -> Void
     let onGallery: () -> Void
@@ -19,6 +21,12 @@ struct HomeView: View {
                             .foregroundStyle(Theme.slip)
                             .accessibilityAddTraits(.isHeader)
                             .padding(.top, 28)
+                        if let message {
+                            Text(message)
+                                .font(.fell(FellSize.control, italic: true, relativeTo: .body))
+                                .foregroundStyle(Theme.parchment)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 24, alignment: .topLeading),
                                                  count: landscape ? 2 : 1),
                                   alignment: .leading, spacing: 22) {

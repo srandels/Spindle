@@ -13,7 +13,12 @@ struct HomeEntry: Identifiable {
 }
 
 enum HomeModel {
-    static let previewSeed: UInt64 = 0x7ED
+    /// Chosen by eye: at this seed every story's first three scenes, and the loom's, sit clear of each other.
+    /// See them with `loom-preview story <id|loom> hanging out.ppm --seed 42`.
+    static let previewSeed: UInt64 = 42
+    static let loadFailureMessage = "The stories could not be opened. Close Spindle and open it again."
+    static let sessionFailureMessage = "The loom could not be set up. Go back and try again."
+    static let voiceLostMessage = "The voice has stopped. The loom weaves on."
     static let loomID = "loom"
     static let wordsPerMinute = 130.0
 

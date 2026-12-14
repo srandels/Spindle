@@ -29,6 +29,10 @@ final class HomeModelTests: XCTestCase {
         }
     }
 
+    func testAFailureToLoadIsSaidPlainly() {
+        XCTAssertEqual(HomeModel.loadFailureMessage, "The stories could not be opened. Close Spindle and open it again.")
+    }
+
     func testPreviewsAreDeterministic() throws {
         let style = try Style.greekBlackFigure()
         let a = try HomeModel.entries(style: style), b = try HomeModel.entries(style: style)

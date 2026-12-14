@@ -100,3 +100,10 @@ Try each of these on the iPhone 14 Pro, the iPhone 16 Pro and the iPad Air.
 - [ ] Baucis and Philemon, and Echo and Narcissus, are told by both voices in turn. Each change of voice was recorded separately and joined, so listen for a change in loudness or in the room around the voice, and for a pause that is too long or too short.
 - [ ] In Echo and Narcissus the echoes ("Here!", "Come!", "Let us meet!", "Alas", "Farewell", "Good night") come soon enough after the line they answer to sound like an echo, and each is said the way the moment wants.
 - [ ] The whispered and slowed passages, and the long pause before each last line, sound right and not theatrical.
+
+## Added before the first local build
+
+- [ ] Gallery: each saved cloth shows its beginning, filling the cell from edge to edge, not a thin strip. A hanging's cell is taller than wide; a frieze's is a wide band.
+- [ ] Home: each story's small picture reads as three tidy scenes; nothing drawn on top of anything else.
+- [ ] Haptics: touch a figure and feel the tick; take a phone call or call up Siri; come back and touch a figure again. The tick is still there.
+- [ ] Signing: with `Config/Local.xcconfig` filled in, the app installs on a device after `xcodegen generate` without choosing a team in Xcode.

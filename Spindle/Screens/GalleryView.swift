@@ -11,6 +11,22 @@ struct GalleryItem: Identifiable {
 }
 
 enum GalleryLayout {
+    /// Width over height of a hanging's cell, and of a frieze's.
+    static let hangingAspect: CGFloat = 5.0 / 8.0
+    static let friezeAspect: CGFloat = 5.0 / 2.0
+
+    /// The part of a saved picture a cell shows, in the picture's pixels. A
+    /// whole story is far longer than it is wide and would be a sliver, so the
+    /// cell shows where the cloth begins, at full width; the whole is a tap away.
+    static func shown(width: Int, height: Int, isFrieze: Bool) -> CGRect {
+        if isFrieze {
+            let most = Int((CGFloat(height) * friezeAspect).rounded(.down))
+            return CGRect(x: 0, y: 0, width: min(width, max(most, 1)), height: height)
+        }
+        let most = Int((CGFloat(width) / hangingAspect).rounded(.down))
+        return CGRect(x: 0, y: 0, width: width, height: min(height, max(most, 1)))
+    }
+
     /// Hanging cloths sit side by side; a frieze takes a row to itself.
     /// Order is kept, newest first.
     static func rows<Item>(_ items: [Item], columns: Int, isFrieze: (Item) -> Bool) -> [[Item]] {
@@ -59,7 +75,9 @@ struct GalleryView: View {
     private func readPictures() {
         var all = pictures
         for tapestry in saved where all[tapestry.id] == nil {
-            if let image = ClothImage.image(fromThumbnail: tapestry.thumbnail) { all[tapestry.id] = image }
+            guard let image = ClothImage.image(fromThumbnail: tapestry.thumbnail) else { continue }
+            let part = GalleryLayout.shown(width: image.width, height: image.height, isFrieze: tapestry.clothLayout == .frieze)
+            all[tapestry.id] = image.cropping(to: part) ?? image
         }
         pictures = all.filter { entry in saved.contains { $0.id == entry.key } }
     }
@@ -123,18 +141,13 @@ struct GalleryView: View {
                     onOpen(item)
                 }
             } label: {
-                Group {
-                    if item.layout == .hanging {
-                        // A cell about five wide to eight tall, the cloth whole within it.
-                        Color.clear
-                            .aspectRatio(5.0 / 8.0, contentMode: .fit)
-                            .overlay(alignment: .top) {
-                                ThumbnailPicture(image: item.picture, firelight: firelight)
-                            }
-                    } else {
+                // A cell five wide to eight tall for a hanging, five to two for a frieze,
+                // filled across by the beginning of the cloth.
+                Color.clear
+                    .aspectRatio(item.layout == .hanging ? GalleryLayout.hangingAspect : GalleryLayout.friezeAspect, contentMode: .fit)
+                    .overlay(alignment: .topLeading) {
                         ThumbnailPicture(image: item.picture, firelight: firelight)
                     }
-                }
                 .frame(maxWidth: .infinity)
                 .contentShape(Rectangle())
             }

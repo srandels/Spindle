@@ -8,6 +8,8 @@ protocol NarrationPlayer: AnyObject {
     var currentWordIndex: Int? { get }
     var isPlaying: Bool { get }
     var isFinished: Bool { get }
+    /// True when the voice broke off because it could not be played. It is then finished too.
+    var hasFailed: Bool { get }
     /// 0...1.
     var progress: Double { get }
     /// Nil when it cannot be known (the speech fallback).
@@ -19,6 +21,10 @@ protocol NarrationPlayer: AnyObject {
     func stop()
     /// Negative goes back. Players that cannot seek ignore it.
     func seek(by seconds: TimeInterval)
+}
+
+extension NarrationPlayer {
+    var hasFailed: Bool { false }
 }
 
 enum NarrationFactory {

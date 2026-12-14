@@ -41,7 +41,7 @@ Given one task from the plan, read this file, that task, and the Interfaces bloc
 ## Verifying
 
 1. `swift test --package-path LoomKit` (works on Linux and macOS).
-   To judge drawings by eye: `swift run --package-path LoomKit loom-preview story theseus hanging out.ppm --scale 2` (also `figures`, `cast`, `scene "<spec>"`; `--firelight`, `--seed N`).
+   To judge drawings by eye: `swift run --package-path LoomKit loom-preview story theseus hanging out.ppm --scale 2` (also `story loom` for the endless loom, `figures`, `cast`, `scene "<spec>"`; `--firelight`, `--seed N`).
 2. CI on every push: job `loomkit` runs the package tests; job `app` generates the project, builds for the simulator and runs `SpindleTests`. Read it with:
    - `gh api "repos/magiama9/Ted/actions/runs?branch=<branch>&per_page=5"`
    - `gh api repos/magiama9/Ted/actions/runs/<id>/jobs`

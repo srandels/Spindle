@@ -54,6 +54,8 @@ final class SessionModel {
         didSet { if phase != oldValue { applyIdleTimer() } }
     }
     private(set) var viewState: ClothViewState
+    /// The recording broke off part way. The loom carries on without it and nothing is saved.
+    private(set) var voiceLost = false
     var touch = ClothTouchModel()
     var sleepSetting: SleepSetting {
         didSet { if sleepSetting != oldValue { restartSleepTimer() } }
@@ -163,7 +165,11 @@ final class SessionModel {
 
         if phase == .telling {
             if let index = narration?.currentWordIndex { weaver.advance(throughWord: index) }
-            if narration?.isFinished ?? true { finishStory(now: now) }
+            if narration?.hasFailed ?? false {
+                loseVoice(now: now)
+            } else if narration?.isFinished ?? true {
+                finishStory(now: now)
+            }
         }
         if phase == .afterStory {
             tickDebt += min(dt, 300) * SessionModel.picksPerSecondAfterStory
@@ -205,6 +211,19 @@ final class SessionModel {
         next.dim = phase == .asleep ? 1 : dim
         next.firelight = firelight
         viewState = next
+    }
+
+    /// The voice cannot go on. Half a story is not a finished tapestry, so
+    /// nothing is kept; the loom weaves on to its music as it does after a story.
+    private func loseVoice(now: TimeInterval) {
+        guard !storyFinished else { return }
+        storyFinished = true
+        voiceLost = true
+        weaver.carryOnEndlessly()
+        weaver.maxPicks = 3_000
+        storyEnd = now
+        sleepTimer.storyEnded(now: now)
+        phase = .afterStory
     }
 
     private func finishStory(now: TimeInterval) {

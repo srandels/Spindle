@@ -843,3 +843,16 @@ Added after Task 21 at the owner's request. Interfaces changed:
 - Cast names added: figures `baucis`, `philemon`, `echo`, `narcissus`, `hera`; creature `goose`; set pieces `hut`, `pool`, `table`, `twin-trees`, `narcissus-flower`.
 - `scripts/narration.py parts` writes `parts.json` (narrator of each part); `build` takes `--answer-gap`. `scripts/align.py` finds word times.
 - `BundledStoriesTests` allows up to 45 voice directions in a story with two narrators.
+
+## Addendum: before the first local build
+
+Interface changes made after the plan's tasks were complete:
+
+- `NarrationPlayer` gains `var hasFailed: Bool { get }` (default `false`). `BundledNarrationPlayer` sets it, and `isFinished`, when the recording cannot be decoded.
+- `SessionModel` gains `private(set) var voiceLost: Bool`. When the voice fails while telling, the session enters `.afterStory` without calling `onStoryFinished`, and the loom carries on.
+- `HomeModel.previewSeed` is 42, chosen by eye. `HomeModel` holds the three plain messages shown when stories, a session or the voice cannot be had.
+- `HomeView` takes `message: String?`, shown in place of the stories.
+- `GalleryLayout.shown(width:height:isFrieze:) -> CGRect`: the part of a saved picture a Gallery cell shows (the cloth's beginning, at full width for a hanging and full height for a frieze).
+- `LoomHaptics.engineStopped()` and `needsRestart`: a stopped engine is started again at the next tick.
+- `loom-preview story loom` renders the endless loom's first six scenes.
+- The app, its folders and targets are named Spindle. The bundle identifier is `<prefix>.spindle`; prefix and team come from `Config/Base.xcconfig` and the git-ignored `Config/Local.xcconfig`.

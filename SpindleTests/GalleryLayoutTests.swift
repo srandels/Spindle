@@ -14,4 +14,18 @@ final class GalleryLayoutTests: XCTestCase {
         XCTAssertEqual(GalleryLayout.rows(items, columns: 4) { _ in false }.map(\.count), [4, 4, 3])
         XCTAssertEqual(GalleryLayout.rows([Int](), columns: 2) { _ in false }.count, 0)
     }
+
+    func testALongHangingShowsItsTopAtFullWidth() {
+        // Seventeen registers at two threads a pixel: 120 wide, 1292 tall. Whole, it would be a sliver.
+        XCTAssertEqual(GalleryLayout.shown(width: 120, height: 1292, isFrieze: false), CGRect(x: 0, y: 0, width: 120, height: 192))
+    }
+
+    func testAShortHangingIsShownWhole() {
+        XCTAssertEqual(GalleryLayout.shown(width: 120, height: 152, isFrieze: false), CGRect(x: 0, y: 0, width: 120, height: 152))
+    }
+
+    func testALongFriezeShowsItsStartAtFullHeight() {
+        XCTAssertEqual(GalleryLayout.shown(width: 1652, height: 89, isFrieze: true), CGRect(x: 0, y: 0, width: 222, height: 89))
+        XCTAssertEqual(GalleryLayout.shown(width: 118, height: 89, isFrieze: true), CGRect(x: 0, y: 0, width: 118, height: 89))
+    }
 }

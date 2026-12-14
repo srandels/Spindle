@@ -66,6 +66,15 @@ final class NarrationTests: XCTestCase {
         XCTAssertFalse(player.isFinished)
     }
 
+    func testARecordingThatCannotBeDecodedFailsAndFinishes() throws {
+        let timings = WordTimings(starts: [0, 0.2, 0.4], ends: [0.2, 0.4, 0.6])
+        let player = try BundledNarrationPlayer(audioURL: try silentAudio(), timings: timings, wordCount: 3)
+        XCTAssertFalse(player.hasFailed)
+        player.decodeFailed()
+        XCTAssertTrue(player.hasFailed)
+        XCTAssertTrue(player.isFinished, "a session waiting on the voice must not wait for ever")
+    }
+
     func testStoredTimingsDecode() throws {
         let timings = try StoredTimings.decode(Data(#"{"starts":[0,0.5],"ends":[0.4,0.9]}"#.utf8))
         XCTAssertEqual(timings.wordIndex(at: 0.6), 1)

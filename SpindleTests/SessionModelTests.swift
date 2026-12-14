@@ -6,6 +6,7 @@ final class FakeNarration: NarrationPlayer {
     var currentWordIndex: Int?
     var isPlaying = false
     var isFinished = false
+    var hasFailed = false
     var progress = 0.0
     var remaining: TimeInterval? = 100
     var volume: Float = 1
@@ -183,6 +184,25 @@ final class SessionModelTests: XCTestCase {
         XCTAssertEqual(finished[0].layout, .hanging)
         XCTAssertFalse(music.ducked)
         XCTAssertTrue(music.running)
+    }
+
+    func testALostVoiceLeavesTheLoomWeavingAndSavesNothing() {
+        let (model, narration, music) = make()
+        model.start(now: 0)
+        narration.currentWordIndex = 6
+        run(model, from: 0, to: 1)
+        XCTAssertFalse(model.voiceLost)
+        narration.hasFailed = true
+        narration.isFinished = true
+        narration.isPlaying = false
+        let woven = model.viewState.cloth.endPick
+        run(model, from: 1, to: 6)
+        XCTAssertTrue(model.voiceLost)
+        XCTAssertEqual(model.phase, .afterStory)
+        XCTAssertEqual(finished.count, 0, "half a story is not a finished tapestry")
+        XCTAssertTrue(music.running)
+        XCTAssertGreaterThan(model.viewState.cloth.endPick, woven, "the loom goes on")
+        XCTAssertFalse(model.storyInProgress)
     }
 
     func testFinishedClothMatchesAFreshWeaving() {

@@ -18,6 +18,7 @@ struct SessionView: View {
     @State private var haptics = LoomHaptics()
     @State private var controlsShown = false
     @State private var hideControls: Task<Void, Never>?
+    @State private var setUpFailed = false
 
     var body: some View {
         ZStack {
@@ -38,6 +39,14 @@ struct SessionView: View {
                     .accessibilityHint("Double tap for the controls")
                     .accessibilityAction { showControls(model) }
 
+                if model.voiceLost, !controlsShown, model.phase != .asleep {
+                    notice(HomeModel.voiceLostMessage)
+                        .frame(maxHeight: .infinity, alignment: .bottom)
+                        .padding(.bottom, 28)
+                        .allowsHitTesting(false)
+                        .transition(.opacity)
+                }
+
                 if controlsShown || model.phase == .paused {
                     ControlsOverlay(model: model,
                                     onClose: { close(model) },
@@ -50,6 +59,13 @@ struct SessionView: View {
                                     onDismiss: { if model.phase != .paused { controlsShown = false } })
                         .transition(.opacity)
                 }
+            } else if setUpFailed {
+                VStack(spacing: 22) {
+                    notice(HomeModel.sessionFailureMessage)
+                    Button("Back", action: onClose)
+                        .buttonStyle(PaintedButtonStyle(seed: 13))
+                }
+                .padding(30)
             }
         }
         .animation(.easeInOut(duration: reduceMotion ? 0.15 : 0.4), value: controlsShown)
@@ -65,8 +81,23 @@ struct SessionView: View {
         }
     }
 
+    private func notice(_ words: String) -> some View {
+        Text(words)
+            .font(.fell(FellSize.control, italic: true, relativeTo: .body))
+            .foregroundStyle(Theme.slip)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 10)
+            .background(Theme.kiln.opacity(0.8))
+    }
+
     private func begin() {
-        guard model == nil, let style = try? Style.greekBlackFigure() else { return }
+        guard model == nil else { return }
+        guard let style = try? Style.greekBlackFigure() else {
+            setUpFailed = true
+            return
+        }
         let seed = UInt64.random(in: 1...UInt64.max)
         var narration: NarrationPlayer?
         if case .story(let story) = entry.kind { narration = NarrationFactory.make(for: story) }

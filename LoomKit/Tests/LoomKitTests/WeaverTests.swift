@@ -253,4 +253,17 @@ final class WeaverTests: XCTestCase {
         }
         XCTAssertGreaterThan(distinct.count, 200)
     }
+
+    func testCarryingOnPartWayThroughAStoryKeepsWeaving() throws {
+        // The voice can fail in the middle of a story; the loom must go on from wherever it was.
+        let story = try Story.bundled(id: "theseus")
+        let style = try Style.greekBlackFigure()
+        var weaver = Weaver(seed: 9, style: style, layout: .hanging, story: story)
+        weaver.advance(throughWord: story.scenes[1].firstWord + 3)
+        let before = weaver.cloth.endPick
+        weaver.carryOnEndlessly()
+        for _ in 0..<700 { weaver.tick() }
+        XCTAssertEqual(weaver.cloth.endPick, before + 700)
+        XCTAssertGreaterThan(weaver.scenes.count, 4)
+    }
 }

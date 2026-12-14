@@ -11,6 +11,8 @@ final class LoomHaptics {
     private var recent: [TimeInterval] = []
     private var engine: CHHapticEngine?
     private var prepared = false
+    /// Set when the system stops the engine (a phone call, Siri, the app leaving the screen).
+    private(set) var needsRestart = false
 
     init(clock: @escaping () -> TimeInterval = { CACurrentMediaTime() }) {
         self.clock = clock
@@ -35,6 +37,12 @@ final class LoomHaptics {
         engine?.stop(completionHandler: nil)
         engine = nil
         prepared = false
+        needsRestart = false
+    }
+
+    /// The system has stopped the engine. It is started again at the next tick.
+    func engineStopped() {
+        needsRestart = true
     }
 
     private func prepare() {
@@ -46,6 +54,9 @@ final class LoomHaptics {
             engine.playsHapticsOnly = true
             engine.isAutoShutdownEnabled = true
             engine.resetHandler = { [weak engine] in try? engine?.start() }
+            engine.stoppedHandler = { [weak self] _ in
+                DispatchQueue.main.async { self?.engineStopped() }
+            }
             try engine.start()
             self.engine = engine
         } catch {
@@ -55,6 +66,16 @@ final class LoomHaptics {
 
     private func tick() {
         prepare()
+        if needsRestart {
+            needsRestart = false
+            do {
+                try engine?.start()
+            } catch {
+                // Start afresh at the next tick.
+                engine = nil
+                prepared = false
+            }
+        }
         guard let engine else { return }
         let intensity = Float.random(in: 0.25...0.4)
         let event = CHHapticEvent(eventType: .hapticTransient, parameters: [
@@ -65,7 +86,9 @@ final class LoomHaptics {
             let player = try engine.makePlayer(with: CHHapticPattern(events: [event], parameters: []))
             try player.start(atTime: CHHapticTimeImmediate)
         } catch {
-            // A missed tick is not worth telling anyone about.
+            // A missed tick is not worth telling anyone about, but the engine may
+            // have stopped without saying so: make sure of it before the next one.
+            needsRestart = true
         }
     }
 }

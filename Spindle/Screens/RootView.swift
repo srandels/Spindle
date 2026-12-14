@@ -23,6 +23,7 @@ struct RootView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var screen = Screen.home
     @State private var entries: [HomeEntry] = []
+    @State private var loadFailed = false
     @State private var sleep = SleepSetting.off
 
     var body: some View {
@@ -30,7 +31,7 @@ struct RootView: View {
             ClayGrain().ignoresSafeArea()
             switch screen {
             case .home:
-                HomeView(entries: entries, sleep: $sleep,
+                HomeView(entries: entries, message: loadFailed ? HomeModel.loadFailureMessage : nil, sleep: $sleep,
                          onPick: { entry, layout in go(.session(entry, layout)) },
                          onGallery: { go(.gallery) })
                     .transition(.cloth(reduceMotion: reduceMotion))
@@ -53,6 +54,7 @@ struct RootView: View {
                 return (try? HomeModel.entries(style: style)) ?? []
             }.value
             entries = made
+            loadFailed = made.isEmpty
         }
     }
 
