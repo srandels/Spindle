@@ -96,4 +96,4 @@ Drawn by hand:
 - The dimming behind the controls: a flat 65 percent black, as in `ControlsOverlay`.
 - On the spec board: swatches, labels, brackets, numbered markers and all the prose.
 
-Not shown at all, because only a device can show them: the uneven weave and thread texture the app adds when it draws tiles (`ClothImage`, `Weave.metal`), the ripple under a finger, motion, haptics and sound. The boards show the threads the engine chose, not how a phone renders them.
+Not shown at all, because only a device can show them: the uneven weave the app adds when it draws the session's tiles (`TileCache`: a darker layer true to the grid, then each thread a hair off its place), the ripple under a finger (`Weave.metal`), motion, haptics and sound. The boards show the threads the engine chose, not how a phone renders them.
