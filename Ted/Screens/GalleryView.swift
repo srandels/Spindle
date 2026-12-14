@@ -2,10 +2,10 @@ import SwiftUI
 import SwiftData
 import LoomKit
 
-/// A saved tapestry whose cloth could be read back.
+/// A saved tapestry with its stored picture read back.
 struct GalleryItem: Identifiable {
     let saved: SavedTapestry
-    let cloth: Cloth
+    let picture: CGImage
     var id: UUID { saved.id }
     var layout: LoomKit.Layout { saved.clothLayout }
 }
@@ -43,12 +43,25 @@ struct GalleryView: View {
         Firelight.isDefault(hour: Calendar.current.component(.hour, from: Date()))
     }
 
-    /// Cloths that cannot be read back are left out rather than shown broken.
+    /// Pictures already read, so that scrolling and redrawing read nothing twice.
+    @State private var pictures: [UUID: CGImage] = [:]
+    /// The cell whose long press has just ended: the tap that follows it is not a tap.
+    @State private var pressed: UUID?
+
+    /// Saved cloths whose picture cannot be read are left out rather than shown broken.
     private var items: [GalleryItem] {
         saved.compactMap { tapestry in
-            guard let cloth = try? tapestry.cloth(), cloth.endPick > cloth.firstPick else { return nil }
-            return GalleryItem(saved: tapestry, cloth: cloth)
+            guard let picture = pictures[tapestry.id] else { return nil }
+            return GalleryItem(saved: tapestry, picture: picture)
         }
+    }
+
+    private func readPictures() {
+        var all = pictures
+        for tapestry in saved where all[tapestry.id] == nil {
+            if let image = ClothImage.image(fromThumbnail: tapestry.thumbnail) { all[tapestry.id] = image }
+        }
+        pictures = all.filter { entry in saved.contains { $0.id == entry.key } }
     }
 
     var body: some View {
@@ -56,7 +69,7 @@ struct GalleryView: View {
             let columns = proxy.size.width > proxy.size.height ? 4 : 2
             let shown = self.items
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
+                LazyVStack(alignment: .leading, spacing: 18) {
                     HStack(spacing: 6) {
                         IconButton(icon: .back, label: "Back to myths", action: onBack)
                         Text("Gallery")
@@ -95,12 +108,20 @@ struct GalleryView: View {
             .scrollIndicators(.hidden)
         }
         .background(ClayGrain().ignoresSafeArea())
+        .onAppear(perform: readPictures)
+        .onChange(of: saved.count) { readPictures() }
     }
 
     private func cell(_ item: GalleryItem) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Button {
-                if removing == item.id { removing = nil } else { onOpen(item) }
+                if pressed == item.id {
+                    pressed = nil
+                } else if removing != nil {
+                    removing = nil
+                } else {
+                    onOpen(item)
+                }
             } label: {
                 Group {
                     if item.layout == .hanging {
@@ -108,10 +129,10 @@ struct GalleryView: View {
                         Color.clear
                             .aspectRatio(5.0 / 8.0, contentMode: .fit)
                             .overlay(alignment: .top) {
-                                ClothPicture(cloth: item.cloth, layout: .hanging, firelight: firelight)
+                                ThumbnailPicture(image: item.picture, firelight: firelight)
                             }
                     } else {
-                        ClothPicture(cloth: item.cloth, layout: .frieze, firelight: firelight)
+                        ThumbnailPicture(image: item.picture, firelight: firelight)
                     }
                 }
                 .frame(maxWidth: .infinity)
@@ -121,7 +142,10 @@ struct GalleryView: View {
             .accessibilityLabel("\(item.saved.title), \(GalleryDate.label(for: item.saved.date, now: Date(), calendar: .current))")
             .accessibilityHint("Opens the tapestry")
             .accessibilityAction(named: "Remove") { remove(item) }
-            .simultaneousGesture(LongPressGesture(minimumDuration: 0.6).onEnded { _ in removing = item.id })
+            .simultaneousGesture(LongPressGesture(minimumDuration: 0.6).onEnded { _ in
+                removing = item.id
+                pressed = item.id
+            })
 
             Text(item.saved.title)
                 .font(.fell(FellSize.control, relativeTo: .headline))

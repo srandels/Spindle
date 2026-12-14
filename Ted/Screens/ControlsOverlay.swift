@@ -54,11 +54,13 @@ struct ControlsOverlay: View {
                     .multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)
 
-                if model.isStory, model.phase == .telling || model.phase == .paused {
+                if model.storyInProgress || model.phase == .paused {
                     HStack(spacing: 28) {
+                        if model.storyInProgress {
                         IconButton(icon: .backThirty, label: "Back thirty seconds", size: 30, firelight: model.firelight) {
                             model.backThirtySeconds()
                             onTouched()
+                        }
                         }
                         Button {
                             if model.phase == .paused { model.resume() } else { model.pause() }
@@ -73,15 +75,17 @@ struct ControlsOverlay: View {
                         }
                         .buttonStyle(OverlayPress())
                         .accessibilityLabel(model.phase == .paused ? "Play" : "Pause")
-                        // Keeps the pause button in the middle.
-                        Color.clear.frame(width: 56, height: 56).accessibilityHidden(true)
+                        if model.storyInProgress {
+                            // Keeps the pause button in the middle.
+                            Color.clear.frame(width: 56, height: 56).accessibilityHidden(true)
+                        }
                     }
                     .padding(.top, 26)
                 }
 
                 Spacer(minLength: 12)
 
-                if model.isStory, model.phase == .telling || model.phase == .paused {
+                if model.storyInProgress {
                     ProgressThread(progress: model.progress, remaining: model.remaining, ink: ink)
                         .padding(.bottom, 8)
                 }

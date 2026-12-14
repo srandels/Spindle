@@ -87,7 +87,7 @@ final class SessionModel {
     @ObservationIgnored private var storyEnd: TimeInterval?
     @ObservationIgnored private var storyFinished = false
     @ObservationIgnored private var pausedByInterruption = false
-    @ObservationIgnored private var musicInterrupted = false
+    @ObservationIgnored private var pausedFrom = SessionPhase.telling
     @ObservationIgnored private var tickDebt = 0.0
     @ObservationIgnored private var heartbeat: Timer?
 
@@ -173,7 +173,7 @@ final class SessionModel {
             }
         }
 
-        pull(now: now)
+        pull(now: now, dt: dt)
         touch.step(dt: min(dt, 0.25))
 
         if phase != .asleep {
@@ -220,51 +220,67 @@ final class SessionModel {
         phase = .afterStory
     }
 
-    /// The weaver's rhythm: one pick at a time, a pass of the shuttle and a
-    /// short rest, quicker when speech has run ahead of the cloth.
-    private func pull(now: TimeInterval) {
+    /// How long one pass of the shuttle takes with `behind` picks waiting:
+    /// half a second when the loom is keeping up, quicker the further speech
+    /// has run ahead, so the cloth catches up smoothly rather than in a jump.
+    static func passDuration(behind: Double) -> Double {
+        min(0.5, 1 / (1.5 * max(behind, 1)))
+    }
+
+    /// The weaver's rhythm: one pick at a time, a pass of the shuttle and,
+    /// when there is no hurry, a short rest.
+    private func pull(now: TimeInterval, dt: TimeInterval) {
         let target = Double(weaver.cloth.endPick)
         var woven = viewState.wovenPicks
         if reduceMotion {
             woven = target
             passStart = nil
-        } else if target - woven > 40 {
+        } else if (dt > 2 && target - woven > 8) || target - woven > 400 {
             // The app was away. Do not replay what was missed.
             woven = target - 4
             passStart = nil
             restUntil = now
         } else {
-            if let start = passStart {
-                let t = (now - start) / passDuration
-                if t >= 1 {
+            // Several quick passes can fall inside one frame.
+            for _ in 0..<64 {
+                if let start = passStart {
+                    let finish = start + passDuration
+                    if now < finish {
+                        let t = (now - start) / passDuration
+                        woven = Double(passFrom) + 1 - (1 - t) * (1 - t)
+                        break
+                    }
                     woven = Double(passFrom + 1)
                     passStart = nil
-                    let behind = target - woven
                     let rest = 0.1 + Double(hash2(passFrom, 0x4E57, seed: seed) % 201) / 1000
-                    restUntil = start + passDuration + (behind > 3 ? 0 : rest)
-                } else {
-                    woven = Double(passFrom) + 1 - (1 - t) * (1 - t)
+                    restUntil = finish + (target - woven > 1 ? 0 : rest)
                 }
-            }
-            if passStart == nil, now >= restUntil, woven < target {
+                guard now >= restUntil, woven < target else { break }
                 passFrom = Int(woven.rounded(.down))
                 woven = Double(passFrom)
-                passStart = now
-                passDuration = target - woven > 3 ? 0.12 : 0.5
+                // Carry straight on from the last pass; after an idle spell, begin now.
+                passStart = restUntil >= now - max(dt, 0.02) ? restUntil : now
+                passDuration = SessionModel.passDuration(behind: target - woven)
             }
         }
-        woven = max(woven, Double(weaver.cloth.firstPick))
+        woven = min(max(woven, Double(weaver.cloth.firstPick)), target)
         viewState.wovenPicks = woven
         viewState.edgePick = woven
     }
 
     // MARK: Controls
 
+    /// Pauses the story, or after the story the music and the loom.
     func pause() {
-        guard phase == .telling else { return }
-        pausedByInterruption = false
-        narration?.pause()
-        music.stop(fadeOver: 0.6)
+        pause(byInterruption: false)
+    }
+
+    private func pause(byInterruption: Bool) {
+        guard phase == .telling || phase == .afterStory else { return }
+        pausedFrom = phase
+        pausedByInterruption = byInterruption
+        if phase == .telling { narration?.pause() }
+        music.stop(fadeOver: byInterruption ? 0.05 : 0.6)
         phase = .paused
     }
 
@@ -272,8 +288,18 @@ final class SessionModel {
         guard phase == .paused else { return }
         pausedByInterruption = false
         music.start()
-        narration?.play()
-        phase = .telling
+        if pausedFrom == .telling { narration?.play() }
+        phase = pausedFrom
+    }
+
+    /// What a headset button or the lock screen's single button does.
+    func togglePlayPause() {
+        if phase == .paused { resume() } else { pause() }
+    }
+
+    /// True while there is a story to pause, go back in, or show progress for.
+    var storyInProgress: Bool {
+        isStory && !storyFinished && (phase == .telling || phase == .paused)
     }
 
     func backThirtySeconds() {
@@ -298,27 +324,11 @@ final class SessionModel {
     // MARK: Interruptions
 
     func interruptionBegan() {
-        switch phase {
-        case .telling:
-            narration?.pause()
-            music.stop(fadeOver: 0.05)
-            phase = .paused
-            pausedByInterruption = true
-        case .afterStory:
-            music.stop(fadeOver: 0.05)
-            musicInterrupted = true
-        case .paused, .asleep:
-            break
-        }
+        pause(byInterruption: true)
     }
 
     func interruptionEnded(shouldResume: Bool) {
-        if phase == .paused, pausedByInterruption, shouldResume {
-            resume()
-        } else if phase == .afterStory, musicInterrupted, shouldResume {
-            music.start()
-        }
-        musicInterrupted = false
+        if phase == .paused, pausedByInterruption, shouldResume { resume() }
     }
 
     // MARK: Touch

@@ -24,6 +24,21 @@ final class ClothTouchTests: XCTestCase {
         XCTAssertEqual(frieze.clothPoint(CGPoint(x: 740, y: 100)).y, 50, accuracy: 0.001)
     }
 
+    func testNewClothStartsAtTheLeadingEdgeAndGrowsToNineTenths() {
+        let size = CGSize(width: 240, height: 600)
+        let start = ClothGeometry(layout: .hanging, viewSize: size, edgePick: 0, lookBack: 0)
+        XCTAssertEqual(start.position(ofPick: 0), 0, "a hanging cloth hangs from the top")
+        let early = ClothGeometry(layout: .hanging, viewSize: size, edgePick: 100, lookBack: 0)
+        XCTAssertEqual(early.position(ofPick: 0), 0)
+        XCTAssertEqual(early.position(ofPick: 100), 100)
+        let later = ClothGeometry(layout: .hanging, viewSize: size, edgePick: 700, lookBack: 0)
+        XCTAssertEqual(later.position(ofPick: 700), 540)
+        XCTAssertEqual(later.position(ofPick: 160), 0)
+        let frieze = ClothGeometry(layout: .frieze, viewSize: CGSize(width: 800, height: 356), edgePick: 50, lookBack: 0)
+        XCTAssertEqual(frieze.position(ofPick: 0), 0)
+        XCTAssertEqual(frieze.pick(atPosition: 100), 50, accuracy: 0.001)
+    }
+
     func testTouchOnRegionSetsGlowAndEmitsEnter() {
         var model = ClothTouchModel()
         let events = model.touchesChanged([view(60, pick: 450)], geometry: geometry, scenes: scenes)

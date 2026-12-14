@@ -12,6 +12,7 @@ final class AudioSession {
     var onRouteLost: (() -> Void)?
     var onRemotePlay: (() -> Void)?
     var onRemotePause: (() -> Void)?
+    var onRemoteToggle: (() -> Void)?
 
     private var observing = false
 
@@ -49,6 +50,8 @@ final class AudioSession {
             case .ended:
                 let rawOptions = note.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0
                 let options = AVAudioSession.InterruptionOptions(rawValue: rawOptions)
+                // The session must be active again before anything can play.
+                try? AVAudioSession.sharedInstance().setActive(true)
                 self?.onInterruptionEnded?(options.contains(.shouldResume))
             @unknown default:
                 break
@@ -71,7 +74,12 @@ final class AudioSession {
             self?.onRemotePause?()
             return .success
         }
-        commands.togglePlayPauseCommand.isEnabled = false
+        // A headset's one button sends this.
+        commands.togglePlayPauseCommand.isEnabled = true
+        commands.togglePlayPauseCommand.addTarget { [weak self] _ in
+            self?.onRemoteToggle?()
+            return .success
+        }
         for command in [commands.nextTrackCommand, commands.previousTrackCommand, commands.skipForwardCommand,
                         commands.skipBackwardCommand, commands.seekForwardCommand, commands.seekBackwardCommand,
                         commands.changePlaybackPositionCommand] as [MPRemoteCommand] {

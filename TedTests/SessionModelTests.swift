@@ -271,6 +271,95 @@ final class SessionModelTests: XCTestCase {
         XCTAssertEqual(model.phase, .afterStory)
     }
 
+    func testPauseAfterTheStoryStopsMusicAndLoomAndResumes() {
+        let (model, _, music) = make(loom: true)
+        model.start(now: 0)
+        let now = run(model, from: 0, to: 10, by: 0.1)
+        model.pause()
+        XCTAssertEqual(model.phase, .paused)
+        XCTAssertFalse(music.running)
+        let end = model.viewState.cloth.endPick
+        let later = run(model, from: now, to: now + 20, by: 0.1)
+        XCTAssertEqual(model.viewState.cloth.endPick, end, "the loom waits while paused")
+        model.resume()
+        XCTAssertEqual(model.phase, .afterStory)
+        XCTAssertTrue(music.running)
+        run(model, from: later, to: later + 10, by: 0.1)
+        XCTAssertGreaterThan(model.viewState.cloth.endPick, end)
+    }
+
+    func testTogglePlayPause() {
+        let (model, narration, _) = make()
+        model.start(now: 0)
+        model.togglePlayPause()
+        XCTAssertEqual(model.phase, .paused)
+        XCTAssertFalse(narration.isPlaying)
+        model.togglePlayPause()
+        XCTAssertEqual(model.phase, .telling)
+        XCTAssertTrue(narration.isPlaying)
+    }
+
+    func testInterruptionAfterStoryWithoutResumeLeavesAWayBack() {
+        let (model, _, music) = make(loom: true)
+        model.start(now: 0)
+        model.interruptionBegan()
+        model.interruptionEnded(shouldResume: false)
+        XCTAssertEqual(model.phase, .paused)
+        XCTAssertFalse(model.storyInProgress)
+        model.togglePlayPause()
+        XCTAssertEqual(model.phase, .afterStory)
+        XCTAssertTrue(music.running)
+    }
+
+    func testStoryInProgress() {
+        let (model, narration, _) = make()
+        model.start(now: 0)
+        XCTAssertTrue(model.storyInProgress)
+        model.pause()
+        XCTAssertTrue(model.storyInProgress)
+        model.resume()
+        narration.isFinished = true
+        model.step(now: 1)
+        XCTAssertFalse(model.storyInProgress)
+        model.pause()
+        XCTAssertFalse(model.storyInProgress, "after the story there is nothing to go back in")
+    }
+
+    /// A frieze needs about seven picks a second at a speaking pace. The loom
+    /// must keep up smoothly: no lurching, and never the jump meant for a
+    /// return from the background.
+    func testFriezeKeepsPaceWithSpeechWithoutJumping() throws {
+        let long = try Story.bundled(id: "arachne")
+        let narration = FakeNarration()
+        let model = SessionModel(kind: .story(long), seed: 4, style: style, layout: .frieze, firelight: false,
+                                 narration: narration, music: FakeMusic(), sleep: .off, reduceMotion: false,
+                                 onStoryFinished: { _ in })
+        model.start(now: 0)
+        var now = 0.0
+        var last = 0.0
+        var worstStep = 0.0
+        var worstLag = 0.0
+        for frame in 0..<(60 * 90) {
+            now = Double(frame + 1) / 60
+            narration.currentWordIndex = Int(now * 2.7)
+            model.step(now: now)
+            let woven = model.viewState.wovenPicks
+            worstStep = max(worstStep, woven - last)
+            worstLag = max(worstLag, Double(model.viewState.cloth.endPick) - woven)
+            last = woven
+        }
+        XCTAssertLessThanOrEqual(worstStep, 2, "the cloth lurched \(worstStep) picks in one frame")
+        XCTAssertLessThan(worstLag, 14, "the cloth fell \(worstLag) picks behind the voice")
+        XCTAssertGreaterThan(last, 500)
+    }
+
+    func testPassDurationShortensAsTheLoomFallsBehind() {
+        XCTAssertEqual(SessionModel.passDuration(behind: 0), 0.5)
+        XCTAssertEqual(SessionModel.passDuration(behind: 1), 0.5)
+        XCTAssertLessThan(SessionModel.passDuration(behind: 5), 0.15)
+        XCTAssertGreaterThan(SessionModel.passDuration(behind: 5), SessionModel.passDuration(behind: 10))
+    }
+
     func testLargeJumpCatchesUpAtOnce() {
         let (model, narration, _) = make()
         model.start(now: 0)

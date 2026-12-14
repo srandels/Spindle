@@ -20,8 +20,10 @@ struct ClothGeometry: Equatable {
     /// The view's length along the growth axis.
     var length: CGFloat { layout == .hanging ? viewSize.height : viewSize.width }
 
-    /// Where the growing edge rests: nine-tenths of the way along.
-    var restingEdge: CGFloat { length * 0.9 }
+    /// Where the growing edge rests. A new cloth starts at the view's leading
+    /// edge (the top, for a hanging cloth) and grows until its edge is
+    /// nine-tenths of the way along; from then on the cloth moves instead.
+    var restingEdge: CGFloat { min(length * 0.9, CGFloat(max(edgePick, 0)) * threadSize) }
 
     /// The position along the growth axis of the start of `pick`.
     func position(ofPick pick: Double) -> CGFloat {

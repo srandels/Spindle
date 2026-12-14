@@ -210,6 +210,7 @@ final class MusicEngine {
     private var running = false
     private var generation = 0
     private var upcoming: Note?
+    private var changeObserver: NSObjectProtocol?
 
     init(seed: UInt64) {
         self.seed = seed
@@ -238,14 +239,36 @@ final class MusicEngine {
             self.synth = synth
             source = node
         }
-        do {
-            try engine.start()
-        } catch {
-            return
+        if changeObserver == nil {
+            // Plugging in or pulling out headphones stops the engine. Start it again.
+            changeObserver = NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine,
+                                                                    queue: .main) { [weak self] _ in
+                guard let self, self.running else { return }
+                self.startEngine(triesLeft: 3, generation: self.generation, fadeIn: 0.8)
+            }
         }
         running = true
-        applyLevel(over: 2.5)
         scheduleNext(after: 1.2)
+        startEngine(triesLeft: 3, generation: generation, fadeIn: 2.5)
+    }
+
+    /// Starting can fail for a moment after a phone call, before the system
+    /// hands sound back. Try again a few times rather than play on in silence.
+    private func startEngine(triesLeft: Int, generation: Int, fadeIn: Double) {
+        guard running, generation == self.generation else { return }
+        do {
+            if !engine.isRunning { try engine.start() }
+            applyLevel(over: fadeIn)
+        } catch {
+            guard triesLeft > 0 else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { [weak self] in
+                self?.startEngine(triesLeft: triesLeft - 1, generation: generation, fadeIn: fadeIn)
+            }
+        }
+    }
+
+    deinit {
+        if let changeObserver { NotificationCenter.default.removeObserver(changeObserver) }
     }
 
     /// Let the music die away, then stop.

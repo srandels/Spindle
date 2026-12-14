@@ -29,6 +29,20 @@ final class SavedTapestryTests: XCTestCase {
         }
     }
 
+    func testThumbnailIsASmallPictureOfTheWholeCloth() throws {
+        for layout in [Layout.hanging, .frieze] {
+            let original = try finished(layout: layout)
+            let saved = SavedTapestry(original, date: .now)
+            let image = try XCTUnwrap(ClothImage.image(fromThumbnail: saved.thumbnail))
+            let picks = original.cloth.endPick
+            XCTAssertEqual(image.width, (layout == .hanging ? layout.across : picks) / 2)
+            XCTAssertEqual(image.height, (layout == .hanging ? picks : layout.across) / 2)
+            XCTAssertLessThan(saved.thumbnail.count, saved.clothData.count * 4)
+        }
+        XCTAssertNil(ClothImage.image(fromThumbnail: Data([1, 2, 3])))
+        XCTAssertNil(ClothImage.image(fromThumbnail: Data()))
+    }
+
     func testCorruptClothThrowsNotCrashes() throws {
         let saved = SavedTapestry(try finished(), date: .now)
         saved.clothData = Data([1, 2, 3])

@@ -15,20 +15,32 @@ struct GalleryDetailView: View {
         Firelight.isDefault(hour: Calendar.current.component(.hour, from: Date()))
     }
 
+    /// The cloth itself, unrolled only here. Nil while reading; an empty
+    /// result means it could not be read.
+    @State private var cloth: Cloth?
+    @State private var unreadable = false
+
     var body: some View {
         GeometryReader { proxy in
-            let end = Double(item.cloth.endPick)
-            let most = GalleryDetailView.mostLookBack(cloth: item.cloth, layout: item.layout, size: proxy.size)
-            let back = min(lookBack ?? most, most)
             ZStack(alignment: .topLeading) {
-                ClothView(state: ClothViewState(cloth: item.cloth, scenes: item.saved.scenes(), layout: item.layout,
-                                                seed: item.saved.clothSeed, wovenPicks: end, edgePick: end, lookBack: back,
-                                                showsGrowingEdge: false, firelight: firelight),
-                          onDrag: { picks in lookBack = min(max(back + picks, 0), most) },
-                          onTap: onClose)
-                    .accessibilityElement()
-                    .accessibilityLabel("\(item.saved.title), a finished tapestry")
-                    .accessibilityAddTraits(.isImage)
+                Theme.kiln
+                if let cloth {
+                    let end = Double(cloth.endPick)
+                    let most = GalleryDetailView.mostLookBack(cloth: cloth, layout: item.layout, size: proxy.size)
+                    let back = min(lookBack ?? most, most)
+                    ClothView(state: ClothViewState(cloth: cloth, scenes: item.saved.scenes(), layout: item.layout,
+                                                    seed: item.saved.clothSeed, wovenPicks: end, edgePick: end, lookBack: back,
+                                                    showsGrowingEdge: false, firelight: firelight),
+                              onDrag: { picks in lookBack = min(max(back + picks, 0), most) })
+                        .accessibilityElement()
+                        .accessibilityLabel("\(item.saved.title), a finished tapestry")
+                        .accessibilityAddTraits(.isImage)
+                } else if unreadable {
+                    Text("This cloth could not be unrolled.")
+                        .font(.fell(FellSize.caption, italic: true, relativeTo: .subheadline))
+                        .foregroundStyle(Theme.parchment)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
                 IconButton(icon: .close, label: "Close tapestry", firelight: firelight, action: onClose)
                     .padding(.leading, 12)
                     .padding(.top, max(proxy.safeAreaInsets.top, 12) + 4)
@@ -38,6 +50,13 @@ struct GalleryDetailView: View {
         .background(Theme.kiln.ignoresSafeArea())
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
+        .task {
+            if let read = try? item.saved.cloth(), read.endPick > read.firstPick {
+                cloth = read
+            } else {
+                unreadable = true
+            }
+        }
     }
 
     /// How far back shows the cloth's first pick at the view's leading edge.

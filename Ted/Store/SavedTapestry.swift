@@ -13,8 +13,11 @@ final class SavedTapestry {
     var seed: Int64
     var styleID: String
     var layout: String
-    var clothData: Data
+    /// Large, so kept outside the store's own file.
+    @Attribute(.externalStorage) var clothData: Data
     var scenesData: Data
+    /// A small picture of the whole cloth, so the Gallery need not unroll every cloth to list them.
+    var thumbnail: Data
 
     init(_ finished: FinishedTapestry, date: Date) {
         id = UUID()
@@ -26,6 +29,7 @@ final class SavedTapestry {
         layout = finished.layout.rawValue
         clothData = finished.cloth.encoded()
         scenesData = (try? JSONEncoder().encode(finished.scenes)) ?? Data()
+        thumbnail = ClothImage.thumbnail(cloth: finished.cloth, layout: finished.layout) ?? Data()
     }
 
     func cloth() throws -> Cloth {

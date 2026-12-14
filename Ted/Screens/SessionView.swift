@@ -35,7 +35,8 @@ struct SessionView: View {
                     .accessibilityElement()
                     .accessibilityLabel("Tapestry being woven")
                     .accessibilityAddTraits(.isImage)
-                    .accessibilityAction(named: "Show controls") { showControls(model) }
+                    .accessibilityHint("Double tap for the controls")
+                    .accessibilityAction { showControls(model) }
 
                 if controlsShown || model.phase == .paused {
                     ControlsOverlay(model: model,
@@ -87,6 +88,7 @@ struct SessionView: View {
         audio.onRouteLost = { [weak session] in session?.pause() }
         audio.onRemotePlay = { [weak session] in session?.resume() }
         audio.onRemotePause = { [weak session] in session?.pause() }
+        audio.onRemoteToggle = { [weak session] in session?.togglePlayPause() }
 
         model = session
         session.start(now: CACurrentMediaTime())
@@ -108,6 +110,8 @@ struct SessionView: View {
     private func showControls(_ model: SessionModel) {
         controlsShown = true
         hideControls?.cancel()
+        // Someone finding their way by VoiceOver needs longer than four seconds.
+        guard !UIAccessibility.isVoiceOverRunning else { return }
         hideControls = Task { @MainActor in
             try? await Task.sleep(for: .seconds(4))
             if !Task.isCancelled, model.phase != .paused { controlsShown = false }
