@@ -1,0 +1,155 @@
+import SwiftUI
+import SwiftData
+import LoomKit
+
+/// A saved tapestry whose cloth could be read back.
+struct GalleryItem: Identifiable {
+    let saved: SavedTapestry
+    let cloth: Cloth
+    var id: UUID { saved.id }
+    var layout: Layout { saved.clothLayout }
+}
+
+enum GalleryLayout {
+    /// Hanging cloths sit side by side; a frieze takes a row to itself.
+    /// Order is kept, newest first.
+    static func rows<Item>(_ items: [Item], columns: Int, isFrieze: (Item) -> Bool) -> [[Item]] {
+        var rows: [[Item]] = []
+        var row: [Item] = []
+        for item in items {
+            if isFrieze(item) {
+                if !row.isEmpty { rows.append(row); row = [] }
+                rows.append([item])
+            } else {
+                row.append(item)
+                if row.count == max(columns, 1) { rows.append(row); row = [] }
+            }
+        }
+        if !row.isEmpty { rows.append(row) }
+        return rows
+    }
+}
+
+/// Every cloth the loom has finished.
+struct GalleryView: View {
+    let onBack: () -> Void
+    let onOpen: (GalleryItem) -> Void
+
+    @Environment(\.modelContext) private var modelContext
+    @Query(sort: \SavedTapestry.date, order: .reverse) private var saved: [SavedTapestry]
+    @State private var removing: UUID?
+
+    private var firelight: Bool {
+        Firelight.isDefault(hour: Calendar.current.component(.hour, from: Date()))
+    }
+
+    /// Cloths that cannot be read back are left out rather than shown broken.
+    private var items: [GalleryItem] {
+        saved.compactMap { tapestry in
+            guard let cloth = try? tapestry.cloth(), cloth.endPick > cloth.firstPick else { return nil }
+            return GalleryItem(saved: tapestry, cloth: cloth)
+        }
+    }
+
+    var body: some View {
+        GeometryReader { proxy in
+            let columns = proxy.size.width > proxy.size.height ? 4 : 2
+            let shown = self.items
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    HStack(spacing: 6) {
+                        IconButton(icon: .back, label: "Back to myths", action: onBack)
+                        Text("Gallery")
+                            .font(.fell(FellSize.screenTitle, relativeTo: .largeTitle))
+                            .foregroundStyle(Theme.slip)
+                            .accessibilityAddTraits(.isHeader)
+                    }
+                    .padding(.top, 14)
+                    .padding(.leading, -14)
+
+                    Text(shown.isEmpty ? "Nothing woven yet. Finished stories are kept here."
+                                       : "Every tapestry the loom has finished. No two are woven the same.")
+                        .font(.fell(FellSize.caption, italic: true, relativeTo: .subheadline))
+                        .foregroundStyle(Theme.parchment.opacity(0.8))
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    let rows = GalleryLayout.rows(shown, columns: columns) { $0.layout == .frieze }
+                    ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                        HStack(alignment: .top, spacing: 18) {
+                            ForEach(row) { item in
+                                cell(item)
+                            }
+                            if row.first?.layout != .frieze {
+                                ForEach(0..<(columns - row.count), id: \.self) { _ in
+                                    Color.clear.frame(maxWidth: .infinity).frame(height: 1)
+                                }
+                            }
+                        }
+                    }
+                }
+                .padding(.horizontal, 26)
+                .padding(.bottom, 30)
+                .frame(maxWidth: 1100, alignment: .leading)
+                .frame(maxWidth: .infinity)
+            }
+            .scrollIndicators(.hidden)
+        }
+        .background(ClayGrain().ignoresSafeArea())
+    }
+
+    private func cell(_ item: GalleryItem) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Button {
+                if removing == item.id { removing = nil } else { onOpen(item) }
+            } label: {
+                Group {
+                    if item.layout == .hanging {
+                        // A cell about five wide to eight tall, the cloth whole within it.
+                        Color.clear
+                            .aspectRatio(5.0 / 8.0, contentMode: .fit)
+                            .overlay(alignment: .top) {
+                                ClothPicture(cloth: item.cloth, layout: .hanging, firelight: firelight)
+                            }
+                    } else {
+                        ClothPicture(cloth: item.cloth, layout: .frieze, firelight: firelight)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(GalleryPress())
+            .accessibilityLabel("\(item.saved.title), \(GalleryDate.label(for: item.saved.date, now: Date(), calendar: .current))")
+            .accessibilityHint("Opens the tapestry")
+            .accessibilityAction(named: "Remove") { remove(item) }
+            .simultaneousGesture(LongPressGesture(minimumDuration: 0.6).onEnded { _ in removing = item.id })
+
+            Text(item.saved.title)
+                .font(.fell(FellSize.control, relativeTo: .headline))
+                .foregroundStyle(Theme.slip)
+                .accessibilityHidden(true)
+
+            if removing == item.id {
+                Button("Remove") { remove(item) }
+                    .buttonStyle(PaintedButtonStyle(seed: 55))
+            } else {
+                Text(GalleryDate.label(for: item.saved.date, now: Date(), calendar: .current))
+                    .font(.fell(FellSize.caption, italic: true, relativeTo: .subheadline))
+                    .foregroundStyle(Theme.parchment.opacity(0.8))
+                    .accessibilityHidden(true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func remove(_ item: GalleryItem) {
+        modelContext.delete(item.saved)
+        try? modelContext.save()
+        removing = nil
+    }
+}
+
+private struct GalleryPress: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.opacity(configuration.isPressed ? 0.7 : 1)
+    }
+}
