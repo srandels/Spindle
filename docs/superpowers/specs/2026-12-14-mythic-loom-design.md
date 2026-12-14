@@ -150,13 +150,13 @@ sleep. While a session is running the device is kept awake.
   thread in them. The builder may substitute if a retelling does not work.
 - **Narration** **(decided: AI voice; the rest is a call)**: generated ahead
   of time with a high-quality voice service that returns word or character
-  timings (ElevenLabs is the assumed service), and shipped in the app as
+  timings (ElevenLabs; the product owner has an account), and shipped in the app as
   audio plus a timing file. Generating it needs an API key from the product
   owner; that step is a developer-side script, not part of the app.
 - **Fallback narrator** **(call)**: if a story has no bundled audio, the app
   narrates it with Apple's built-in speech synthesiser, which reports the
   word being spoken. This keeps the whole app working before any narration
-  has been generated, and it is how development proceeds until a key exists.
+  has been generated. It is scaffolding, not something listeners are meant to hear in the shipped app.
 
 ## Visual design
 
@@ -303,16 +303,29 @@ landscape; portrait shows a taller band stack). Dark appearance only.
 Respects Reduce Motion (weave appears in larger, slower steps with no
 ripple) and VoiceOver on the non-tapestry screens.
 
-## Constraints
+## Constraints and how it gets verified
 
-- The development session that produces the first version runs on Linux with
-  no Swift toolchain, Xcode or simulator. Code can be written there but not
-  compiled or run. Building, running and judging the look happen on the
-  product owner's Mac. The plan should therefore favour small pieces that
-  can be verified quickly on the Mac, keep the weaving logic free of UI
-  imports so it is testable with `swift test`, and expect a round of fixes
-  after the first real build.
-- No narration API key is available yet; the fallback narrator covers this.
+- The development session that writes the code runs on Linux with no Swift
+  toolchain, Xcode or simulator, so nothing can be compiled or run there.
+- **Continuous build (decided: the product owner allows any setup that
+  helps).** A GitHub Actions workflow on a macOS runner builds the app for
+  the simulator and runs the tests on every push. This is the main feedback
+  loop, so the plan can use small steps that are each compile-checked. The
+  weaving logic stays free of UI imports so its tests run with `swift test`.
+- **The product owner's hardware (decided).** An M1 Max MacBook Pro running
+  the latest Xcode; an iPhone 14 Pro, an iPhone 16 Pro and an iPad Air
+  (4th generation). Anything that can only be judged on a device is checked
+  there by the product owner: the look and feel of the weave, the shader,
+  haptics, audio with the screen locked, battery use over a long session.
+  The iPad Air has no haptics and is the slowest of the three, so it is the
+  performance floor for approach A and the first place a move to full Metal
+  would show itself as needed.
+- **Narration (decided).** The product owner has an ElevenLabs account and
+  will connect it when asked. The fallback narrator is therefore scaffolding
+  only and gets minimal effort. The narration-generation script and the
+  bundled-audio player are first-version deliverables, and the three myths
+  ship with generated narration. The choice of voice is the product owner's,
+  made by listening to samples.
 - The project must be openable in Xcode without manual project surgery (for
   example a generated or hand-written Xcode project checked in, or a Swift
   package plus a thin app target). The builder chooses the mechanism.
