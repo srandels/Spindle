@@ -3,8 +3,8 @@ import SwiftUI
 /// Spindle's pages on the web, opened in the browser: the app itself never
 /// goes online. They live in a repository of their own (`docs/workflow.md`).
 enum PublicPages {
-    static let help = URL(string: "https://magiama9.github.io/spindle-app/support/")!
-    static let privacy = URL(string: "https://magiama9.github.io/spindle-app/privacy/")!
+    static let help = URL(string: "https://srandels.github.io/spindle-app/support/")!
+    static let privacy = URL(string: "https://srandels.github.io/spindle-app/privacy/")!
 }
 
 enum AppVersion {

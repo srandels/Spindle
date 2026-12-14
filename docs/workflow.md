@@ -65,9 +65,9 @@ A pushed branch without a pull request runs nothing.
 
 Read results with `gh pr checks <number>` and `gh run view <run> --log-failed`. Without `gh`:
 
-- `gh api "repos/magiama9/Spindle/actions/runs?branch=<branch>&per_page=5"`
-- `gh api repos/magiama9/Spindle/actions/runs/<id>/jobs`
-- `gh api repos/magiama9/Spindle/actions/jobs/<job_id>/logs`
+- `gh api "repos/srandels/Spindle/actions/runs?branch=<branch>&per_page=5"`
+- `gh api repos/srandels/Spindle/actions/runs/<id>/jobs`
+- `gh api repos/srandels/Spindle/actions/jobs/<job_id>/logs`
 
 "The job was not acquired by Runner" means GitHub had no machine free, not that anything failed. Run it again with `gh run rerun <run> --failed`. If that keeps happening, run `scripts/check all` on the owner's Mac and write the result and commit in the pull request; that counts as green.
 
@@ -91,10 +91,10 @@ Anything the owner has to do, test, decide or confirm goes on a page you both wo
 
 Apple requires a privacy policy and a help page, each at a public address, and the policy must also be reachable inside the app (Settings, from the top right of Home).
 
-- Privacy policy: https://magiama9.github.io/spindle-app/privacy/
-- Help: https://magiama9.github.io/spindle-app/support/
+- Privacy policy: https://srandels.github.io/spindle-app/privacy/
+- Help: https://srandels.github.io/spindle-app/support/
 
-They are plain HTML in a small public repository of their own, `magiama9/spindle-app`, served by GitHub Pages from its `main`. They cannot come from this one: free GitHub Pages needs a public repository. A push there is live in about a minute.
+They are plain HTML in a small public repository of their own, `srandels/spindle-app`, served by GitHub Pages from its `main`. They cannot come from this one: free GitHub Pages needs a public repository. A push there is live in about a minute.
 
 - **Never rename that repository or its `privacy` and `support` folders.** The App Store listing and every released copy of the app point there.
 - **The policy must be true of the app.** It says Spindle collects nothing, never goes online, asks for no permissions, and keeps tapestries only on the device. A change that makes any of that untrue changes the policy and its date first, and the App Store's privacy answers with it.
