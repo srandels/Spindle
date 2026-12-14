@@ -47,7 +47,7 @@ struct HomeView: View {
                             Button {
                                 onPick(tonight, landscape ? .frieze : .hanging)
                             } label: {
-                                HomeRow(entry: tonight, isTonight: true)
+                                HomeRow(entry: tonight, pictureWidth: landscape ? 100 : 140, isTonight: true)
                             }
                             .buttonStyle(RowPress())
                         }
@@ -116,13 +116,14 @@ struct HomeView: View {
 
 private struct HomeRow: View {
     let entry: HomeEntry
+    var pictureWidth: CGFloat = 78
     /// Tonight's is shown larger than the rest.
     var isTonight = false
 
     var body: some View {
         HStack(alignment: .top, spacing: 18) {
             ClothPicture(cloth: entry.preview.cloth, layout: entry.preview.layout, palette: entry.preview.palette)
-                .frame(width: isTonight ? 140 : 78)
+                .frame(width: pictureWidth)
                 .overlay(RoughRectangle(seed: UInt64((entry.storyID ?? entry.id).count) + 5, wobble: 1.2, cornerRadius: 1).stroke(Theme.slip.opacity(0.35), lineWidth: 1))
             VStack(alignment: .leading, spacing: 6) {
                 Text(entry.title)

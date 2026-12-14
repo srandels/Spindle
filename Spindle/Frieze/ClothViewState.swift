@@ -20,6 +20,8 @@ struct ClothViewState {
     /// Where the shuttle is across the cloth, 0…1, and how plainly it shows.
     /// It keeps its own unhurried time, however fast the picks are laid.
     var shuttle: Double = 0
+    /// True on its way from 0 to 1.
+    var shuttleGoesOut = true
     var shuttlePresence: Double = 0
     /// Seconds, for the ripple's motion.
     var time: Double = 0
