@@ -4,6 +4,7 @@ The owner records results on a page that can be ticked: https://claude.ai/artifa
 
 ## Fifth round: tonight's myth, the spindle, and light in the Gallery
 
+- [ ] Look at the app's icon on the Home Screen. It is a spindle wound with thread, above a patterned border. It is easy to make out at that size.
 - [ ] Watch the weaving edge, by daylight and by firelight, upright and on its side. A small spindle wound with thread travels to and fro, turning as it goes, with its thread trailing behind. It looks made with care, and is still easy to ignore.
 - [ ] Open Home in the evening. One story stands at the top, larger than the rest, with all the others and the loom below it. It is the same one until five in the morning, and another the next day.
 - [ ] Leave a story part way through and go back to Home. A button under tonight's story offers to carry on with it. It picks up about five seconds before where you left, and closing it brings you back to Home.

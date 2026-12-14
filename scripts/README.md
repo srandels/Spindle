@@ -31,7 +31,7 @@ Writes the border and ornament charts in `Packs/Greek/Motifs/` from the drawings
 
 ## icon.py
 
-Weaves the app icon from the cloth's four thread colours: `python3 scripts/icon.py owl Spindle/Assets.xcassets/AppIcon.appiconset/icon.png`. The designs are `owl`, `spindle` and `loom`.
+Weaves the app icon from the cloth's four thread colours: `python3 scripts/icon.py spindle Spindle/Assets.xcassets/AppIcon.appiconset/icon.png`. The designs are `owl`, `spindle` and `loom`.
 
 ## narration.py
 
