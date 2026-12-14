@@ -80,9 +80,9 @@ private struct HomeRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 18) {
-            ClothPicture(cloth: entry.preview.cloth, layout: entry.preview.layout)
+            ClothPicture(cloth: entry.preview.cloth, layout: entry.preview.layout, palette: entry.preview.palette)
                 .frame(width: 78)
-                .overlay(RoughRectangle(seed: UInt64(entry.id.count) + 5, wobble: 1.2, cornerRadius: 1).stroke(Theme.slip.opacity(0.35), lineWidth: 1))
+                .overlay(RoughRectangle(seed: UInt64((entry.storyID ?? entry.id).count) + 5, wobble: 1.2, cornerRadius: 1).stroke(Theme.slip.opacity(0.35), lineWidth: 1))
             VStack(alignment: .leading, spacing: 6) {
                 Text(entry.title)
                     .font(.fell(FellSize.mythName, relativeTo: .title2))

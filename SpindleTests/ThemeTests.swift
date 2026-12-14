@@ -55,12 +55,12 @@ final class ThemeTests: XCTestCase {
         XCTAssertEqual(Spoken.minutes(30), "thirty minutes")
     }
 
-    func testPaletteMatchesTheDesign() {
-        XCTAssertEqual(Theme.hex(.clay), 0xC2622D)
-        XCTAssertEqual(Theme.hex(.glaze), 0x1B1410)
-        XCTAssertEqual(Theme.hex(.slip), 0xEAD9B5)
-        XCTAssertEqual(Theme.hex(.red), 0x7B2A22)
-        XCTAssertEqual(Theme.hex(.clay, firelight: true), 0x140E0B)
-        XCTAssertEqual(Theme.hex(.glaze, firelight: true), 0x8A4520)
+    /// The app around the cloth keeps the colours of the Greek one.
+    func testChromeMatchesTheGreekCloth() {
+        let palette = greek.style.palette
+        XCTAssertEqual(Theme.clay, Color(hex: palette.hex(.clay)))
+        XCTAssertEqual(Theme.glaze, Color(hex: palette.hex(.glaze)))
+        XCTAssertEqual(Theme.slip, Color(hex: palette.hex(.slip)))
+        XCTAssertEqual(Theme.red, Color(hex: palette.hex(.red)))
     }
 }

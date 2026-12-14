@@ -5,17 +5,12 @@ import LoomKit
 
 /// The recordings shipped in the app: one audio file and one timings file a story.
 final class BundledNarrationTests: XCTestCase {
-    private func url(_ name: String, _ ext: String) -> URL? {
-        Bundle.main.url(forResource: name, withExtension: ext, subdirectory: "Narration")
-            ?? Bundle.main.url(forResource: name, withExtension: ext)
-    }
-
     func testEveryStoryHasARecordingThatMatchesItsWords() throws {
-        for id in Story.bundledIDs {
-            let story = try Story.bundled(id: id)
-            let audio = try XCTUnwrap(url(id, "m4a"), "\(id) has no audio")
-            let timingsURL = try XCTUnwrap(url("\(id).timings", "json"), "\(id) has no timings")
-            let timings = try StoredTimings.decode(Data(contentsOf: timingsURL))
+        for story in greek.stories() {
+            let id = story.id
+            let recording = try XCTUnwrap(greek.recording(for: id), "\(id) has no recording")
+            let audio = recording.audio
+            let timings = try JSONDecoder().decode(WordTimings.self, from: Data(contentsOf: recording.timings))
             XCTAssertEqual(timings.starts.count, story.words.count, "\(id): one start for each word")
             XCTAssertEqual(timings.ends.count, story.words.count, "\(id): one end for each word")
             XCTAssertEqual(timings.starts, timings.starts.sorted(), "\(id): starts never run backwards")
@@ -31,11 +26,17 @@ final class BundledNarrationTests: XCTestCase {
         }
     }
 
-    func testFactoryUsesTheRecording() throws {
-        for id in Story.bundledIDs {
-            let player = NarrationFactory.make(for: try Story.bundled(id: id))
-            XCTAssertTrue(player is BundledNarrationPlayer, "\(id) should play its recording")
+    func testEveryRecordedStoryIsPlayedFromItsRecording() throws {
+        XCTAssertEqual(greek.stories().count, 10)
+        for story in greek.stories() {
+            let player = NarrationFactory.make(for: story, in: greek)
+            XCTAssertTrue(player is BundledNarrationPlayer, "\(story.id) should play its recording")
             XCTAssertNotNil(player.remaining)
         }
+    }
+
+    func testStoryWithoutRecordingIsSpoken() throws {
+        let quiet = try pack("one", stories: ["theseus": script("Not the Greek one")])
+        XCTAssertTrue(NarrationFactory.make(for: try quiet.story(id: "theseus"), in: quiet) is SpeechNarrationPlayer)
     }
 }

@@ -5,8 +5,8 @@ import LoomKit
 
 final class SavedTapestryTests: XCTestCase {
     private func finished(layout: Layout = .hanging) throws -> WovenTapestry {
-        let story = try Story(id: "t", markup: "title: Short\n\n[[scene: theseus stand | ship]]\none two three\n[[scene: owl | moon]]\nfour five\n")
-        let weaver = Weaver.weave(story: story, seed: 0xFFFF_FFFF_FFFF_FFF1, style: try Style.greekBlackFigure(), layout: layout)
+        let story = try Story(id: "t", markup: "title: Short\n\n[[scene: theseus stand | ship]]\none two three\n[[scene: owl | moon]]\nfour five\n", cast: greek.cast)
+        let weaver = Weaver.weave(story: story, seed: 0xFFFF_FFFF_FFFF_FFF1, pack: greek, layout: layout)
         return WovenTapestry(storyID: story.id, title: story.title, seed: 0xFFFF_FFFF_FFFF_FFF1, styleID: "greek-black-figure",
                                 layout: layout, cloth: weaver.cloth, scenes: weaver.scenes)
     }
@@ -16,7 +16,7 @@ final class SavedTapestryTests: XCTestCase {
         let context = ModelContext(container)
         for layout in [Layout.hanging, .frieze] {
             let original = try finished(layout: layout)
-            context.insert(SavedTapestry(original, date: Date(timeIntervalSince1970: 1_800_000_000)))
+            context.insert(SavedTapestry(original, palette: greek.style.palette, date: Date(timeIntervalSince1970: 1_800_000_000)))
             try context.save()
             let all = try context.fetch(FetchDescriptor<SavedTapestry>())
             let saved = try XCTUnwrap(all.first { $0.layout == layout.rawValue })
@@ -32,7 +32,7 @@ final class SavedTapestryTests: XCTestCase {
     func testThumbnailIsASmallPictureOfTheWholeCloth() throws {
         for layout in [Layout.hanging, .frieze] {
             let original = try finished(layout: layout)
-            let saved = SavedTapestry(original, date: .now)
+            let saved = SavedTapestry(original, palette: greek.style.palette, date: .now)
             let image = try XCTUnwrap(ClothImage.image(fromThumbnail: saved.thumbnail))
             let picks = original.cloth.endPick
             XCTAssertEqual(image.width, (layout == .hanging ? layout.across : picks) / 2)
@@ -49,11 +49,11 @@ final class SavedTapestryTests: XCTestCase {
         var part = try finished()
         part.isFinished = false
         part.position = 31
-        SavedTapestry.keep(part, in: context, now: Date(timeIntervalSince1970: 1_000))
+        SavedTapestry.keep(part, palette: greek.style.palette, in: context, now: Date(timeIntervalSince1970: 1_000))
         var whole = try finished(layout: .frieze)
         whole.id = part.id
-        SavedTapestry.keep(whole, in: context, now: Date(timeIntervalSince1970: 2_000))
-        SavedTapestry.keep(whole, in: context, now: Date(timeIntervalSince1970: 3_000))
+        SavedTapestry.keep(whole, palette: greek.style.palette, in: context, now: Date(timeIntervalSince1970: 2_000))
+        SavedTapestry.keep(whole, palette: greek.style.palette, in: context, now: Date(timeIntervalSince1970: 3_000))
         let all = try context.fetch(FetchDescriptor<SavedTapestry>())
         XCTAssertEqual(all.count, 1)
         XCTAssertTrue(all[0].isFinished)
@@ -103,8 +103,41 @@ final class SavedTapestryTests: XCTestCase {
         XCTAssertEqual(all[0].id, original.id)
     }
 
+    /// What 0.1.0 and everything since has written: no pack, only the story's id and the style's.
+    func testAnUnfinishedClothFromBeforePacksCanBeCarriedOnWith() throws {
+        let story = try greek.story(id: "theseus")
+        var weaver = Weaver(seed: 7, pack: greek, layout: .hanging, story: story)
+        weaver.advance(throughWord: 200)
+        let saved = SavedTapestry(WovenTapestry(storyID: "theseus", title: story.title, seed: 7, styleID: "greek-black-figure", layout: .hanging,
+                                                cloth: weaver.cloth, scenes: weaver.scenes, isFinished: false, position: 70),
+                                  palette: greek.style.palette, date: .now)
+        let entry = try XCTUnwrap(HomeModel.entry(forStory: saved.storyID, styleID: saved.styleID, in: HomeModel.entries(packs: [greek])))
+        guard case .story(let found) = entry.kind else { return XCTFail("not a story") }
+        let again = try XCTUnwrap(Resumption(try XCTUnwrap(saved.woven()), story: found, pack: entry.pack))
+        XCTAssertEqual(again.weaver.cloth, weaver.cloth)
+        XCTAssertEqual(again.position, 70)
+    }
+
+    func testKnownStyleUsesItsOwnPalette() throws {
+        let packs = [greek, try pack("two", palette: .odd, stories: [:])]
+        XCTAssertEqual(GalleryPalette.palette(forStyleID: "two-cloth", packs: packs), .odd)
+        XCTAssertEqual(GalleryPalette.palette(forStyleID: "greek-black-figure", packs: packs), greek.style.palette)
+    }
+
+    /// A tradition can leave the app; a cloth woven in it still opens, in the first pack's colours.
+    func testUnknownStyleFallsBackToDefaultPalette() throws {
+        let packs = [try pack("two", palette: .odd, stories: [:]), greek]
+        XCTAssertEqual(GalleryPalette.palette(forStyleID: "gone", packs: packs), .odd)
+        let saved = SavedTapestry(try finished(), palette: .odd, date: .now)
+        saved.styleID = "gone"
+        saved.storyID = "gone"
+        XCTAssertGreaterThan(try saved.cloth().endPick, 0)
+        XCTAssertFalse(saved.scenes().isEmpty)
+        XCTAssertNotNil(ClothImage.image(fromThumbnail: saved.thumbnail))
+    }
+
     func testCorruptClothThrowsNotCrashes() throws {
-        let saved = SavedTapestry(try finished(), date: .now)
+        let saved = SavedTapestry(try finished(), palette: greek.style.palette, date: .now)
         saved.clothData = Data([1, 2, 3])
         XCTAssertThrowsError(try saved.cloth())
         saved.clothData = Data()

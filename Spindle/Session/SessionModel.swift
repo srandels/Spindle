@@ -55,8 +55,8 @@ struct Resumption: Sendable {
     let weaver: Weaver
 
     /// Nil if the cloth cannot be woven on from.
-    init?(_ tapestry: WovenTapestry, story: Story, style: Style) {
-        var weaver = Weaver(seed: tapestry.seed, style: style, layout: tapestry.layout, story: story)
+    init?(_ tapestry: WovenTapestry, story: Story, pack: Pack) {
+        var weaver = Weaver(seed: tapestry.seed, pack: pack, layout: tapestry.layout, story: story)
         guard !tapestry.isFinished, weaver.takeUp(tapestry.cloth, scenes: tapestry.scenes) else { return nil }
         id = tapestry.id
         seed = tapestry.seed
@@ -143,7 +143,7 @@ final class SessionModel {
     @ObservationIgnored private var restUntil: TimeInterval = 0
     @ObservationIgnored private var shuttleTime = 0.0
 
-    init(kind: SessionKind, seed: UInt64, style: Style, layout: Layout, firelight: Bool, narration: NarrationPlayer?,
+    init(kind: SessionKind, seed: UInt64, pack: Pack, layout: Layout, firelight: Bool, narration: NarrationPlayer?,
          music: MusicControlling, sleep: SleepSetting, reduceMotion: Bool, resuming: Resumption? = nil,
          setIdleTimerDisabled: @escaping (Bool) -> Void = { _ in },
          onSave: @escaping (WovenTapestry) -> Void) {
@@ -161,8 +161,8 @@ final class SessionModel {
         }
         let seed = resuming?.seed ?? seed
         self.seed = seed
-        styleID = style.id
-        var weaver = resuming?.weaver ?? Weaver(seed: seed, style: style, layout: layout, story: story)
+        styleID = pack.style.id
+        var weaver = resuming?.weaver ?? Weaver(seed: seed, pack: pack, layout: layout, story: story)
         if story == nil { weaver.maxPicks = SessionModel.mostPicks(story: nil, layout: layout) }
         id = resuming?.id ?? UUID()
         resumed = resuming != nil
@@ -179,7 +179,7 @@ final class SessionModel {
         sleepTimer = SleepTimer(setting: sleep)
         self.firelight = firelight
         let woven = Double(weaver.cloth.endPick)
-        viewState = ClothViewState(cloth: weaver.cloth, scenes: weaver.scenes, layout: weaver.layout, seed: seed,
+        viewState = ClothViewState(cloth: weaver.cloth, scenes: weaver.scenes, layout: weaver.layout, seed: seed, palette: pack.style.palette,
                                    wovenPicks: woven, edgePick: woven, firelight: firelight)
     }
 

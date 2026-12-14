@@ -657,6 +657,8 @@ func testStoryWithoutRecordingIsSpoken()        // a temp pack story → SpeechN
 - [ ] **Step 5: Device checklist.** Add to `docs/device-checklist.md`, marked unverified: a saved tapestry from before this change opens and looks the same; recorded narration still plays and keeps pace; Home looks the same as before.
 - [ ] **Step 6: Commit** `git add -A project.yml Spindle SpindleTests docs/device-checklist.md && git commit -m "The app takes its traditions from the registry"`.
 
+As built: `GalleryPalette.palette` returns nil when the app has no packs at all, and the Gallery then says the cloth could not be unrolled. `HomeModel.entry(forStory:styleID:in:)` finds the story an unfinished cloth belongs to, since a saved cloth holds a plain story id and Home's ids now name the pack too. `HomeModel.storiesAreMissing(from:)` decides the load-failure message, since the loom alone is no longer an empty list. `loomthumb` weaves through `Packs`.
+
 Quiet window may end here if it must; Tasks 10 to 12 touch only `scripts/`, CI and documents.
 
 ---

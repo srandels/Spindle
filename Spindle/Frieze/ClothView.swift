@@ -1,5 +1,6 @@
 import SwiftUI
 import LoomKit
+import Packs
 
 /// Draws a cloth. This is the only type other code uses to put weaving on
 /// screen, and nothing outside this folder knows how it is drawn: that is the
@@ -72,16 +73,16 @@ struct ClothView: View {
                 for tile in (first / n)...((last - 1) / n) {
                     let range = (tile * n)..<((tile + 1) * n)
                     if range.upperBound <= woven,
-                       let image = cache.image(tile: tile, cloth: state.cloth, layout: state.layout, seed: state.seed,
+                       let image = cache.image(tile: tile, cloth: state.cloth, layout: state.layout, seed: state.seed, palette: state.palette,
                                                threadSize: ts, scale: displayScale, firelight: state.firelight) {
                         finished.draw(Image(decorative: image, scale: displayScale), in: frame(image, from: range.lowerBound))
                     } else if let image = cache.partialImage(tile: tile, endPick: woven, cloth: state.cloth, layout: state.layout,
-                                                             seed: state.seed, threadSize: ts, scale: displayScale, firelight: state.firelight) {
+                                                             seed: state.seed, palette: state.palette, threadSize: ts, scale: displayScale, firelight: state.firelight) {
                         finished.draw(Image(decorative: image, scale: displayScale), in: frame(image, from: range.lowerBound))
                     }
                 }
                 // Have the neighbours ready before anyone scrolls to them.
-                cache.prepare(around: (first / n)...((last - 1) / n), cloth: state.cloth, layout: state.layout, seed: state.seed,
+                cache.prepare(around: (first / n)...((last - 1) / n), cloth: state.cloth, layout: state.layout, seed: state.seed, palette: state.palette,
                               threadSize: ts, scale: displayScale, firelight: state.firelight)
             }
 
@@ -113,7 +114,7 @@ struct ClothView: View {
                         warp.addLine(to: CGPoint(x: far, y: c))
                     }
                 }
-                context.stroke(warp, with: .color(Theme.slip.opacity(state.firelight ? 0.16 : 0.3)), lineWidth: max(ts * 0.35, 0.5))
+                context.stroke(warp, with: .color(Color(hex: state.palette.hex(.slip)).opacity(state.firelight ? 0.16 : 0.3)), lineWidth: max(ts * 0.35, 0.5))
                 if hanging, weightLine > warpStart {
                     var weights = Path()
                     for group in 0..<(across / 12) {
@@ -125,7 +126,7 @@ struct ClothView: View {
                         weights.addLine(to: CGPoint(x: x - w, y: weightLine + h))
                         weights.closeSubpath()
                     }
-                    context.fill(weights, with: .color(Theme.clay.opacity(state.firelight ? 0.35 : 0.7)))
+                    context.fill(weights, with: .color(Color(hex: state.palette.hex(.clay)).opacity(state.firelight ? 0.35 : 0.7)))
                 }
             }
 
@@ -138,7 +139,7 @@ struct ClothView: View {
                     threads[state.cloth.color(pick: woven, at: at), default: Path()].addRect(rect)
                 }
                 for (thread, path) in threads {
-                    context.fill(path, with: .color(Theme.color(thread, firelight: state.firelight).opacity(fraction)))
+                    context.fill(path, with: .color(Color(hex: state.palette.hex(thread, firelight: state.firelight)).opacity(fraction)))
                 }
             }
 
@@ -158,7 +159,7 @@ struct ClothView: View {
             for (id, amount) in state.glow where amount > 0.01 {
                 guard let scene = state.scenes.first(where: { $0.index == id.scene }), id.region < scene.regions.count else { continue }
                 let r = scene.regions[id.region]
-                guard let shape = cache.figure(id, region: r, cloth: state.cloth, layout: state.layout, seed: state.seed, woven: woven) else { continue }
+                guard let shape = cache.figure(id, region: r, cloth: state.cloth, layout: state.layout, palette: state.palette, woven: woven) else { continue }
                 let rect = geometry.viewRect(x: Double(r.x), y: Double(r.y), width: Double(r.width), height: Double(r.height))
                 let picture = Image(decorative: shape, scale: 1).interpolation(.none)
                 // Light on the ground just behind the figure. The figure's own
@@ -275,6 +276,7 @@ final class TouchTracker {
 }
 
 #Preview("Hanging") {
+    let pack = try! Packs.defaultPack()
     let story = try! Story(id: "preview", markup: """
         title: Preview
 
@@ -282,9 +284,9 @@ final class TouchTracker {
         Ariadne gave him a ball of thread and he tied one end to the door.
         [[scene: theseus grapple | minotaur grapple]]
         Deep in the maze he met the Minotaur and they wrestled until it grew tired.
-        """)
-    let woven = Weaver.weave(story: story, seed: 7, style: try! Style.greekBlackFigure(), layout: .hanging)
-    return ClothView(state: ClothViewState(cloth: woven.cloth, scenes: woven.scenes, layout: .hanging, seed: 7,
+        """, cast: pack.cast)
+    let woven = Weaver.weave(story: story, seed: 7, pack: pack, layout: .hanging)
+    return ClothView(state: ClothViewState(cloth: woven.cloth, scenes: woven.scenes, layout: .hanging, seed: 7, palette: pack.style.palette,
                                            wovenPicks: 250.5, edgePick: 250.5))
         .ignoresSafeArea()
 }

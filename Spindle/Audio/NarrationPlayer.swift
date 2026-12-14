@@ -31,38 +31,15 @@ extension NarrationPlayer {
 }
 
 enum NarrationFactory {
-    /// The recorded narration when the bundle has both the audio and its
-    /// timings; otherwise the device's own voice.
-    static func make(for story: Story, bundle: Bundle = .main) -> NarrationPlayer {
-        if let audio = audioURL(for: story.id, in: bundle),
-           let timingsURL = url(named: "\(story.id).timings", ext: "json", in: bundle),
-           let data = try? Data(contentsOf: timingsURL),
-           let timings = try? StoredTimings.decode(data),
-           let player = try? BundledNarrationPlayer(audioURL: audio, timings: timings, wordCount: story.words.count) {
+    /// The pack's recording of the story when it has one that can be played;
+    /// otherwise the device's own voice.
+    static func make(for story: Story, in pack: Pack) -> NarrationPlayer {
+        if let recording = pack.recording(for: story.id),
+           let data = try? Data(contentsOf: recording.timings),
+           let timings = try? JSONDecoder().decode(WordTimings.self, from: data),
+           let player = try? BundledNarrationPlayer(audioURL: recording.audio, timings: timings, wordCount: story.words.count) {
             return player
         }
         return SpeechNarrationPlayer(story: story)
-    }
-
-    private static func audioURL(for id: String, in bundle: Bundle) -> URL? {
-        url(named: id, ext: "m4a", in: bundle) ?? url(named: id, ext: "mp3", in: bundle)
-    }
-
-    private static func url(named name: String, ext: String, in bundle: Bundle) -> URL? {
-        bundle.url(forResource: name, withExtension: ext, subdirectory: "Narration")
-            ?? bundle.url(forResource: name, withExtension: ext)
-    }
-}
-
-/// The timings file written by the narration script: `{"starts": [...], "ends": [...]}`.
-enum StoredTimings {
-    private struct File: Decodable {
-        let starts: [Double]
-        let ends: [Double]
-    }
-
-    static func decode(_ data: Data) throws -> WordTimings {
-        let file = try JSONDecoder().decode(File.self, from: data)
-        return WordTimings(starts: file.starts, ends: file.ends)
     }
 }

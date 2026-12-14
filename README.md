@@ -22,10 +22,11 @@ Put your own bundle identifier prefix and Apple team ID in `Config/Local.xcconfi
 
 ## Tests
 
-The weaving logic is a Swift package with no UI dependencies, so its tests run anywhere Swift does, including Linux:
+The weaving logic and the stories are Swift packages with no UI dependencies, so their tests run anywhere Swift does, including Linux:
 
 ```sh
-swift test --package-path LoomKit
+swift test --package-path LoomKit   # the loom
+swift test --package-path Packs     # the traditions: stories, figures, recordings
 ```
 
 The app's own tests run in Xcode (Product > Test) or in CI, which runs on every pull request. `scripts/check.sh` runs everything on your own Mac.
@@ -33,17 +34,17 @@ The app's own tests run in Xcode (Product > Test) or in CI, which runs on every 
 To look at what the loom weaves without a device, render it to a picture:
 
 ```sh
-swift run --package-path LoomKit loom-preview story theseus hanging out.ppm --scale 2
-swift run --package-path LoomKit loom-preview cast cast.ppm
+swift run --package-path Packs loom-preview story theseus hanging out.png --scale 2
+swift run --package-path Packs loom-preview cast cast.png
 ```
 
 Add `--firelight` for the night palette and `--seed N` for a different weaving of the same story.
 
 ## Stories and narration
 
-The ten retellings are plain text in `LoomKit/Sources/LoomKit/Resources/Stories/`. Marks in double square brackets stage the scenes, set the mood, direct the voice and say which narrator speaks; everything else is read aloud. Edit the prose freely: the tests in `BundledStoriesTests` say if a story has grown too long or a scene names someone the loom cannot draw.
+The ten retellings are plain text in `Packs/Greek/Stories/`. Marks in double square brackets stage the scenes, set the mood, direct the voice and say which narrator speaks; everything else is read aloud. Edit the prose freely: the tests in `Packs/Checks/` say if a story has grown too long or a scene names someone the loom cannot draw.
 
-Recorded narration lives in `Spindle/Resources/Narration/` as `<id>.m4a` with `<id>.timings.json` beside it. A story without a recording is read by the device's own voice. `scripts/README.md` says how recordings are made.
+Recorded narration lives in `Packs/Greek/Narration/` as `<id>.m4a` with `<id>.timings.json` and `<id>.credits.json` beside it. A story without a recording is read by the device's own voice. `scripts/README.md` says how recordings are made.
 
 ## Trying it on a device
 

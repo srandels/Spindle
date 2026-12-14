@@ -5,6 +5,7 @@ import LoomKit
 struct ClothPicture: View {
     let cloth: Cloth
     let layout: LoomKit.Layout
+    let palette: Palette
     var firelight = false
 
     @State private var image: CGImage?
@@ -27,7 +28,7 @@ struct ClothPicture: View {
         }
         .aspectRatio(aspect, contentMode: .fit)
         .task(id: firelight) {
-            image = ClothImage.make(cloth: cloth, layout: layout, firelight: firelight)
+            image = ClothImage.make(cloth: cloth, layout: layout, palette: palette, firelight: firelight)
         }
         .accessibilityHidden(true)
     }

@@ -2,6 +2,15 @@
 
 The owner records results on a page that can be ticked: https://claude.ai/artifact/7vgRcBCfLqi6ogFCFEeaJ9. Results, notes and replies live there, not in this file. When a check is added or changed here, change the page too (`checklist/index.html`; how is in `docs/workflow.md`), and keep the ids of the checks already on it.
 
+## Fourth round: the stories moved inside the app
+
+Nothing here should look or sound different. Checked in the simulator only; not yet on a device.
+
+- [ ] Open the tapestries you made before this update. They are all still there, in the same colours, and look as they did.
+- [ ] Open an unfinished tapestry from before this update and tap "Carry on the story". The same cloth is on the loom and the voice picks up about five seconds before where you left.
+- [ ] Play any story for a minute or two. It is told by its recording, not the device's own voice, and the weaving keeps pace.
+- [ ] Look over Home. The stories, their order, their pictures and the lines beneath are as they were.
+
 ## Third round: keeping stories, turning the phone, touch and the Gallery
 
 - [ ] Touch a figure, by daylight and then by firelight. The figure itself does not change colour. There is only a faint light on the cloth behind it, gone in about two seconds.
