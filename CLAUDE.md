@@ -29,7 +29,7 @@ Given one task from the plan, read this file, that task, and the Interfaces bloc
 | `Spindle/Audio/` | Narration players, audio session, generated music. |
 | `Spindle/Haptics/` | Core Haptics. |
 | `Spindle/Session/` | The session model that ties narration to weaving; sleep timer. |
-| `Spindle/Screens/` | Home, session, controls, gallery. |
+| `Spindle/Screens/` | Home, session, controls, gallery, settings. |
 | `Spindle/Store/` | SwiftData model for saved tapestries. |
 | `SpindleTests/` | App unit tests. |
 | `scripts/` | Developer-side tools: checks, installing on a phone, motif export, narration. Not shipped. |
