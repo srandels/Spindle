@@ -46,7 +46,7 @@ enum GalleryLayout {
     }
 }
 
-/// Every cloth the loom has finished.
+/// Every cloth kept from the loom, finished or not.
 struct GalleryView: View {
     let onBack: () -> Void
     let onOpen: (GalleryItem) -> Void
@@ -98,8 +98,8 @@ struct GalleryView: View {
                     .padding(.top, 14)
                     .padding(.leading, -14)
 
-                    Text(shown.isEmpty ? "Nothing woven yet. Finished stories are kept here."
-                                       : "Every tapestry the loom has finished. No two are woven the same.")
+                    Text(shown.isEmpty ? "Nothing woven yet. The stories you hear are kept here."
+                                       : "Every tapestry from the loom. No two are woven the same, and an unfinished one can be taken up again.")
                         .font(.fell(FellSize.caption, italic: true, relativeTo: .subheadline))
                         .foregroundStyle(Theme.parchment.opacity(0.8))
                         .fixedSize(horizontal: false, vertical: true)
@@ -152,7 +152,7 @@ struct GalleryView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(GalleryPress())
-            .accessibilityLabel("\(item.saved.title), \(GalleryDate.label(for: item.saved.date, now: Date(), calendar: .current))")
+            .accessibilityLabel("\(item.saved.title), \(caption(item))")
             .accessibilityHint("Opens the tapestry")
             .accessibilityAction(named: "Remove") { remove(item) }
             .simultaneousGesture(LongPressGesture(minimumDuration: 0.6).onEnded { _ in
@@ -169,13 +169,18 @@ struct GalleryView: View {
                 Button("Remove") { remove(item) }
                     .buttonStyle(PaintedButtonStyle(seed: 55))
             } else {
-                Text(GalleryDate.label(for: item.saved.date, now: Date(), calendar: .current))
+                Text(caption(item))
                     .font(.fell(FellSize.caption, italic: true, relativeTo: .subheadline))
                     .foregroundStyle(Theme.parchment.opacity(0.8))
                     .accessibilityHidden(true)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func caption(_ item: GalleryItem) -> String {
+        let day = GalleryDate.label(for: item.saved.date, now: Date(), calendar: .current)
+        return item.saved.isFinished ? day : "\(day), unfinished"
     }
 
     private func remove(_ item: GalleryItem) {

@@ -38,6 +38,8 @@ final class BundledNarrationPlayer: NSObject, NarrationPlayer, AVAudioPlayerDele
         return min(max(player.currentTime / player.duration, 0), 1)
     }
 
+    var position: TimeInterval { finished ? player.duration : player.currentTime }
+
     var remaining: TimeInterval? {
         finished ? 0 : max(player.duration - player.currentTime, 0)
     }

@@ -12,6 +12,7 @@ final class FakeNarration: NarrationPlayer {
     var volume: Float = 1
     var playCalls = 0, pauseCalls = 0, stopCalls = 0
     var seeks: [TimeInterval] = []
+    var position: TimeInterval = 0
     func play() { playCalls += 1; isPlaying = true }
     func pause() { pauseCalls += 1; isPlaying = false }
     func stop() { stopCalls += 1; isPlaying = false }
@@ -44,23 +45,24 @@ final class SessionModelTests: XCTestCase {
         eighteen nineteen twenty
         """)
 
-    private var finished: [FinishedTapestry] = []
+    private var saves: [WovenTapestry] = []
+    private var finished: [WovenTapestry] { saves.filter(\.isFinished) }
     private var idle: [Bool] = []
 
     override func setUp() {
-        finished = []
+        saves = []
         idle = []
     }
 
     private func make(loom: Bool = false, seed: UInt64 = 11, sleep: SleepSetting = .off, reduceMotion: Bool = false,
-                      firelight: Bool = false) -> (SessionModel, FakeNarration, FakeMusic) {
+                      firelight: Bool = false, resuming: Resumption? = nil) -> (SessionModel, FakeNarration, FakeMusic) {
         let narration = FakeNarration()
         let music = FakeMusic()
         let model = SessionModel(kind: loom ? .endlessLoom : .story(story), seed: seed, style: style, layout: .hanging,
                                  firelight: firelight, narration: loom ? nil : narration, music: music, sleep: sleep,
-                                 reduceMotion: reduceMotion,
+                                 reduceMotion: reduceMotion, resuming: resuming,
                                  setIdleTimerDisabled: { [weak self] in self?.idle.append($0) },
-                                 onStoryFinished: { [weak self] in self?.finished.append($0) })
+                                 onSave: { [weak self] in self?.saves.append($0) })
         return (model, narration, music)
     }
 
@@ -291,6 +293,132 @@ final class SessionModelTests: XCTestCase {
         XCTAssertEqual(model.phase, .afterStory)
     }
 
+    func testAnUnfinishedStoryIsKeptAndCanBeCarriedOnWith() throws {
+        let (model, narration, _) = make()
+        model.start(now: 0)
+        narration.currentWordIndex = 9
+        narration.position = 42
+        run(model, from: 0, to: 30)
+        model.close()
+        let kept = try XCTUnwrap(saves.last)
+        XCTAssertFalse(kept.isFinished)
+        XCTAssertEqual(kept.position, 42)
+        XCTAssertEqual(kept.cloth.endPick, 228)
+
+        let again = try XCTUnwrap(Resumption(kept, story: story, style: style))
+        let (second, voice, _) = make(seed: 999, resuming: again)
+        XCTAssertEqual(second.viewState.cloth, kept.cloth, "the cloth is there at once")
+        XCTAssertEqual(second.viewState.wovenPicks, 228)
+        second.start(now: 100)
+        XCTAssertEqual(voice.seeks, [42 - SessionModel.resumeLead])
+        voice.currentWordIndex = 19
+        voice.isFinished = true
+        voice.isPlaying = false
+        run(second, from: 100, to: 101)
+        let whole = try XCTUnwrap(finished.first)
+        XCTAssertEqual(whole.id, kept.id, "it is the same tapestry")
+        XCTAssertEqual(whole.cloth, Weaver.weave(story: story, seed: 11, style: style, layout: .hanging).cloth)
+        XCTAssertNil(Resumption(whole, story: story, style: style), "a finished story has nothing to carry on with")
+    }
+
+    func testAStoryBarelyBegunIsNotKept() {
+        let (model, narration, _) = make()
+        model.start(now: 0)
+        narration.currentWordIndex = 2
+        run(model, from: 0, to: 5)
+        model.close()
+        XCTAssertTrue(saves.isEmpty)
+        let (loom, _, _) = make(loom: true)
+        loom.start(now: 0)
+        run(loom, from: 0, to: 200, by: 1)
+        loom.close()
+        XCTAssertTrue(saves.isEmpty, "the endless loom is not a story")
+    }
+
+    func testWhatIsWovenAfterTheStoryIsKeptToo() throws {
+        let (model, narration, _) = make()
+        model.start(now: 0)
+        narration.currentWordIndex = 19
+        narration.isFinished = true
+        model.step(now: 1)
+        run(model, from: 1, to: 101, by: 1)
+        model.close()
+        XCTAssertEqual(saves.count, 2)
+        XCTAssertEqual(saves[0].id, saves[1].id)
+        XCTAssertEqual(Double(saves[1].cloth.endPick), 608 + 200, accuracy: 3)
+        XCTAssertEqual(saves[1].cloth.firstPick, 0)
+    }
+
+    func testANightOnTheLoomKeepsTheWholeStoryAndAnHourMore() throws {
+        let (model, narration, _) = make()
+        model.start(now: 0)
+        narration.currentWordIndex = 19
+        narration.isFinished = true
+        model.step(now: 1)
+        run(model, from: 1, to: 8_000, by: 20)
+        model.close()
+        let last = try XCTUnwrap(saves.last)
+        XCTAssertEqual(last.cloth.firstPick, 0)
+        XCTAssertEqual(last.cloth.endPick, 608 + SessionModel.keptAfterStory)
+    }
+
+    func testWithTheScreenLockedTheClothIsKeptEveryMinute() {
+        let (model, narration, _) = make()
+        model.start(now: 0)
+        narration.currentWordIndex = 9
+        let now = run(model, from: 0, to: 30)
+        XCTAssertTrue(saves.isEmpty)
+        model.screenHidden = true
+        XCTAssertEqual(saves.count, 1)
+        run(model, from: now, to: now + 185, by: 1)
+        XCTAssertEqual(saves.count, 4)
+    }
+
+    func testTurningMidStoryCarriesOnInTheOtherShape() {
+        let (model, narration, _) = make()
+        model.start(now: 0)
+        narration.currentWordIndex = 9
+        var now = run(model, from: 0, to: 30)
+        let turned = Weaver.weave(story: story, seed: 11, style: style, layout: .frieze)
+        model.turn(to: .frieze)
+        let done = expectation(description: "turned")
+        func wait() {
+            if model.viewState.layout == .frieze { return done.fulfill() }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.02) { wait() }
+        }
+        wait()
+        waitForExpectations(timeout: 10)
+        XCTAssertEqual(model.viewState.cloth.endPick, 228 * 236 / 152)
+        XCTAssertEqual(model.viewState.wovenPicks, 354, accuracy: 1)
+        XCTAssertEqual(narration.pauseCalls, 0)
+        XCTAssertEqual(narration.seeks, [])
+        narration.currentWordIndex = 19
+        narration.isFinished = true
+        now = run(model, from: now, to: now + 2)
+        XCTAssertEqual(finished.first?.cloth, turned.cloth)
+        XCTAssertEqual(finished.first?.layout, .frieze)
+    }
+
+    func testHeadphonesOffWaitsAndOnAgainCarriesOn() {
+        let (model, narration, _) = make()
+        model.start(now: 0)
+        model.routeGained()
+        XCTAssertEqual(model.phase, .telling, "putting headphones on never stops the story")
+        XCTAssertEqual(narration.playCalls, 1)
+        model.routeLost()
+        XCTAssertEqual(model.phase, .paused)
+        model.routeGained()
+        XCTAssertEqual(model.phase, .telling)
+        XCTAssertTrue(narration.isPlaying)
+        model.pause()
+        model.routeGained()
+        XCTAssertEqual(model.phase, .paused, "a pause the listener chose is left alone")
+        model.resume()
+        narration.isPlaying = false
+        model.routeGained()
+        XCTAssertTrue(narration.isPlaying, "a voice the change of route silenced is started again")
+    }
+
     func testPauseAfterTheStoryStopsMusicAndLoomAndResumes() {
         let (model, _, music) = make(loom: true)
         model.start(now: 0)
@@ -353,7 +481,7 @@ final class SessionModelTests: XCTestCase {
         let narration = FakeNarration()
         let model = SessionModel(kind: .story(long), seed: 4, style: style, layout: .frieze, firelight: false,
                                  narration: narration, music: FakeMusic(), sleep: .off, reduceMotion: false,
-                                 onStoryFinished: { _ in })
+                                 onSave: { _ in })
         model.start(now: 0)
         var now = 0.0
         var last = 0.0
@@ -379,7 +507,7 @@ final class SessionModelTests: XCTestCase {
         let narration = FakeNarration()
         let model = SessionModel(kind: .story(long), seed: 4, style: style, layout: .hanging, firelight: false,
                                  narration: narration, music: FakeMusic(), sleep: .off, reduceMotion: false,
-                                 onStoryFinished: { _ in })
+                                 onSave: { _ in })
         model.start(now: 0)
         var shuttle = 0.0, edge = 0.0, quickest = 0.0, turns = 0, direction = 1.0
         for frame in 1...(60 * 60) {
@@ -405,7 +533,7 @@ final class SessionModelTests: XCTestCase {
         let narration = FakeNarration()
         let model = SessionModel(kind: .story(long), seed: 4, style: style, layout: .hanging, firelight: false,
                                  narration: narration, music: FakeMusic(), sleep: .off, reduceMotion: false,
-                                 onStoryFinished: { _ in })
+                                 onSave: { _ in })
         let size = CGSize(width: 390, height: 844)
         model.start(now: 0)
         var now = 0.0
@@ -492,15 +620,26 @@ final class SessionModelTests: XCTestCase {
     func testFirelightToggleReachesViewState() {
         let (model, _, _) = make(firelight: true)
         XCTAssertTrue(model.viewState.firelight)
-        XCTAssertTrue(model.touch.firelight)
         model.firelight = false
         XCTAssertFalse(model.viewState.firelight)
-        XCTAssertFalse(model.touch.firelight)
         model.start(now: 0)
         model.firelight = true
         model.step(now: 0.1)
         XCTAssertTrue(model.viewState.firelight)
-        XCTAssertTrue(model.touch.firelight)
+    }
+
+    func testTouchIsAnsweredByFirelightToo() {
+        let (model, narration, _) = make(firelight: true)
+        model.start(now: 0)
+        narration.currentWordIndex = 7
+        run(model, from: 0, to: 30)
+        let geometry = model.viewState.geometry(in: CGSize(width: 240, height: 600))
+        let figure = model.viewState.scenes[0].regions[0]
+        let events = model.touches([CGPoint(x: figure.x + figure.width / 2, y: figure.y + figure.height / 2)], geometry: geometry)
+        XCTAssertFalse(events.isEmpty)
+        model.step(now: 31)
+        XCTAssertEqual(model.viewState.ripples.count, 1)
+        XCTAssertFalse(model.viewState.glow.isEmpty)
     }
 
     func testSleepFadeDimsAndQuietens() {

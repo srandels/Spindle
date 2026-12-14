@@ -6,14 +6,15 @@ import LoomKit
 struct RootView: View {
     private enum Screen {
         case home
-        case session(HomeEntry, LoomKit.Layout)
+        /// With a tapestry from the Gallery, if it is one to carry on with.
+        case session(HomeEntry, LoomKit.Layout, SavedTapestry?)
         case gallery
         case detail(GalleryItem)
 
         var key: String {
             switch self {
             case .home: return "home"
-            case .session(let entry, _): return "session-\(entry.id)"
+            case .session(let entry, _, _): return "session-\(entry.id)"
             case .gallery: return "gallery"
             case .detail(let item): return "detail-\(item.id)"
             }
@@ -32,18 +33,21 @@ struct RootView: View {
             switch screen {
             case .home:
                 HomeView(entries: entries, message: loadFailed ? HomeModel.loadFailureMessage : nil, sleep: $sleep,
-                         onPick: { entry, layout in go(.session(entry, layout)) },
+                         onPick: { entry, layout in go(.session(entry, layout, nil)) },
                          onGallery: { go(.gallery) })
                     .transition(.cloth(reduceMotion: reduceMotion))
-            case .session(let entry, let layout):
-                SessionView(entry: entry, layout: layout, sleep: $sleep, onClose: { go(.home) })
+            case .session(let entry, let layout, let saved):
+                SessionView(entry: entry, layout: layout, resuming: saved, sleep: $sleep,
+                            onClose: { go(saved == nil ? .home : .gallery) })
                     .id(screen.key)
                     .transition(.cloth(reduceMotion: reduceMotion))
             case .gallery:
                 GalleryView(onBack: { go(.home) }, onOpen: { go(.detail($0)) })
                     .transition(.cloth(reduceMotion: reduceMotion))
             case .detail(let item):
-                GalleryDetailView(item: item, onClose: { go(.gallery) })
+                GalleryDetailView(item: item, onClose: { go(.gallery) }, onCarryOn: entry(for: item).map { entry in
+                    { go(.session(entry, item.layout, item.saved)) }
+                })
                     .transition(.cloth(reduceMotion: reduceMotion))
             }
         }
@@ -56,6 +60,11 @@ struct RootView: View {
             entries = made
             loadFailed = made.isEmpty
         }
+    }
+
+    /// The story to carry on with, for a tapestry that has more of it to come.
+    private func entry(for item: GalleryItem) -> HomeEntry? {
+        item.saved.isFinished ? nil : entries.first { $0.id == item.saved.storyID }
     }
 
     private func go(_ next: Screen) {

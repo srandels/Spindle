@@ -13,6 +13,7 @@ struct ClothGeometry: Equatable {
     /// Less than a pixel: moves the cloth so that its first thread starts on a
     /// whole pixel. See `aligned(to:)`.
     private(set) var nudge: CGFloat = 0
+    private var marginNudge: CGFloat = 0
 
     init(layout: Layout, viewSize: CGSize, edgePick: Double, lookBack: Double) {
         self.layout = layout
@@ -28,13 +29,28 @@ struct ClothGeometry: Equatable {
         moved.nudge = 0
         let start = moved.position(ofPick: 0)
         moved.nudge = (start * scale).rounded() / scale - start
+        moved.marginNudge = 0
+        let side = moved.margin
+        moved.marginNudge = (side * scale).rounded() / scale - side
         return moved
     }
 
+    /// The view's length across the growth axis.
+    private var breadth: CGFloat { layout == .hanging ? viewSize.width : viewSize.height }
+
+    /// The fewest picks the view may show. A hanging cloth on a screen turned
+    /// on its side would otherwise be so large that no figure fitted.
+    private var fewestPicks: CGFloat { layout == .hanging ? 170 : 200 }
+
     /// The size of one thread, in points.
     var threadSize: CGFloat {
-        let extent = layout == .hanging ? viewSize.width : viewSize.height
-        return max(extent / CGFloat(layout.across), 0.01)
+        max(min(breadth / CGFloat(layout.across), length / fewestPicks), 0.01)
+    }
+
+    /// The bare margin on either side of a cloth narrower than the view.
+    var margin: CGFloat {
+        let spare = (breadth - CGFloat(layout.across) * threadSize) / 2
+        return spare > 0.5 ? spare + marginNudge : 0
     }
 
     /// The view's length along the growth axis.
@@ -67,8 +83,8 @@ struct ClothGeometry: Equatable {
     /// frieze x is the pick and y the thread across.
     func clothPoint(_ point: CGPoint) -> CGPoint {
         switch layout {
-        case .hanging: return CGPoint(x: point.x / threadSize, y: pick(atPosition: point.y))
-        case .frieze: return CGPoint(x: pick(atPosition: point.x), y: point.y / threadSize)
+        case .hanging: return CGPoint(x: (point.x - margin) / threadSize, y: pick(atPosition: point.y))
+        case .frieze: return CGPoint(x: pick(atPosition: point.x), y: (point.y - margin) / threadSize)
         }
     }
 
@@ -76,9 +92,9 @@ struct ClothGeometry: Equatable {
     func viewRect(x: Double, y: Double, width: Double, height: Double) -> CGRect {
         switch layout {
         case .hanging:
-            return CGRect(x: CGFloat(x) * threadSize, y: position(ofPick: y), width: CGFloat(width) * threadSize, height: CGFloat(height) * threadSize)
+            return CGRect(x: margin + CGFloat(x) * threadSize, y: position(ofPick: y), width: CGFloat(width) * threadSize, height: CGFloat(height) * threadSize)
         case .frieze:
-            return CGRect(x: position(ofPick: x), y: CGFloat(y) * threadSize, width: CGFloat(width) * threadSize, height: CGFloat(height) * threadSize)
+            return CGRect(x: position(ofPick: x), y: margin + CGFloat(y) * threadSize, width: CGFloat(width) * threadSize, height: CGFloat(height) * threadSize)
         }
     }
 

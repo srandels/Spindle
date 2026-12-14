@@ -2,7 +2,10 @@ import Foundation
 import SwiftData
 import LoomKit
 
-/// A finished story's cloth, kept for the Gallery.
+/// A story's cloth, kept for the Gallery.
+///
+/// These are on people's devices: a new property needs a default value, so
+/// that cloths kept before it existed can still be opened.
 @Model
 final class SavedTapestry {
     var id: UUID
@@ -16,11 +19,17 @@ final class SavedTapestry {
     /// Large, so kept outside the store's own file.
     @Attribute(.externalStorage) var clothData: Data
     var scenesData: Data
-    /// A small picture of the whole cloth, so the Gallery need not unroll every cloth to list them.
+    /// A small picture of the cloth, so the Gallery need not unroll every cloth to list them.
     var thumbnail: Data
+    /// How many picks the picture shows; 0 for cloths kept before this was noted.
+    var thumbnailPicks: Int = 0
+    /// False while there is more of the story to tell.
+    var isFinished: Bool = true
+    /// Seconds into the telling, to take an unfinished one up from.
+    var position: Double = 0
 
-    init(_ finished: FinishedTapestry, date: Date) {
-        id = UUID()
+    init(_ finished: WovenTapestry, date: Date) {
+        id = finished.id
         storyID = finished.storyID
         title = finished.title
         self.date = date
@@ -30,6 +39,45 @@ final class SavedTapestry {
         clothData = finished.cloth.encoded()
         scenesData = (try? JSONEncoder().encode(finished.scenes)) ?? Data()
         thumbnail = ClothImage.thumbnail(cloth: finished.cloth, layout: finished.layout) ?? Data()
+        thumbnailPicks = finished.cloth.endPick
+        isFinished = finished.isFinished
+        position = finished.position
+    }
+
+    /// More picks than a Gallery cell shows: past this the picture need not be made again.
+    private static let enoughForPicture = 480
+
+    /// Keeps a tapestry, or brings the one already kept up to date.
+    static func keep(_ woven: WovenTapestry, in context: ModelContext, now: Date) {
+        let id = woven.id
+        let found = try? context.fetch(FetchDescriptor<SavedTapestry>(predicate: #Predicate { $0.id == id })).first
+        if let found {
+            found.update(woven, now: now)
+        } else {
+            context.insert(SavedTapestry(woven, date: now))
+        }
+        try? context.save()
+    }
+
+    private func update(_ woven: WovenTapestry, now: Date) {
+        // A cloth is dated by its story; what is woven afterwards does not change that.
+        if !isFinished { date = now }
+        if layout != woven.layout.rawValue || thumbnailPicks < SavedTapestry.enoughForPicture {
+            thumbnail = ClothImage.thumbnail(cloth: woven.cloth, layout: woven.layout) ?? thumbnail
+            thumbnailPicks = woven.cloth.endPick
+        }
+        layout = woven.layout.rawValue
+        clothData = woven.cloth.encoded()
+        scenesData = (try? JSONEncoder().encode(woven.scenes)) ?? scenesData
+        isFinished = woven.isFinished
+        position = woven.position
+    }
+
+    /// The tapestry as it was kept, to weave on from. Nil if the cloth cannot be read.
+    func woven() -> WovenTapestry? {
+        guard let cloth = try? cloth() else { return nil }
+        return WovenTapestry(storyID: storyID, title: title, seed: clothSeed, styleID: styleID, layout: clothLayout,
+                             cloth: cloth, scenes: scenes(), isFinished: isFinished, position: position, id: id)
     }
 
     func cloth() throws -> Cloth {

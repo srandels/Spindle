@@ -7,7 +7,12 @@ private struct ClothReveal: ViewModifier {
     func body(content: Content) -> some View {
         content.mask(alignment: .leading) {
             GeometryReader { proxy in
-                Rectangle().frame(width: proxy.size.width * progress)
+                // Reaches past the view on every side: the cloth runs on under
+                // the edges of the screen, which this view knows nothing of.
+                let spill: CGFloat = 200
+                Rectangle()
+                    .frame(width: (proxy.size.width + spill * 2) * progress, height: proxy.size.height + spill * 2)
+                    .offset(x: -spill, y: -spill)
             }
         }
     }

@@ -44,9 +44,9 @@ struct ClothTouchModel {
     private(set) var shownGlow: [RegionID: Double] = [:]
     /// Fingers down now, in view coordinates.
     private(set) var touches: [CGPoint] = []
-    /// By firelight the cloth is for looking at with tired eyes: no glow, no
-    /// ripple, no haptics. Looking back still works.
-    var firelight = false
+    /// False where touching only moves the cloth (the Gallery): no glow, no
+    /// ripple, no haptics.
+    var answers = true
     /// False where there is no growing edge to go home to (the Gallery).
     var returnsHome = true
 
@@ -64,8 +64,8 @@ struct ClothTouchModel {
     static let restSeconds = 2.5
     static let returnSeconds = 3.0
     static let rippleSeconds = 0.9
-    static let rippleReach = 130.0
-    static let rippleSpreadSeconds = 0.7
+    static let rippleReach = 180.0
+    static let rippleSpreadSeconds = 0.8
     static let glideSeconds = 0.5
     static let fastestGlide = 1_500.0
 
@@ -87,7 +87,7 @@ struct ClothTouchModel {
             let same = touches.indices.min { distance(touches[$0], point) < distance(touches[$1], point) }
             if let same, distance(touches[same], point) < 44 { newAges.append(ages[same]) } else { newAges.append(0) }
         }
-        if !firelight {
+        if answers {
             // A finger that lifted leaves a ripple that dies away.
             for (old, age) in zip(touches, ages) where !points.contains(where: { distance($0, old) < 44 }) {
                 fading.append((point: old, age: age, sinceLift: 0))
@@ -96,7 +96,7 @@ struct ClothTouchModel {
         }
         touches = points
         ages = newAges
-        guard !firelight else {
+        guard answers else {
             inside = []
             return []
         }
@@ -143,6 +143,21 @@ struct ClothTouchModel {
         } else {
             motion = .resting(0)
         }
+    }
+
+    /// The cloth has been laid the other way, `scale` times as many picks to a
+    /// scene. Stay at the same place in the story; let everything else go.
+    mutating func turned(scale: Double) {
+        touches = []
+        ages = []
+        fading = []
+        inside = []
+        glow = [:]
+        shownGlow = [:]
+        press = 1
+        room = .infinity
+        lookBack *= scale
+        motion = lookBack > 0 ? .resting(0) : .home
     }
 
     /// How many picks lie beyond the view's leading edge when the cloth is at rest.
@@ -213,7 +228,7 @@ struct ClothTouchModel {
 
     /// Up to four ripples.
     var ripples: [Ripple] {
-        guard !firelight else { return [] }
+        guard answers else { return [] }
         func reach(_ age: Double) -> Double {
             let t = min(age / ClothTouchModel.rippleSpreadSeconds, 1)
             return ClothTouchModel.rippleReach * (1 - (1 - t) * (1 - t))

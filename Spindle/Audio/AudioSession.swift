@@ -9,25 +9,56 @@ final class AudioSession {
 
     var onInterruptionBegan: (() -> Void)?
     var onInterruptionEnded: ((_ shouldResume: Bool) -> Void)?
+    /// Headphones, or anything else only the listener hears, were taken away.
     var onRouteLost: (() -> Void)?
+    /// Headphones, or another new way of listening, arrived.
+    var onRouteGained: (() -> Void)?
     var onRemotePlay: (() -> Void)?
     var onRemotePause: (() -> Void)?
     var onRemoteToggle: (() -> Void)?
 
     private var observing = false
+    /// Whoever asked for sound last. Screens overlap while one unrolls over
+    /// another, so the one leaving must not silence the one arriving.
+    private var holder = 0
 
     private init() {}
 
-    func activate() throws {
+    /// Takes charge of sound. Keep what it returns, to let go with.
+    func activate() -> Int {
+        holder += 1
+        onInterruptionBegan = nil
+        onInterruptionEnded = nil
+        onRouteLost = nil
+        onRouteGained = nil
+        onRemotePlay = nil
+        onRemotePause = nil
+        onRemoteToggle = nil
         let session = AVAudioSession.sharedInstance()
-        try session.setCategory(.playback, mode: .default, options: [])
-        try session.setActive(true)
+        try? session.setCategory(.playback, mode: .default, options: [])
+        try? session.setActive(true)
         observe()
+        return holder
     }
 
-    func deactivate() {
-        try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
-        MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+    /// Lets go once the music has had time to die away, unless someone else
+    /// has taken charge by then.
+    func deactivate(_ held: Int) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+            guard let self, self.holder == held else { return }
+            try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
+            MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+        }
+    }
+
+    /// Ways of listening that the whole room hears.
+    private static let open: Set<AVAudioSession.Port> = [.builtInSpeaker, .builtInReceiver]
+
+    /// Whether a story should stop because of a change of route: only when it
+    /// would otherwise start up aloud, having been private before.
+    static func wouldBlare(from old: [AVAudioSession.Port], to new: [AVAudioSession.Port]) -> Bool {
+        let wasPrivate = !old.isEmpty && old.allSatisfy { !open.contains($0) }
+        return wasPrivate && new.contains { open.contains($0) }
     }
 
     func setNowPlaying(title: String) {
@@ -60,7 +91,18 @@ final class AudioSession {
         center.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak self] note in
             guard let raw = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
                   let reason = AVAudioSession.RouteChangeReason(rawValue: raw) else { return }
-            if reason == .oldDeviceUnavailable { self?.onRouteLost?() }
+            switch reason {
+            case .oldDeviceUnavailable:
+                let old = note.userInfo?[AVAudioSessionRouteChangePreviousRouteKey] as? AVAudioSessionRouteDescription
+                let now = AVAudioSession.sharedInstance().currentRoute
+                if AudioSession.wouldBlare(from: old?.outputs.map(\.portType) ?? [], to: now.outputs.map(\.portType)) {
+                    self?.onRouteLost?()
+                }
+            case .newDeviceAvailable:
+                self?.onRouteGained?()
+            default:
+                break
+            }
         }
 
         let commands = MPRemoteCommandCenter.shared()

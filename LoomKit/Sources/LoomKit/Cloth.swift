@@ -32,7 +32,6 @@ public struct Cloth: Equatable, Sendable {
 
     public mutating func append(pick: [ThreadColor]) {
         precondition(pick.count == across, "a pick has \(across) threads")
-        threads.reserveCapacity(threads.count + across)
         for thread in pick { threads.append(thread.rawValue) }
     }
 

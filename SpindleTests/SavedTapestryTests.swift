@@ -4,10 +4,10 @@ import LoomKit
 @testable import Spindle
 
 final class SavedTapestryTests: XCTestCase {
-    private func finished(layout: Layout = .hanging) throws -> FinishedTapestry {
+    private func finished(layout: Layout = .hanging) throws -> WovenTapestry {
         let story = try Story(id: "t", markup: "title: Short\n\n[[scene: theseus stand | ship]]\none two three\n[[scene: owl | moon]]\nfour five\n")
         let weaver = Weaver.weave(story: story, seed: 0xFFFF_FFFF_FFFF_FFF1, style: try Style.greekBlackFigure(), layout: layout)
-        return FinishedTapestry(storyID: story.id, title: story.title, seed: 0xFFFF_FFFF_FFFF_FFF1, styleID: "greek-black-figure",
+        return WovenTapestry(storyID: story.id, title: story.title, seed: 0xFFFF_FFFF_FFFF_FFF1, styleID: "greek-black-figure",
                                 layout: layout, cloth: weaver.cloth, scenes: weaver.scenes)
     }
 
@@ -41,6 +41,66 @@ final class SavedTapestryTests: XCTestCase {
         }
         XCTAssertNil(ClothImage.image(fromThumbnail: Data([1, 2, 3])))
         XCTAssertNil(ClothImage.image(fromThumbnail: Data()))
+    }
+
+    func testKeepingAgainBringsTheSameTapestryUpToDate() throws {
+        let container = try ModelContainer(for: SavedTapestry.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = ModelContext(container)
+        var part = try finished()
+        part.isFinished = false
+        part.position = 31
+        SavedTapestry.keep(part, in: context, now: Date(timeIntervalSince1970: 1_000))
+        var whole = try finished(layout: .frieze)
+        whole.id = part.id
+        SavedTapestry.keep(whole, in: context, now: Date(timeIntervalSince1970: 2_000))
+        SavedTapestry.keep(whole, in: context, now: Date(timeIntervalSince1970: 3_000))
+        let all = try context.fetch(FetchDescriptor<SavedTapestry>())
+        XCTAssertEqual(all.count, 1)
+        XCTAssertTrue(all[0].isFinished)
+        XCTAssertEqual(all[0].clothLayout, .frieze)
+        XCTAssertEqual(try all[0].cloth(), whole.cloth)
+        XCTAssertEqual(all[0].date, Date(timeIntervalSince1970: 2_000), "dated when the story ended")
+        XCTAssertEqual(try XCTUnwrap(all[0].woven()).id, part.id)
+    }
+
+    /// The store as it was in 0.1.0, before tapestries could be unfinished.
+    enum FirstVersion {
+        @Model final class SavedTapestry {
+            var id: UUID
+            var storyID: String
+            var title: String
+            var date: Date
+            var seed: Int64
+            var styleID: String
+            var layout: String
+            @Attribute(.externalStorage) var clothData: Data
+            var scenesData: Data
+            var thumbnail: Data
+            init(_ t: WovenTapestry) {
+                id = t.id; storyID = t.storyID; title = t.title; date = .now; seed = 5; styleID = t.styleID
+                layout = t.layout.rawValue; clothData = t.cloth.encoded(); scenesData = Data(); thumbnail = Data([1])
+            }
+        }
+    }
+
+    func testTapestriesKeptByTheFirstVersionStillOpen() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("default.store")
+        let original = try finished()
+        do {
+            let old = try ModelContainer(for: FirstVersion.SavedTapestry.self, configurations: ModelConfiguration(url: url))
+            let context = ModelContext(old)
+            context.insert(FirstVersion.SavedTapestry(original))
+            try context.save()
+        }
+        let container = try ModelContainer(for: SavedTapestry.self, configurations: ModelConfiguration(url: url))
+        let all = try ModelContext(container).fetch(FetchDescriptor<SavedTapestry>())
+        XCTAssertEqual(all.count, 1)
+        XCTAssertEqual(try all[0].cloth(), original.cloth)
+        XCTAssertTrue(all[0].isFinished)
+        XCTAssertEqual(all[0].id, original.id)
     }
 
     func testCorruptClothThrowsNotCrashes() throws {

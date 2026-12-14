@@ -93,6 +93,35 @@ public struct Weaver: Sendable {
         endless = true
     }
 
+    /// The same tapestry laid the other way: the same story, figures and seed,
+    /// woven just as far. A hanging becomes a frieze, or a frieze a hanging.
+    public func turned(to other: Layout) -> Weaver {
+        guard other != layout else { return self }
+        var turned = Weaver(seed: seed, style: style, layout: other, story: story)
+        turned.maxPicks = maxPicks.map { $0 * other.picksPerScene / layout.picksPerScene }
+        turned.endless = endless
+        turned.catchUp(with: self)
+        return turned
+    }
+
+    /// Weaves on until this cloth is as far along as `other`, scene for scene.
+    public mutating func catchUp(with other: Weaver) {
+        let target = other.cloth.endPick * layout.picksPerScene / other.layout.picksPerScene
+        while cloth.endPick < target { weavePick() }
+    }
+
+    /// Takes up a cloth begun at another sitting, to weave on from where it
+    /// stops. The threads already woven stay exactly as they were saved, even
+    /// if the figures have been redrawn since. False if it does not belong here.
+    public mutating func takeUp(_ saved: Cloth, scenes savedScenes: [WovenScene]) -> Bool {
+        guard cloth.endPick == 0, saved.across == layout.across, saved.firstPick == 0,
+              saved.endPick <= totalPicks ?? Int.max else { return false }
+        while cloth.endPick < saved.endPick { weavePick() }
+        cloth = saved
+        if savedScenes.count == scenes.count { scenes = savedScenes }
+        return true
+    }
+
     public static func weave(story: Story, seed: UInt64, style: Style, layout: Layout) -> Weaver {
         var weaver = Weaver(seed: seed, style: style, layout: layout, story: story)
         weaver.advance(throughWord: story.words.count - 1)

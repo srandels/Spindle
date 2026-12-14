@@ -2,6 +2,21 @@
 
 The owner records results on a page that can be ticked: https://claude.ai/artifact/7vgRcBCfLqi6ogFCFEeaJ9. Results, notes and replies live there, not in this file. When a check is added or changed here, change the page too, and keep the ids of the checks already on it.
 
+## Third round: keeping stories, turning the phone, touch and the Gallery
+
+- [ ] Touch a figure, by daylight and then by firelight. The figure itself does not change colour. There is only a faint light on the cloth behind it, gone in about two seconds.
+- [ ] Hold a finger on the cloth near a patterned border. The folds now reach well past your fingertip, and the border bends. It works by firelight too, with the soft tick.
+- [ ] Look at the top and bottom of a story. The cloth runs to every edge of the screen, and little clay weights hang along the bottom.
+- [ ] Turn the phone on its side mid-story, then back. Try it while looking back, too. The same scenes melt into the other shape at a sensible size, and the voice does not skip.
+- [ ] Leave a story after a minute or two, then open the Gallery. It is there, marked "unfinished".
+- [ ] Open the unfinished tapestry and tap "Carry on the story". The same cloth is on the loom and the voice picks up about five seconds before where you left.
+- [ ] Start a story, swipe up to the home screen after a minute or two, force-quit Spindle, then open the Gallery. The tapestry is still there and can be carried on with.
+- [ ] Let a story end, leave the loom weaving for a minute or two, then close it and open the tapestry in the Gallery. What was woven after the story is at the end of the cloth.
+- [ ] Open a tapestry in the Gallery. Quiet music plays. The X at the top left is easy to see and takes you back, and the music fades.
+- [ ] Open the tapestries you made before this update. They are all still there and open as before.
+- [ ] Put on AirPods or headphones mid-story. The story carries straight on in your ears. (Not tried with real headphones yet.)
+- [ ] Take them off mid-story, then put them back on. Taking them off pauses rather than playing out loud. Putting them back on carries on.
+
 ## Second round: touch, the shuttle and scrolling
 
 - [ ] Hold a finger on the cloth by daylight. Soft folds spread out from it and bend the figures slightly. They settle within a second of lifting. No rectangle anywhere.
@@ -29,7 +44,7 @@ Try each of these on the iPhone 14 Pro, the iPhone 16 Pro and the iPad Air.
 ### The cloth
 
 - [ ] Start a story in portrait. The cloth hangs and grows downward; threads look woven, not like flat squares, and nothing shimmers when the cloth moves.
-- [ ] Start a story in landscape. The cloth is a frieze growing to the right. Turning the device mid-story does not change the layout.
+- [ ] Start a story in landscape. The cloth is a frieze growing to the right. Turning the device mid-story lays the same scenes the other way, without a break in the voice.
 - [ ] Figures are recognisable at arm's length: you can tell Theseus from the Minotaur and a ship from a temple.
 - [ ] The shuttle at the growing edge is faint and calm, not jittery. Beyond it are bare warp threads and, on the hanging cloth, loom weights.
 - [ ] Leave a story running for five minutes. Scrolling stays smooth and the device does not get warm.
@@ -48,7 +63,7 @@ Try each of these on the iPhone 14 Pro, the iPhone 16 Pro and the iPad Air.
 - [ ] Start a story after seven in the evening: it opens by firelight. Before seven it opens by daylight.
 - [ ] By firelight, in a dark room at minimum brightness, the screen is dim enough to fall asleep beside.
 - [ ] Switch between firelight and daylight mid-story with the flame and sun button. The cloth changes at once and the story does not.
-- [ ] By firelight there is no glow, ripple or haptic tick.
+- [ ] By firelight a touch is answered just as by daylight: glow, ripple and a soft tick.
 
 ### The look of the chrome
 
@@ -65,7 +80,7 @@ Try each of these on the iPhone 14 Pro, the iPhone 16 Pro and the iPad Air.
 - [ ] Lock the screen mid-story. The story carries on. Unlock: the cloth has caught up without replaying what was missed.
 - [ ] Play and pause from the lock screen.
 - [ ] Take a phone call mid-story (iPhones). The story pauses and resumes afterwards.
-- [ ] Pull out headphones mid-story. The story pauses and does not blare from the speaker.
+- [ ] Pull out headphones mid-story. The story pauses and does not blare from the speaker; putting them back on carries on.
 - [ ] "Back thirty seconds" repeats the last half minute. The cloth waits; it does not unweave.
 - [ ] When the story ends, music and weaving carry on and the screen slowly dims over ten minutes.
 - [ ] The finished story is in the Gallery, and opening it shows the same cloth you watched being woven.

@@ -53,6 +53,33 @@ final class ClothTouchTests: XCTestCase {
         }
     }
 
+    func testAClothOnItsSideStillShowsAWholeScene() {
+        let side = ClothGeometry(layout: .hanging, viewSize: CGSize(width: 852, height: 393), edgePick: 500, lookBack: 0)
+        XCTAssertGreaterThan(side.length / side.threadSize, 152)
+        XCTAssertGreaterThan(side.margin, 100)
+        let rect = side.viewRect(x: 0, y: 0, width: 240, height: 1)
+        XCTAssertEqual(rect.midX, 426, accuracy: 0.01, "it hangs in the middle")
+        XCTAssertEqual(side.clothPoint(CGPoint(x: 426, y: 10)).x, 120, accuracy: 0.01)
+        let aligned = side.aligned(to: 3).margin * 3
+        XCTAssertEqual(aligned, aligned.rounded(), accuracy: 0.001)
+        // The right way round it fills the screen, on every device.
+        for size in [CGSize(width: 393, height: 852), CGSize(width: 402, height: 874), CGSize(width: 820, height: 1180)] {
+            XCTAssertEqual(ClothGeometry(layout: .hanging, viewSize: size, edgePick: 0, lookBack: 0).margin, 0)
+            let turned = CGSize(width: size.height, height: size.width)
+            XCTAssertEqual(ClothGeometry(layout: .frieze, viewSize: turned, edgePick: 0, lookBack: 0).margin, 0)
+        }
+    }
+
+    func testTurningKeepsThePlaceLookedAt() {
+        var model = ClothTouchModel()
+        _ = model.touchesChanged([view(60, pick: 450)], geometry: geometry, scenes: scenes)
+        model.dragged(byPicks: 152, maxLookBack: 300)
+        model.turned(scale: 236.0 / 152)
+        XCTAssertEqual(model.lookBack, 236, accuracy: 0.001)
+        XCTAssertTrue(model.touches.isEmpty)
+        XCTAssertTrue(model.glow.isEmpty)
+    }
+
     func testTouchOnRegionSetsGlowAndEmitsEnter() {
         var model = ClothTouchModel()
         let events = model.touchesChanged([view(60, pick: 450)], geometry: geometry, scenes: scenes)
@@ -180,7 +207,7 @@ final class ClothTouchTests: XCTestCase {
         XCTAssertLessThan(model.shownGlow[theseus] ?? 0, 0.7)
         // Sliding a little is the same finger: its ripple does not start again.
         _ = model.touchesChanged([view(70, pick: 450)], geometry: geometry, scenes: scenes)
-        model.step(dt: 0.7)
+        model.step(dt: 0.8)
         XCTAssertEqual(model.ripples.first?.reach ?? 0, ClothTouchModel.rippleReach, accuracy: 0.001)
         XCTAssertGreaterThan(model.shownGlow[theseus] ?? 0, 0.95)
     }
@@ -192,9 +219,9 @@ final class ClothTouchTests: XCTestCase {
         XCTAssertEqual(model.ripples.count, 1)
     }
 
-    func testFirelightDisablesGlowAndEvents() {
+    func testWhereTouchOnlyMovesTheClothNothingAnswers() {
         var model = ClothTouchModel()
-        model.firelight = true
+        model.answers = false
         XCTAssertEqual(model.touchesChanged([view(60, pick: 450)], geometry: geometry, scenes: scenes), [])
         XCTAssertTrue(model.glow.isEmpty)
         XCTAssertTrue(model.ripples.isEmpty)

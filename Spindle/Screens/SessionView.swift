@@ -8,17 +8,23 @@ import LoomKit
 struct SessionView: View {
     let entry: HomeEntry
     let layout: LoomKit.Layout
+    /// A tapestry from the Gallery to carry on with, in place of a new one.
+    var resuming: SavedTapestry?
     @Binding var sleep: SleepSetting
     let onClose: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
     @State private var model: SessionModel?
     @State private var driver = FrameDriver()
     @State private var haptics = LoomHaptics()
     @State private var controlsShown = false
     @State private var hideControls: Task<Void, Never>?
     @State private var setUpFailed = false
+    @State private var landscape: Bool?
+    @State private var sound: Int?
+    @State private var gone = false
 
     var body: some View {
         ZStack {
@@ -26,8 +32,7 @@ struct SessionView: View {
             if let model {
                 ClothView(state: model.viewState,
                           onTouches: { points, geometry in
-                              let events = model.touches(points, geometry: geometry)
-                              if !model.firelight { haptics.handle(events) }
+                              haptics.handle(model.touches(points, geometry: geometry))
                           },
                           onDrag: { model.drag(byPicks: $0) },
                           onRelease: { model.release(velocity: $0) },
@@ -38,6 +43,9 @@ struct SessionView: View {
                     .accessibilityAddTraits(.isImage)
                     .accessibilityHint("Double tap for the controls")
                     .accessibilityAction { showControls(model) }
+                    // Turned, the same tapestry melts into its other shape.
+                    .id(model.viewState.layout)
+                    .transition(.opacity)
 
                 if model.voiceLost, !controlsShown, model.phase != .asleep {
                     notice(HomeModel.voiceLostMessage)
@@ -69,15 +77,22 @@ struct SessionView: View {
             }
         }
         .animation(.easeInOut(duration: reduceMotion ? 0.15 : 0.4), value: controlsShown)
+        .animation(.easeInOut(duration: reduceMotion ? 0.2 : 0.8), value: model?.viewState.layout)
+        .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { wide in
+            landscape = wide
+            model?.turn(to: wide ? .frieze : .hanging)
+        }
+        .onChange(of: scenePhase) { _, phase in model?.screenHidden = phase != .active }
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
         .onAppear(perform: begin)
         .onDisappear {
+            gone = true
             driver.stop()
             haptics.stop()
             hideControls?.cancel()
             model?.close()
-            AudioSession.shared.deactivate()
+            if let sound { AudioSession.shared.deactivate(sound) }
         }
     }
 
@@ -98,31 +113,43 @@ struct SessionView: View {
             setUpFailed = true
             return
         }
-        let seed = UInt64.random(in: 1...UInt64.max)
+        guard let resuming else { return open(style: style, resumption: nil) }
+        guard let tapestry = resuming.woven(), case .story(let story) = entry.kind else {
+            setUpFailed = true
+            return
+        }
+        Task { @MainActor in
+            let ready = await Task.detached(priority: .userInitiated) { Resumption(tapestry, story: story, style: style) }.value
+            guard !gone else { return }
+            if let ready { open(style: style, resumption: ready) } else { setUpFailed = true }
+        }
+    }
+
+    private func open(style: Style, resumption: Resumption?) {
+        let seed = resumption?.seed ?? UInt64.random(in: 1...UInt64.max)
         var narration: NarrationPlayer?
         if case .story(let story) = entry.kind { narration = NarrationFactory.make(for: story) }
         let context = modelContext
         let hour = Calendar.current.component(.hour, from: Date())
         let session = SessionModel(kind: entry.kind, seed: seed, style: style, layout: layout,
                                    firelight: Firelight.isDefault(hour: hour), narration: narration,
-                                   music: MusicEngine(seed: seed), sleep: sleep, reduceMotion: reduceMotion,
+                                   music: MusicEngine(seed: seed), sleep: sleep, reduceMotion: reduceMotion, resuming: resumption,
                                    setIdleTimerDisabled: { UIApplication.shared.isIdleTimerDisabled = $0 },
-                                   onStoryFinished: { finished in
-                                       context.insert(SavedTapestry(finished, date: Date()))
-                                       try? context.save()
-                                   })
+                                   onSave: { SavedTapestry.keep($0, in: context, now: Date()) })
         let audio = AudioSession.shared
-        try? audio.activate()
+        sound = audio.activate()
         audio.setNowPlaying(title: entry.title)
         audio.onInterruptionBegan = { [weak session] in session?.interruptionBegan() }
         audio.onInterruptionEnded = { [weak session] in session?.interruptionEnded(shouldResume: $0) }
-        audio.onRouteLost = { [weak session] in session?.pause() }
+        audio.onRouteLost = { [weak session] in session?.routeLost() }
+        audio.onRouteGained = { [weak session] in session?.routeGained() }
         audio.onRemotePlay = { [weak session] in session?.resume() }
         audio.onRemotePause = { [weak session] in session?.pause() }
         audio.onRemoteToggle = { [weak session] in session?.togglePlayPause() }
 
         model = session
         session.start(now: CACurrentMediaTime())
+        if let landscape { session.turn(to: landscape ? .frieze : .hanging) }
         session.startHeartbeat { CACurrentMediaTime() }
         driver.start { [weak session, weak driver] now in
             guard let session else { return }

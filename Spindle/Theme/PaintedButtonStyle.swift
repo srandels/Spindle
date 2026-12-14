@@ -39,12 +39,17 @@ struct IconButton: View {
     let label: String
     var size: CGFloat = 26
     var firelight = false
+    /// Puts a dark ground behind the icon, for use straight on a cloth.
+    var grounded = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             icon.view(size: size, color: Theme.ink(firelight: firelight))
                 .frame(width: 56, height: 56)
+                .background {
+                    if grounded { RoughCircle(seed: 5).fill(Theme.kiln.opacity(0.78)).frame(width: 48, height: 48) }
+                }
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressFade())

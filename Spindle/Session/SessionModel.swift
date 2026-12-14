@@ -29,8 +29,8 @@ enum Firelight {
     }
 }
 
-/// A story's cloth at the moment its last word was spoken.
-struct FinishedTapestry {
+/// A story's cloth as it stands, finished or not: what is kept for the Gallery.
+struct WovenTapestry {
     let storyID: String
     let title: String
     let seed: UInt64
@@ -38,6 +38,31 @@ struct FinishedTapestry {
     let layout: Layout
     let cloth: Cloth
     let scenes: [WovenScene]
+    /// False while there is more of the story to tell.
+    var isFinished = true
+    /// Seconds into the telling, to take it up again from.
+    var position: TimeInterval = 0
+    /// The same from the first time it is kept to the last.
+    var id = UUID()
+}
+
+/// An unfinished tapestry back on the loom. Making one weaves the cloth over
+/// again out of sight, so do it away from the main thread.
+struct Resumption: Sendable {
+    let id: UUID
+    let seed: UInt64
+    let position: TimeInterval
+    let weaver: Weaver
+
+    /// Nil if the cloth cannot be woven on from.
+    init?(_ tapestry: WovenTapestry, story: Story, style: Style) {
+        var weaver = Weaver(seed: tapestry.seed, style: style, layout: tapestry.layout, story: story)
+        guard !tapestry.isFinished, weaver.takeUp(tapestry.cloth, scenes: tapestry.scenes) else { return nil }
+        id = tapestry.id
+        seed = tapestry.seed
+        position = tapestry.position
+        self.weaver = weaver
+    }
 }
 
 /// One sitting at the loom. It listens to the narration, weaves to match,
@@ -51,12 +76,16 @@ final class SessionModel {
     static let dimSeconds = 600.0
     /// One unhurried crossing of the cloth by the shuttle.
     static let shuttleSeconds = 2.2
+    /// A story taken up again starts a little before where it was left.
+    static let resumeLead = 5.0
+    /// How much of what is woven after a story is kept with it: about an hour.
+    static let keptAfterStory = 7_200
 
     private(set) var phase: SessionPhase {
         didSet { if phase != oldValue { applyIdleTimer() } }
     }
     private(set) var viewState: ClothViewState
-    /// The recording broke off part way. The loom carries on without it and nothing is saved.
+    /// The recording broke off part way. The loom carries on without it; what was told is kept, unfinished.
     private(set) var voiceLost = false
     var touch = ClothTouchModel()
     var sleepSetting: SleepSetting {
@@ -64,7 +93,6 @@ final class SessionModel {
     }
     var firelight: Bool {
         didSet {
-            touch.firelight = firelight
             viewState.firelight = firelight
         }
     }
@@ -82,7 +110,19 @@ final class SessionModel {
     @ObservationIgnored private let music: MusicControlling
     @ObservationIgnored private let reduceMotion: Bool
     @ObservationIgnored private let setIdleTimerDisabled: (Bool) -> Void
-    @ObservationIgnored private let onStoryFinished: (FinishedTapestry) -> Void
+    @ObservationIgnored private let onSave: (WovenTapestry) -> Void
+
+    // Keeping the cloth.
+    @ObservationIgnored private let id: UUID
+    @ObservationIgnored private let resumed: Bool
+    @ObservationIgnored private var position: TimeInterval
+    /// False once there is nothing more to add to what has been kept.
+    @ObservationIgnored private var keeping: Bool
+    @ObservationIgnored private var lastSave: TimeInterval = 0
+
+    // Laying the cloth the other way.
+    @ObservationIgnored private var wantedLayout: Layout
+    @ObservationIgnored private var turning = false
 
     @ObservationIgnored private var sleepTimer: SleepTimer
     @ObservationIgnored private var started = false
@@ -91,6 +131,7 @@ final class SessionModel {
     @ObservationIgnored private var storyEnd: TimeInterval?
     @ObservationIgnored private var storyFinished = false
     @ObservationIgnored private var pausedByInterruption = false
+    @ObservationIgnored private var pausedByRoute = false
     @ObservationIgnored private var pausedFrom = SessionPhase.telling
     @ObservationIgnored private var tickDebt = 0.0
     @ObservationIgnored private var heartbeat: Timer?
@@ -103,9 +144,9 @@ final class SessionModel {
     @ObservationIgnored private var shuttleTime = 0.0
 
     init(kind: SessionKind, seed: UInt64, style: Style, layout: Layout, firelight: Bool, narration: NarrationPlayer?,
-         music: MusicControlling, sleep: SleepSetting, reduceMotion: Bool,
+         music: MusicControlling, sleep: SleepSetting, reduceMotion: Bool, resuming: Resumption? = nil,
          setIdleTimerDisabled: @escaping (Bool) -> Void = { _ in },
-         onStoryFinished: @escaping (FinishedTapestry) -> Void) {
+         onSave: @escaping (WovenTapestry) -> Void) {
         switch kind {
         case .story(let story):
             self.story = story
@@ -118,21 +159,28 @@ final class SessionModel {
             isStory = false
             phase = .afterStory
         }
+        let seed = resuming?.seed ?? seed
         self.seed = seed
         styleID = style.id
-        var weaver = Weaver(seed: seed, style: style, layout: layout, story: story)
-        if story == nil { weaver.maxPicks = 3_000 }
+        var weaver = resuming?.weaver ?? Weaver(seed: seed, style: style, layout: layout, story: story)
+        if story == nil { weaver.maxPicks = SessionModel.mostPicks(story: nil, layout: layout) }
+        id = resuming?.id ?? UUID()
+        resumed = resuming != nil
+        position = resuming?.position ?? 0
+        keeping = story != nil
+        wantedLayout = weaver.layout
         self.weaver = weaver
         self.narration = story == nil ? nil : narration
         self.music = music
         self.reduceMotion = reduceMotion
         self.setIdleTimerDisabled = setIdleTimerDisabled
-        self.onStoryFinished = onStoryFinished
+        self.onSave = onSave
         sleepSetting = sleep
         sleepTimer = SleepTimer(setting: sleep)
         self.firelight = firelight
-        viewState = ClothViewState(cloth: weaver.cloth, layout: layout, seed: seed, wovenPicks: 0, edgePick: 0, firelight: firelight)
-        touch.firelight = firelight
+        let woven = Double(weaver.cloth.endPick)
+        viewState = ClothViewState(cloth: weaver.cloth, scenes: weaver.scenes, layout: weaver.layout, seed: seed,
+                                   wovenPicks: woven, edgePick: woven, firelight: firelight)
     }
 
     // MARK: Running
@@ -141,11 +189,13 @@ final class SessionModel {
         guard !started else { return }
         started = true
         lastNow = now
+        lastSave = now
         sleepTimer.start(now: now)
         music.volume = SessionModel.musicVolume
         music.mood = weaver.mood
         music.start()
         narration?.volume = 1
+        if position > SessionModel.resumeLead { narration?.seek(by: position - SessionModel.resumeLead) }
         narration?.play()
         applyIdleTimer()
         step(now: now)
@@ -172,11 +222,18 @@ final class SessionModel {
                 loseVoice(now: now)
             } else if narration?.isFinished ?? true {
                 finishStory(now: now)
+            } else if let narration {
+                position = narration.position
             }
         }
         if phase == .afterStory {
             tickDebt += min(dt, 300) * SessionModel.picksPerSecondAfterStory
             while tickDebt >= 1 {
+                // Keep it all before the loom starts to let the beginning go.
+                if keeping, let most = weaver.maxPicks, weaver.cloth.endPick >= most {
+                    save()
+                    keeping = false
+                }
                 weaver.tick()
                 tickDebt -= 1
             }
@@ -207,6 +264,8 @@ final class SessionModel {
             if fade >= 1 { fallAsleep() }
         }
 
+        if screenHidden, now - lastSave >= 60 { save() }
+
         var next = viewState
         next.cloth = weaver.cloth
         next.scenes = weaver.scenes
@@ -219,14 +278,87 @@ final class SessionModel {
         viewState = next
     }
 
-    /// The voice cannot go on. Half a story is not a finished tapestry, so
-    /// nothing is kept; the loom weaves on to its music as it does after a story.
+    // MARK: Keeping
+
+    /// True while the app is off the screen. A story may be playing on, locked,
+    /// so the cloth is kept now and once a minute until the app comes back.
+    var screenHidden = false {
+        didSet { if screenHidden, !oldValue { save() } }
+    }
+
+    /// Puts the cloth in the Gallery as it stands now. A story only just begun
+    /// is not kept: it has to have finished a scene.
+    func save() {
+        lastSave = lastNow
+        guard started, keeping, let story, weaver.cloth.firstPick == 0,
+              storyFinished || resumed || weaver.cloth.endPick >= weaver.layout.picksPerScene else { return }
+        onSave(WovenTapestry(storyID: story.id, title: story.title, seed: seed, styleID: styleID, layout: weaver.layout,
+                             cloth: weaver.cloth, scenes: weaver.scenes, isFinished: storyFinished, position: position, id: id))
+    }
+
+    /// The most cloth to hold at once. After a story that is the whole story
+    /// and about an hour more; the endless loom lets its oldest cloth go.
+    private static func mostPicks(story: Story?, layout: Layout) -> Int {
+        let hanging = story.map { $0.scenes.count * Layout.hanging.picksPerScene + keptAfterStory } ?? 3_000
+        return hanging * layout.picksPerScene / Layout.hanging.picksPerScene
+    }
+
+    // MARK: Turning
+
+    /// The screen has been turned. The same tapestry is laid the other way:
+    /// the same story and figures, woven just as far.
+    func turn(to layout: Layout) {
+        wantedLayout = layout
+        guard !turning, !closed, layout != weaver.layout else { return }
+        turning = true
+        let now = weaver
+        Task { @MainActor [weak self] in
+            let turned = await Task.detached(priority: .userInitiated) { now.turned(to: layout) }.value
+            self?.take(turned)
+        }
+    }
+
+    /// Puts a turned cloth on the loom, first weaving whatever was woven while it was made.
+    func take(_ turned: Weaver) {
+        turning = false
+        guard !closed else { return }
+        guard turned.layout == wantedLayout else { return turn(to: wantedLayout) }
+        guard turned.layout != weaver.layout else { return }
+        var next = turned
+        if storyFinished {
+            next.carryOnEndlessly()
+            next.maxPicks = SessionModel.mostPicks(story: story, layout: next.layout)
+        }
+        next.catchUp(with: weaver)
+        let scale = Double(next.layout.picksPerScene) / Double(weaver.layout.picksPerScene)
+        let end = Double(next.cloth.endPick)
+        weaver = next
+        passStart = nil
+        touch.turned(scale: scale)
+        var state = viewState
+        state.layout = next.layout
+        state.cloth = next.cloth
+        state.scenes = next.scenes
+        state.wovenPicks = min((state.wovenPicks * scale).rounded(.down), end)
+        state.edgePick = min(max(state.edgePick * scale, state.wovenPicks - 24), state.wovenPicks)
+        state.lookBack = touch.lookBack
+        state.glow = [:]
+        state.ripples = []
+        viewState = state
+    }
+
+    // MARK: The end
+
+    /// The voice cannot go on. What was told is kept, to be taken up another
+    /// time; the loom weaves on to its music as it does after a story.
     private func loseVoice(now: TimeInterval) {
         guard !storyFinished else { return }
+        save()
+        keeping = false
         storyFinished = true
         voiceLost = true
         weaver.carryOnEndlessly()
-        weaver.maxPicks = 3_000
+        weaver.maxPicks = SessionModel.mostPicks(story: story, layout: weaver.layout)
         storyEnd = now
         sleepTimer.storyEnded(now: now)
         phase = .afterStory
@@ -236,10 +368,9 @@ final class SessionModel {
         guard !storyFinished, let story else { return }
         storyFinished = true
         weaver.advance(throughWord: story.words.count - 1)
-        onStoryFinished(FinishedTapestry(storyID: story.id, title: story.title, seed: seed, styleID: styleID,
-                                         layout: weaver.layout, cloth: weaver.cloth, scenes: weaver.scenes))
+        save()
         weaver.carryOnEndlessly()
-        weaver.maxPicks = 3_000
+        weaver.maxPicks = SessionModel.mostPicks(story: story, layout: weaver.layout)
         storyEnd = now
         sleepTimer.storyEnded(now: now)
         phase = .afterStory
@@ -326,14 +457,17 @@ final class SessionModel {
         guard phase == .telling || phase == .afterStory else { return }
         pausedFrom = phase
         pausedByInterruption = byInterruption
+        pausedByRoute = false
         if phase == .telling { narration?.pause() }
         music.stop(fadeOver: byInterruption ? 0.05 : 0.6)
         phase = .paused
+        save()
     }
 
     func resume() {
         guard phase == .paused else { return }
         pausedByInterruption = false
+        pausedByRoute = false
         music.start()
         if pausedFrom == .telling { narration?.play() }
         phase = pausedFrom
@@ -360,6 +494,7 @@ final class SessionModel {
 
     func close() {
         guard !closed else { return }
+        save()
         closed = true
         heartbeat?.invalidate()
         heartbeat = nil
@@ -376,6 +511,23 @@ final class SessionModel {
 
     func interruptionEnded(shouldResume: Bool) {
         if phase == .paused, pausedByInterruption, shouldResume { resume() }
+    }
+
+    /// Headphones were taken off: wait, rather than speak up in a quiet room.
+    func routeLost() {
+        guard phase == .telling || phase == .afterStory else { return }
+        pause()
+        pausedByRoute = true
+    }
+
+    /// Headphones were put on. The story never stops for that, and if taking
+    /// them off is what stopped it, it goes on.
+    func routeGained() {
+        if phase == .paused, pausedByRoute {
+            resume()
+        } else if phase == .telling, let narration, !narration.isPlaying, !narration.isFinished {
+            narration.play()
+        }
     }
 
     // MARK: Touch
@@ -410,6 +562,7 @@ final class SessionModel {
         narration?.pause()
         music.stop(fadeOver: 0.5)
         phase = .asleep
+        save()
     }
 
     private func applyIdleTimer() {

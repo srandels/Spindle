@@ -98,8 +98,8 @@ cloth is; the ragged edge of the first mockups is dropped.
 - Firelight is the default from seven in the evening to seven in the
   morning; daylight otherwise. One control in the session overlay switches
   between them.
-- By firelight, the ripple, the glow and the haptics are off. Dragging to
-  look back still works.
+- Touch is answered by firelight just as by daylight, with ripple, glow and
+  haptics **(decided after trying it: whoever touches the cloth means to)**.
 - Dimming after the story ends and the sleep timer apply to both.
 
 ### The telling
@@ -295,7 +295,24 @@ touching it.
 **(call)** Narration stops. Music and weaving continue as the Endless Loom,
 with the screen slowly dimming. Nothing asks the listener to do anything. If
 a sleep timer is set, screen and sound fade out when it expires. The finished
-story tapestry is saved to the Gallery at the moment the story ends.
+story tapestry is saved to the Gallery at the moment the story ends, and what
+the loom weaves afterwards is added to it, up to about an hour's worth.
+
+### Leaving part way, and turning the screen
+
+**(decided)** A story left part way is kept too, once its first scene is
+woven. The Gallery marks it "unfinished"; opening it offers "Carry on the
+story", which takes up the telling five seconds before where it was left, on
+the same cloth. Threads already woven are never changed by this.
+
+**(decided)** Turning the screen lays the same tapestry the other way: the
+same story, figures and seed, woven just as far, melting from one shape to
+the other while the story goes on. Cloth that cannot be re-laid (a finished
+one in the Gallery) is shown small enough that a whole scene fits.
+
+**(decided)** Putting headphones on never stops a story. Taking them off
+pauses it only if it would otherwise play aloud, and putting them back on
+carries on.
 
 ### Endless Loom
 
@@ -311,6 +328,9 @@ itself (a compact grid of palette indices, well under a megabyte), together
 with its story, seed, style and a thumbnail. Storing the grid means later
 changes to motifs, styles or weaving rules never alter a saved tapestry. The
 seed is what makes a weave repeatable in tests and during a session.
+
+While a tapestry is open the loom's music plays, quieter than in a session. It
+stops when the app is left.
 
 ### Sleep timer
 
@@ -407,9 +427,10 @@ sword, thread, crown, star, pomegranate, torch, wheat, flower, loom,
 spider, owl. They are placeholders to be redrawn.
 
 **Touch and motion (second round, after the first try on a phone).** Ripple:
-low folds spread from a finger to about 130 pt, shifting threads by up to 5 pt
-and catching the light, and settle in under a second. Glow: a soft light round
-the touched figure's own outline, never a box, fading over two seconds.
+low folds spread from a finger to about 180 pt, shifting threads by up to 6 pt
+and catching the light, and settle in under a second. Glow: a faint light on
+the ground behind the touched figure, never on its own threads, fading over
+two seconds.
 Looking back: the cloth glides on after a flick, what is being looked at stays
 still while the loom weaves on, and after a rest of two and a half seconds it
 drifts back to the edge over three seconds (up to six from far back). The

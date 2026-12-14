@@ -33,7 +33,7 @@ struct ClothView: View {
         GeometryReader { proxy in
             let geometry = state.geometry(in: proxy.size).aligned(to: displayScale)
             canvas(geometry)
-                .layerEffect(shader(geometry), maxSampleOffset: CGSize(width: 8, height: 8))
+                .layerEffect(shader(geometry), maxSampleOffset: CGSize(width: 10, height: 10))
                 .contentShape(Rectangle())
                 .gesture(touchGesture(geometry))
         }
@@ -46,6 +46,7 @@ struct ClothView: View {
         Canvas(opaque: true, rendersAsynchronously: false) { context, size in
             context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Theme.kiln))
             let ts = geometry.threadSize
+            let side = geometry.margin
             let hanging = state.layout == .hanging
             let whole = reduceMotion ? state.wovenPicks.rounded(.down) : state.wovenPicks
             let woven = min(Int(whole.rounded(.down)), state.cloth.endPick)
@@ -57,7 +58,7 @@ struct ClothView: View {
             /// reaches just past its last pick, so there is no gap between two.
             func frame(_ image: CGImage, from pick: Int) -> CGRect {
                 let start = (geometry.position(ofPick: Double(pick)) * displayScale).rounded(.down) / displayScale
-                return CGRect(x: hanging ? 0 : start, y: hanging ? start : 0,
+                return CGRect(x: hanging ? side : start, y: hanging ? start : side,
                               width: CGFloat(image.width) / displayScale, height: CGFloat(image.height) / displayScale)
             }
 
@@ -100,10 +101,10 @@ struct ClothView: View {
                 let across = state.layout.across
                 let weightLine = far - max(ts * 9, 18)
                 for at in stride(from: 0, to: across, by: 2) {
-                    let c = (CGFloat(at) + 0.5) * ts
+                    let c = side + (CGFloat(at) + 0.5) * ts
                     if hanging {
                         let group = at / 12
-                        let gather = (CGFloat(group * 12) + 6) * ts
+                        let gather = side + (CGFloat(group * 12) + 6) * ts
                         let knot = max(warpStart, weightLine)
                         warp.move(to: CGPoint(x: c, y: warpStart))
                         warp.addLine(to: CGPoint(x: gather + (c - gather) * 0.25, y: knot))
@@ -116,7 +117,7 @@ struct ClothView: View {
                 if hanging, weightLine > warpStart {
                     var weights = Path()
                     for group in 0..<(across / 12) {
-                        let x = (CGFloat(group * 12) + 6) * ts
+                        let x = side + (CGFloat(group * 12) + 6) * ts
                         let w = ts * 3.2, h = max(ts * 6, 12)
                         weights.move(to: CGPoint(x: x - w * 0.6, y: weightLine))
                         weights.addLine(to: CGPoint(x: x + w * 0.6, y: weightLine))
@@ -132,8 +133,8 @@ struct ClothView: View {
             if fraction > 0, woven < state.cloth.endPick {
                 var threads: [ThreadColor: Path] = [:]
                 for at in 0..<state.layout.across {
-                    let rect = hanging ? CGRect(x: CGFloat(at) * ts, y: edge, width: ts, height: ts)
-                                       : CGRect(x: edge, y: CGFloat(at) * ts, width: ts, height: ts)
+                    let rect = hanging ? CGRect(x: side + CGFloat(at) * ts, y: edge, width: ts, height: ts)
+                                       : CGRect(x: edge, y: side + CGFloat(at) * ts, width: ts, height: ts)
                     threads[state.cloth.color(pick: woven, at: at), default: Path()].addRect(rect)
                 }
                 for (thread, path) in threads {
@@ -145,7 +146,7 @@ struct ClothView: View {
             if state.shuttlePresence > 0.01 {
                 let along = geometry.position(ofPick: whole) + ts * 0.5
                 let cross = CGFloat(state.layout.across) * ts
-                let lead = cross * (0.03 + 0.94 * CGFloat(state.shuttle))
+                let lead = side + cross * (0.03 + 0.94 * CGFloat(state.shuttle))
                 let long = ts * 12, thick = ts * 1.8
                 let boat = hanging ? CGRect(x: lead - long / 2, y: along - thick / 2, width: long, height: thick)
                                    : CGRect(x: along - thick / 2, y: lead - long / 2, width: thick, height: long)
@@ -153,22 +154,24 @@ struct ClothView: View {
                              with: .color(Theme.ink(firelight: state.firelight).opacity(0.4 * state.shuttlePresence)))
             }
 
-            // Figures under a finger glow a little.
+            // A little light gathers behind a figure under a finger.
             for (id, amount) in state.glow where amount > 0.01 {
                 guard let scene = state.scenes.first(where: { $0.index == id.scene }), id.region < scene.regions.count else { continue }
                 let r = scene.regions[id.region]
                 guard let shape = cache.figure(id, region: r, cloth: state.cloth, layout: state.layout, seed: state.seed, woven: woven) else { continue }
                 let rect = geometry.viewRect(x: Double(r.x), y: Double(r.y), width: Double(r.width), height: Double(r.height))
                 let picture = Image(decorative: shape, scale: 1).interpolation(.none)
-                // A soft light round the figure, and a fainter one on its own threads.
-                context.drawLayer { halo in
-                    halo.opacity = 0.24 * amount
-                    halo.addFilter(.blur(radius: max(ts * 3, 4)))
-                    halo.draw(picture, in: rect)
-                }
-                context.drawLayer { figure in
-                    figure.opacity = 0.05 * amount
-                    figure.draw(picture, in: rect)
+                // Light on the ground just behind the figure. The figure's own
+                // threads are left alone: lit, they look selected, not warmed.
+                var behind = context
+                behind.opacity = (state.firelight ? 0.16 : 0.28) * amount
+                behind.drawLayer { light in
+                    light.drawLayer { halo in
+                        halo.addFilter(.blur(radius: max(ts * 5, 7)))
+                        halo.draw(picture, in: rect)
+                    }
+                    light.blendMode = .destinationOut
+                    light.draw(picture, in: rect)
                 }
             }
 
@@ -190,7 +193,7 @@ struct ClothView: View {
             }
         }
         let start = geometry.position(ofPick: 0)
-        let origin = state.layout == .hanging ? CGPoint(x: 0, y: start) : CGPoint(x: start, y: 0)
+        let origin = state.layout == .hanging ? CGPoint(x: geometry.margin, y: start) : CGPoint(x: start, y: geometry.margin)
         return ShaderLibrary.weave(
             .float(Float(geometry.threadSize)), .float2(origin), .float(Float(state.time.truncatingRemainder(dividingBy: 600))),
             fingers[0], fingers[1], fingers[2], fingers[3])

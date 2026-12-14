@@ -1,11 +1,17 @@
 import SwiftUI
 import LoomKit
 
-/// One finished cloth, full screen, to be drawn along with a finger. No
-/// story is told and no music plays.
+/// One cloth from the Gallery, full screen, to be drawn along with a finger
+/// while the loom's music plays quietly. An unfinished one can be taken up again.
 struct GalleryDetailView: View {
     let item: GalleryItem
     let onClose: () -> Void
+    /// Takes up the story where it was left; nil when it has been told to the end.
+    var onCarryOn: (() -> Void)?
+
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.verticalSizeClass) private var height
+    @State private var music: GalleryMusic?
 
     /// Nil until the cloth is first moved: it starts at its beginning.
     @State private var touch: ClothTouchModel?
@@ -22,6 +28,51 @@ struct GalleryDetailView: View {
     @State private var unreadable = false
 
     var body: some View {
+        ZStack {
+            picture.ignoresSafeArea()
+            // Kept clear of the edges, and on a dark ground, so that the way
+            // out can be seen over any cloth.
+            VStack {
+                HStack {
+                    IconButton(icon: .close, label: "Close tapestry", firelight: firelight, grounded: true, action: onClose)
+                    Spacer()
+                }
+                Spacer()
+                if let onCarryOn, cloth != nil {
+                    Button("Carry on the story", action: onCarryOn)
+                        .buttonStyle(PaintedButtonStyle(filled: true, seed: 17))
+                        .accessibilityHint("Takes up the telling where it was left")
+                        // On its side there is a bare margin to sit in, clear of the figures.
+                        .frame(maxWidth: .infinity, alignment: height == .compact ? .trailing : .center)
+                }
+            }
+            .padding(12)
+        }
+        .background(Theme.kiln.ignoresSafeArea())
+        .onAppear {
+            guard music == nil else { return }
+            let made = GalleryMusic(music: MusicEngine(seed: item.saved.clothSeed))
+            made.begin(title: item.saved.title)
+            music = made
+        }
+        .onChange(of: scenePhase) { _, phase in music?.screen(visible: phase != .background) }
+        .onDisappear {
+            driver.stop()
+            music?.end()
+        }
+        .statusBarHidden()
+        .persistentSystemOverlays(.hidden)
+        .task {
+            if let read = try? item.saved.cloth(), read.endPick > read.firstPick {
+                scenes = item.saved.scenes()
+                cloth = read
+            } else {
+                unreadable = true
+            }
+        }
+    }
+
+    private var picture: some View {
         GeometryReader { proxy in
             ZStack(alignment: .topLeading) {
                 Theme.kiln
@@ -43,7 +94,7 @@ struct GalleryDetailView: View {
                                   if velocity != 0 { glide() }
                               })
                         .accessibilityElement()
-                        .accessibilityLabel("\(item.saved.title), a finished tapestry")
+                        .accessibilityLabel("\(item.saved.title), \(item.saved.isFinished ? "a finished" : "an unfinished") tapestry")
                         .accessibilityAddTraits(.isImage)
                 } else if unreadable {
                     Text("This cloth could not be unrolled.")
@@ -51,22 +102,6 @@ struct GalleryDetailView: View {
                         .foregroundStyle(Theme.parchment)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-                IconButton(icon: .close, label: "Close tapestry", firelight: firelight, action: onClose)
-                    .padding(.leading, 12)
-                    .padding(.top, max(proxy.safeAreaInsets.top, 12) + 4)
-            }
-        }
-        .ignoresSafeArea()
-        .background(Theme.kiln.ignoresSafeArea())
-        .onDisappear { driver.stop() }
-        .statusBarHidden()
-        .persistentSystemOverlays(.hidden)
-        .task {
-            if let read = try? item.saved.cloth(), read.endPick > read.firstPick {
-                scenes = item.saved.scenes()
-                cloth = read
-            } else {
-                unreadable = true
             }
         }
     }
@@ -75,7 +110,7 @@ struct GalleryDetailView: View {
     /// to, and neither glows nor ripples.
     private static func still(at lookBack: Double) -> ClothTouchModel {
         var model = ClothTouchModel()
-        model.firelight = true
+        model.answers = false
         model.returnsHome = false
         model.lookBack = lookBack
         return model

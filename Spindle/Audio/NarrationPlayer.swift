@@ -12,6 +12,8 @@ protocol NarrationPlayer: AnyObject {
     var hasFailed: Bool { get }
     /// 0...1.
     var progress: Double { get }
+    /// Seconds into the recording, to come back to at another sitting; 0 when it cannot be known.
+    var position: TimeInterval { get }
     /// Nil when it cannot be known (the speech fallback).
     var remaining: TimeInterval? { get }
     /// 0...1, for fading the voice out at the end of a sleep timer. Players that cannot, ignore it.
@@ -25,6 +27,7 @@ protocol NarrationPlayer: AnyObject {
 
 extension NarrationPlayer {
     var hasFailed: Bool { false }
+    var position: TimeInterval { 0 }
 }
 
 enum NarrationFactory {

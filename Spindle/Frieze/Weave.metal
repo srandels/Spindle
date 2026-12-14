@@ -12,9 +12,10 @@ static float3 ripple(float2 position, float2 centre, float strength, float reach
     if (d >= reach) { return float3(0.0); }
     float fall = 1.0 - d / reach;
     // Nothing moves at the very centre, so the folds have no seam there.
-    float envelope = fall * fall * smoothstep(0.0, 18.0, d) * strength;
-    float phase = d * 0.13 - time * 5.0;
-    float2 push = (away / max(d, 0.001)) * sin(phase) * 5.0 * envelope;
+    // Strongest just beyond the fingertip, where it can be seen.
+    float envelope = fall * sqrt(fall) * smoothstep(0.0, 34.0, d) * strength;
+    float phase = d * 0.12 - time * 5.0;
+    float2 push = (away / max(d, 0.001)) * sin(phase) * 6.0 * envelope;
     return float3(push, cos(phase) * envelope);
 }
 
@@ -25,7 +26,7 @@ static float3 ripple(float2 position, float2 centre, float strength, float reach
                              float4 f0, float4 f1, float4 f2, float4 f3) {
     float3 fold = ripple(position, f0.xy, f0.z, f0.w, time) + ripple(position, f1.xy, f1.z, f1.w, time)
                 + ripple(position, f2.xy, f2.z, f2.w, time) + ripple(position, f3.xy, f3.z, f3.w, time);
-    float2 at = position + clamp(fold.xy, -8.0, 8.0);
+    float2 at = position + clamp(fold.xy, -10.0, 10.0);
     half4 colour = layer.sample(at);
     float size = max(threadSize, 0.5);
     float2 cell = fract((at - origin) / size);
