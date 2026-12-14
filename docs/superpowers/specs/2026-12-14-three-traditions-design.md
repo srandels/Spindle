@@ -1,0 +1,311 @@
+# Three looms: Norse and Japanese traditions beside the Greek (design)
+
+Date: 2026-12-14. Status: approach and outline approved by the owner in
+conversation; this document is the written form, for the owner to correct.
+
+Builds on `2026-12-14-mythic-loom-design.md` (the app) and
+`2026-12-14-open-contribution-design.md` (tradition folders, called packs).
+Written against `main` at `59780c8`.
+
+Marks: **(decided)** is the owner's decision. **(call)** is the designer's
+choice, open to correction.
+
+## Intent
+
+Spindle tells Greek myths on a cloth drawn like black-figure pottery. The
+owner wants two more traditions: Norse **(decided)** and Japanese
+**(decided)**. Each must be stylistically distinct, and each must have a
+visual storytelling element of its own **(decided)**: a listener should feel
+they are at a different loom, not looking at Greek figures in new colours.
+
+The owner loves Japanese folk stories; Momotarō is a favourite and is one of
+the first Japanese stories **(decided)**.
+
+## Goals
+
+- A Norse pack and a Japanese pack in the main app, each with its own
+  palette, borders, cast, at least two stories, and one storytelling device
+  that the other traditions do not have.
+- The engine gains the few openings those devices need, so that a later
+  tradition can bring a device of its own without editing engine files.
+- Home shows three traditions without becoming a long undivided list.
+- Every existing Greek cloth is woven exactly as before.
+
+## Non-goals
+
+- Recordings. New stories are complete when read by the device's voice.
+  Recorded narration for them is a later decision for the owner (it costs
+  money and needs someone to listen for names such as Þjazi and Momotarō).
+- Music that differs by tradition. Worth doing, and noted under "Later", but
+  the cloth comes first.
+- Changing the app's chrome by tradition. Kiln, Parchment, the typeface and
+  the brushed controls stay as they are everywhere **(call)**.
+- The Endless Loom in other traditions. It stays Greek for now **(call)**.
+- More than two stories a tradition in this round.
+
+## Anti-goals
+
+- A re-skin: Norse or Japanese figures standing in a Greek procession under a
+  different border.
+- Any change to a Greek cloth. The fingerprints test must stay green without
+  being re-recorded.
+- Text on the cloth in any form: no runes in the serpent, no calligraphy, no
+  seals. The rule in `CLAUDE.md` holds for every tradition.
+- Pastiche or parody. Both traditions have living religious practice (Shinto;
+  modern heathenry). Stories are retold from named sources, with respect.
+- Breaking saved tapestries, or the four-colours-a-mode limit of the stored
+  cloth.
+
+## Approaches
+
+**A. One storytelling device for each tradition, with the engine opened where
+the devices need it (chosen).** Each pack supplies not only colours and cast
+but how its scenes are framed and joined and what the running thread becomes.
+Costs engine work before either pack can be finished, and care to keep Greek
+unchanged.
+
+**B. New packs on the engine as it is.** Possible today: a pack already
+brings palette, borders, cast and its own figures. But every scene would
+still be a row of figures on a ground line between two patterned bands, so
+the traditions would differ only in costume. Fails the owner's "unique
+visual storytelling element".
+
+**C. A separate composer for each tradition.** Most freedom, but three
+composers to keep in step with word timing, touch regions, layouts and saved
+cloth, and nothing shared for the next contributor. Too much for what the
+devices need.
+
+The third tradition was chosen from several **(decided: Japanese)**. Persian
+(the cloth as a carpet garden seen from above) was thought hard to read at
+thread size; Akan Anansi stories fit the weaving theme but their cloth is
+less figurative; Egyptian registers are too close to Greek.
+
+## The three devices
+
+| | Greek (as now) | Norse | Japanese |
+|---|---|---|---|
+| Drawn from | Attic black-figure pottery | Rune stones, Gotland picture stones, the Överhogdal and Oseberg weavings | Picture scrolls (emaki), indigo-dyed cloth |
+| Scenes are | A procession in a register | A picture held inside a loop of the serpent | Places along one unbroken landscape |
+| Between scenes | A band of key pattern | The serpent's knot | Mist |
+| The running thread | A thin thread wandering through | The serpent itself | A stream or path through the land |
+| Mood shows in | Which way the key turns, width of rays | How tightly the serpent knots | How the mist lies |
+| The end | The thread runs out | The serpent bites its tail | The mist closes |
+
+### Norse: the serpent
+
+On rune stones a serpent's body forms the band that frames the stone. Here
+it frames the story.
+
+- One serpent runs the whole length of the cloth. Its body is the border: on
+  a hanging cloth it runs down the selvedges and crosses between registers;
+  on a frieze it runs along the top and bottom bands and crosses between
+  scenes. Each scene therefore sits inside a loop of its body.
+- It replaces the Greek wandering thread: the cloth still has one unbroken
+  line from first pick to last, and here it has a head and a tail. The tail
+  is at the first pick.
+- Mood shapes it. Calm: long open waves. Wonder: loose loops, with small
+  tendrils. Storm: tight knots. Dark: dense braid. The change happens at the
+  crossing between scenes, never mid-scene **(call)**.
+- At the last scene the head comes round and takes the tail in its mouth.
+  That needs the tail drawn so the ending can be shown without re-weaving old
+  cloth: the final crossing shows head and tail-tip together **(call)**.
+- Figures follow the Överhogdal and picture-stone manner: small, profile,
+  stiff and lively; men in tunics and wide trousers, women in trailing gowns
+  with a knotted pony-tail, horses with high-stepping legs. They stand on a
+  ground line as Greek figures do, but several small ones may share a scene
+  at two heights, as on the picture stones **(call: only if it reads at
+  thread size; the builder may keep one row)**.
+- The kept mistake and the single out-of-place accent thread remain.
+
+Palette **(call; to be tuned by eye in `loom-preview`)**: undyed linen
+ground, woad blue-black figures, bleached highlight, madder red accent. By
+firelight the ground goes dark and the figures and serpent glow dimly, as
+Greek does.
+
+| Slot | Day | Firelight |
+|---|---|---|
+| Ground | `#D6C9AE` | `#12100E` |
+| Figure | `#1E3350` | `#7C8DA6` |
+| Light | `#F4EEDF` | `#5F574A` |
+| Accent | `#A23A28` | `#6A2419` |
+
+Cast **(call)**: Odin, Thor, Loki, Freyja, Sif, Idun, a giant, a dwarf, a
+man, a woman, a child; eight-legged horse, horse, goats and cart, raven,
+wolf, eagle, squirrel, cat; longship with a chequered sail, hall, forge,
+the world tree, a rainbow bridge, well, mountain, apple tree, rock; sea,
+snow, grass; sun, moon, stars. Held: hammer, spear, horn, apples in a box,
+golden hair, ring, staff.
+
+Stories **(call)**, retold in our own words from the Prose Edda (public
+domain translations: Brodeur 1916):
+
+1. *Sif's golden hair*: Loki's mischief, the dwarves' forge, and the six
+   gifts, ending with the hair that grows. Medium length.
+2. *Idun's apples*: the apples lost and brought home; the gods grow young
+   again by the fire. Short. The giant's end is left out or softened so the
+   story ends calm.
+
+Style id: `norse-serpent`. Pack id: `norse`.
+
+### Japanese: the scroll
+
+A picture scroll has no frames. Time passes as the eye travels, and mist
+closes one moment and opens the next.
+
+- No patterned border between scenes. Where Greek weaves the key pattern,
+  this cloth weaves mist: horizontal drifts with rounded ends (the scrolls'
+  *suyari-gasumi*), in the light thread, through which the land continues.
+- The land is continuous. Hills, shore, pines and water carry on from one
+  scene into the next through the mist, so the cloth reads as one journey.
+  The same traveller appears again and again along it.
+- The running thread is a stream or path. It enters each scene where it left
+  the last and the land is laid around it. In *Momotarō* it is the river the
+  peach comes down, then the road, then the sea.
+- Mood shapes the mist. Calm: a few long thin drifts. Wonder: the mist parts
+  wide and small things show in it (petals, stars). Storm: the drifts break
+  into wind and wave lines. Dark: the mist lies thick and low and hides the
+  far ground.
+- At the end the mist closes over the land. Nothing is framed.
+- Edges are plain, like a scroll's silk mount: a narrow solid band and one
+  accent line. No pattern.
+- A frieze is the scroll as it is unrolled. A hanging cloth is a hanging
+  scroll: the land steps downward, far above and near below, with mist
+  between **(call)**.
+- Figures follow the scrolls: small, rounded, a simple line for the face,
+  robes as broad shapes. White on indigo reverses Greek's dark on light,
+  which changes how figures must be drawn: shapes are solid light with detail
+  cut back into them in ground colour.
+
+Palette **(call; to be tuned by eye)**: indigo ground, undyed white figures,
+pale blue for mist and water, vermilion accent.
+
+| Slot | Day | Firelight |
+|---|---|---|
+| Ground | `#1D2B4A` | `#0E0F16` |
+| Figure | `#EEE7D6` | `#8C8672` |
+| Light | `#8EA6C2` | `#3D4A60` |
+| Accent | `#C5432A` | `#7A2A1C` |
+
+Because the ground is dark by day, "firelight" here is only dimmer and
+warmer, not a reversal. The session's flame and sun button behaves as for
+any tradition.
+
+Cast **(call)**: Momotarō, old man, old woman, a girl, a young man, a
+princess, a lord, an oni, a child; dog, monkey, pheasant, ox, magpie, crane,
+turtle, hare; farmhouse, loom, boat, bridge, gate, pine, plum tree, bamboo,
+island, a far mountain, washing rock; river, sea, rice field, grass; sun,
+moon, stars, the river of stars. Held: peach, banner, millet dumplings, fan,
+sword, shuttle, basket, staff.
+
+Stories **(call on the second; Momotarō decided)**, retold in our own words
+from the common stock, with Yei Theodora Ozaki's *Japanese Fairy Book* (1903,
+public domain) as the named source:
+
+1. *Momotarō, the peach boy*: the peach in the river, the three companions
+   won with dumplings, the island. The oni give in rather than being cut
+   down, the treasure goes home, and it ends with the old couple at their
+   door. Medium length.
+2. *Tanabata, the weaver and the herdsman*: the weaver star at her loom, the
+   river of stars, the bridge of magpies once a year. Short. A weaving story
+   for a weaving app.
+
+Style id: `japanese-scroll`. Pack id: `japanese`.
+
+## What the engine must open
+
+How is the builder's; what must become possible is this. None of it may
+change what Greek weaves.
+
+1. **Border and edge patterns belong to the style.** Today a band is solid,
+   `meander` or `rays`, and the weaver knows those two names. A style must be
+   able to supply any patterned band, chosen by mood.
+2. **A style can draw the space between scenes itself**, knowing the mood on
+   each side, how far through the story the cloth is, whether this is the
+   first or last crossing, and where the running thread enters and leaves.
+   The serpent's knots and the mist are both this.
+3. **A style says what the running thread is**: a thin thread (Greek), a
+   broad body with a head and tail (Norse), or a stream the ground is laid
+   around (Japanese). It stays one unbroken line.
+4. **A style can ask for ground that carries across scenes** instead of each
+   scene starting clean, and may draw into the border space (Greek figures
+   already overhang a little).
+5. **Selvedge may be patterned along its length**, not only striped, so the
+   serpent can run in it.
+6. Touch regions, word timing, both layouts, turning mid-story, Reduce
+   Motion, the kept mistake and saved cloth work for every style without
+   special cases in the app.
+
+`LoomKit` still imports only `Foundation` and weaving stays a pure function
+of seed, style, cast, layout and story.
+
+## Order of work
+
+These are separate pieces, each its own plan and pull request or run of pull
+requests.
+
+1. **Finish tradition folders.** Tasks 6 to 12 of
+   `docs/superpowers/plans/2026-12-14-open-contribution.md`: what a pack is,
+   Greek into `Packs/Greek`, the rules every pack must pass, the app taking
+   packs from a registry, scripts, CI, guides. Already designed and planned;
+   tasks 1 to 5 are in `main`.
+2. **Open the engine** (the section above), proved by Greek fingerprints and
+   by a small test style that uses each opening.
+3. **Norse pack**: style and serpent, cast sheet, two stories. Pictures to
+   the owner before stories are finalised.
+4. **Japanese pack**: style, mist and land, cast sheet, two stories. Pictures
+   to the owner likewise.
+5. **Home with three traditions**: mockups to the owner first, then build.
+
+Pieces 3 and 4 can run side by side once 2 is merged; each stays inside its
+own pack folder.
+
+## Home **(call; to be shown as mockups before building)**
+
+The open-contribution design left this for when a second tradition exists.
+Proposal: stories grouped by tradition, each group headed by the tradition's
+name and a short strip of its own border in its own colours (key pattern,
+serpent, mist), then the Endless Loom, sleep timer and Gallery as now. No
+tabs, no picker, no new chrome. Gallery is unchanged: each saved cloth is
+already shown in the colours of the style it was woven in.
+
+## Checks
+
+- Greek fingerprints unchanged at every step.
+- Fingerprints recorded for each new story in both layouts, as for Greek.
+- The pack rules of the open-contribution design apply to both new packs:
+  every cast entry draws inside the panel in every pose; bands add up;
+  figure and ground far enough apart to read by day and by firelight; at
+  least two stories; stories pass the story rules; weaving is the same twice.
+- New, for the devices: the serpent is one connected line from tail to head
+  in both layouts for every story and several seeds; the Japanese stream is
+  one connected line likewise; no scene's figures are hidden by mist or
+  serpent.
+- Looked at by the owner, on a shared page with the pictures: each cast
+  sheet, each story in both layouts, by day and by firelight. Then on a
+  device: legibility at arm's length, firelight dim enough to sleep beside,
+  turning mid-story, touch glow on light-on-dark figures.
+
+## Later
+
+- Recordings for the four new stories.
+- Music by tradition: a pack names its scale and plucked voice (for example
+  a pentatonic scale for the Japanese pack).
+- The Endless Loom in the tradition last listened to.
+- More stories: Kaguya-hime, Urashima Tarō; Thor's journey to Utgard, the
+  building of Asgard's wall.
+
+## Left to the builder
+
+- The shape of the engine openings, and whether the Norse two-height staging
+  is worth its cost.
+- Exact colours, tuned in `loom-preview` against the contrast rule.
+- The final cast lists: add what the stories need, drop what they do not.
+- Whether a Japanese hanging cloth steps the land downward as described or
+  finds a better reading of a hanging scroll.
+
+## For the owner
+
+1. Read the four story outlines above: are these the right first stories?
+   (Momotarō is fixed.)
+2. Chrome and the Endless Loom staying as they are for now.
+3. Recordings: none in this round, unless you say otherwise.
