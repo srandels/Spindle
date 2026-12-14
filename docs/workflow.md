@@ -34,7 +34,8 @@ The owner has decided the repository will be public. It is **not public yet**. W
 
 - No keys, passwords, device ids or signing details are in the files or the history.
 - Commits made on the owner's Mac use their GitHub no-reply address, never a personal one. Check `git config user.email` before committing there.
-- Still for the owner to decide: whether the MIT licence should cover the recordings in `Spindle/Resources/Narration/`.
+- The code is under the MIT licence and the content under CC BY 4.0 (`LICENSE-CONTENT`). The owner's own recordings are covered by neither: all rights reserved.
+- Still for the owner to decide: a private way to report a breach of `CODE_OF_CONDUCT.md`. It points to the issue tracker, which everyone can read.
 
 Before the switch: run that check again over every branch, and delete merged branches. Changing the visibility needs the owner's yes at the time. Straight after it, have GitHub guard `main`:
 
