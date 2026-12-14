@@ -1,0 +1,10 @@
+// Settings every build shares. Your own signing details go in Local.xcconfig,
+// which git ignores: copy Local.xcconfig.example to Local.xcconfig and fill it in.
+
+// The start of the bundle identifier. The app is <prefix>.spindle.
+BUNDLE_ID_PREFIX = app.spindle
+
+// Your Apple developer team. Empty is fine for the simulator.
+DEVELOPMENT_TEAM =
+
+#include? "Local.xcconfig"

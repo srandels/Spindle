@@ -1,0 +1,121 @@
+import Foundation
+import SwiftData
+import LoomKit
+
+/// A story's cloth, kept for the Gallery.
+///
+/// These are on people's devices: a new property needs a default value, so
+/// that cloths kept before it existed can still be opened.
+@Model
+final class SavedTapestry {
+    var id: UUID
+    var storyID: String
+    var title: String
+    var date: Date
+    /// The seed's bits; a seed is unsigned and the store keeps signed numbers.
+    var seed: Int64
+    var styleID: String
+    var layout: String
+    /// Large, so kept outside the store's own file.
+    @Attribute(.externalStorage) var clothData: Data
+    var scenesData: Data
+    /// A small picture of the cloth, so the Gallery need not unroll every cloth to list them.
+    var thumbnail: Data
+    /// How many picks the picture shows; 0 for cloths kept before this was noted.
+    var thumbnailPicks: Int = 0
+    /// False while there is more of the story to tell.
+    var isFinished: Bool = true
+    /// Seconds into the telling, to take an unfinished one up from.
+    var position: Double = 0
+
+    init(_ finished: WovenTapestry, date: Date) {
+        id = finished.id
+        storyID = finished.storyID
+        title = finished.title
+        self.date = date
+        seed = Int64(bitPattern: finished.seed)
+        styleID = finished.styleID
+        layout = finished.layout.rawValue
+        clothData = finished.cloth.encoded()
+        scenesData = (try? JSONEncoder().encode(finished.scenes)) ?? Data()
+        thumbnail = ClothImage.thumbnail(cloth: finished.cloth, layout: finished.layout) ?? Data()
+        thumbnailPicks = finished.cloth.endPick
+        isFinished = finished.isFinished
+        position = finished.position
+    }
+
+    /// More picks than a Gallery cell shows: past this the picture need not be made again.
+    private static let enoughForPicture = 480
+
+    /// Keeps a tapestry, or brings the one already kept up to date.
+    static func keep(_ woven: WovenTapestry, in context: ModelContext, now: Date) {
+        let id = woven.id
+        let found = try? context.fetch(FetchDescriptor<SavedTapestry>(predicate: #Predicate { $0.id == id })).first
+        if let found {
+            found.update(woven, now: now)
+        } else {
+            context.insert(SavedTapestry(woven, date: now))
+        }
+        try? context.save()
+    }
+
+    private func update(_ woven: WovenTapestry, now: Date) {
+        // A cloth is dated by its story; what is woven afterwards does not change that.
+        if !isFinished { date = now }
+        if layout != woven.layout.rawValue || thumbnailPicks < SavedTapestry.enoughForPicture {
+            thumbnail = ClothImage.thumbnail(cloth: woven.cloth, layout: woven.layout) ?? thumbnail
+            thumbnailPicks = woven.cloth.endPick
+        }
+        layout = woven.layout.rawValue
+        clothData = woven.cloth.encoded()
+        scenesData = (try? JSONEncoder().encode(woven.scenes)) ?? scenesData
+        isFinished = woven.isFinished
+        position = woven.position
+    }
+
+    /// The tapestry as it was kept, to weave on from. Nil if the cloth cannot be read.
+    func woven() -> WovenTapestry? {
+        guard let cloth = try? cloth() else { return nil }
+        return WovenTapestry(storyID: storyID, title: title, seed: clothSeed, styleID: styleID, layout: clothLayout,
+                             cloth: cloth, scenes: scenes(), isFinished: isFinished, position: position, id: id)
+    }
+
+    func cloth() throws -> Cloth {
+        try Cloth(decoding: clothData)
+    }
+
+    func scenes() -> [WovenScene] {
+        (try? JSONDecoder().decode([WovenScene].self, from: scenesData)) ?? []
+    }
+
+    var clothLayout: Layout {
+        Layout(rawValue: layout) ?? .hanging
+    }
+
+    var clothSeed: UInt64 {
+        UInt64(bitPattern: seed)
+    }
+}
+
+enum GalleryDate {
+    /// How a storyteller would say when a cloth was finished.
+    static func label(for date: Date, now: Date, calendar: Calendar) -> String {
+        let today = calendar.startOfDay(for: now)
+        if let lastEvening = calendar.date(byAdding: .hour, value: -9, to: today),
+           let morning = calendar.date(byAdding: .hour, value: 6, to: today),
+           date >= lastEvening, date < morning {
+            return "Last night"
+        }
+        if calendar.isDate(date, inSameDayAs: now) { return "Today" }
+        let formatter = DateFormatter()
+        formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
+        formatter.locale = calendar.locale ?? Locale(identifier: "en_GB")
+        if let sixDaysAgo = calendar.date(byAdding: .day, value: -6, to: today), date >= sixDaysAgo, date < now {
+            formatter.dateFormat = "EEEE"
+        } else {
+            formatter.dateFormat = "d MMMM"
+        }
+        return formatter.string(from: date)
+    }
+}

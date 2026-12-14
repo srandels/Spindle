@@ -1,0 +1,139 @@
+# Device checklist
+
+The owner records results on a page that can be ticked: https://claude.ai/artifact/7vgRcBCfLqi6ogFCFEeaJ9. Results, notes and replies live there, not in this file. When a check is added or changed here, change the page too (`checklist/index.html`; how is in `docs/workflow.md`), and keep the ids of the checks already on it.
+
+## Third round: keeping stories, turning the phone, touch and the Gallery
+
+- [ ] Touch a figure, by daylight and then by firelight. The figure itself does not change colour. There is only a faint light on the cloth behind it, gone in about two seconds.
+- [ ] Hold a finger on the cloth near a patterned border. The folds now reach well past your fingertip, and the border bends. It works by firelight too, with the soft tick.
+- [ ] Look at the top and bottom of a story. The cloth runs to every edge of the screen, and little clay weights hang along the bottom.
+- [ ] Turn the phone on its side mid-story, then back. Try it while looking back, too. The same scenes melt into the other shape at a sensible size, and the voice does not skip.
+- [ ] Leave a story after a minute or two, then open the Gallery. It is there, marked "unfinished".
+- [ ] Open the unfinished tapestry and tap "Carry on the story". The same cloth is on the loom and the voice picks up about five seconds before where you left.
+- [ ] Start a story, swipe up to the home screen after a minute or two, force-quit Spindle, then open the Gallery. The tapestry is still there and can be carried on with.
+- [ ] Let a story end, leave the loom weaving for a minute or two, then close it and open the tapestry in the Gallery. What was woven after the story is at the end of the cloth.
+- [ ] Open a tapestry in the Gallery. Quiet music plays. The X at the top left is easy to see and takes you back, and the music fades.
+- [ ] Open the tapestries you made before this update. They are all still there and open as before.
+- [ ] Put on AirPods or headphones mid-story. The story carries straight on in your ears. (Not tried with real headphones yet.)
+- [ ] Take them off mid-story, then put them back on. Taking them off pauses rather than playing out loud. Putting them back on carries on.
+
+## Second round: touch, the shuttle and scrolling
+
+- [ ] Hold a finger on the cloth by daylight. Soft folds spread out from it and bend the figures slightly. They settle within a second of lifting. No rectangle anywhere.
+- [ ] Touch a figure by daylight. A soft light comes up around its own outline, then fades over about two seconds. It is faint, not grey.
+- [ ] Watch the first minute of a story. The small shuttle drifts across in about two seconds and is easy to ignore. New rows fade in. It feels calm.
+- [ ] Flick back through a long cloth, then flick again. It glides and slows like any good scroll, with no stutter. A finger laid on it stops it at once.
+- [ ] Scroll back while the story is still weaving and hold still. What you are looking at stays exactly where it is. After you let go it waits about two and a half seconds, then eases home to the growing edge.
+- [ ] Try to scroll back early in a story, while the whole cloth still fits on the screen. Nothing moves: there is nothing to go back to, and no empty space appears.
+- [ ] Open a finished cloth in the Gallery and flick along it. It glides the same way and stays where you leave it.
+
+CI proves that the app builds and that the logic tests pass, not how it looks, sounds or feels. Each line below is for the owner to try on real hardware.
+
+## When to move to a full Metal renderer
+
+The cloth is drawn with SwiftUI `Canvas` and one shader. Replace `Spindle/Frieze/` with a Metal renderer if any of these is true:
+
+- under 30 frames a second on the iPad Air (4th generation) during a session;
+- the thread detail looks blurred rather than woven;
+- more than 15% of the battery in an hour on either iPhone.
+
+## On every device
+
+Try each of these on the iPhone 14 Pro, the iPhone 16 Pro and the iPad Air.
+
+### The cloth
+
+- [ ] Start a story in portrait. The cloth hangs and grows downward; threads look woven, not like flat squares, and nothing shimmers when the cloth moves.
+- [ ] Start a story in landscape. The cloth is a frieze growing to the right. Turning the device mid-story lays the same scenes the other way, without a break in the voice.
+- [ ] Figures are recognisable at arm's length: you can tell Theseus from the Minotaur and a ship from a temple.
+- [ ] The shuttle at the growing edge is faint and calm, not jittery. Beyond it are bare warp threads and, on the hanging cloth, loom weights.
+- [ ] Leave a story running for five minutes. Scrolling stays smooth and the device does not get warm.
+- [ ] One slip thread runs unbroken through the whole cloth, and somewhere in it there is a single red thread out of place.
+- [ ] Turn on Reduce Motion. The weave arrives a whole pick at a time and nothing ripples.
+
+### Touch
+
+- [ ] Touch a figure by daylight: it glows a little and fades over about two seconds after you lift.
+- [ ] Rest a finger on the cloth by daylight: soft folds spread out around it. Up to four fingers each ripple.
+- [ ] Drag along the cloth to look back at what was woven; let go and, after a short rest, it eases home in about three seconds.
+- [ ] None of this pauses or moves the story.
+
+### Firelight and daylight
+
+- [ ] Start a story after seven in the evening: it opens by firelight. Before seven it opens by daylight.
+- [ ] By firelight, in a dark room at minimum brightness, the screen is dim enough to fall asleep beside.
+- [ ] Switch between firelight and daylight mid-story with the flame and sun button. The cloth changes at once and the story does not.
+- [ ] By firelight a touch is answered just as by daylight: glow, ripple and a soft tick.
+
+### The look of the chrome
+
+- [ ] Compare Home, the session controls and the Gallery with the mockups, in both orientations.
+- [ ] All text is in IM Fell DW Pica. Nothing falls back to the system font.
+- [ ] Set the largest text size. Nothing is clipped on any screen.
+- [ ] Outlines and buttons look brushed, not machine-drawn, and do not wobble from frame to frame.
+- [ ] A tap on the cloth brings up the controls; they fade after four seconds, and stay while paused.
+- [ ] With VoiceOver on, every control has a spoken name and the cloth is read as "Tapestry being woven".
+
+### The story
+
+- [ ] Play one story end to end. The cloth keeps pace with the words: each scene finishes as its last word is spoken.
+- [ ] Lock the screen mid-story. The story carries on. Unlock: the cloth has caught up without replaying what was missed.
+- [ ] Play and pause from the lock screen.
+- [ ] Take a phone call mid-story (iPhones). The story pauses and resumes afterwards.
+- [ ] Pull out headphones mid-story. The story pauses and does not blare from the speaker; putting them back on carries on.
+- [ ] "Back thirty seconds" repeats the last half minute. The cloth waits; it does not unweave.
+- [ ] When the story ends, music and weaving carry on and the screen slowly dims over ten minutes.
+- [ ] The finished story is in the Gallery, and opening it shows the same cloth you watched being woven.
+
+### Music
+
+- [ ] The music is quiet and never harsh. Notes begin without clicks.
+- [ ] It sits under the voice and rises a little when the voice stops.
+- [ ] Over ten minutes of the endless loom it does not audibly loop.
+
+### Sleep timer
+
+- [ ] Set fifteen minutes. At fifteen minutes the screen and sound fade over a minute, then the device locks itself as usual.
+- [ ] Set "End of story". A minute after the last word everything has faded.
+
+### Gallery
+
+- [ ] Finished cloths are newest first, hanging cloths side by side and friezes as wide strips.
+- [ ] A long press on a cloth offers "Remove", and removing works.
+- [ ] Opening a cloth lets you draw it along with a finger from beginning to end.
+
+### Looking back along the cloth
+
+- [ ] Draw a long cloth back and forth quickly. There are no hairline seams between stretches of cloth and no stutter as older cloth comes into view.
+- [ ] Unplug headphones mid-story, and take a phone call mid-story. Afterwards the music comes back along with the voice.
+- [ ] After the story ends, the lock-screen play and pause buttons still stop and start the music and the loom.
+- [ ] A new cloth starts at the top of the screen (the left for a frieze) and grows; it does not begin at the bottom.
+
+## iPhone 14 Pro and iPhone 16 Pro only
+
+- [ ] Crossing onto a figure, or off its edge, gives one soft tick. It feels like thread, not a buzz, and dragging fast never becomes a rattle.
+
+## iPad Air (4th generation) only
+
+- [ ] No haptics, and nothing goes wrong for the lack of them.
+- [ ] Run the endless loom for forty-five minutes. Note the battery before: ____% and after: ____%.
+- [ ] Frame rate during a session stays at 30 or above (Xcode's debug gauge, or Instruments).
+
+## Narration
+
+- [ ] Each story plays its recording: a man's voice for Theseus, a woman's for Persephone and Arachne. Nobody has listened to the full recordings yet, so listen to each once all the way through for a slip, a mispronounced name or an odd tone.
+- [ ] The weaving keeps pace with the voice: no long stall followed by a rush. The word times were worked out by a speech model, not checked by ear.
+- [ ] The joins between the three parts of a story (roughly every three minutes) sound natural, with no jump in tone or loudness.
+- [ ] Baucis and Philemon, and Echo and Narcissus, are told by both voices in turn. Each change of voice was recorded separately and joined, so listen for a change in loudness or in the room around the voice, and for a pause that is too long or too short.
+- [ ] In Echo and Narcissus the echoes ("Here!", "Come!", "Let us meet!", "Alas", "Farewell", "Good night") come soon enough after the line they answer to sound like an echo, and each is said the way the moment wants.
+- [ ] The two short stories (Theseus and the stone, Arion and the dolphin) and the long one (Psyche and Eros) were recorded in one take and nobody has listened to them. Listen to each once. Places a speech model was unsure of: Arion at 2:30 ("waded out") and 3:07 ("with a ship again"); Psyche at 11:50 ("woke her with a touch").
+- [ ] A short story feels finished at three and a half minutes, not cut off, and its picture (six or seven scenes) reads as a whole cloth. Psyche's fourteen minutes holds attention and its cloth is not too long to enjoy looking back over.
+- [ ] Home's line under each story gives a length close to the real one (short stories about 3 minutes, Psyche about 14).
+- [ ] The whispered and slowed passages, and the long pause before each last line, sound right and not theatrical.
+
+## Added before the first local build
+
+- [ ] Gallery: each saved cloth shows its beginning, filling the cell from edge to edge, not a thin strip. A hanging's cell is taller than wide; a frieze's is a wide band.
+- [ ] Home: each story's small picture reads as three tidy scenes; nothing drawn on top of anything else.
+- [ ] Haptics: touch a figure and feel the tick; take a phone call or call up Siri; come back and touch a figure again. The tick is still there.
+- [ ] Signing: with `Config/Local.xcconfig` filled in, the app installs on a device after `xcodegen generate` without choosing a team in Xcode.

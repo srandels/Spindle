@@ -1,0 +1,135 @@
+import XCTest
+import LoomKit
+@testable import Spindle
+
+final class TileCacheTests: XCTestCase {
+    private func cloth(_ layout: Layout, picks: Int) -> Cloth {
+        var cloth = Cloth(across: layout.across)
+        for p in 0..<picks {
+            cloth.append(pick: (0..<layout.across).map { ($0 + p) % 7 == 0 ? .glaze : .clay })
+        }
+        return cloth
+    }
+
+    func testRendersTileOfExpectedPixelSize() {
+        let cache = TileCache()
+        let hanging = cache.image(tile: 0, cloth: cloth(.hanging, picks: 64), layout: .hanging, seed: 1, threadSize: 3, scale: 2)
+        XCTAssertEqual(hanging?.width, 240 * 6)
+        XCTAssertEqual(hanging?.height, 64 * 6 + 1, "one pixel over, to hide the join with the next")
+        let frieze = TileCache().image(tile: 0, cloth: cloth(.frieze, picks: 64), layout: .frieze, seed: 1, threadSize: 3, scale: 2)
+        XCTAssertEqual(frieze?.width, 64 * 6 + 1)
+        XCTAssertEqual(frieze?.height, 178 * 6)
+    }
+
+    func testCachesByIndex() {
+        let cache = TileCache()
+        let c = cloth(.hanging, picks: 128)
+        let a = cache.image(tile: 1, cloth: c, layout: .hanging, seed: 1, threadSize: 2, scale: 1)
+        let b = cache.image(tile: 1, cloth: c, layout: .hanging, seed: 1, threadSize: 2, scale: 1)
+        XCTAssertEqual(cache.count, 1)
+        XCTAssertNotNil(a)
+        XCTAssertTrue(a === b)
+    }
+
+    func testEvictsBeyondLimit() {
+        let cache = TileCache(limit: 4)
+        let c = cloth(.hanging, picks: 640)
+        for index in 0...9 { _ = cache.image(tile: index, cloth: c, layout: .hanging, seed: 1, threadSize: 1, scale: 1) }
+        XCTAssertEqual(cache.count, 4)
+        let before = cache.count
+        _ = cache.image(tile: 9, cloth: c, layout: .hanging, seed: 1, threadSize: 1, scale: 1)
+        XCTAssertEqual(cache.count, before)
+        // The first tiles went; asking for one again makes it afresh and lets go of the furthest.
+        _ = cache.image(tile: 0, cloth: c, layout: .hanging, seed: 1, threadSize: 1, scale: 1)
+        XCTAssertEqual(cache.count, 4)
+    }
+
+    func testInvalidateDropsLaterTiles() {
+        let cache = TileCache()
+        let c = cloth(.hanging, picks: 256)
+        for index in 0...3 { _ = cache.image(tile: index, cloth: c, layout: .hanging, seed: 1, threadSize: 1, scale: 1) }
+        cache.invalidate(from: 130)
+        XCTAssertEqual(cache.count, 2)
+    }
+
+    func testPartialTileReturnsNil() {
+        let cache = TileCache()
+        let c = cloth(.hanging, picks: 100)
+        XCTAssertNotNil(cache.image(tile: 0, cloth: c, layout: .hanging, seed: 1, threadSize: 1, scale: 1))
+        XCTAssertNil(cache.image(tile: 1, cloth: c, layout: .hanging, seed: 1, threadSize: 1, scale: 1))
+        XCTAssertNil(cache.image(tile: -1, cloth: c, layout: .hanging, seed: 1, threadSize: 1, scale: 1))
+        let part = cache.partialImage(tile: 1, endPick: 100, cloth: c, layout: .hanging, seed: 1, threadSize: 2, scale: 1)
+        XCTAssertEqual(part?.height, 64 * 2 + 1, "the size of a whole tile, for the caller to clip")
+    }
+
+    /// The bytes of an image's first `rows` rows.
+    private func pixels(_ image: CGImage?, rows: Int) -> Data {
+        guard let image, let data = image.dataProvider?.data as Data? else { return Data() }
+        return data.prefix(rows * image.bytesPerRow)
+    }
+
+    func testTileOnTheLoomIsAddedToAndThenKept() {
+        let cache = TileCache()
+        let c = cloth(.hanging, picks: 64)
+        func part(_ end: Int) -> CGImage? {
+            cache.partialImage(tile: 0, endPick: end, cloth: c, layout: .hanging, seed: 1, threadSize: 2, scale: 1)
+        }
+        let ten = part(10)
+        XCTAssertTrue(ten === part(10), "nothing is drawn while no pick is added")
+        let before = pixels(ten, rows: 18)
+        let twenty = part(20)
+        XCTAssertFalse(before.isEmpty)
+        XCTAssertEqual(pixels(twenty, rows: 18), before, "cloth already woven does not change")
+        XCTAssertEqual(pixels(ten, rows: 18), before)
+        let whole = part(64)
+        XCTAssertTrue(whole === cache.image(tile: 0, cloth: c, layout: .hanging, seed: 1, threadSize: 2, scale: 1),
+                      "the finished tile is the one from the loom, so nothing flickers as it is finished")
+    }
+
+    func testNeighboursAreMadeReadyInTheBackground() {
+        let cache = TileCache()
+        let c = cloth(.hanging, picks: 640)
+        _ = cache.image(tile: 5, cloth: c, layout: .hanging, seed: 1, threadSize: 1, scale: 1)
+        cache.prepare(around: 5...5, cloth: c, layout: .hanging, seed: 1, threadSize: 1, scale: 1, firelight: false, reach: 2)
+        XCTAssertEqual(cache.count, 1, "not while the caller waits")
+        let ready = expectation(for: NSPredicate { _, _ in cache.count == 5 }, evaluatedWith: nil)
+        wait(for: [ready], timeout: 5)
+    }
+
+    func testFigureShapeHasOnlyItsOwnWovenThreads() {
+        var c = Cloth(across: 240)
+        for p in 0..<20 { c.append(pick: (0..<240).map { (10..<14).contains($0) && p >= 4 ? .glaze : .clay }) }
+        let region = Region(name: "owl", x: 8, y: 2, width: 8, height: 10)
+        let shape = TileCache().figure(RegionID(scene: 0, region: 0), region: region, cloth: c, layout: .hanging, seed: 1, woven: 8)
+        let data = pixels(shape, rows: 10)
+        func alpha(_ x: Int, _ y: Int) -> UInt8 { data[(y * 8 + x) * 4 + 3] }
+        XCTAssertEqual(alpha(3, 3), 255, "a thread of the figure")
+        XCTAssertEqual(alpha(0, 3), 0, "the clay beside it")
+        XCTAssertEqual(alpha(3, 1), 0, "above the figure")
+        XCTAssertEqual(alpha(3, 7), 0, "not woven yet")
+    }
+
+    func testChangingThreadSizeStartsAfresh() {
+        let cache = TileCache()
+        let c = cloth(.hanging, picks: 128)
+        _ = cache.image(tile: 0, cloth: c, layout: .hanging, seed: 1, threadSize: 1, scale: 1)
+        _ = cache.image(tile: 1, cloth: c, layout: .hanging, seed: 1, threadSize: 1, scale: 1)
+        let bigger = cache.image(tile: 0, cloth: c, layout: .hanging, seed: 1, threadSize: 2, scale: 1)
+        XCTAssertEqual(cache.count, 1)
+        XCTAssertEqual(bigger?.width, 480)
+    }
+
+    func testDroppedPicksGiveNoTile() {
+        var c = cloth(.hanging, picks: 200)
+        c.dropPicks(before: 70)
+        XCTAssertNil(TileCache().image(tile: 0, cloth: c, layout: .hanging, seed: 1, threadSize: 1, scale: 1))
+        XCTAssertNotNil(TileCache().image(tile: 2, cloth: c, layout: .hanging, seed: 1, threadSize: 1, scale: 1))
+    }
+
+    func testWholeClothImage() {
+        let image = ClothImage.make(cloth: cloth(.hanging, picks: 300), layout: .hanging)
+        XCTAssertEqual(image?.width, 240)
+        XCTAssertEqual(image?.height, 300)
+        XCTAssertNil(ClothImage.make(cloth: Cloth(across: 240), layout: .hanging))
+    }
+}

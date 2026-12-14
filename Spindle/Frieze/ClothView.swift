@@ -1,0 +1,290 @@
+import SwiftUI
+import LoomKit
+
+/// Draws a cloth. This is the only type other code uses to put weaving on
+/// screen, and nothing outside this folder knows how it is drawn: that is the
+/// seam a different renderer would replace.
+struct ClothView: View {
+    let state: ClothViewState
+    var onTouches: (([CGPoint], ClothGeometry) -> Void)?
+    var onDrag: ((Double) -> Void)?
+    /// Let go, with the speed along the cloth in picks a second.
+    var onRelease: ((Double) -> Void)?
+    var onTap: (() -> Void)?
+
+    @Environment(\.displayScale) private var displayScale
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var cache = TileCache()
+    @State private var tracker = TouchTracker()
+
+    init(state: ClothViewState,
+         onTouches: (([CGPoint], ClothGeometry) -> Void)? = nil,
+         onDrag: ((Double) -> Void)? = nil,
+         onRelease: ((Double) -> Void)? = nil,
+         onTap: (() -> Void)? = nil) {
+        self.state = state
+        self.onTouches = onTouches
+        self.onDrag = onDrag
+        self.onRelease = onRelease
+        self.onTap = onTap
+    }
+
+    var body: some View {
+        GeometryReader { proxy in
+            let geometry = state.geometry(in: proxy.size).aligned(to: displayScale)
+            canvas(geometry)
+                .layerEffect(shader(geometry), maxSampleOffset: CGSize(width: 10, height: 10))
+                .contentShape(Rectangle())
+                .gesture(touchGesture(geometry))
+        }
+        .accessibilityHidden(true)
+    }
+
+    // MARK: Drawing
+
+    private func canvas(_ geometry: ClothGeometry) -> some View {
+        Canvas(opaque: true, rendersAsynchronously: false) { context, size in
+            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Theme.kiln))
+            let ts = geometry.threadSize
+            let side = geometry.margin
+            let hanging = state.layout == .hanging
+            let whole = reduceMotion ? state.wovenPicks.rounded(.down) : state.wovenPicks
+            let woven = min(Int(whole.rounded(.down)), state.cloth.endPick)
+            let visible = geometry.visiblePicks
+            let first = max(visible.lowerBound, state.cloth.firstPick, 0)
+            let last = min(visible.upperBound, woven)
+
+            /// Where a tile goes: at its own size, from a whole pixel. A tile
+            /// reaches just past its last pick, so there is no gap between two.
+            func frame(_ image: CGImage, from pick: Int) -> CGRect {
+                let start = (geometry.position(ofPick: Double(pick)) * displayScale).rounded(.down) / displayScale
+                return CGRect(x: hanging ? side : start, y: hanging ? start : side,
+                              width: CGFloat(image.width) / displayScale, height: CGFloat(image.height) / displayScale)
+            }
+
+            if last > first {
+                let n = cache.tilePicks
+                let origin = geometry.position(ofPick: Double(woven))
+                // Finished cloth only, so no drawing ever runs past the edge.
+                var finished = context
+                finished.clip(to: Path(hanging ? CGRect(x: 0, y: 0, width: size.width, height: origin)
+                                               : CGRect(x: 0, y: 0, width: origin, height: size.height)))
+                for tile in (first / n)...((last - 1) / n) {
+                    let range = (tile * n)..<((tile + 1) * n)
+                    if range.upperBound <= woven,
+                       let image = cache.image(tile: tile, cloth: state.cloth, layout: state.layout, seed: state.seed,
+                                               threadSize: ts, scale: displayScale, firelight: state.firelight) {
+                        finished.draw(Image(decorative: image, scale: displayScale), in: frame(image, from: range.lowerBound))
+                    } else if let image = cache.partialImage(tile: tile, endPick: woven, cloth: state.cloth, layout: state.layout,
+                                                             seed: state.seed, threadSize: ts, scale: displayScale, firelight: state.firelight) {
+                        finished.draw(Image(decorative: image, scale: displayScale), in: frame(image, from: range.lowerBound))
+                    }
+                }
+                // Have the neighbours ready before anyone scrolls to them.
+                cache.prepare(around: (first / n)...((last - 1) / n), cloth: state.cloth, layout: state.layout, seed: state.seed,
+                              threadSize: ts, scale: displayScale, firelight: state.firelight)
+            }
+
+            guard state.showsGrowingEdge else {
+                dim(&context, size)
+                return
+            }
+
+            let edge = geometry.position(ofPick: Double(woven))
+            let fraction = whole - whole.rounded(.down)
+
+            // Beyond the edge: bare warp, gathered and tied to the loom weights.
+            let warpStart = edge
+            let far = geometry.length
+            if warpStart < far {
+                var warp = Path()
+                let across = state.layout.across
+                let weightLine = far - max(ts * 9, 18)
+                for at in stride(from: 0, to: across, by: 2) {
+                    let c = side + (CGFloat(at) + 0.5) * ts
+                    if hanging {
+                        let group = at / 12
+                        let gather = side + (CGFloat(group * 12) + 6) * ts
+                        let knot = max(warpStart, weightLine)
+                        warp.move(to: CGPoint(x: c, y: warpStart))
+                        warp.addLine(to: CGPoint(x: gather + (c - gather) * 0.25, y: knot))
+                    } else {
+                        warp.move(to: CGPoint(x: warpStart, y: c))
+                        warp.addLine(to: CGPoint(x: far, y: c))
+                    }
+                }
+                context.stroke(warp, with: .color(Theme.slip.opacity(state.firelight ? 0.16 : 0.3)), lineWidth: max(ts * 0.35, 0.5))
+                if hanging, weightLine > warpStart {
+                    var weights = Path()
+                    for group in 0..<(across / 12) {
+                        let x = side + (CGFloat(group * 12) + 6) * ts
+                        let w = ts * 3.2, h = max(ts * 6, 12)
+                        weights.move(to: CGPoint(x: x - w * 0.6, y: weightLine))
+                        weights.addLine(to: CGPoint(x: x + w * 0.6, y: weightLine))
+                        weights.addLine(to: CGPoint(x: x + w, y: weightLine + h))
+                        weights.addLine(to: CGPoint(x: x - w, y: weightLine + h))
+                        weights.closeSubpath()
+                    }
+                    context.fill(weights, with: .color(Theme.clay.opacity(state.firelight ? 0.35 : 0.7)))
+                }
+            }
+
+            // The pick on the loom now comes up out of the warp, all along its length.
+            if fraction > 0, woven < state.cloth.endPick {
+                var threads: [ThreadColor: Path] = [:]
+                for at in 0..<state.layout.across {
+                    let rect = hanging ? CGRect(x: side + CGFloat(at) * ts, y: edge, width: ts, height: ts)
+                                       : CGRect(x: edge, y: side + CGFloat(at) * ts, width: ts, height: ts)
+                    threads[state.cloth.color(pick: woven, at: at), default: Path()].addRect(rect)
+                }
+                for (thread, path) in threads {
+                    context.fill(path, with: .color(Theme.color(thread, firelight: state.firelight).opacity(fraction)))
+                }
+            }
+
+            // The shuttle, passing quietly to and fro along the edge in its own time.
+            if state.shuttlePresence > 0.01 {
+                let along = geometry.position(ofPick: whole) + ts * 0.5
+                let cross = CGFloat(state.layout.across) * ts
+                let lead = side + cross * (0.03 + 0.94 * CGFloat(state.shuttle))
+                let long = ts * 12, thick = ts * 1.8
+                let boat = hanging ? CGRect(x: lead - long / 2, y: along - thick / 2, width: long, height: thick)
+                                   : CGRect(x: along - thick / 2, y: lead - long / 2, width: thick, height: long)
+                context.fill(Path(ellipseIn: boat),
+                             with: .color(Theme.ink(firelight: state.firelight).opacity(0.4 * state.shuttlePresence)))
+            }
+
+            // A little light gathers behind a figure under a finger.
+            for (id, amount) in state.glow where amount > 0.01 {
+                guard let scene = state.scenes.first(where: { $0.index == id.scene }), id.region < scene.regions.count else { continue }
+                let r = scene.regions[id.region]
+                guard let shape = cache.figure(id, region: r, cloth: state.cloth, layout: state.layout, seed: state.seed, woven: woven) else { continue }
+                let rect = geometry.viewRect(x: Double(r.x), y: Double(r.y), width: Double(r.width), height: Double(r.height))
+                let picture = Image(decorative: shape, scale: 1).interpolation(.none)
+                // Light on the ground just behind the figure. The figure's own
+                // threads are left alone: lit, they look selected, not warmed.
+                var behind = context
+                behind.opacity = (state.firelight ? 0.16 : 0.28) * amount
+                behind.drawLayer { light in
+                    light.drawLayer { halo in
+                        halo.addFilter(.blur(radius: max(ts * 5, 7)))
+                        halo.draw(picture, in: rect)
+                    }
+                    light.blendMode = .destinationOut
+                    light.draw(picture, in: rect)
+                }
+            }
+
+            dim(&context, size)
+        }
+    }
+
+    private func dim(_ context: inout GraphicsContext, _ size: CGSize) {
+        if state.dim > 0 {
+            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Theme.kiln.opacity(min(state.dim, 1))))
+        }
+    }
+
+    private func shader(_ geometry: ClothGeometry) -> Shader {
+        var fingers = [Shader.Argument](repeating: .float4(0, 0, 0, 0), count: 4)
+        if !reduceMotion {
+            for (i, ripple) in state.ripples.prefix(4).enumerated() {
+                fingers[i] = .float4(ripple.point.x, ripple.point.y, ripple.strength, ripple.reach)
+            }
+        }
+        let start = geometry.position(ofPick: 0)
+        let origin = state.layout == .hanging ? CGPoint(x: geometry.margin, y: start) : CGPoint(x: start, y: geometry.margin)
+        return ShaderLibrary.weave(
+            .float(Float(geometry.threadSize)), .float2(origin), .float(Float(state.time.truncatingRemainder(dividingBy: 600))),
+            fingers[0], fingers[1], fingers[2], fingers[3])
+    }
+
+    // MARK: Touch
+
+    private func touchGesture(_ geometry: ClothGeometry) -> some Gesture {
+        SpatialEventGesture(coordinateSpace: .local)
+            .onChanged { events in
+                tracker.update(events, geometry: geometry, view: self)
+            }
+            .onEnded { events in
+                tracker.update(events, geometry: geometry, view: self)
+            }
+    }
+}
+
+/// Follows fingers: reports where they are, tells a drag along the cloth from
+/// a touch, and a quick touch from a held one.
+final class TouchTracker {
+    private struct Finger {
+        var start: CGPoint
+        var last: CGPoint
+        var began: TimeInterval
+        var dragging: Bool
+        /// Where the finger was over the last tenth of a second.
+        var trail: [(time: TimeInterval, at: CGPoint)]
+
+        /// Points a second as it lifted at `now`; none if it had stopped first.
+        func velocity(at now: TimeInterval) -> CGSize {
+            let recent = trail.filter { now - $0.time < 0.1 }
+            guard let a = recent.first, let b = recent.last, b.time - a.time > 0.01, now - b.time < 0.06 else { return .zero }
+            let dt = b.time - a.time
+            return CGSize(width: (b.at.x - a.at.x) / dt, height: (b.at.y - a.at.y) / dt)
+        }
+    }
+
+    private var fingers: [SpatialEventCollection.Event.ID: Finger] = [:]
+
+    func update(_ events: SpatialEventCollection, geometry: ClothGeometry, view: ClothView) {
+        var ended: [(Finger, TimeInterval)] = []
+        for event in events {
+            let now = event.timestamp
+            switch event.phase {
+            case .active:
+                if var finger = fingers[event.id] {
+                    let total = CGSize(width: event.location.x - finger.start.x, height: event.location.y - finger.start.y)
+                    let alongTotal = geometry.layout == .hanging ? total.height : total.width
+                    if !finger.dragging, abs(alongTotal) > 12, fingers.count == 1 { finger.dragging = true }
+                    if finger.dragging {
+                        let step = CGSize(width: event.location.x - finger.last.x, height: event.location.y - finger.last.y)
+                        view.onDrag?(geometry.picks(forDrag: step))
+                    }
+                    finger.last = event.location
+                    finger.trail.append((now, event.location))
+                    if finger.trail.count > 16 { finger.trail.removeFirst() }
+                    fingers[event.id] = finger
+                } else {
+                    fingers[event.id] = Finger(start: event.location, last: event.location, began: now, dragging: false,
+                                               trail: [(now, event.location)])
+                }
+            default:
+                if let finger = fingers.removeValue(forKey: event.id) { ended.append((finger, now)) }
+            }
+        }
+        view.onTouches?(fingers.values.map(\.last), geometry)
+        for (finger, time) in ended {
+            if finger.dragging {
+                view.onRelease?(geometry.picks(forDrag: finger.velocity(at: time)))
+            } else if time - finger.began < 0.3, hypot(finger.last.x - finger.start.x, finger.last.y - finger.start.y) < 12 {
+                view.onTap?()
+            }
+        }
+        if fingers.isEmpty, ended.contains(where: { $0.0.dragging }) == false, !ended.isEmpty {
+            view.onRelease?(0)
+        }
+    }
+}
+
+#Preview("Hanging") {
+    let story = try! Story(id: "preview", markup: """
+        title: Preview
+
+        [[scene: ariadne reach thread | theseus stand | labyrinth]]
+        Ariadne gave him a ball of thread and he tied one end to the door.
+        [[scene: theseus grapple | minotaur grapple]]
+        Deep in the maze he met the Minotaur and they wrestled until it grew tired.
+        """)
+    let woven = Weaver.weave(story: story, seed: 7, style: try! Style.greekBlackFigure(), layout: .hanging)
+    return ClothView(state: ClothViewState(cloth: woven.cloth, scenes: woven.scenes, layout: .hanging, seed: 7,
+                                           wovenPicks: 250.5, edgePick: 250.5))
+        .ignoresSafeArea()
+}

@@ -1,0 +1,9 @@
+// Copy this file to Local.xcconfig (same folder). Git ignores the copy, so it
+// survives `xcodegen generate` and never reaches the repository.
+
+// A reverse-domain prefix of your own, so the bundle identifier is unique to you.
+BUNDLE_ID_PREFIX = com.example
+
+// The ten-character team ID from developer.apple.com > Membership,
+// or from Xcode > Settings > Accounts.
+DEVELOPMENT_TEAM = ABCDE12345

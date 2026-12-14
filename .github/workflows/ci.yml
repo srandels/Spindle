@@ -1,0 +1,103 @@
+# What runs where, and why, is in docs/workflow.md.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# This repository uses SHA-256 object ids. actions/checkout starts from a SHA-1
+# repository and cannot fetch into it, so every job clones directly. A pull
+# request is tested as it will be once merged: its commit, with main merged in.
+env:
+  TOKEN: ${{ github.token }}
+  REPO: ${{ github.repository }}
+  # A pull request from someone else's copy can only be reached by its number.
+  REF: ${{ github.event.pull_request.number && format('refs/pull/{0}/head', github.event.pull_request.number) || github.ref }}
+  SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+
+jobs:
+  loomkit:
+    name: LoomKit tests
+    runs-on: ubuntu-latest
+    container: swift:6.2
+    timeout-minutes: 30
+    outputs:
+      app: ${{ steps.changes.outputs.app }}
+    steps:
+      - name: Check out
+        run: |
+          git config --global --add safe.directory '*'
+          git clone --quiet "https://x-access-token:${TOKEN}@github.com/${REPO}.git" .
+          git fetch --quiet origin "$REF"
+          git checkout --quiet "$SHA"
+          git -c user.name=CI -c user.email=ci@localhost merge --no-edit origin/main
+      - name: Does the app need testing?
+        id: changes
+        run: |
+          # Mac machines are scarce and cost many times more, so changes that cannot affect the app skip them.
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            app=true
+          elif [ "$GITHUB_EVENT_NAME" = push ]; then
+            app=false   # main only ever receives what a pull request already tested
+          elif git diff --name-only origin/main HEAD | grep -qvE '^(docs|checklist|\.claude|\.githooks)/|\.md$'; then
+            app=true
+          else
+            app=false
+          fi
+          echo "app=$app" | tee -a "$GITHUB_OUTPUT"
+      - name: Test
+        run: swift test --package-path LoomKit
+
+  app:
+    name: App build and tests
+    needs: loomkit
+    if: needs.loomkit.outputs.app == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out
+        run: |
+          git clone --quiet "https://x-access-token:${TOKEN}@github.com/${REPO}.git" .
+          git fetch --quiet origin "$REF"
+          git checkout --quiet "$SHA"
+          git -c user.name=CI -c user.email=ci@localhost merge --no-edit origin/main
+      - name: Xcode version
+        run: xcodebuild -version
+      - name: Generate project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Pick a simulator
+        run: |
+          SIM=$(xcrun simctl list devices available --json | python3 -c "
+          import json, sys
+          devices = json.load(sys.stdin)['devices']
+          best = None
+          for runtime in sorted(devices):
+              if 'iOS' not in runtime:
+                  continue
+              for d in devices[runtime]:
+                  if d['name'].startswith('iPhone'):
+                      best = d['udid']
+          print(best or '')")
+          test -n "$SIM"
+          echo "SIM=$SIM" >> "$GITHUB_ENV"
+      - name: Build and test
+        run: |
+          set -o pipefail
+          xcodebuild test -project Spindle.xcodeproj -scheme Spindle \
+            -destination "platform=iOS Simulator,id=$SIM" \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log | grep -E "error|warning: unre|Test Suite|Executed|BUILD|\*\*" || true
+          grep -q "TEST SUCCEEDED" build.log
+      - name: Errors
+        if: failure()
+        run: grep -E "error:|failed|FAILED" build.log | head -100 || tail -100 build.log

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Spindle device checklist</title>
+<meta name="claude:search" content="A checklist for testing the Spindle iOS app on real devices. Pick a device, mark each check as works, problem or skipped, and add notes; results are saved and shared between devices, and replies from Claude appear under each check. Dark, in the style of a black-figure Greek tapestry, with a cloth that fills in as checks are done. Also called a QA checklist, test plan or bug list.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+DW+Pica&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--clay:#C2622D;--glaze:#1B1410;--kiln:#120D0A;--slip:#EAD9B5;--parch:#CDB68C;--red:#7B2A22;--alarm:#F08A70;--line:#4a3a2c;--gut:max(5vw,16px)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:130px}
+body{margin:0;background:var(--kiln);color:var(--slip);font:17px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:"IM Fell DW Pica",Georgia,serif;font-weight:400;margin:0}
+.in{max-width:860px;margin:auto;padding-inline:var(--gut)}
+header{background:var(--clay);color:#140e0a;padding-top:26px}
+h1{font-size:clamp(34px,7vw,50px);line-height:1.05}
+.key{height:22px;margin-top:16px;background:var(--glaze) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='22'%3E%3Cpath d='M0 18H20V4H6V13H13V9' fill='none' stroke='%23C2622D' stroke-width='2.5'/%3E%3Cpath d='M20 18H24' stroke='%23C2622D' stroke-width='2.5'/%3E%3C/svg%3E") repeat-x left center}
+.loom{background:var(--glaze);padding-block:0 14px}
+#cloth{display:grid;grid-template-columns:repeat(auto-fit,minmax(26px,1fr));background:repeating-linear-gradient(90deg,#6d5a43 0 1px,transparent 1px 5px)}
+#cloth i{height:26px;transition:background-color .4s}
+#cloth i.pass{background:var(--clay) radial-gradient(circle at 50% 50%,var(--glaze) 0 5px,transparent 5.5px)}
+#cloth i.issue{background:var(--red) linear-gradient(45deg,transparent 44%,var(--slip) 44% 56%,transparent 56%)}
+#cloth i.skip{background:#4a3a2c}
+#sum{margin:12px 0 0;font-size:18px}
+#net{margin:2px 0 0;color:var(--parch);font-size:15px;min-height:22px}
+#net.bad{color:var(--alarm)}
+.bar{position:sticky;top:0;z-index:2;background:var(--kiln);border-bottom:1px solid var(--line);padding-block:10px}
+.seg{display:flex;gap:6px}
+.seg+.seg{margin-top:6px}
+button{font:500 16px/1.2 "Alegreya Sans",system-ui,sans-serif;color:var(--slip);background:transparent;border:1px solid var(--line);border-radius:4px;min-height:44px;padding:6px 10px;cursor:pointer;touch-action:manipulation}
+.seg button{flex:1}
+button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--slip);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+#dev button[aria-pressed=true]{background:var(--slip);color:var(--glaze);border-color:var(--slip)}
+#fil button{border-color:transparent;color:var(--parch)}
+#fil button[aria-pressed=true]{color:var(--slip);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-color:var(--clay)}
+section{padding-top:30px}
+.hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+h2{font-size:28px;line-height:1.15}
+.hd span{color:var(--parch);white-space:nowrap}
+.sub{margin:4px 0 0;color:var(--parch)}
+article{padding:18px 0;border-bottom:1px solid var(--line)}
+article p{margin:0}
+.lead{font-size:18px;font-weight:700}
+.rest{margin-top:3px!important;color:#dccaa4}
+code{font-size:.88em;overflow-wrap:anywhere}
+.act{display:flex;gap:6px;margin-top:12px}
+.act button{flex:1}
+.act .n{flex:0 1 auto}
+.act button[aria-pressed=true]{background:var(--clay);border-color:var(--clay);color:#140e0a;font-weight:700}
+.act [data-s=issue][aria-pressed=true]{background:var(--red);border-color:var(--alarm);font-weight:700}
+.act [data-s=skip][aria-pressed=true]{background:#4a3a2c;border-color:var(--parch);font-weight:700}
+textarea{display:block;width:100%;margin-top:8px;min-height:76px;padding:10px;font:16px/1.4 "Alegreya Sans",system-ui,sans-serif;color:var(--slip);background:var(--glaze);border:1px solid #7d674c;border-radius:4px;resize:vertical}
+textarea::placeholder{color:#a8946f}
+.st{font-size:15px;color:var(--parch);margin-top:6px!important}
+.st.bad{color:var(--alarm)}
+.st button{margin-left:8px}
+.reply{margin-top:10px!important;padding:10px 12px;background:#2a1f17;border-radius:4px;white-space:pre-wrap;overflow-wrap:anywhere}
+.reply b{color:#e58a55}
+#none{padding:36px 0;color:var(--parch);font-size:18px}
+details{margin:34px 0 60px}
+summary{min-height:44px;cursor:pointer;font:22px/1.8 "IM Fell DW Pica",Georgia,serif}
+li{margin:6px 0}
+[hidden]{display:none!important}
+@media(max-width:430px){.act{flex-wrap:wrap}.act .n{flex:0 0 auto;border-color:transparent;color:var(--parch);padding-inline:0;text-decoration:underline;text-underline-offset:4px}.act button:not(.n){flex:1 0 28%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div class="in"><h1>Spindle device checklist</h1></div><div class="key"></div></header>
+<div class="loom"><div id="cloth" aria-hidden="true"></div><div class="in"><p id="sum" aria-live="polite"></p><p id="net" role="status">Loading saved results…</p></div></div>
+<div class="bar"><div class="in"><div class="seg" id="dev" role="group" aria-label="Device"></div><div class="seg" id="fil" role="group" aria-label="Show"></div></div></div>
+<main class="in"><div id="list"></div><p id="none" hidden></p>
+<details><summary>When to move to a full Metal renderer</summary><p>Replace the current drawing code if any of these is true:</p><ul><li>under 30 frames a second on the iPad Air during a session;</li><li>the thread detail looks blurred rather than woven;</li><li>more than 15% of the battery in an hour on either iPhone.</li></ul></details></main>
+<script type="application/json" id="data">[{"title": "Your call: how we work", "any": true, "sub": "Nothing in the app is waiting on these. Until you choose, the first option applies.", "items": [{"id": "setup-merge", "lead": "Who says when a finished change goes into main?", "rest": "Either way it has to pass every check first.", "choices": {"ask": "Ask me", "green": "Merge when checks pass"}}, {"id": "public-recordings", "lead": "When Spindle is public, may other people reuse the recordings?", "rest": "The project has an MIT licence, which lets anyone reuse everything in it, and today that includes the narration made with ElevenLabs voices. Their terms may also limit this. I suggest the licence covers the code and the stories but not the recordings.", "choices": {"code": "Not the recordings", "all": "Everything"}}]}, {"title": "New: keeping stories, turning, touch and the Gallery", "items": [{"id": "r3-glow", "lead": "Touch a figure, by daylight and then by firelight.", "rest": "The figure itself does not change colour. There is only a faint light on the cloth behind it, gone in about two seconds."}, {"id": "r3-ripple", "lead": "Hold a finger on the cloth near a patterned border.", "rest": "The folds now reach well past your fingertip, and the border bends. It works by firelight too, with the soft tick."}, {"id": "r3-full", "lead": "Look at the top and bottom of a story.", "rest": "The cloth runs to every edge of the screen, and little clay weights hang along the bottom."}, {"id": "r3-turn", "lead": "Turn the phone on its side mid-story, then back. Try it while looking back, too.", "rest": "The same scenes melt into the other shape at a sensible size, and the voice does not skip."}, {"id": "r3-unfinished", "lead": "Leave a story after a minute or two, then open the Gallery.", "rest": "It is there, marked \"unfinished\"."}, {"id": "r3-carry-on", "lead": "Open the unfinished tapestry and tap \"Carry on the story\".", "rest": "The same cloth is on the loom and the voice picks up about five seconds before where you left."}, {"id": "r3-killed", "lead": "Start a story, swipe up to the home screen after a minute or two, force-quit Spindle, then open the Gallery.", "rest": "The tapestry is still there and can be carried on with."}, {"id": "r3-after", "lead": "Let a story end, leave the loom weaving for a minute or two, then close it and open the tapestry in the Gallery.", "rest": "What was woven after the story is at the end of the cloth."}, {"id": "r3-gallery", "lead": "Open a tapestry in the Gallery.", "rest": "Quiet music plays. The X at the top left is easy to see and takes you back, and the music fades."}, {"id": "r3-old", "lead": "Open the tapestries you made before this update.", "rest": "They are all still there and open as before."}, {"id": "r3-headphones-on", "lead": "Put on AirPods or headphones mid-story.", "rest": "The story carries straight on in your ears. (Not tried with real headphones yet.)"}, {"id": "r3-headphones-off", "lead": "Take them off mid-story, then put them back on.", "rest": "Taking them off pauses rather than playing out loud. Putting them back on carries on."}]}, {"title": "New: three more stories", "any": true, "sub": "One result covers all three devices.", "items": [{"id": "r3-new-stories", "lead": "Listen once to Theseus and the stone, Arion and the dolphin, and Psyche and Eros.", "rest": "Nobody has heard them yet. Places to listen closely: Arion at 2:30 (\"waded out\") and 3:07 (\"with a ship again\"), Psyche at 11:50 (\"woke her with a touch\")."}, {"id": "r3-story-lengths", "lead": "Do the new lengths feel right?", "rest": "The short ones feel finished at three and a half minutes, not cut off. Psyche holds your attention for fourteen."}, {"id": "r3-home-lengths", "lead": "Compare the length under each story on Home with how long it really takes.", "rest": "Close to the truth: about 3 minutes for the short ones, about 14 for Psyche."}]}, {"title": "Second round: touch, shuttle and scrolling", "items": [{"id": "weave-hold", "lead": "Hold a finger on the cloth by daylight.", "rest": "Soft folds spread out from it and bend the figures slightly. They settle within a second of lifting. No rectangle anywhere."}, {"id": "weave-glow", "lead": "Touch a figure by daylight.", "rest": "A soft light comes up around its own outline, then fades over about two seconds. It is faint, not grey."}, {"id": "weave-shuttle", "lead": "Watch the first minute of a story.", "rest": "The small shuttle drifts across in about two seconds and is easy to ignore. New rows fade in. It feels calm."}, {"id": "weave-flick", "lead": "Flick back through a long cloth, then flick again.", "rest": "It glides and slows like any good scroll, with no stutter. A finger laid on it stops it at once."}, {"id": "weave-place", "lead": "Scroll back while the story is still weaving and hold still.", "rest": "What you are looking at stays exactly where it is. After you let go it waits about two and a half seconds, then eases home to the growing edge."}, {"id": "weave-short", "lead": "Try to scroll back early in a story, while the whole cloth still fits on the screen.", "rest": "Nothing moves: there is nothing to go back to, and no empty space appears."}, {"id": "weave-gallery", "lead": "Open a finished cloth in the Gallery and flick along it.", "rest": "It glides the same way and stays where you leave it."}]}, {"title": "Your call", "items": [{"id": "call-full-screen", "lead": "Should the cloth fill the whole screen?", "rest": "Today it stops short of the Dynamic Island and the bottom edge, which also hides the little clay weights on the threads. Filling the screen would show them.", "choices": {"fill": "Fill it", "keep": "Keep it as is"}}], "any": true, "sub": "One answer covers all three devices."}, {"title": "The cloth", "items": [{"id": "the-cloth-start-a-story-in-portrait", "lead": "Start a story in portrait.", "rest": "The cloth hangs and grows downward; threads look woven, not like flat squares, and nothing shimmers when the cloth moves."}, {"id": "the-cloth-start-a-story-in-landscape", "lead": "Start a story in landscape.", "rest": "The cloth is a frieze growing to the right. Turning the device mid-story lays the same scenes the other way, without a break in the voice."}, {"id": "the-cloth-figures-are-recognisable-at-arm-s-length", "lead": "Figures are recognisable at arm's length: you can tell Theseus from the Minotaur and a ship from a temple.", "rest": ""}, {"id": "the-cloth-the-shuttle-pass-at-the-growing", "lead": "The shuttle at the growing edge is faint and calm, not jittery.", "rest": "Beyond it are bare warp threads and, on the hanging cloth, loom weights."}, {"id": "the-cloth-leave-a-story-running-for-five", "lead": "Leave a story running for five minutes.", "rest": "Scrolling stays smooth and the device does not get warm."}, {"id": "the-cloth-one-slip-thread-runs-unbroken-through", "lead": "One slip thread runs unbroken through the whole cloth, and somewhere in it there is a single red thread out of place.", "rest": ""}, {"id": "the-cloth-turn-on-reduce-motion", "lead": "Turn on Reduce Motion.", "rest": "The weave arrives a whole pick at a time and nothing ripples."}]}, {"title": "Touch", "items": [{"id": "touch-touch-a-figure-by-daylight-it", "lead": "Touch a figure by daylight: it glows a little and fades over about two seconds after you lift.", "rest": ""}, {"id": "touch-rest-a-finger-on-the-cloth", "lead": "Rest a finger on the cloth by daylight: soft folds spread out around it.", "rest": "Up to four fingers each ripple."}, {"id": "touch-drag-along-the-cloth-to-look", "lead": "Drag along the cloth to look back at what was woven; let go and, after a short rest, it eases home in about three seconds.", "rest": ""}, {"id": "touch-none-of-this-pauses-or-moves", "lead": "None of this pauses or moves the story.", "rest": ""}]}, {"title": "Firelight and daylight", "items": [{"id": "firelight-and-daylight-start-a-story-after-seven-in", "lead": "Start a story after seven in the evening: it opens by firelight.", "rest": "Before seven it opens by daylight."}, {"id": "firelight-and-daylight-by-firelight-in-a-dark-room", "lead": "By firelight, in a dark room at minimum brightness, the screen is dim enough to fall asleep beside.", "rest": ""}, {"id": "firelight-and-daylight-switch-between-firelight-and-daylight-mid-story", "lead": "Switch between firelight and daylight mid-story with the flame and sun button.", "rest": "The cloth changes at once and the story does not."}, {"id": "firelight-and-daylight-by-firelight-there-is-no-glow", "lead": "By firelight a touch is answered just as by daylight:", "rest": "glow, ripple and a soft tick."}]}, {"title": "The look of the chrome", "items": [{"id": "the-look-of-the-chrome-compare-home-the-session-controls-and", "lead": "Compare Home, the session controls and the Gallery with the mockups, in both orientations.", "rest": ""}, {"id": "the-look-of-the-chrome-all-text-is-in-im-fell", "lead": "All text is in IM Fell DW Pica.", "rest": "Nothing falls back to the system font."}, {"id": "the-look-of-the-chrome-set-the-largest-text-size", "lead": "Set the largest text size.", "rest": "Nothing is clipped on any screen."}, {"id": "the-look-of-the-chrome-outlines-and-buttons-look-brushed-not", "lead": "Outlines and buttons look brushed, not machine-drawn, and do not wobble from frame to frame.", "rest": ""}, {"id": "the-look-of-the-chrome-a-tap-on-the-cloth-brings", "lead": "A tap on the cloth brings up the controls; they fade after four seconds, and stay while paused.", "rest": ""}, {"id": "the-look-of-the-chrome-with-voiceover-on-every-control-has", "lead": "With VoiceOver on, every control has a spoken name and the cloth is read as \"Tapestry being woven\".", "rest": ""}]}, {"title": "The story", "items": [{"id": "the-story-play-one-story-end-to-end", "lead": "Play one story end to end.", "rest": "The cloth keeps pace with the words: each scene finishes as its last word is spoken."}, {"id": "the-story-lock-the-screen-mid-story", "lead": "Lock the screen mid-story.", "rest": "The story carries on. Unlock: the cloth has caught up without replaying what was missed."}, {"id": "the-story-play-and-pause-from-the-lock", "lead": "Play and pause from the lock screen.", "rest": ""}, {"id": "the-story-take-a-phone-call-mid-story-iphones", "lead": "Take a phone call mid-story (iPhones).", "rest": "The story pauses and resumes afterwards."}, {"id": "the-story-pull-out-headphones-mid-story", "lead": "Pull out headphones mid-story.", "rest": "The story pauses and does not blare from the speaker; putting them back on carries on."}, {"id": "the-story-back-thirty-seconds-repeats-the-last", "lead": "\"Back thirty seconds\" repeats the last half minute.", "rest": "The cloth waits; it does not unweave."}, {"id": "the-story-when-the-story-ends-music-and", "lead": "When the story ends, music and weaving carry on and the screen slowly dims over ten minutes.", "rest": ""}, {"id": "the-story-the-finished-story-is-in-the", "lead": "The finished story is in the Gallery, and opening it shows the same cloth you watched being woven.", "rest": ""}]}, {"title": "Music", "items": [{"id": "music-the-music-is-quiet-and-never", "lead": "The music is quiet and never harsh.", "rest": "Notes begin without clicks."}, {"id": "music-it-sits-under-the-voice-and", "lead": "It sits under the voice and rises a little when the voice stops.", "rest": ""}, {"id": "music-over-ten-minutes-of-the-endless", "lead": "Over ten minutes of the endless loom it does not audibly loop.", "rest": ""}]}, {"title": "Sleep timer", "items": [{"id": "sleep-timer-set-fifteen-minutes", "lead": "Set fifteen minutes.", "rest": "At fifteen minutes the screen and sound fade over a minute, then the device locks itself as usual."}, {"id": "sleep-timer-set-end-of-story", "lead": "Set \"End of story\".", "rest": "A minute after the last word everything has faded."}]}, {"title": "Gallery", "items": [{"id": "gallery-finished-cloths-are-newest-first-hanging", "lead": "Finished cloths are newest first, hanging cloths side by side and friezes as wide strips.", "rest": ""}, {"id": "gallery-a-long-press-on-a-cloth", "lead": "A long press on a cloth offers \"Remove\", and removing works.", "rest": ""}, {"id": "gallery-opening-a-cloth-lets-you-draw", "lead": "Opening a cloth lets you draw it along with a finger from beginning to end.", "rest": ""}]}, {"title": "Looking back along the cloth", "items": [{"id": "looking-back-along-the-cloth-draw-a-long-cloth-back-and", "lead": "Draw a long cloth back and forth quickly.", "rest": "There are no hairline seams between stretches of cloth and no stutter as older cloth comes into view."}, {"id": "looking-back-along-the-cloth-unplug-headphones-mid-story-and-take-a", "lead": "Unplug headphones mid-story, and take a phone call mid-story.", "rest": "Afterwards the music comes back along with the voice."}, {"id": "looking-back-along-the-cloth-after-the-story-ends-the-lock-screen", "lead": "After the story ends, the lock-screen play and pause buttons still stop and start the music and the loom.", "rest": ""}, {"id": "looking-back-along-the-cloth-a-new-cloth-starts-at-the", "lead": "A new cloth starts at the top of the screen (the left for a frieze) and grows; it does not begin at the bottom.", "rest": ""}]}, {"title": "Haptics", "items": [{"id": "haptics-crossing-onto-a-figure-or-off", "lead": "Crossing onto a figure, or off its edge, gives one soft tick.", "rest": "It feels like thread, not a buzz, and dragging fast never becomes a rattle.", "only": ["iphone14pro", "iphone16pro"]}]}, {"title": "iPad only", "items": [{"id": "ipad-only-no-haptics-and-nothing-goes-wrong", "lead": "No haptics, and nothing goes wrong for the lack of them.", "rest": "", "only": ["ipadair"]}, {"id": "ipad-only-run-the-endless-loom-for-forty-five", "lead": "Run the endless loom for forty-five minutes.", "rest": "Note the battery before: ____% and after: ____%.", "only": ["ipadair"]}, {"id": "ipad-only-frame-rate-during-a-session-stays", "lead": "Frame rate during a session stays at 30 or above (Xcode's debug gauge, or Instruments).", "rest": "", "only": ["ipadair"]}]}, {"title": "Narration", "items": [{"id": "narration-each-story-plays-its-recording-a", "lead": "Each story plays its recording: a man's voice for Theseus, a woman's for Persephone and Arachne.", "rest": "Nobody has listened to the full recordings yet, so listen to each once all the way through for a slip, a mispronounced name or an odd tone."}, {"id": "narration-the-weaving-keeps-pace-with-the", "lead": "The weaving keeps pace with the voice: no long stall followed by a rush.", "rest": "The word times were worked out by a speech model, not checked by ear."}, {"id": "narration-the-joins-between-the-three-parts", "lead": "The joins between the three parts of a story (roughly every three minutes) sound natural, with no jump in tone or loudness.", "rest": ""}, {"id": "narration-baucis-and-philemon-and-echo-and", "lead": "Baucis and Philemon, and Echo and Narcissus, are told by both voices in turn.", "rest": "Each change of voice was recorded separately and joined, so listen for a change in loudness or in the room around the voice, and for a pause that is too long or too short."}, {"id": "narration-in-echo-and-narcissus-the-echoes", "lead": "In Echo and Narcissus the echoes (\"Here!\", \"Come!\", \"Let us meet!\", \"Alas\", \"Farewell\", \"Good night\") come soon enough after the line they answer to sound like an echo, and each is said the way the moment wants.", "rest": ""}, {"id": "narration-the-whispered-and-slowed-passages-and", "lead": "The whispered and slowed passages, and the long pause before each last line, sound right and not theatrical.", "rest": ""}], "any": true}, {"title": "Newest changes", "items": [{"id": "newest-changes-gallery-each-saved-cloth-shows-its", "lead": "Gallery: each saved cloth shows its beginning, filling the cell from edge to edge, not a thin strip.", "rest": "A hanging's cell is taller than wide; a frieze's is a wide band."}, {"id": "newest-changes-home-each-story-s-small-picture-reads", "lead": "Home: each story's small picture reads as three tidy scenes; nothing drawn on top of anything else.", "rest": ""}, {"id": "newest-changes-haptics-touch-a-figure-and-feel", "lead": "Haptics: touch a figure and feel the tick; take a phone call or call up Siri; come back and touch a figure again.", "rest": "The tick is still there.", "only": ["iphone14pro", "iphone16pro"]}, {"id": "newest-changes-signing-with-config-local-xcconfig-filled-in-the", "lead": "Signing: with `Config/Local.xcconfig` filled in, the app installs on a device after `xcodegen generate` without choosing a team in Xcode.", "rest": ""}]}]</script>
+<script>{
+const $=s=>document.querySelector(s), D=JSON.parse($('#data').textContent);
+const DEV=[['iphone14pro','iPhone 14 Pro'],['iphone16pro','iPhone 16 Pro'],['ipadair','iPad Air']];
+const FIL=[['all','All'],['todo','To do'],['issue','Problems']];
+const LAB={pass:'Works',issue:'Problem',skip:'Skip'};
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+let dev=DEV.some(d=>d[0]===store.get('dev'))?store.get('dev'):'iphone14pro', fil='all', db=null, ready=false, dead=false;
+const remote=new Map(), local=new Map(), replies=new Map(), busy=new Set(), failed=new Set(), timers=new Map(), open=new Set(), rows=new Map();
+const val=k=>local.get(k)||remote.get(k)||{};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const rich=(e,t)=>{t.split('`').forEach((p,i)=>e.append(i%2?el('code','',p):p));return e};
+const keyOf=(sec,it)=>(sec.any?'any':dev)+'~'+it.id;
+const shown=()=>D.map(s=>({...s,items:s.items.filter(i=>!i.only||i.only.includes(dev))})).filter(s=>s.items.length);
+
+function seg(box,list,get,set){box.replaceChildren(...list.map(([id,t])=>{const b=el('button','',t);b.type='button';b.id=box.id+'-'+id;b.onclick=()=>{set(id);mark()};return b}));
+  const mark=()=>list.forEach(([id])=>$('#'+box.id+'-'+id).setAttribute('aria-pressed',get()===id));mark()}
+
+function build(){
+  rows.clear();open.clear();const list=$('#list');list.replaceChildren();$('#cloth').replaceChildren();
+  for(const s of shown()){
+    const sec=el('section'),hd=el('div','hd'),cnt=el('span');hd.append(el('h2','',s.title),cnt);sec.append(hd);
+    if(s.any)sec.append(el('p','sub',s.sub||'The recordings are the same everywhere, so one result covers all three devices.'));
+    for(const it of s.items){
+      const k=keyOf(s,it),a=el('article'),cell=el('i');a.id='c-'+it.id;$('#cloth').append(cell);
+      a.append(rich(el('p','lead'),it.lead));if(it.rest)a.append(rich(el('p','rest'),it.rest));
+      const act=el('div','act'),bs={};
+      const lab=it.choices||LAB;for(const st in lab){const b=bs[st]=el('button','',lab[st]);b.type='button';b.dataset.s=st;b.onclick=()=>{const on=val(k).state===st;edit(k,{state:on?null:st},0);if(!on&&st==='issue'){open.add(k);paint(k);r.ta.focus()}};act.append(b)}
+      const nb=el('button','n','Add note');nb.type='button';nb.onclick=()=>{open.add(k);paint(k);r.ta.focus()};act.append(nb);
+      const ta=el('textarea');ta.id='n-'+it.id;ta.setAttribute('aria-label','Note: '+it.lead);ta.maxLength=4000;ta.placeholder='What did you see, hear or feel?';
+      ta.oninput=()=>edit(k,{note:ta.value},900);ta.onblur=()=>{if(local.has(k))save(k)};
+      const st=el('p','st'),rp=el('p','reply');
+      a.append(act,ta,st,rp);sec.append(a);
+      const r={a,bs,nb,ta,st,rp,cell,sec,cnt};rows.set(k,r);
+    }
+    list.append(sec)}
+  for(const k of rows.keys())paint(k);filter()}
+
+function paint(k){const r=rows.get(k);if(!r)return;const v=val(k),off=!ready||dead;
+  for(const s in r.bs){r.bs[s].setAttribute('aria-pressed',v.state===s);r.bs[s].disabled=off}
+  r.cell.className=v.state in LAB?v.state:v.state?'pass':'';
+  const show=!!v.note||open.has(k);r.ta.hidden=!show;r.nb.hidden=show;r.nb.disabled=off;r.ta.readOnly=off;
+  if(document.activeElement!==r.ta&&r.ta.value!==(v.note||''))r.ta.value=v.note||'';
+  r.st.className='st'+(failed.has(k)?' bad':'');
+  if(failed.has(k)){const b=el('button','','Try again');b.type='button';b.onclick=()=>save(k);r.st.replaceChildren("Not saved yet.",b)}
+  else r.st.textContent=local.has(k)?'Saving…':v.by==='claude'?'Checked by Claude':'';
+  r.st.hidden=!r.st.textContent;
+  const p=replies.get(k);r.rp.hidden=!p;if(p)r.rp.replaceChildren(el('b','','Claude: '),String(p.text||''));
+  count()}
+
+function count(){let n=0,p=0,w=0,s=0;const secs=new Map();
+  for(const [k,r] of rows){const st=val(k).state,d=!!st;n++;if(st==='issue')p++;else if(st==='skip')s++;else if(d)w++;
+    const c=secs.get(r.cnt)||[0,0];c[1]++;if(d)c[0]++;secs.set(r.cnt,c)}
+  for(const [e,c] of secs)e.textContent=c[0]+' of '+c[1];
+  $('#sum').textContent=ready?`${w+p+s} of ${n} checked`+(p?`, ${p} ${p===1?'problem':'problems'}`:'')+(s?`, ${s} skipped`:''):`${n} checks`}
+
+function filter(){let any=false;const secs=new Map();
+  for(const [k,r] of rows){const st=val(k).state,ok=fil==='all'||(fil==='todo'?!st:st==='issue');r.a.hidden=!ok;any||=ok;secs.set(r.sec,secs.get(r.sec)||ok)}
+  for(const [e,ok] of secs)e.hidden=!ok;
+  const z=$('#none');z.hidden=any;z.textContent=fil==='issue'?'No problems marked on this device.':'Everything on this device is checked.'}
+
+function edit(k,patch,wait){if(!ready||dead)return;const v={...val(k),...patch};delete v.by;local.set(k,v);failed.delete(k);paint(k);
+  clearTimeout(timers.get(k));timers.set(k,setTimeout(()=>save(k),wait))}
+async function save(k){clearTimeout(timers.get(k));if(busy.has(k)||!local.has(k)||dead)return;
+  busy.add(k);failed.delete(k);const v=local.get(k),note=(v.note||'').trim(),ref=db.doc('results/'+k);let ok=true;
+  paint(k);
+  try{if(!v.state&&!note)await ref.delete();else await ref.set({state:v.state||null,note,at:new Date().toISOString()})}catch{ok=false}
+  busy.delete(k);
+  if(ok&&local.get(k)===v){local.delete(k);if(!v.state&&!note)remote.delete(k);else remote.set(k,{state:v.state||null,note})}
+  else if(ok)save(k);else failed.add(k);
+  paint(k)}
+addEventListener('visibilitychange',()=>{if(document.hidden)for(const k of [...local.keys()])save(k)});
+
+const net=(t,bad)=>{const e=$('#net');e.textContent=t;e.className=bad?'bad':''};
+async function start(){
+  let t=setTimeout(()=>net("Can't reach the saved results yet. Still trying.",true),10000);
+  const lost=()=>{clearTimeout(t);dead=true;net('Saving is unavailable here. Open this page in Claude while signed in, then reload.',true);for(const k of rows.keys())paint(k)};
+  try{db=await window.claude?.use?.('db')}catch{}
+  if(!db)return lost();
+  const load=(map,snap)=>{const old=new Set(map.keys());map.clear();for(const d of snap.docs){map.set(d.id,d.data()||{});old.add(d.id)}for(const k of old)paint(k)};
+  db.collection('results').limit(1000).onSnapshot(s=>{
+    const first=!ready&&!s.metadata.fromCache;if(!s.metadata.fromCache){clearTimeout(t);ready=true;net('Saves as you go. Claude can read your results and notes.')}
+    load(remote,s);if(first){for(const k of rows.keys())paint(k);filter()}},lost);
+  db.collection('replies').limit(1000).onSnapshot(s=>load(replies,s),()=>{});
+}
+seg($('#dev'),DEV,()=>dev,id=>{dev=id;store.set('dev',id);build()});
+seg($('#fil'),FIL,()=>fil,id=>{fil=id;filter()});
+build();start();
+}</script></body></html>

@@ -1,0 +1,77 @@
+name: Spindle
+options:
+  bundleIdPrefix: app.spindle
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+# Signing details live in Config/, so they survive regenerating the project.
+configFiles:
+  Debug: Config/Base.xcconfig
+  Release: Config/Base.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "5"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+packages:
+  LoomKit:
+    path: LoomKit
+targets:
+  Spindle:
+    type: application
+    platform: iOS
+    sources:
+      - path: Spindle
+    dependencies:
+      - package: LoomKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).spindle
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+    info:
+      path: Spindle/Info.plist
+      properties:
+        CFBundleDisplayName: Spindle
+        UILaunchScreen: {}
+        UIUserInterfaceStyle: Dark
+        UIBackgroundModes: [audio]
+        UIStatusBarHidden: true
+        CADisableMinimumFrameDurationOnPhone: true
+        UIAppFonts:
+          - IMFellDWPica-Regular.ttf
+          - IMFellDWPica-Italic.ttf
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+  SpindleTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: SpindleTests
+    dependencies:
+      - target: Spindle
+      - package: LoomKit
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).spindle.tests
+schemes:
+  Spindle:
+    build:
+      targets:
+        Spindle: all
+        SpindleTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - SpindleTests
