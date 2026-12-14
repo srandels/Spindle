@@ -13,6 +13,7 @@ struct HomeView: View {
     /// Takes up an unfinished story where it was left.
     let onCarryOn: (HomeEntry, SavedTapestry) -> Void
     let onGallery: () -> Void
+    let onSettings: () -> Void
 
     @Environment(\.scenePhase) private var scenePhase
     @Query(filter: #Predicate<SavedTapestry> { !$0.isFinished }, sort: \SavedTapestry.date, order: .reverse) private var unfinished: [SavedTapestry]
@@ -25,11 +26,17 @@ struct HomeView: View {
             VStack(spacing: 0) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 22) {
-                        Text("Tonight's myth")
-                            .font(.fell(FellSize.screenTitle, relativeTo: .largeTitle))
-                            .foregroundStyle(Theme.slip)
-                            .accessibilityAddTraits(.isHeader)
-                            .padding(.top, 28)
+                        HStack(spacing: 6) {
+                            Text("Tonight's myth")
+                                .font(.fell(FellSize.screenTitle, relativeTo: .largeTitle))
+                                .foregroundStyle(Theme.slip)
+                                .accessibilityAddTraits(.isHeader)
+                            Spacer(minLength: 0)
+                            IconButton(icon: .settings, label: "Settings", size: 24, action: onSettings)
+                                .padding(.trailing, -16)
+                        }
+                        .padding(.top, 16)
+                        .padding(.bottom, -12)
                         if let message {
                             Text(message)
                                 .font(.fell(FellSize.control, italic: true, relativeTo: .body))
@@ -72,9 +79,7 @@ struct HomeView: View {
                             .font(.fell(FellSize.caption, italic: true, relativeTo: .footnote))
                             .foregroundStyle(Theme.parchment.opacity(0.75))
                             .fixedSize(horizontal: false, vertical: true)
-                        PublicPageLinks()
-                            .padding(.top, -12)
-                            .padding(.bottom, 8)
+                            .padding(.bottom, 16)
                     }
                     .padding(.horizontal, 26)
                     .frame(maxWidth: 900, alignment: .leading)

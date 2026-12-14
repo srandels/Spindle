@@ -82,7 +82,7 @@ Anything the owner has to do, test, decide or confirm goes on a page you both wo
 
 ## Help and privacy pages
 
-Apple requires a privacy policy and a help page, each at a public address, and the policy must also be reachable inside the app (the links at the foot of Home).
+Apple requires a privacy policy and a help page, each at a public address, and the policy must also be reachable inside the app (Settings, from the top right of Home).
 
 - Privacy policy: https://magiama9.github.io/spindle-app/privacy/
 - Help: https://magiama9.github.io/spindle-app/support/

@@ -2,9 +2,9 @@
 
 The owner records results on a page that can be ticked: https://claude.ai/artifact/7vgRcBCfLqi6ogFCFEeaJ9. Results, notes and replies live there, not in this file. When a check is added or changed here, change the page too (`checklist/index.html`; how is in `docs/workflow.md`), and keep the ids of the checks already on it.
 
-## Sixth round: help and privacy
+## Sixth round: settings
 
-- [ ] Scroll to the foot of Home. Two quiet links, Help and Privacy, sit under the line about the synthetic voice. Each opens its page in the browser, and coming back finds Spindle as you left it.
+- [ ] Tap the three threads at the top right of Home. Settings opens, with Help, Privacy and the version. Each page opens in the browser, and coming back finds Settings as you left it.
 
 ## Fifth round: tonight's myth, and light in the Gallery
 

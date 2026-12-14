@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The app's few icons, drawn as brush strokes rather than taken from a set.
 enum LoomIcon: CaseIterable {
-    case close, pause, play, moon, back, flame, sun, backThirty
+    case close, pause, play, moon, back, flame, sun, backThirty, settings
 
     func view(size: CGFloat, color: Color = Theme.slip) -> some View {
         IconShape(icon: self)
@@ -65,6 +65,16 @@ private struct IconShape: Shape {
             path.addLine(to: p(0.17, 0.12))
             path.move(to: p(0.19, 0.36))
             path.addLine(to: p(0.42, 0.31))
+        case .settings:
+            // Three threads, each with a bead to slide along it.
+            for (y, bead) in [(0.2, 0.68), (0.5, 0.3), (0.8, 0.58)] as [(CGFloat, CGFloat)] {
+                path.move(to: p(0.06, y + 0.01))
+                path.addLine(to: p(bead - 0.1, y))
+                path.move(to: p(bead + 0.1, y))
+                path.addLine(to: p(0.94, y - 0.01))
+                path.addEllipse(in: CGRect(x: rect.minX + (bead - 0.1) * rect.width, y: rect.minY + (y - 0.1) * rect.height,
+                                           width: rect.width * 0.2, height: rect.height * 0.2))
+            }
         }
         return path
     }
