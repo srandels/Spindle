@@ -1,6 +1,6 @@
 title: Momotaro, the peach boy
 source: After Yei Theodora Ozaki, Japanese Fairy Book (1903)
-narrator: undecided
+narrator: woman
 tones: fun, wondrous
 characters: Momotaro
 order: 1

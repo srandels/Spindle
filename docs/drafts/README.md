@@ -24,8 +24,6 @@ Momotaro and Mjollnir are written without their accents).
 - **Sources not yet confirmed against the books.** Each header names the
   source the design chose. Before a story goes into a pack, read it against
   that source.
-- **Narrator.** Each header says `narrator: undecided` until the owner has
-  chosen voices.
 - **Scene names are provisional.** They use the cast lists in the design, and
   ask for a few things those lists lack: a `falcon` (Idun), and in the telling
   though not the scenes, a fly, a golden boar and Frey (Sif). The cast lists
