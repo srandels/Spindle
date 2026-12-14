@@ -117,8 +117,21 @@ if let s = take("--mood"), let v = Mood(rawValue: s) { mood = v }
 if let i = args.firstIndex(of: "--firelight") { firelight = true; args.remove(at: i) }
 
 guard args.count >= 2 else {
-    FileHandle.standardError.write(Data("usage: loom-preview figures|cast|story <id> [hanging|frieze]|scene \"<spec>\" <out.ppm> [--flow down|right] [--mood calm|wonder|storm|dark] [--seed N] [--firelight] [--scale N]\n".utf8))
+    FileHandle.standardError.write(Data("usage: loom-preview figures|cast|story <id> [hanging|frieze]|scene \"<spec>\" <out.ppm> (or: words <id> <out.json>) [--flow down|right] [--mood calm|wonder|storm|dark] [--seed N] [--firelight] [--scale N]\n".utf8))
     exit(2)
+}
+// `words <id> <out.json>`: what a narrator reads, for the narration tools.
+if args[0] == "words" {
+    guard let story = try? Story.bundled(id: args[1]), args.count >= 3 else {
+        FileHandle.standardError.write(Data("usage: loom-preview words <id> <out.json>\n".utf8))
+        exit(2)
+    }
+    let scenes = story.scenes.map { ["firstWord": $0.firstWord, "wordCount": $0.wordCount] }
+    let object: [String: Any] = ["id": story.id, "title": story.title, "text": story.narrationText, "words": story.words, "scenes": scenes]
+    let data = try! JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted, .sortedKeys])
+    try! data.write(to: URL(fileURLWithPath: args[2]))
+    print("\(story.words.count) words, \(story.narrationText.count) characters, \(story.scenes.count) scenes")
+    exit(0)
 }
 let panel: Panel
 switch args[0] {
