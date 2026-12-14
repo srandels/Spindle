@@ -1,0 +1,112 @@
+import XCTest
+@testable import LoomKit
+
+final class StoryTests: XCTestCase {
+    private func story(_ body: String, header: String = "title: A test\nsource: After nobody\n\n") throws -> Story {
+        try Story(id: "test", markup: header + body)
+    }
+
+    func testParsesHeaderWordsAndText() throws {
+        let s = try story("[[scene: ship]]\nOnce there was a ship.\n\nIt sailed away.")
+        XCTAssertEqual(s.id, "test")
+        XCTAssertEqual(s.title, "A test")
+        XCTAssertEqual(s.source, "After nobody")
+        XCTAssertEqual(s.words, ["Once", "there", "was", "a", "ship.", "It", "sailed", "away."])
+        XCTAssertEqual(s.narrationText, "Once there was a ship.\n\nIt sailed away.")
+        XCTAssertTrue(s.warnings.isEmpty)
+        let bare = try Story(id: "x", markup: "title: Bare\n\nOne two.")
+        XCTAssertEqual(bare.source, "")
+    }
+
+    func testSceneSpansToNextScene() throws {
+        let s = try story("[[scene: ship]] one two three [[scene: owl]] four five [[scene: moon]] six")
+        XCTAssertEqual(s.scenes.map(\.firstWord), [0, 3, 5])
+        XCTAssertEqual(s.scenes.map(\.wordCount), [3, 2, 1])
+        XCTAssertEqual(s.scenes.reduce(0) { $0 + $1.wordCount }, s.words.count)
+    }
+
+    func testActorParsing() throws {
+        let s = try story("[[scene: theseus stride sword | labyrinth |  minotaur grapple ]] words here")
+        XCTAssertEqual(s.scenes[0].actors, [
+            ActorSpec(name: "theseus", pose: "stride", holds: "sword"),
+            ActorSpec(name: "labyrinth", pose: nil, holds: nil),
+            ActorSpec(name: "minotaur", pose: "grapple", holds: nil),
+        ])
+    }
+
+    func testLeadingWordsBecomeOrnamentScene() throws {
+        let s = try story("Before anything. [[scene: ship]] Then a ship.")
+        XCTAssertEqual(s.scenes.count, 2)
+        XCTAssertTrue(s.scenes[0].actors.isEmpty)
+        XCTAssertEqual(s.scenes[0].wordCount, 2)
+        XCTAssertEqual(s.scenes[1].firstWord, 2)
+    }
+
+    func testMoodByWord() throws {
+        let s = try story("[[mood:calm]] one two [[mood: storm]] three [[mood:dark]]")
+        XCTAssertEqual(s.moods, [0: .calm, 2: .storm])
+        XCTAssertFalse(s.narrationText.contains("mood"))
+    }
+
+    func testEmptySceneDroppedWithWarning() throws {
+        let s = try story("[[scene: ship]] [[scene: owl]] one two [[scene: moon]]")
+        XCTAssertEqual(s.scenes.count, 1)
+        XCTAssertEqual(s.scenes[0].actors.map(\.name), ["owl"])
+        XCTAssertEqual(s.scenes[0].wordCount, 2)
+        XCTAssertEqual(s.warnings.count, 2)
+    }
+
+    func testUnknownActorSkippedWithWarning() throws {
+        let s = try story("[[scene: theseus stand | kraken | ship]] one two")
+        XCTAssertEqual(s.scenes[0].actors.map(\.name), ["theseus", "ship"])
+        XCTAssertEqual(s.warnings.count, 1)
+        XCTAssertTrue(s.warnings[0].contains("kraken"))
+    }
+
+    func testUnknownPoseOrHeldThingWarnsButKeepsActor() throws {
+        let s = try story("[[scene: theseus cartwheel anvil]] one two")
+        XCTAssertEqual(s.scenes[0].actors, [ActorSpec(name: "theseus", pose: nil, holds: nil)])
+        XCTAssertEqual(s.warnings.count, 2)
+    }
+
+    func testAllActorsUnknownBecomesOrnamentScene() throws {
+        let s = try story("[[scene: kraken | hydra]] one two")
+        XCTAssertEqual(s.scenes.count, 1)
+        XCTAssertTrue(s.scenes[0].actors.isEmpty)
+        XCTAssertEqual(s.warnings.count, 2)
+    }
+
+    func testMalformedMarksAreSkippedWithWarning() throws {
+        let s = try story("one [[scene]] two [[mood:angry]] three [[bogus:x]] four\nfive [[scene: ship\nsix")
+        XCTAssertEqual(s.words, ["one", "two", "three", "four", "five", "six"])
+        XCTAssertEqual(s.warnings.count, 4)
+        XCTAssertFalse(s.narrationText.contains("["))
+        XCTAssertFalse(s.narrationText.contains("ship"))
+        XCTAssertEqual(s.scenes.count, 1)
+        XCTAssertEqual(s.scenes[0].wordCount, 6)
+        XCTAssertTrue(s.moods.isEmpty)
+    }
+
+    func testMissingTitleThrows() {
+        XCTAssertThrowsError(try Story(id: "x", markup: "source: Someone\n\nWords here.")) {
+            XCTAssertEqual($0 as? StoryError, .missingTitle)
+        }
+    }
+
+    func testNoWordsThrows() {
+        XCTAssertThrowsError(try Story(id: "x", markup: "title: Empty\n\n[[scene: ship]]\n")) {
+            XCTAssertEqual($0 as? StoryError, .noWords)
+        }
+    }
+
+    func testBundledStoriesParseCleanly() throws {
+        XCTAssertEqual(Story.bundledIDs, ["theseus", "persephone", "arachne"])
+        for id in Story.bundledIDs {
+            let s = try Story.bundled(id: id)
+            XCTAssertEqual(s.warnings, [], id)
+            XCTAssertGreaterThanOrEqual(s.scenes.count, 13, id)
+            XCTAssertFalse(s.title.isEmpty, id)
+        }
+        XCTAssertThrowsError(try Story.bundled(id: "nonesuch"))
+    }
+}

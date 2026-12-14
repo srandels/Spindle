@@ -1,0 +1,159 @@
+import Foundation
+
+public enum StoryError: Error, Equatable {
+    /// The script has no `title:` line.
+    case missingTitle
+    /// The script has nothing to narrate.
+    case noWords
+    /// No bundled story has that id.
+    case missingResources
+}
+
+/// A retelling: the words to be spoken, and the scenes to weave as they are.
+///
+/// A script starts with `title:` and optional `source:` lines, a blank line,
+/// then prose. Marks in double square brackets shape the weaving and are never
+/// spoken: `[[scene: theseus stride sword | labyrinth]]` and `[[mood:storm]]`.
+public struct Story: Equatable, Sendable {
+    public let id: String
+    public let title: String
+    public let source: String
+    public let words: [String]
+    /// The prose alone, paragraphs separated by a blank line.
+    public let narrationText: String
+    /// Contiguous, covering every word.
+    public let scenes: [SceneSpec]
+    /// By the index of the first word the mood applies to.
+    public let moods: [Int: Mood]
+    /// Problems in the script that were worked around.
+    public let warnings: [String]
+
+    public static let bundledIDs = ["theseus", "persephone", "arachne"]
+
+    public static func bundled(id: String) throws -> Story {
+        guard let folder = LoomResources.url(for: "Stories") else { throw StoryError.missingResources }
+        let file = folder.appendingPathComponent("\(id).story")
+        guard let markup = try? String(contentsOf: file, encoding: .utf8) else { throw StoryError.missingResources }
+        return try Story(id: id, markup: markup)
+    }
+
+    public init(id: String, markup: String) throws {
+        var lines = markup.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")
+        var title: String?
+        var source = ""
+        // Header: lines up to the first blank one.
+        while let line = lines.first {
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            if trimmed.isEmpty { lines.removeFirst(); break }
+            if trimmed.hasPrefix("title:") {
+                title = String(trimmed.dropFirst(6)).trimmingCharacters(in: .whitespaces)
+            } else if trimmed.hasPrefix("source:") {
+                source = String(trimmed.dropFirst(7)).trimmingCharacters(in: .whitespaces)
+            } else {
+                break
+            }
+            lines.removeFirst()
+        }
+        guard let title, !title.isEmpty else { throw StoryError.missingTitle }
+
+        var words: [String] = []
+        var paragraphs: [[String]] = [[]]
+        var warnings: [String] = []
+        var moods: [Int: Mood] = [:]
+        var pendingMood: Mood?
+        var scenes: [SceneSpec] = []
+        var openActors: [ActorSpec] = []
+        var openStart = 0
+        var openIsMark = false
+
+        func closeScene() {
+            let count = words.count - openStart
+            if count > 0 {
+                scenes.append(SceneSpec(actors: openActors, firstWord: openStart, wordCount: count))
+            } else if openIsMark {
+                warnings.append("A scene mark with no words after it was dropped (\(openActors.map(\.name).joined(separator: ", ")))")
+            }
+        }
+
+        func take(_ text: Substring) {
+            for word in text.split(whereSeparator: { $0 == " " || $0 == "\t" }) {
+                if let mood = pendingMood {
+                    moods[words.count] = mood
+                    pendingMood = nil
+                }
+                words.append(String(word))
+                paragraphs[paragraphs.count - 1].append(String(word))
+            }
+        }
+
+        func mark(_ raw: Substring) {
+            let body = raw.trimmingCharacters(in: .whitespaces)
+            guard let colon = body.firstIndex(of: ":") else {
+                warnings.append("Unreadable mark [[\(body)]]")
+                return
+            }
+            let kind = body[..<colon].trimmingCharacters(in: .whitespaces)
+            let value = body[body.index(after: colon)...].trimmingCharacters(in: .whitespaces)
+            switch kind {
+            case "mood":
+                if let mood = Mood(rawValue: value) { pendingMood = mood } else { warnings.append("Unknown mood \"\(value)\"") }
+            case "scene":
+                var actors: [ActorSpec] = []
+                for part in value.split(separator: "|") {
+                    let bits = part.split(separator: " ").map(String.init)
+                    guard let name = bits.first else { continue }
+                    guard let entry = Cast.entry(name) else {
+                        warnings.append("Nobody called \"\(name)\" is in the cast")
+                        continue
+                    }
+                    var pose: String?
+                    var holds: String?
+                    if bits.count > 1 {
+                        if entry.poses.contains(bits[1]) { pose = bits[1] } else { warnings.append("\(name) has no pose \"\(bits[1])\"") }
+                    }
+                    if bits.count > 2 {
+                        if entry.canHold, Held(rawValue: bits[2]) != nil { holds = bits[2] } else { warnings.append("\(name) cannot hold \"\(bits[2])\"") }
+                    }
+                    actors.append(ActorSpec(name: name, pose: pose, holds: holds))
+                }
+                closeScene()
+                openActors = actors
+                openStart = words.count
+                openIsMark = true
+            default:
+                warnings.append("Unknown mark [[\(body)]]")
+            }
+        }
+
+        for line in lines {
+            if line.trimmingCharacters(in: .whitespaces).isEmpty {
+                if !paragraphs[paragraphs.count - 1].isEmpty { paragraphs.append([]) }
+                continue
+            }
+            var rest = Substring(line)
+            while let open = rest.range(of: "[[") {
+                take(rest[..<open.lowerBound])
+                let after = rest[open.upperBound...]
+                if let close = after.range(of: "]]") {
+                    mark(after[..<close.lowerBound])
+                    rest = after[close.upperBound...]
+                } else {
+                    warnings.append("A mark was never closed: [[\(after)")
+                    rest = ""
+                }
+            }
+            take(rest)
+        }
+        closeScene()
+        guard !words.isEmpty else { throw StoryError.noWords }
+
+        self.id = id
+        self.title = title
+        self.source = source
+        self.words = words
+        self.narrationText = paragraphs.filter { !$0.isEmpty }.map { $0.joined(separator: " ") }.joined(separator: "\n\n")
+        self.scenes = scenes
+        self.moods = moods
+        self.warnings = warnings
+    }
+}
