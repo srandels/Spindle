@@ -9,6 +9,7 @@ let package = Package(
     ],
     targets: [
         .target(name: "LoomKit", resources: [.copy("Resources")]),
+        .executableTarget(name: "loom-preview", dependencies: ["LoomKit"]),
         .testTarget(name: "LoomKitTests", dependencies: ["LoomKit"])
     ]
 )

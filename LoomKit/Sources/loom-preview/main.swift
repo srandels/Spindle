@@ -1,0 +1,85 @@
+import Foundation
+import LoomKit
+
+// Developer tool: renders LoomKit drawings to a PPM picture so they can be
+// judged without a device.
+//   swift run --package-path LoomKit loom-preview figures out.ppm [--seed N] [--firelight] [--scale N]
+
+func rgb(_ c: ThreadColor, firelight: Bool) -> (UInt8, UInt8, UInt8) {
+    if firelight {
+        switch c {
+        case .clay: return (0x14, 0x0E, 0x0B)
+        case .glaze: return (0x8A, 0x45, 0x20)
+        case .slip: return (0x6E, 0x5F, 0x45)
+        case .red: return (0x5A, 0x20, 0x18)
+        }
+    }
+    switch c {
+    case .clay: return (0xC2, 0x62, 0x2D)
+    case .glaze: return (0x1B, 0x14, 0x10)
+    case .slip: return (0xEA, 0xD9, 0xB5)
+    case .red: return (0x7B, 0x2A, 0x22)
+    }
+}
+
+func writePPM(_ panel: Panel, to path: String, scale: Int, firelight: Bool) throws {
+    var data = Data("P6\n\(panel.width * scale) \(panel.height * scale)\n255\n".utf8)
+    data.reserveCapacity(panel.width * panel.height * scale * scale * 3 + 32)
+    for y in 0..<panel.height {
+        var row = [UInt8]()
+        row.reserveCapacity(panel.width * scale * 3)
+        for x in 0..<panel.width {
+            let (r, g, b) = rgb(panel[x, y], firelight: firelight)
+            for _ in 0..<scale { row += [r, g, b] }
+        }
+        for _ in 0..<scale { data.append(contentsOf: row) }
+    }
+    try data.write(to: URL(fileURLWithPath: path))
+}
+
+func figures(seed: UInt64) -> Panel {
+    let cellW = 124, cellH = 132
+    let roles = Role.allCases, poses = Pose.names
+    var panel = Panel(width: cellW * poses.count, height: cellH * roles.count, fill: .clay)
+    var rng = SeededRandom(seed: seed)
+    let things: [Held?] = [nil] + Held.allCases.map { Optional($0) }
+    for (r, role) in roles.enumerated() {
+        for (c, name) in poses.enumerated() {
+            let pose = Pose.named(name)!.jittered(by: 4, using: &rng)
+            let held = things[(r * 3 + c * 2) % things.count]
+            let drawing = Human.draw(role: role, pose: pose, holds: held, rng: &rng)
+            panel.draw(drawing.transformed(scale: 1, mirrored: false, dx: Double(c * cellW + 52), dy: Double(r * cellH + 126)))
+        }
+    }
+    return panel
+}
+
+var args = Array(CommandLine.arguments.dropFirst())
+var seed: UInt64 = 1, scale = 4, firelight = false
+func take(_ flag: String) -> String? {
+    guard let i = args.firstIndex(of: flag), i + 1 < args.count else { return nil }
+    let value = args[i + 1]
+    args.removeSubrange(i...(i + 1))
+    return value
+}
+if let s = take("--seed"), let v = UInt64(s) { seed = v }
+if let s = take("--scale"), let v = Int(s), v > 0 { scale = v }
+if let i = args.firstIndex(of: "--firelight") { firelight = true; args.remove(at: i) }
+
+guard args.count >= 2 else {
+    FileHandle.standardError.write(Data("usage: loom-preview figures <out.ppm> [--seed N] [--firelight] [--scale N]\n".utf8))
+    exit(2)
+}
+let panel: Panel
+switch args[0] {
+case "figures": panel = figures(seed: seed)
+default:
+    FileHandle.standardError.write(Data("unknown picture: \(args[0])\n".utf8))
+    exit(2)
+}
+do {
+    try writePPM(panel, to: args[1], scale: scale, firelight: firelight)
+} catch {
+    FileHandle.standardError.write(Data("could not write \(args[1]): \(error)\n".utf8))
+    exit(1)
+}
