@@ -110,6 +110,13 @@ Two narrators, model `eleven_v4`, chosen by the owner from samples:
 | `man` | Theo Silk, British, deep and slow | `UmQN7jS1Ee8B1czsUtQh` | Theseus; half of Baucis and Philemon and of Echo and Narcissus |
 | `woman` | Emily, British, calm and soft | `Pq1mYZe3vRvysasMNyaJ` | Persephone, Arachne; the other half of the two-voice stories |
 
+Each tradition has narrators of its own, chosen by the owner from samples. A narrator's word (`man`, `woman`) belongs to its pack, so the same word names a different voice in each.
+
+| Pack | Narrator | Library voice | Id | Tells |
+|---|---|---|---|---|
+| `japanese` | `woman` | Satsuki, a Japanese speaker, warm and clear | `PMywtDIkmVxlM8xUM9s8` | Momotaro, Tanabata (4,867 credits for both) |
+| `norse` | `man` | Hansi, a Swedish speaker | not yet looked up | Sif, Idun |
+
 A story says who begins with `narrator: man` in its header and marks each change with `[[narrator: woman]]`. A direction for the voice does not carry across a change, so each stretch begins with its own. When the voice changes inside a scene the join gets a shorter silence (0.3 s) than between scenes (0.6 s).
 
 The app does not name its narrators. If it ever does, they get names of our own, not the library's.
