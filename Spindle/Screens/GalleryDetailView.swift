@@ -5,6 +5,8 @@ import LoomKit
 /// while the loom's music plays quietly. An unfinished one can be taken up again.
 struct GalleryDetailView: View {
     let item: GalleryItem
+    /// Nil only if the app's own files cannot be read.
+    let palette: Palette?
     let onClose: () -> Void
     /// Takes up the story where it was left; nil when it has been told to the end.
     var onCarryOn: (() -> Void)?
@@ -76,12 +78,12 @@ struct GalleryDetailView: View {
         GeometryReader { proxy in
             ZStack(alignment: .topLeading) {
                 Theme.kiln
-                if let cloth {
+                if let cloth, let palette {
                     let end = Double(cloth.endPick)
                     let most = GalleryDetailView.mostLookBack(cloth: cloth, layout: item.layout, size: proxy.size)
                     let back = min(touch?.lookBack ?? most, most)
                     ClothView(state: ClothViewState(cloth: cloth, scenes: scenes, layout: item.layout,
-                                                    seed: item.saved.clothSeed, wovenPicks: end, edgePick: end, lookBack: back,
+                                                    seed: item.saved.clothSeed, palette: palette, wovenPicks: end, edgePick: end, lookBack: back,
                                                     showsGrowingEdge: false, firelight: firelight),
                               onTouches: { points, geometry in
                                   var now = touch ?? GalleryDetailView.still(at: most)
@@ -96,7 +98,7 @@ struct GalleryDetailView: View {
                         .accessibilityElement()
                         .accessibilityLabel("\(item.saved.title), \(item.saved.isFinished ? "a finished" : "an unfinished") tapestry")
                         .accessibilityAddTraits(.isImage)
-                } else if unreadable {
+                } else if unreadable || palette == nil {
                     Text("This cloth could not be unrolled.")
                         .font(.fell(FellSize.caption, italic: true, relativeTo: .subheadline))
                         .foregroundStyle(Theme.parchment)

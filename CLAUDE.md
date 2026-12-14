@@ -19,9 +19,11 @@ Given one task from the plan, read this file, that task, and the Interfaces bloc
 
 | Path | What lives there |
 |---|---|
-| `LoomKit/Sources/LoomKit/` | Weaving logic: seed + style + story scenes -> cloth. Figures, cast, staging, weaver. Foundation only. |
-| `LoomKit/Sources/loom-preview/` | Developer tool: renders figures, cast, scenes and whole stories to a picture. |
-| `LoomKit/Sources/LoomKit/Resources/` | Motif charts (`Motifs/*.motif`) and story scripts (`Stories/*.story`). |
+| `LoomKit/Sources/LoomKit/` | Weaving logic: seed + style + story scenes -> cloth. Staging, weaver, and what a pack is. Foundation only, and no tradition by name. |
+| `Packs/Greek/` | The Greek tradition: style, cast and figures (`Sources/`), story scripts (`Stories/*.story`), motif charts (`Motifs/*.motif`), recordings and their credits (`Narration/`). |
+| `Packs/Registry/` | The list of traditions in the app. |
+| `Packs/Checks/` | Rules every registered pack is tested against. |
+| `Packs/Tools/` | `loom-preview`, a developer tool: renders figures, cast, scenes and whole stories to a picture. |
 | `Spindle/Frieze/` | Drawing the frieze. The only place that knows about `Canvas`, tiles or the shader. |
 | `Spindle/Theme/` | Colours, the typeface, brushed shapes, buttons, icons, transitions. |
 | `Spindle/Audio/` | Narration players, audio session, generated music. |
@@ -38,6 +40,7 @@ Given one task from the plan, read this file, that task, and the Interfaces bloc
 ## Rules
 
 - Apple frameworks only at runtime. No third-party Swift packages.
+- `LoomKit` and the app never name a tradition: the app takes its packs from `Packs.all()`. A saved tapestry remembers the story's own id and its style's id, so neither may change.
 - `LoomKit` imports only `Foundation`. It never reads the clock or the system random generator: weaving is a pure function of (seed, style, cues).
 - iOS 18.0 minimum, iPhone and iPad, both orientations, dark only. Swift language mode 5.
 - No network use, accounts, analytics or purchases in the app.
@@ -52,9 +55,9 @@ Given one task from the plan, read this file, that task, and the Interfaces bloc
 
 ## Verifying
 
-1. `swift test --package-path LoomKit` (works on Linux and macOS).
-   To judge drawings by eye: `swift run --package-path LoomKit loom-preview story theseus hanging out.ppm --scale 2` (also `story loom` for the endless loom, `figures`, `cast`, `scene "<spec>"`; `--firelight`, `--seed N`).
-2. CI on every pull request: the package tests on Linux, then the app's build and tests on a Mac. `scripts/check.sh` runs the same on the owner's Mac. App code is not done until these are green. Reading results, and what to do when GitHub has no Mac free: `docs/workflow.md`.
+1. `swift test --package-path LoomKit` and `swift test --package-path Packs` (Linux and macOS). The second holds the fingerprints: if one changes, every cloth would weave differently.
+   To judge drawings by eye: `swift run --package-path Packs loom-preview story theseus hanging out.png --scale 2` (also `story loom` for the endless loom, `figures`, `cast`, `scene "<spec>"`; `--firelight`, `--seed N`).
+2. CI on every pull request: the package tests on Linux, then the app's build and tests on a Mac. `scripts/check all` runs the same on the owner's Mac; `content`, `engine` and `app` run less. App code is not done until these are green. Reading results, and what to do when GitHub has no Mac free: `docs/workflow.md`.
 3. Anything only a device can show (look, feel, haptics, locked-screen audio, battery) goes in `docs/device-checklist.md` for the owner to check, and on the checklist page linked at its top. Say plainly that it is unverified.
 4. Whenever the owner has to do, test or confirm something, in development as well as testing, put it on a shared page that both of you can tick and write notes on, not in a list in chat.
 
@@ -64,9 +67,9 @@ Each lane owns its folders; lanes can run side by side once their prerequisite i
 
 | Lane | Plan tasks | Owns |
 |---|---|---|
-| Weaving | 2-10 | `LoomKit/Sources/LoomKit/` except `Melody.swift`, `LoomKit/Sources/loom-preview/` |
+| Weaving | 2-10 | `LoomKit/Sources/LoomKit/` except `Melody.swift`, `Packs/Greek/Sources/`, `Packs/Tools/` |
 | Drawing | 11-12 | `Spindle/Frieze/` |
 | Chrome | 13 | `Spindle/Theme/` except `Theme.swift`, `Spindle/Resources/Fonts/` |
 | Sound | 14-16 | `Spindle/Audio/`, `Spindle/Haptics/`, `Melody.swift` |
-| Stories | 20-21 | `Resources/Stories/`, `Spindle/Resources/Narration/`, `scripts/` |
+| Stories | 20-21 | `Packs/Greek/Stories/`, `Packs/Greek/Narration/`, `scripts/` |
 | Assembly | 17-19, 22-23 | `Spindle/Session/`, `Spindle/Screens/`, `Spindle/Store/` |

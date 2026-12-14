@@ -21,7 +21,7 @@ TestFlight and the App Store are **not set up yet**. The steps, who does each, a
 2. Commit after each task, with a message that says what is different for someone using the app, then why.
 3. If another session shares the branch, take in its work before committing: `git pull --rebase`. Never force-push a branch someone else may be using.
 4. Update `docs/device-checklist.md` and the checklist page (below) with anything only a device or the owner can judge.
-5. On a Mac, run `scripts/check.sh`. It runs what CI runs.
+5. On a Mac, run `scripts/check all`. It runs what CI tests. `scripts/README.md` lists the shorter lanes.
 6. Push and open a pull request into `main`. `.github/pull_request_template.md` says what to write.
 7. When its checks are green, the owner says when it merges, unless their request already did. Merge with `gh pr merge <number> --merge`. Merge commits keep each task's message and do not strand other branches, so the repository allows no other kind.
 8. The branch is deleted on merging. New work starts from `main` again at step 1, even under the same branch name.
@@ -49,7 +49,9 @@ Write everything here as if it were public already: no personal details, and not
 
 `.github/workflows/ci.yml` runs on every pull request, testing it as it will be once merged.
 
-- **LoomKit tests** run on Linux, where machines are plentiful and cheap. They also run on `main` after a merge.
+- **LoomKit tests** run on Linux, where machines are plentiful and cheap. They also run on `main` after a merge. The job tests both packages, `LoomKit` and `Packs`, and the narration tools, which call no service here.
+  - **Coverage.** It fails if the tests reach less of the loom and the packs than `Packs/coverage-floor.txt` says, by more than 0.2 of a percentage point. Run `scripts/coverage --check` to see the same, with the files that fall short. When it says "raise the floor", write the new number in that file. Nothing may lower it.
+  - **Pictures.** If a story, figure or chart changed, the cloth is drawn and attached to the run as `woven-pictures`, and the run's summary lists them. Look at them before merging: `gh run download <run> -n woven-pictures`.
 - **App build and tests** need a Mac. GitHub's Macs are often scarce, and while the repository is private they use up its monthly allowance many times faster, so this job runs only when something other than documents changed, and not again on `main`. Run it on any branch by hand with `gh workflow run ci.yml --ref <branch>`.
 
 A pushed branch without a pull request runs nothing.
@@ -60,9 +62,9 @@ Read results with `gh pr checks <number>` and `gh run view <run> --log-failed`. 
 - `gh api repos/magiama9/Spindle/actions/runs/<id>/jobs`
 - `gh api repos/magiama9/Spindle/actions/jobs/<job_id>/logs`
 
-"The job was not acquired by Runner" means GitHub had no machine free, not that anything failed. Run it again with `gh run rerun <run> --failed`. If that keeps happening, run `scripts/check.sh` on the owner's Mac and write the result and commit in the pull request; that counts as green.
+"The job was not acquired by Runner" means GitHub had no machine free, not that anything failed. Run it again with `gh run rerun <run> --failed`. If that keeps happening, run `scripts/check all` on the owner's Mac and write the result and commit in the pull request; that counts as green.
 
-This repository uses SHA-256 object ids. `actions/checkout` cannot fetch it, so the jobs clone directly.
+This repository uses SHA-256 object ids. `actions/checkout` cannot fetch it, so the jobs clone directly. The one action used, which keeps the pictures, is named by its commit, so that nobody outside can change it. The jobs can only read, and hold no secrets: keep it so, and never use `pull_request_target`, since a pull request may come from anyone.
 
 ## The checklist page
 

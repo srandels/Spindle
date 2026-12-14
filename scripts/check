@@ -1,0 +1,60 @@
+#!/bin/sh
+# What a contribution must pass, and what CI runs. One argument, the lane:
+#
+#   scripts/check content   a story, a recording or a tradition
+#   scripts/check engine    anything the loom weaves with
+#   scripts/check app       the app as well (needs a Mac with Xcode)
+#   scripts/check all       everything, the developer tools included
+#
+# The app is tested on the newest iPhone simulator, or on the one whose id is in
+# SIMULATOR. On Linux the app's own tests cannot run: they are left to CI.
+set -eu
+cd "$(dirname "$0")/.."
+
+say() { printf '\n== %s\n' "$*"; }
+run() { say "$*"; "$@"; }
+
+content() { run swift test --package-path Packs; }
+engine() { run swift test --package-path LoomKit; content; }
+tools() { run python3 -m unittest scripts/test_narration.py; }
+
+app() {
+  if [ "$(uname)" != Darwin ]; then
+    say "The app's tests need a Mac. CI runs them on the pull request."
+    return
+  fi
+  run xcodegen generate --quiet
+  sim=${SIMULATOR:-$(xcrun simctl list devices available --json | python3 -c "
+import json, sys
+found = [d['udid'] for name, ds in sorted(json.load(sys.stdin)['devices'].items()) if 'iOS' in name for d in ds if d['name'].startswith('iPhone')]
+print(found[-1] if found else '')")}
+  [ -n "$sim" ] || { echo "No iPhone simulator is installed."; exit 1; }
+  log=$(mktemp -d)/app.log
+  say "xcodebuild test, on simulator $sim. Full log: $log"
+  if xcodebuild test -project Spindle.xcodeproj -scheme Spindle -destination "platform=iOS Simulator,id=$sim" \
+    -derivedDataPath .build/app CODE_SIGNING_ALLOWED=NO > "$log" 2>&1; then
+    grep -E "Executed [0-9]+ tests" "$log" | tail -1
+  else
+    grep -E "error:|\*\* TEST" "$log" | sort -u | head -40
+    exit 1
+  fi
+}
+
+lane=${1:-}
+[ $# -eq 1 ] || lane=
+case $lane in
+  content | engine | app | all) say "Checking: $lane" ;;
+  *) echo "usage: scripts/check content|engine|app|all" >&2; exit 2 ;;
+esac
+case $lane in
+  content) content ;;
+  engine) engine ;;
+  app) engine; app ;;
+  all) engine; tools; app ;;
+esac
+
+# The commit, so the result can be written in a pull request.
+commit=$(git rev-parse --short=12 HEAD 2>/dev/null || echo "no commit")
+[ -z "$(git status --porcelain 2>/dev/null)" ] || commit="$commit with uncommitted changes"
+say "At $commit"
+echo "OK: $lane"

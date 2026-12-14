@@ -6,7 +6,7 @@
 
 ## How it was checked
 
-<!-- Paste the end of what you ran: `swift test --package-path LoomKit` for a story or anything the loom weaves (Linux or Mac); `scripts/check.sh` on a Mac for the app. Say what was looked at in the simulator, and plainly what was not checked, such as anything only a device can show. -->
+<!-- Paste the end of what you ran: `scripts/check content` for a story, a recording or a tradition; `scripts/check engine` for anything the loom weaves with (both on Linux or a Mac); `scripts/check app` on a Mac for the app. Say what was looked at in the simulator, and plainly what was not checked, such as anything only a device can show. -->
 
 ## Who did the work
 

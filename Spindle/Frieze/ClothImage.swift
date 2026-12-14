@@ -6,7 +6,7 @@ import LoomKit
 
 /// A whole cloth at one pixel a thread, for small pictures of finished work.
 enum ClothImage {
-    static func make(cloth: Cloth, layout: Layout, firelight: Bool = false) -> CGImage? {
+    static func make(cloth: Cloth, layout: Layout, palette: Palette, firelight: Bool = false) -> CGImage? {
         let picks = cloth.endPick - cloth.firstPick
         guard picks > 0 else { return nil }
         let width = layout == .hanging ? layout.across : picks
@@ -14,7 +14,7 @@ enum ClothImage {
         var bytes = [UInt8](repeating: 255, count: width * height * 4)
         var table: [[UInt8]] = []
         for thread in ThreadColor.allCases {
-            let hex = Theme.hex(thread, firelight: firelight)
+            let hex = palette.hex(thread, firelight: firelight)
             table.append([UInt8((hex >> 16) & 0xFF), UInt8((hex >> 8) & 0xFF), UInt8(hex & 0xFF)])
         }
         for p in 0..<picks {
@@ -36,8 +36,8 @@ enum ClothImage {
 
     /// A small PNG of the whole cloth by daylight, at one pixel for every
     /// `threadsPerPixel` threads, to be kept beside a saved cloth.
-    static func thumbnail(cloth: Cloth, layout: Layout, threadsPerPixel: Int = 2) -> Data? {
-        guard let full = make(cloth: cloth, layout: layout) else { return nil }
+    static func thumbnail(cloth: Cloth, layout: Layout, palette: Palette, threadsPerPixel: Int = 2) -> Data? {
+        guard let full = make(cloth: cloth, layout: layout, palette: palette) else { return nil }
         let width = max(full.width / max(threadsPerPixel, 1), 1), height = max(full.height / max(threadsPerPixel, 1), 1)
         guard let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
                                       space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write the mockup motif drawings out as thread charts for LoomKit.
+"""Write the mockup motif drawings out as thread charts for the Greek pack.
 
 Each chart is a text file: one line per row, '#' for a set crossing and '.'
 for an unset one. Run from the repository root:
@@ -15,7 +15,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "docs" / "superpowers" / "mockups"))
 import motifs  # noqa: E402
 
-OUT = ROOT / "LoomKit" / "Sources" / "LoomKit" / "Resources" / "Motifs"
+OUT = ROOT / "Packs" / "Greek" / "Motifs"
 OUT.mkdir(parents=True, exist_ok=True)
 
 for name, image in sorted(motifs.MOTIFS.items()):

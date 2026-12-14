@@ -28,7 +28,7 @@ final class SavedTapestry {
     /// Seconds into the telling, to take an unfinished one up from.
     var position: Double = 0
 
-    init(_ finished: WovenTapestry, date: Date) {
+    init(_ finished: WovenTapestry, palette: Palette, date: Date) {
         id = finished.id
         storyID = finished.storyID
         title = finished.title
@@ -38,7 +38,7 @@ final class SavedTapestry {
         layout = finished.layout.rawValue
         clothData = finished.cloth.encoded()
         scenesData = (try? JSONEncoder().encode(finished.scenes)) ?? Data()
-        thumbnail = ClothImage.thumbnail(cloth: finished.cloth, layout: finished.layout) ?? Data()
+        thumbnail = ClothImage.thumbnail(cloth: finished.cloth, layout: finished.layout, palette: palette) ?? Data()
         thumbnailPicks = finished.cloth.endPick
         isFinished = finished.isFinished
         position = finished.position
@@ -48,22 +48,22 @@ final class SavedTapestry {
     private static let enoughForPicture = 480
 
     /// Keeps a tapestry, or brings the one already kept up to date.
-    static func keep(_ woven: WovenTapestry, in context: ModelContext, now: Date) {
+    static func keep(_ woven: WovenTapestry, palette: Palette, in context: ModelContext, now: Date) {
         let id = woven.id
         let found = try? context.fetch(FetchDescriptor<SavedTapestry>(predicate: #Predicate { $0.id == id })).first
         if let found {
-            found.update(woven, now: now)
+            found.update(woven, palette: palette, now: now)
         } else {
-            context.insert(SavedTapestry(woven, date: now))
+            context.insert(SavedTapestry(woven, palette: palette, date: now))
         }
         try? context.save()
     }
 
-    private func update(_ woven: WovenTapestry, now: Date) {
+    private func update(_ woven: WovenTapestry, palette: Palette, now: Date) {
         // A cloth is dated by its story; what is woven afterwards does not change that.
         if !isFinished { date = now }
         if layout != woven.layout.rawValue || thumbnailPicks < SavedTapestry.enoughForPicture {
-            thumbnail = ClothImage.thumbnail(cloth: woven.cloth, layout: woven.layout) ?? thumbnail
+            thumbnail = ClothImage.thumbnail(cloth: woven.cloth, layout: woven.layout, palette: palette) ?? thumbnail
             thumbnailPicks = woven.cloth.endPick
         }
         layout = woven.layout.rawValue

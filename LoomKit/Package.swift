@@ -8,8 +8,7 @@ let package = Package(
         .library(name: "LoomKit", targets: ["LoomKit"])
     ],
     targets: [
-        .target(name: "LoomKit", resources: [.copy("Resources")]),
-        .executableTarget(name: "loom-preview", dependencies: ["LoomKit"]),
+        .target(name: "LoomKit"),
         .testTarget(name: "LoomKitTests", dependencies: ["LoomKit"])
     ]
 )

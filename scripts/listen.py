@@ -3,7 +3,7 @@
 
   python3 scripts/listen.py theseus
 
-reads Spindle/Resources/Narration/theseus.m4a and theseus.timings.json, and the
+reads Packs/Greek/Narration/theseus.m4a and theseus.timings.json, and the
 part texts and word files in scratch/narration/theseus/, and writes
 scratch/listening/theseus/report.md with pictures beside it.
 
@@ -11,6 +11,7 @@ It measures; it has no taste. See scripts/README.md for what each number can
 and cannot be trusted for. Nothing here costs money or uses the network after
 the speech models have downloaded once.
 
+  --pack ID          the tradition the story is in (default: greek)
   --no-second-pass   skip the larger speech model (word check is then weaker)
   --second-model M   the larger faster-whisper model (default: turbo)
   --opinions         also ask two small open models: how roused and how pleasant
@@ -28,9 +29,9 @@ import sys
 
 import numpy as np
 
+from narration import DEFAULT_PACK, out_dir, work_dir
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PARTS = ROOT / "scratch" / "narration"
-BUNDLE = ROOT / "Spindle" / "Resources" / "Narration"
 OUT = ROOT / "scratch" / "listening"
 
 RATE = 24000          # analysis sample rate; a whole number of samples in every HOP
@@ -135,15 +136,16 @@ class Story:
     pass
 
 
-def load(story_id):
+def load(story_id, pack=DEFAULT_PACK):
     s = Story()
     s.id = story_id
-    s.m4a = BUNDLE / f"{story_id}.m4a"
+    bundle = out_dir(pack)
+    s.m4a = bundle / f"{story_id}.m4a"
     if not s.m4a.exists() or not s.m4a.with_suffix(".timings.json").exists():
         sys.exit(f"No narration for {story_id}: {s.m4a} and its timings must exist. Run scripts/narration.py build first.")
-    timings = json.loads((BUNDLE / f"{story_id}.timings.json").read_text())
+    timings = json.loads((bundle / f"{story_id}.timings.json").read_text())
     s.starts, s.ends = np.array(timings["starts"]), np.array(timings["ends"])
-    folder = PARTS / story_id
+    folder = work_dir(pack, story_id)
     texts = sorted(folder.glob("part-*.txt"))
     if not texts or not s.m4a.exists():
         sys.exit(f"Nothing to listen to for {story_id}: need {s.m4a} and {folder}/part-*.txt")
@@ -1402,14 +1404,15 @@ def write_report(s, folder, second_model):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("story")
+    parser.add_argument("--pack", default=DEFAULT_PACK)
     parser.add_argument("--no-second-pass", action="store_true")
     parser.add_argument("--second-model", default="turbo")
     parser.add_argument("--opinions", action="store_true")
     args = parser.parse_args()
     second = None if args.no_second_pass else args.second_model
 
-    s = load(args.story)
-    folder = OUT / args.story
+    s = load(args.story, args.pack)
+    folder = OUT / args.story if args.pack == DEFAULT_PACK else OUT / args.pack / args.story
     folder.mkdir(parents=True, exist_ok=True)
     for old in folder.glob("*.png"):
         old.unlink()

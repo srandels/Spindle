@@ -7,7 +7,7 @@ public enum MotifError: Error, Equatable {
     case ragged
     /// The chart has a character other than `#` or `.`.
     case badCharacter
-    /// The bundled motif charts could not be found.
+    /// The folder is not there, or has no charts in it.
     case missingResources
 }
 
@@ -61,17 +61,16 @@ public struct MotifLibrary: Sendable {
         self.motifs = motifs
     }
 
-    /// The motif charts shipped with LoomKit.
-    public static func bundled() throws -> MotifLibrary {
-        guard let folder = LoomResources.url(for: "Motifs"),
-              let files = try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+    /// Every `.motif` file in a folder, each named for its file.
+    public init(folder: URL) throws {
+        guard let files = try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
         else { throw MotifError.missingResources }
         var charts = [String: String]()
         for file in files where file.pathExtension == "motif" {
             charts[file.deletingPathExtension().lastPathComponent] = try String(contentsOf: file, encoding: .utf8)
         }
         guard !charts.isEmpty else { throw MotifError.missingResources }
-        return try MotifLibrary(charts: charts)
+        try self.init(charts: charts)
     }
 
     public subscript(name: String) -> Motif? {
@@ -80,24 +79,5 @@ public struct MotifLibrary: Sendable {
 
     public var names: [String] {
         motifs.keys.sorted()
-    }
-}
-
-/// Where LoomKit's bundled files live.
-enum LoomResources {
-    static func url(for folder: String) -> URL? {
-        // The bundle's layout differs between Apple platforms and Linux, so
-        // look in each place the copied Resources folder can end up.
-        let bundle = Bundle.module
-        let roots = [bundle.resourceURL, bundle.bundleURL].compactMap { $0 }
-        for root in roots {
-            for candidate in [
-                root.appendingPathComponent("Resources", isDirectory: true).appendingPathComponent(folder, isDirectory: true),
-                root.appendingPathComponent(folder, isDirectory: true),
-            ] where FileManager.default.fileExists(atPath: candidate.path) {
-                return candidate
-            }
-        }
-        return nil
     }
 }

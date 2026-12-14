@@ -30,7 +30,6 @@ final class FakeMusic: MusicControlling {
 }
 
 final class SessionModelTests: XCTestCase {
-    private let style = try! Style.greekBlackFigure()
     // Four scenes of 8, 4, 5 and 3 words: 20 words, 608 picks hanging.
     private let story = try! Story(id: "t", markup: """
         title: Short
@@ -43,7 +42,7 @@ final class SessionModelTests: XCTestCase {
         thirteen fourteen fifteen sixteen seventeen
         [[scene: owl | moon]]
         eighteen nineteen twenty
-        """)
+        """, cast: greek.cast)
 
     private var saves: [WovenTapestry] = []
     private var finished: [WovenTapestry] { saves.filter(\.isFinished) }
@@ -58,7 +57,7 @@ final class SessionModelTests: XCTestCase {
                       firelight: Bool = false, resuming: Resumption? = nil) -> (SessionModel, FakeNarration, FakeMusic) {
         let narration = FakeNarration()
         let music = FakeMusic()
-        let model = SessionModel(kind: loom ? .endlessLoom : .story(story), seed: seed, style: style, layout: .hanging,
+        let model = SessionModel(kind: loom ? .endlessLoom : .story(story), seed: seed, pack: greek, layout: .hanging,
                                  firelight: firelight, narration: loom ? nil : narration, music: music, sleep: sleep,
                                  reduceMotion: reduceMotion, resuming: resuming,
                                  setIdleTimerDisabled: { [weak self] in self?.idle.append($0) },
@@ -217,7 +216,7 @@ final class SessionModelTests: XCTestCase {
         }
         narration.isFinished = true
         model.step(now: now + 0.1)
-        XCTAssertEqual(finished.first?.cloth, Weaver.weave(story: story, seed: 11, style: style, layout: .hanging).cloth)
+        XCTAssertEqual(finished.first?.cloth, Weaver.weave(story: story, seed: 11, pack: greek, layout: .hanging).cloth)
     }
 
     func testAfterStoryKeepsWeavingAndDims() {
@@ -305,7 +304,7 @@ final class SessionModelTests: XCTestCase {
         XCTAssertEqual(kept.position, 42)
         XCTAssertEqual(kept.cloth.endPick, 228)
 
-        let again = try XCTUnwrap(Resumption(kept, story: story, style: style))
+        let again = try XCTUnwrap(Resumption(kept, story: story, pack: greek))
         let (second, voice, _) = make(seed: 999, resuming: again)
         XCTAssertEqual(second.viewState.cloth, kept.cloth, "the cloth is there at once")
         XCTAssertEqual(second.viewState.wovenPicks, 228)
@@ -317,8 +316,8 @@ final class SessionModelTests: XCTestCase {
         run(second, from: 100, to: 101)
         let whole = try XCTUnwrap(finished.first)
         XCTAssertEqual(whole.id, kept.id, "it is the same tapestry")
-        XCTAssertEqual(whole.cloth, Weaver.weave(story: story, seed: 11, style: style, layout: .hanging).cloth)
-        XCTAssertNil(Resumption(whole, story: story, style: style), "a finished story has nothing to carry on with")
+        XCTAssertEqual(whole.cloth, Weaver.weave(story: story, seed: 11, pack: greek, layout: .hanging).cloth)
+        XCTAssertNil(Resumption(whole, story: story, pack: greek), "a finished story has nothing to carry on with")
     }
 
     func testAStoryBarelyBegunIsNotKept() {
@@ -379,7 +378,7 @@ final class SessionModelTests: XCTestCase {
         model.start(now: 0)
         narration.currentWordIndex = 9
         var now = run(model, from: 0, to: 30)
-        let turned = Weaver.weave(story: story, seed: 11, style: style, layout: .frieze)
+        let turned = Weaver.weave(story: story, seed: 11, pack: greek, layout: .frieze)
         model.turn(to: .frieze)
         let done = expectation(description: "turned")
         func wait() {
@@ -477,9 +476,9 @@ final class SessionModelTests: XCTestCase {
     /// must keep up smoothly: no lurching, and never the jump meant for a
     /// return from the background.
     func testFriezeKeepsPaceWithSpeechWithoutJumping() throws {
-        let long = try Story.bundled(id: "arachne")
+        let long = try greek.story(id: "arachne")
         let narration = FakeNarration()
-        let model = SessionModel(kind: .story(long), seed: 4, style: style, layout: .frieze, firelight: false,
+        let model = SessionModel(kind: .story(long), seed: 4, pack: greek, layout: .frieze, firelight: false,
                                  narration: narration, music: FakeMusic(), sleep: .off, reduceMotion: false,
                                  onSave: { _ in })
         model.start(now: 0)
@@ -503,9 +502,9 @@ final class SessionModelTests: XCTestCase {
 
     /// The shuttle and the view keep an even pace while picks are laid quickly.
     func testWeavingLooksCalmAtTheSpeedOfSpeech() throws {
-        let long = try Story.bundled(id: "theseus")
+        let long = try greek.story(id: "theseus")
         let narration = FakeNarration()
-        let model = SessionModel(kind: .story(long), seed: 4, style: style, layout: .hanging, firelight: false,
+        let model = SessionModel(kind: .story(long), seed: 4, pack: greek, layout: .hanging, firelight: false,
                                  narration: narration, music: FakeMusic(), sleep: .off, reduceMotion: false,
                                  onSave: { _ in })
         model.start(now: 0)
@@ -529,9 +528,9 @@ final class SessionModelTests: XCTestCase {
     }
 
     func testLookingBackWhileWeavingHoldsThePlace() throws {
-        let long = try Story.bundled(id: "theseus")
+        let long = try greek.story(id: "theseus")
         let narration = FakeNarration()
-        let model = SessionModel(kind: .story(long), seed: 4, style: style, layout: .hanging, firelight: false,
+        let model = SessionModel(kind: .story(long), seed: 4, pack: greek, layout: .hanging, firelight: false,
                                  narration: narration, music: FakeMusic(), sleep: .off, reduceMotion: false,
                                  onSave: { _ in })
         let size = CGSize(width: 390, height: 844)

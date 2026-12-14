@@ -1,0 +1,44 @@
+#!/bin/sh
+# Pictures of what a change would look like on the loom.
+#
+#   scripts/render-changed <base-ref> <out-dir>
+#
+# For each story changed since <base-ref>, its cloth hanging and as a frieze;
+# for a change to a pack's figures or charts, its whole cast. index.md lists
+# them. Nothing is written when nothing of the kind changed.
+set -eu
+[ $# -eq 2 ] || { echo "usage: scripts/render-changed <base-ref> <out-dir>" >&2; exit 2; }
+base=$1
+mkdir -p "$2"
+out=$(cd "$2" && pwd)
+cd "$(dirname "$0")/.."
+
+# Only names the packs allow: anything else in a pull request is not rendered,
+# and never reaches a command or the summary.
+changed=$(git -c core.quotePath=true diff --name-only --diff-filter=d "$base...HEAD" -- Packs)
+stories=$(printf '%s\n' "$changed" | sed -nE 's|^Packs/([A-Za-z0-9]+)/Stories/([a-z0-9-]+)\.story$|\1 \2|p' | sort -u)
+casts=$(git -c core.quotePath=true diff --name-only "$base...HEAD" -- Packs |
+  sed -nE 's#^Packs/([A-Za-z0-9]+)/(Sources|Motifs)/.*#\1#p' | sort -u)
+[ -n "$stories$casts" ] || { echo "No story, figure or chart changed."; exit 0; }
+
+swift build --package-path Packs --product loom-preview
+loom="$(swift build --package-path Packs --show-bin-path)/loom-preview"
+index=$out/index.md
+printf '## Woven pictures\n\nDownload them from this run, under Artifacts: `woven-pictures`.\n\n' > "$index"
+
+printf '%s\n' "$stories" | while read -r folder id; do
+  [ -n "$folder" ] || continue
+  pack=$(printf '%s' "$folder" | tr '[:upper:]' '[:lower:]')
+  for layout in hanging frieze; do
+    "$loom" --pack "$pack" story "$id" "$layout" "$out/$pack-$id-$layout.png" --scale 2
+    echo "- \`$pack-$id-$layout.png\`" >> "$index"
+  done
+done
+printf '%s\n' "$casts" | while read -r folder; do
+  [ -n "$folder" ] || continue
+  [ -d "Packs/$folder/Sources" ] || continue
+  pack=$(printf '%s' "$folder" | tr '[:upper:]' '[:lower:]')
+  "$loom" --pack "$pack" cast "$out/$pack-cast.png" --scale 2
+  echo "- \`$pack-cast.png\`" >> "$index"
+done
+cat "$index"

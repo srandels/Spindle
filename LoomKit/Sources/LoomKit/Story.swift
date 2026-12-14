@@ -5,7 +5,7 @@ public enum StoryError: Error, Equatable {
     case missingTitle
     /// The script has nothing to narrate.
     case noWords
-    /// No bundled story has that id.
+    /// The pack has no story with that id, or its files could not be found.
     case missingResources
 }
 
@@ -71,37 +71,6 @@ public struct Story: Equatable, Sendable {
     }
     /// Problems in the script that were worked around.
     public let warnings: [String]
-
-    public static let bundledIDs = ["theseus", "persephone", "arachne", "baucis", "echo", "theseus-stone", "arion", "psyche",
-                                    "orpheus", "orpheus-sirens"]
-
-    /// The bundled stories with this tone, in their usual order.
-    public static func bundledIDs(tone: Tone) throws -> [String] {
-        try bundledIDs.filter { try bundled(id: $0).tones.contains(tone) }
-    }
-
-    /// The bundled stories this character is in, in their usual order.
-    public static func bundledIDs(featuring name: String) throws -> [String] {
-        try bundledIDs.filter { try bundled(id: $0).features(name) }
-    }
-
-    /// Everyone the bundled stories are tagged with, once each, in order of first appearance.
-    public static func bundledCharacters() throws -> [String] {
-        var all: [String] = []
-        for id in bundledIDs {
-            for name in try bundled(id: id).characters where !all.contains(where: { $0.lowercased() == name.lowercased() }) {
-                all.append(name)
-            }
-        }
-        return all
-    }
-
-    public static func bundled(id: String) throws -> Story {
-        guard let folder = LoomResources.url(for: "Stories") else { throw StoryError.missingResources }
-        let file = folder.appendingPathComponent("\(id).story")
-        guard let markup = try? String(contentsOf: file, encoding: .utf8) else { throw StoryError.missingResources }
-        return try Story(id: id, markup: markup, cast: GreekCast())
-    }
 
     /// The word before the colon in a line shaped like a header line
     /// (`orders: 3`), or nil for anything else: prose, or a mark.

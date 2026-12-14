@@ -473,6 +473,8 @@ loom-preview [--pack <id>] figures|cast|story <id|loom> [hanging|frieze]|scene "
 
 `Packs/Package.swift`: tools 5.10; platforms as `LoomKit`; dependency `.package(path: "../LoomKit")`; targets `GreekPack` (`path: "Greek"`, `sources: ["Sources"]`, `resources: [.copy("Stories"), .copy("Motifs"), .copy("Narration")]`), `Packs` (`path: "Registry"`, depends on `GreekPack`), executable `loom-preview` (`path: "Tools/loom-preview"`, depends on `Packs`), tests `GreekPackTests` (`path: "Greek/Tests"`); products `Packs` and `GreekPack`.
 
+As built: there are ten stories, not eight (`orpheus` is 9 and `orpheus-sirens` 10). A pack draws with `Point`'s arithmetic and with `SeededRandom`'s `int(in:)`, `unit()` and `double(in:)`, so those are public in `LoomKit`; the shorthand strokes (`ell`, `cap`, `path` and the rest) are Greek's own, in `Strokes.swift`. Only `Greek` is public in `GreekPack`. `loom-preview cast` draws each different-looking figure as well as everything else.
+
 - [ ] **Step 1: Write the failing test** `Packs/Greek/Tests/GreekPackTests.swift`
 
 ```swift
@@ -542,6 +544,8 @@ git commit -m "Greek becomes the first pack: stories, recordings, charts and cas
 
 `licence` is `CC-BY-4.0` or `reserved`. `narrators` has exactly one entry for each narrator name the story uses (`Set(story.narrators.values)`), or the single key `narrator` when the story names none. `service` is required when `generated` is true.
 
+As built: the ten Greek recordings are credited, and the tests of the PNG writer are in `Packs/Greek/Tests/PictureTests.swift`.
+
 - [ ] **Step 1: Write the rules as tests.** Each loops over `try Packs.all()` and names pack and story in its failure message.
 
 `StoryRules` (lengths: short under 900 words, long over 2,000, else standard):
@@ -566,8 +570,9 @@ git commit -m "Greek becomes the first pack: stories, recordings, charts and cas
 | `testPackIdentity` | ids well formed and unique; style ids unique; name and summary not empty |
 | `testAtLeastTwoStories` | `stories().count >= 2` |
 | `testBandsAddUp` | frieze bands sum to 178 with exactly one `.field` of 128; register border sums to 24; selvedge has 8 |
-| `testPaletteReads` | figure on ground (`.glaze` on `.clay`) contrast at least 3 by day and by firelight |
-| `testEveryCastEntryDraws` | each entry alone, in each pose it claims (and figures that can hold, holding each held name): `Composer.compose` gives one region, inside 224 by 128 |
+| `testPaletteReads` | figure on ground (`.glaze` on `.clay`) contrast at least 3 by day and 2.5 by firelight, where it is meant to be dim (Greek is 2.69) |
+| `testEveryCastEntryDraws` | each entry alone, in each pose it claims (and figures that can hold, holding each held name in each pose) draws something no wider than the panel and, unless it is a sky thing or in the hand, at most 8 threads below its ground line |
+| `testEveryCastEntryIsStagedWhole` | each entry in each pose, and each held name in one pose: `Composer.compose` gives one region, inside 224 by 128 |
 | `testCalmCastIsInTheCast` | every calm name has an entry that is not a figure |
 | `testWeavingIsRepeatable` | first story, seed 9, woven twice: equal cloth |
 
@@ -652,6 +657,8 @@ func testStoryWithoutRecordingIsSpoken()        // a temp pack story → SpeechN
 - [ ] **Step 5: Device checklist.** Add to `docs/device-checklist.md`, marked unverified: a saved tapestry from before this change opens and looks the same; recorded narration still plays and keeps pace; Home looks the same as before.
 - [ ] **Step 6: Commit** `git add -A project.yml Spindle SpindleTests docs/device-checklist.md && git commit -m "The app takes its traditions from the registry"`.
 
+As built: `GalleryPalette.palette` returns nil when the app has no packs at all, and the Gallery then says the cloth could not be unrolled. `HomeModel.entry(forStory:styleID:in:)` finds the story an unfinished cloth belongs to, since a saved cloth holds a plain story id and Home's ids now name the pack too. `HomeModel.storiesAreMissing(from:)` decides the load-failure message, since the loom alone is no longer an empty list. `loomthumb` weaves through `Packs`.
+
 Quiet window may end here if it must; Tasks 10 to 12 touch only `scripts/`, CI and documents.
 
 ---
@@ -685,6 +692,8 @@ python3 scripts/listen.py <story> [--pack greek]
 - [ ] **Step 7: `scripts/README.md`**: paths and commands brought up to date; a section "Recording your own voice" for `single`.
 - [ ] **Step 8: Commit** `git add scripts && git commit -m "Scripts take a pack; scripts/check runs what a contribution must pass"`.
 
+As built: `scripts/check` replaces `scripts/check.sh`, which had been added meanwhile, and `SIMULATOR=<id>` names the simulator to use. `single` stops rather than write over a recording unless given `--replace`. Work on a pack other than the Greek one is kept in `scratch/narration/<pack>/<story>/`.
+
 ---
 
 ### Task 11: CI for pull requests
@@ -704,6 +713,8 @@ The owner is setting up CI and branches; fit this to that setup rather than repl
 - [ ] **Step 4: Verify.** Push; all three jobs green; the `check` job's summary lists pictures for a branch that changed a story.
 - [ ] **Step 5: Commit** `git add .github scripts/coverage Packs/coverage-floor.txt && git commit -m "CI: Linux checks with pictures of changed stories, and a coverage floor"`.
 
+As built: there is no new job. The Linux job that was there, "LoomKit tests", tests both packages once, through `scripts/coverage --check`, then runs the narration tools' tests and `render-changed`; the Mac job is unchanged. The floor, 99.4, was measured on a Mac with Swift 6.4; CI measures with Swift 6.2 on Linux, so the first run there may call for a small correction.
+
 ---
 
 ### Task 12: The guides
@@ -720,7 +731,7 @@ Written last so they describe what exists. Each guide is a checklist an agent ca
 
 - [ ] **Step 3: `docs/contributing/narration.md`.** The three files; the credits format with one filled example for a person and one for a generated voice; limits (AAC `.m4a`, mono, 12 MB); the two routes (`narration.py single` for your own voice; `parts` and `build` for generated speech in parts); no voice imitating a real person without consent; generated voices say so; check your service's terms before choosing `CC-BY-4.0`; if the prose changes, the recording is removed or remade in the same pull request; never commit an API key.
 
-- [ ] **Step 4: `docs/contributing/tradition.md`.** What a pack supplies (spec); the folder layout; steps: open a tradition issue first; copy `Packs/Greek/Sources/GreekPack.swift` as the starting shape; add the target, its resources and its test target to `Packs/Package.swift` and one line to `Packs/Registry/Packs.swift`; palette (four slots: ground, figure, light, accent; day and firelight; contrast at least 3); bands that add up (178, 24, 8); the cast (figures on `Skeleton` with `arm` and `leg`, or drawn entirely your own way; `CastEntry` flags `stagedAs`, `alwaysBehind`, `flits`); at least two stories; tests of your own in `Packs/<Folder>/Tests/`; `scripts/check content`; render the cast sheet and both layouts and look at them at cloth size. What not to touch: anything in `LoomKit/`. If the engine cannot do what the tradition needs, that is a separate app pull request first.
+- [ ] **Step 4: `docs/contributing/tradition.md`.** What a pack supplies (spec); the folder layout; steps: open a tradition issue first; copy `Packs/Greek/Sources/GreekPack.swift` as the starting shape; add the target, its resources and its test target to `Packs/Package.swift` and one line to `Packs/Registry/Packs.swift`; palette (four slots: ground, figure, light, accent; day and firelight; contrast at least 3 by day and 2.5 by firelight); bands that add up (178, 24, 8); the cast (figures on `Skeleton` with `arm` and `leg`, or drawn entirely your own way; `CastEntry` flags `stagedAs`, `alwaysBehind`, `flits`); at least two stories; tests of your own in `Packs/<Folder>/Tests/`; `scripts/check content`; render the cast sheet and both layouts and look at them at cloth size. What not to touch: anything in `LoomKit/`. If the engine cannot do what the tradition needs, that is a separate app pull request first.
 
 - [ ] **Step 5: `docs/contributing/app.md`.** Module map (from `CLAUDE.md`); the standing rules verbatim; test rules (failing test first; every new behaviour and every fix has a test; coverage floor; models and logic in the app have tests, views need none); fingerprints (a change that alters them is a change to how Greek looks: say so and update them in the same pull request); what only a device can show goes in `docs/device-checklist.md` as unverified; a rule change starts as an issue.
 

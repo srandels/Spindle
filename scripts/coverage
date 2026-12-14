@@ -1,0 +1,67 @@
+#!/bin/sh
+# Runs the tests of both packages and prints one number: how much of the loom
+# and the packs they reach, as a percentage of lines to one decimal place.
+#
+#   scripts/coverage           prints the number, and nothing else, on standard output
+#   scripts/coverage --check   also fails if it has fallen below Packs/coverage-floor.txt
+#
+# Counts LoomKit/Sources/LoomKit and Packs/*/Sources. A line counts if the
+# tests of either package reach it. Fails if a test fails.
+set -eu
+cd "$(dirname "$0")/.."
+check=no
+case "$#:${1:-}" in
+  0:) ;;
+  1:--check) check=yes ;;
+  *) echo "usage: scripts/coverage [--check]" >&2; exit 2 ;;
+esac
+
+# On a Mac the two tools come with Xcode; in the Swift container they are on the path.
+tool() { if [ "$(uname)" = Darwin ]; then xcrun "$@"; else "$@"; fi; }
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+# Every program of tests is asked what it holds. How many there are, and whether
+# each is a plain file or a bundle, depends on the machine and the version of Swift.
+set --
+for package in LoomKit Packs; do
+  swift test --package-path "$package" --enable-code-coverage >&2
+  built=$(swift build --package-path "$package" --show-bin-path)
+  cp "$built/codecov/default.profdata" "$work/$package.profdata"
+  for tests in "$built"/*.xctest; do
+    [ ! -d "$tests" ] || tests=$tests/Contents/MacOS/$(basename "$tests" .xctest)
+    [ -f "$tests" ] || { echo "No tests were found in $built." >&2; exit 1; }
+    set -- "$@" -object "$tests"
+  done
+done
+tool llvm-profdata merge "$work/LoomKit.profdata" "$work/Packs.profdata" -o "$work/merged.profdata"
+shift # llvm-cov takes the first program without its -object
+tool llvm-cov export -summary-only -instr-profile "$work/merged.profdata" "$@" > "$work/coverage.json"
+now=$(python3 - "$work/coverage.json" <<'PY'
+import json, os, re, sys
+here = re.escape(os.path.realpath(".")) + "/(LoomKit/Sources/LoomKit|Packs/[^/]+/Sources)/"
+lines = {f["filename"]: f["summary"]["lines"] for f in json.load(open(sys.argv[1]))["data"][0]["files"]
+         if re.match(here, os.path.realpath(f["filename"]))}
+if not lines:
+    sys.exit("No source file was measured.")
+for name, l in sorted(lines.items(), key=lambda item: item[1]["covered"] - item[1]["count"]):
+    if l["covered"] < l["count"]:
+        print(f"{l['count'] - l['covered']:5} of {l['count']:5} lines not reached: {os.path.relpath(name)}", file=sys.stderr)
+print(f"{100 * sum(l['covered'] for l in lines.values()) / sum(l['count'] for l in lines.values()):.1f}")
+PY
+)
+echo "$now"
+[ "$check" = yes ] || exit 0
+
+# A change may raise the floor and none may lower it, so main's counts too.
+python3 - "$now" "$(cat Packs/coverage-floor.txt)" "$(git show origin/main:Packs/coverage-floor.txt 2>/dev/null || echo 0)" >&2 <<'PY'
+import sys
+now, floor = float(sys.argv[1]), max(float(sys.argv[2]), float(sys.argv[3]))
+if round(floor - now, 1) > 0.2:
+    sys.exit(f"The tests reach {now}% of lines; the floor is {floor}%. Add tests for what is new: the files above show where.")
+if round(now - floor, 1) > 1.0:
+    print(f"Coverage is {now}%, well over the floor of {floor}%: raise the floor in Packs/coverage-floor.txt.")
+else:
+    print(f"Coverage is {now}%; the floor is {floor}%.")
+PY

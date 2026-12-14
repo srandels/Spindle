@@ -46,6 +46,14 @@ enum GalleryLayout {
     }
 }
 
+enum GalleryPalette {
+    /// The colours a kept cloth was woven in. If its tradition is no longer in
+    /// the app, the first one's: a cloth always opens. Nil only with no packs at all.
+    static func palette(forStyleID id: String, packs: [Pack]) -> Palette? {
+        (packs.first { $0.style.id == id } ?? packs.first)?.style.palette
+    }
+}
+
 /// Every cloth kept from the loom, finished or not.
 struct GalleryView: View {
     let onBack: () -> Void

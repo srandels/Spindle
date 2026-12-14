@@ -7,6 +7,7 @@ struct ClothViewState {
     var scenes: [WovenScene] = []
     var layout: Layout
     var seed: UInt64
+    var palette: Palette
     /// Fractional: the last, partial pick is shown fading in.
     var wovenPicks: Double
     /// The pick shown at the resting edge position. It follows `wovenPicks`

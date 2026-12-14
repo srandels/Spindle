@@ -109,33 +109,31 @@ struct SessionView: View {
 
     private func begin() {
         guard model == nil else { return }
-        guard let style = try? Style.greekBlackFigure() else {
-            setUpFailed = true
-            return
-        }
-        guard let resuming else { return open(style: style, resumption: nil) }
+        guard let resuming else { return open(resumption: nil) }
         guard let tapestry = resuming.woven(), case .story(let story) = entry.kind else {
             setUpFailed = true
             return
         }
+        let pack = entry.pack
         Task { @MainActor in
-            let ready = await Task.detached(priority: .userInitiated) { Resumption(tapestry, story: story, style: style) }.value
+            let ready = await Task.detached(priority: .userInitiated) { Resumption(tapestry, story: story, pack: pack) }.value
             guard !gone else { return }
-            if let ready { open(style: style, resumption: ready) } else { setUpFailed = true }
+            if let ready { open(resumption: ready) } else { setUpFailed = true }
         }
     }
 
-    private func open(style: Style, resumption: Resumption?) {
+    private func open(resumption: Resumption?) {
         let seed = resumption?.seed ?? UInt64.random(in: 1...UInt64.max)
         var narration: NarrationPlayer?
-        if case .story(let story) = entry.kind { narration = NarrationFactory.make(for: story) }
+        if case .story(let story) = entry.kind { narration = NarrationFactory.make(for: story, in: entry.pack) }
         let context = modelContext
+        let palette = entry.pack.style.palette
         let hour = Calendar.current.component(.hour, from: Date())
-        let session = SessionModel(kind: entry.kind, seed: seed, style: style, layout: layout,
+        let session = SessionModel(kind: entry.kind, seed: seed, pack: entry.pack, layout: layout,
                                    firelight: Firelight.isDefault(hour: hour), narration: narration,
                                    music: MusicEngine(seed: seed), sleep: sleep, reduceMotion: reduceMotion, resuming: resumption,
                                    setIdleTimerDisabled: { UIApplication.shared.isIdleTimerDisabled = $0 },
-                                   onSave: { SavedTapestry.keep($0, in: context, now: Date()) })
+                                   onSave: { SavedTapestry.keep($0, palette: palette, in: context, now: Date()) })
         let audio = AudioSession.shared
         sound = audio.activate()
         audio.setNowPlaying(title: entry.title)

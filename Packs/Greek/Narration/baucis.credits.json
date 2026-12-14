@@ -1,0 +1,16 @@
+{
+  "licence": "reserved",
+  "contributor": "Sam Randels",
+  "narrators": {
+    "man": {
+      "name": "The man",
+      "generated": true,
+      "service": "ElevenLabs"
+    },
+    "woman": {
+      "name": "The woman",
+      "generated": true,
+      "service": "ElevenLabs"
+    }
+  }
+}

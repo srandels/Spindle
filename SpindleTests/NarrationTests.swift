@@ -4,7 +4,7 @@ import LoomKit
 
 final class NarrationTests: XCTestCase {
     private func story() throws -> Story {
-        try Story(id: "t", markup: "title: A Test\n\n[[scene: hero stand]]\nOne two three four five.\n")
+        try Story(id: "t", markup: "title: A Test\n\n[[scene: hero stand]]\nOne two three four five.\n", cast: greek.cast)
     }
 
     /// One second of silence as a WAV file.
@@ -25,7 +25,7 @@ final class NarrationTests: XCTestCase {
     }
 
     func testFactoryFallsBackToSpeechWhenNoAudio() throws {
-        let player = NarrationFactory.make(for: try story(), bundle: Bundle(for: NarrationTests.self))
+        let player = NarrationFactory.make(for: try story(), in: greek)
         XCTAssertTrue(player is SpeechNarrationPlayer)
         XCTAssertNil(player.currentWordIndex)
         XCTAssertNil(player.remaining)
@@ -73,12 +73,6 @@ final class NarrationTests: XCTestCase {
         player.decodeFailed()
         XCTAssertTrue(player.hasFailed)
         XCTAssertTrue(player.isFinished, "a session waiting on the voice must not wait for ever")
-    }
-
-    func testStoredTimingsDecode() throws {
-        let timings = try StoredTimings.decode(Data(#"{"starts":[0,0.5],"ends":[0.4,0.9]}"#.utf8))
-        XCTAssertEqual(timings.wordIndex(at: 0.6), 1)
-        XCTAssertThrowsError(try StoredTimings.decode(Data("{}".utf8)))
     }
 
     func testStoppedPlayerIsFinished() throws {

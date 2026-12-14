@@ -54,8 +54,30 @@ jobs:
             app=false
           fi
           echo "app=$app" | tee -a "$GITHUB_OUTPUT"
-      - name: Test
-        run: swift test --package-path LoomKit
+      - name: Tools the checks need
+        run: |
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends python3 python3-numpy python3-scipy ffmpeg > /dev/null
+      - name: Test both packages, and how much the tests reach
+        run: scripts/coverage --check
+      - name: Test the narration tools
+        run: python3 -m unittest scripts/test_narration.py
+      - name: Draw what changed
+        id: pictures
+        run: |
+          scripts/render-changed origin/main pictures
+          if [ -f pictures/index.md ]; then
+            cat pictures/index.md >> "$GITHUB_STEP_SUMMARY"
+            echo "any=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Keep the pictures
+        if: steps.pictures.outputs.any == 'true'
+        # Named by commit, so that nobody outside can change it. This is v7.0.2.
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: woven-pictures
+          path: pictures/
+          retention-days: 14
 
   app:
     name: App build and tests

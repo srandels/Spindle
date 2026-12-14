@@ -1,5 +1,6 @@
 import SwiftUI
 import LoomKit
+import Packs
 
 /// Moves between the app's few screens the way cloth is unrolled. There is
 /// no navigation bar anywhere.
@@ -24,6 +25,8 @@ struct RootView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var screen = Screen.home
     @State private var entries: [HomeEntry] = []
+    /// Empty only if the app's own files cannot be read.
+    @State private var packs = (try? Packs.all()) ?? []
     @State private var loadFailed = false
     @State private var sleep = SleepSetting.off
 
@@ -45,7 +48,8 @@ struct RootView: View {
                 GalleryView(onBack: { go(.home) }, onOpen: { go(.detail($0)) })
                     .transition(.cloth(reduceMotion: reduceMotion))
             case .detail(let item):
-                GalleryDetailView(item: item, onClose: { go(.gallery) }, onCarryOn: entry(for: item).map { entry in
+                GalleryDetailView(item: item, palette: GalleryPalette.palette(forStyleID: item.saved.styleID, packs: packs),
+                                  onClose: { go(.gallery) }, onCarryOn: entry(for: item).map { entry in
                     { go(.session(entry, item.layout, item.saved)) }
                 })
                     .transition(.cloth(reduceMotion: reduceMotion))
@@ -53,18 +57,16 @@ struct RootView: View {
         }
         .task {
             guard entries.isEmpty else { return }
-            let made = await Task.detached(priority: .userInitiated) { () -> [HomeEntry] in
-                guard let style = try? Style.greekBlackFigure() else { return [] }
-                return (try? HomeModel.entries(style: style)) ?? []
-            }.value
+            let packs = packs
+            let made = await Task.detached(priority: .userInitiated) { HomeModel.entries(packs: packs) }.value
             entries = made
-            loadFailed = made.isEmpty
+            loadFailed = HomeModel.storiesAreMissing(from: made)
         }
     }
 
     /// The story to carry on with, for a tapestry that has more of it to come.
     private func entry(for item: GalleryItem) -> HomeEntry? {
-        item.saved.isFinished ? nil : entries.first { $0.id == item.saved.storyID }
+        item.saved.isFinished ? nil : HomeModel.entry(forStory: item.saved.storyID, styleID: item.saved.styleID, in: entries)
     }
 
     private func go(_ next: Screen) {

@@ -2,7 +2,7 @@
 
 The design canvas: https://claude.ai/artifact/5ZCPDCSURmfmXfcXGeb8ft
 
-Since plan Task 23 every picture of cloth on the canvas is output from `LoomKit`, rendered with `loom-preview`. Nothing woven is drawn by hand any more. This file records how each picture was made so it can be rendered again, and which parts of each board are still drawn by hand.
+Since plan Task 23 every picture of cloth on the canvas is output from the loom, rendered with `loom-preview`. Nothing woven is drawn by hand any more. This file records how each picture was made so it can be rendered again, and which parts of each board are still drawn by hand.
 
 ## Boards
 
@@ -24,7 +24,7 @@ All commands are run from the repo root. Seed 1 is the default.
 
 ```sh
 export PATH=/opt/swift/usr/bin:$PATH
-P="swift run --package-path LoomKit loom-preview"
+P="swift run --package-path Packs loom-preview"
 mkdir -p ppm assets
 
 # Theseus hanging: daylight, firelight, and two other seeds
@@ -45,8 +45,8 @@ $P story persephone hanging ppm/persephone-h-s2029.ppm --scale 1 --seed 2029
 $P story arachne    hanging ppm/arachne-h-s2029.ppm    --scale 1 --seed 2029
 # The spec board's cast sheet
 $P cast ppm/cast.ppm --scale 2
-# The endless loom's thumbnail: loom-preview cannot weave without a story, so a
-# twenty-line helper does what HomeModel.entries does (seed 0x7ED, 456 ticks)
+# The endless loom's thumbnail: a twenty-line helper does what HomeModel.entries
+# does (seed 0x7ED, 456 ticks)
 swift run --package-path docs/superpowers/mockups/tools/loomthumb loomthumb ppm/loom-s2029.ppm
 
 # Crop and convert to indexed PNG (needs Python with Pillow and numpy)
