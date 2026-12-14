@@ -1,0 +1,91 @@
+# Device checklist
+
+Nothing on this page has been checked. The code was written and tested without a device or a simulator screen: CI proves that it builds and that the logic tests pass, not how it looks, sounds or feels. Each line below is for the owner to try on real hardware.
+
+## When to move to a full Metal renderer
+
+The cloth is drawn with SwiftUI `Canvas` and one shader. Replace `Ted/Frieze/` with a Metal renderer if any of these is true:
+
+- under 30 frames a second on the iPad Air (4th generation) during a session;
+- the thread detail looks blurred rather than woven;
+- more than 15% of the battery in an hour on either iPhone.
+
+## On every device
+
+Try each of these on the iPhone 14 Pro, the iPhone 16 Pro and the iPad Air.
+
+### The cloth
+
+- [ ] Start a story in portrait. The cloth hangs and grows downward; threads look woven, not like flat squares, and nothing shimmers when the cloth moves.
+- [ ] Start a story in landscape. The cloth is a frieze growing to the right. Turning the device mid-story does not change the layout.
+- [ ] Figures are recognisable at arm's length: you can tell Theseus from the Minotaur and a ship from a temple.
+- [ ] The shuttle pass at the growing edge is visible and calm, not jittery. Beyond it are bare warp threads and, on the hanging cloth, loom weights.
+- [ ] Leave a story running for five minutes. Scrolling stays smooth and the device does not get warm.
+- [ ] One slip thread runs unbroken through the whole cloth, and somewhere in it there is a single red thread out of place.
+- [ ] Turn on Reduce Motion. The weave arrives a whole pick at a time and nothing ripples.
+
+### Touch
+
+- [ ] Touch a figure by daylight: it glows a little and fades over about two seconds after you lift.
+- [ ] Rest a finger on the cloth by daylight: the weave ripples gently around it. Up to four fingers each ripple.
+- [ ] Drag along the cloth to look back at what was woven; let go and it eases home in about three seconds.
+- [ ] None of this pauses or moves the story.
+
+### Firelight and daylight
+
+- [ ] Start a story after seven in the evening: it opens by firelight. Before seven it opens by daylight.
+- [ ] By firelight, in a dark room at minimum brightness, the screen is dim enough to fall asleep beside.
+- [ ] Switch between firelight and daylight mid-story with the flame and sun button. The cloth changes at once and the story does not.
+- [ ] By firelight there is no glow, ripple or haptic tick.
+
+### The look of the chrome
+
+- [ ] Compare Home, the session controls and the Gallery with the mockups, in both orientations.
+- [ ] All text is in IM Fell DW Pica. Nothing falls back to the system font.
+- [ ] Set the largest text size. Nothing is clipped on any screen.
+- [ ] Outlines and buttons look brushed, not machine-drawn, and do not wobble from frame to frame.
+- [ ] A tap on the cloth brings up the controls; they fade after four seconds, and stay while paused.
+- [ ] With VoiceOver on, every control has a spoken name and the cloth is read as "Tapestry being woven".
+
+### The story
+
+- [ ] Play one story end to end. The cloth keeps pace with the words: each scene finishes as its last word is spoken.
+- [ ] Lock the screen mid-story. The story carries on. Unlock: the cloth has caught up without replaying what was missed.
+- [ ] Play and pause from the lock screen.
+- [ ] Take a phone call mid-story (iPhones). The story pauses and resumes afterwards.
+- [ ] Pull out headphones mid-story. The story pauses and does not blare from the speaker.
+- [ ] "Back thirty seconds" repeats the last half minute. The cloth waits; it does not unweave.
+- [ ] When the story ends, music and weaving carry on and the screen slowly dims over ten minutes.
+- [ ] The finished story is in the Gallery, and opening it shows the same cloth you watched being woven.
+
+### Music
+
+- [ ] The music is quiet and never harsh. Notes begin without clicks.
+- [ ] It sits under the voice and rises a little when the voice stops.
+- [ ] Over ten minutes of the endless loom it does not audibly loop.
+
+### Sleep timer
+
+- [ ] Set fifteen minutes. At fifteen minutes the screen and sound fade over a minute, then the device locks itself as usual.
+- [ ] Set "End of story". A minute after the last word everything has faded.
+
+### Gallery
+
+- [ ] Finished cloths are newest first, hanging cloths side by side and friezes as wide strips.
+- [ ] A long press on a cloth offers "Remove", and removing works.
+- [ ] Opening a cloth lets you draw it along with a finger from beginning to end.
+
+## iPhone 14 Pro and iPhone 16 Pro only
+
+- [ ] Crossing onto a figure, or off its edge, gives one soft tick. It feels like thread, not a buzz, and dragging fast never becomes a rattle.
+
+## iPad Air (4th generation) only
+
+- [ ] No haptics, and nothing goes wrong for the lack of them.
+- [ ] Run the endless loom for forty-five minutes. Note the battery before: ____% and after: ____%.
+- [ ] Frame rate during a session stays at 30 or above (Xcode's debug gauge, or Instruments).
+
+## Narration
+
+- [ ] Until recorded narration is added, stories are read by the device's own voice. That voice is a stand-in.
+- [ ] Once recordings are in: the chosen voice is calm and warm, and the words on the loom match the words spoken.
