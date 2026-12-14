@@ -3,39 +3,39 @@ import XCTest
 
 final class StoryTests: XCTestCase {
     private func story(_ body: String, header: String = "title: A test\nsource: After nobody\n\n") throws -> Story {
-        try Story(id: "test", markup: header + body, cast: GreekCast())
+        try Story(id: "test", markup: header + body, cast: TestCast())
     }
 
     func testParsesHeaderWordsAndText() throws {
-        let s = try story("[[scene: ship]]\nOnce there was a ship.\n\nIt sailed away.")
+        let s = try story("[[scene: hill]]\nOnce there was a ship.\n\nIt sailed away.")
         XCTAssertEqual(s.id, "test")
         XCTAssertEqual(s.title, "A test")
         XCTAssertEqual(s.source, "After nobody")
         XCTAssertEqual(s.words, ["Once", "there", "was", "a", "ship.", "It", "sailed", "away."])
         XCTAssertEqual(s.narrationText, "Once there was a ship.\n\nIt sailed away.")
         XCTAssertTrue(s.warnings.isEmpty)
-        let bare = try Story(id: "x", markup: "title: Bare\n\nOne two.", cast: GreekCast())
+        let bare = try Story(id: "x", markup: "title: Bare\n\nOne two.", cast: TestCast())
         XCTAssertEqual(bare.source, "")
     }
 
     func testSceneSpansToNextScene() throws {
-        let s = try story("[[scene: ship]] one two three [[scene: owl]] four five [[scene: moon]] six")
+        let s = try story("[[scene: hill]] one two three [[scene: hare]] four five [[scene: comet]] six")
         XCTAssertEqual(s.scenes.map(\.firstWord), [0, 3, 5])
         XCTAssertEqual(s.scenes.map(\.wordCount), [3, 2, 1])
         XCTAssertEqual(s.scenes.reduce(0) { $0 + $1.wordCount }, s.words.count)
     }
 
     func testActorParsing() throws {
-        let s = try story("[[scene: theseus stride sword | labyrinth |  minotaur grapple ]] words here")
+        let s = try story("[[scene: walker stride stick | wall |  shepherd grapple ]] words here")
         XCTAssertEqual(s.scenes[0].actors, [
-            ActorSpec(name: "theseus", pose: "stride", holds: "sword"),
-            ActorSpec(name: "labyrinth", pose: nil, holds: nil),
-            ActorSpec(name: "minotaur", pose: "grapple", holds: nil),
+            ActorSpec(name: "walker", pose: "stride", holds: "stick"),
+            ActorSpec(name: "wall", pose: nil, holds: nil),
+            ActorSpec(name: "shepherd", pose: "grapple", holds: nil),
         ])
     }
 
     func testLeadingWordsBecomeOrnamentScene() throws {
-        let s = try story("Before anything. [[scene: ship]] Then a ship.")
+        let s = try story("Before anything. [[scene: hill]] Then a ship.")
         XCTAssertEqual(s.scenes.count, 2)
         XCTAssertTrue(s.scenes[0].actors.isEmpty)
         XCTAssertEqual(s.scenes[0].wordCount, 2)
@@ -49,23 +49,23 @@ final class StoryTests: XCTestCase {
     }
 
     func testEmptySceneDroppedWithWarning() throws {
-        let s = try story("[[scene: ship]] [[scene: owl]] one two [[scene: moon]]")
+        let s = try story("[[scene: hill]] [[scene: hare]] one two [[scene: comet]]")
         XCTAssertEqual(s.scenes.count, 1)
-        XCTAssertEqual(s.scenes[0].actors.map(\.name), ["owl"])
+        XCTAssertEqual(s.scenes[0].actors.map(\.name), ["hare"])
         XCTAssertEqual(s.scenes[0].wordCount, 2)
         XCTAssertEqual(s.warnings.count, 2)
     }
 
     func testUnknownActorSkippedWithWarning() throws {
-        let s = try story("[[scene: theseus stand | kraken | ship]] one two")
-        XCTAssertEqual(s.scenes[0].actors.map(\.name), ["theseus", "ship"])
+        let s = try story("[[scene: walker stand | kraken | hill]] one two")
+        XCTAssertEqual(s.scenes[0].actors.map(\.name), ["walker", "hill"])
         XCTAssertEqual(s.warnings.count, 1)
         XCTAssertTrue(s.warnings[0].contains("kraken"))
     }
 
     func testUnknownPoseOrHeldThingWarnsButKeepsActor() throws {
-        let s = try story("[[scene: theseus cartwheel anvil]] one two")
-        XCTAssertEqual(s.scenes[0].actors, [ActorSpec(name: "theseus", pose: nil, holds: nil)])
+        let s = try story("[[scene: walker cartwheel anvil]] one two")
+        XCTAssertEqual(s.scenes[0].actors, [ActorSpec(name: "walker", pose: nil, holds: nil)])
         XCTAssertEqual(s.warnings.count, 2)
     }
 
@@ -77,42 +77,30 @@ final class StoryTests: XCTestCase {
     }
 
     func testMalformedMarksAreSkippedWithWarning() throws {
-        let s = try story("one [[scene]] two [[mood:angry]] three [[bogus:x]] four\nfive [[scene: ship\nsix")
+        let s = try story("one [[scene]] two [[mood:angry]] three [[bogus:x]] four\nfive [[scene: hill\nsix")
         XCTAssertEqual(s.words, ["one", "two", "three", "four", "five", "six"])
         XCTAssertEqual(s.warnings.count, 4)
         XCTAssertFalse(s.narrationText.contains("["))
-        XCTAssertFalse(s.narrationText.contains("ship"))
+        XCTAssertFalse(s.narrationText.contains("hill"))
         XCTAssertEqual(s.scenes.count, 1)
         XCTAssertEqual(s.scenes[0].wordCount, 6)
         XCTAssertTrue(s.moods.isEmpty)
     }
 
     func testMissingTitleThrows() {
-        XCTAssertThrowsError(try Story(id: "x", markup: "source: Someone\n\nWords here.", cast: GreekCast())) {
+        XCTAssertThrowsError(try Story(id: "x", markup: "source: Someone\n\nWords here.", cast: TestCast())) {
             XCTAssertEqual($0 as? StoryError, .missingTitle)
         }
     }
 
     func testNoWordsThrows() {
-        XCTAssertThrowsError(try Story(id: "x", markup: "title: Empty\n\n[[scene: ship]]\n", cast: GreekCast())) {
+        XCTAssertThrowsError(try Story(id: "x", markup: "title: Empty\n\n[[scene: hill]]\n", cast: TestCast())) {
             XCTAssertEqual($0 as? StoryError, .noWords)
         }
     }
 
-    func testBundledStoriesParseCleanly() throws {
-        XCTAssertEqual(Story.bundledIDs, ["theseus", "persephone", "arachne", "baucis", "echo", "theseus-stone", "arion", "psyche",
-                                          "orpheus", "orpheus-sirens"])
-        for id in Story.bundledIDs {
-            let s = try Story.bundled(id: id)
-            XCTAssertEqual(s.warnings, [], id)
-            XCTAssertGreaterThanOrEqual(s.scenes.count, 5, id)
-            XCTAssertFalse(s.title.isEmpty, id)
-        }
-        XCTAssertThrowsError(try Story.bundled(id: "nonesuch"))
-    }
-
     func testVoiceDirectionsAreKeptApartFromTheWords() throws {
-        let s = try story("[[scene: ship]] One two. [[voice: softly]] Three [[voice: long pause]] [[voice: whispers]] four.\n\nFive six.")
+        let s = try story("[[scene: hill]] One two. [[voice: softly]] Three [[voice: long pause]] [[voice: whispers]] four.\n\nFive six.")
         XCTAssertEqual(s.words, ["One", "two.", "Three", "four.", "Five", "six."])
         XCTAssertEqual(s.narrationText, "One two. Three four.\n\nFive six.")
         XCTAssertEqual(s.voiceDirections, [2: ["softly"], 3: ["long pause", "whispers"]])
@@ -122,49 +110,39 @@ final class StoryTests: XCTestCase {
     }
 
     func testBadVoiceDirectionIsSkippedWithAWarning() throws {
-        let s = try story("[[scene: ship]] One [[voice: so]ft]] two [[voice:]] three [[voice: softly]]")
+        let s = try story("[[scene: hill]] One [[voice: so]ft]] two [[voice:]] three [[voice: softly]]")
         XCTAssertEqual(s.words.first, "One")
         XCTAssertEqual(s.voiceDirections, [:], "a direction with no word after it is dropped")
         XCTAssertFalse(s.warnings.isEmpty)
     }
 
     func testStoryWithoutDirectionsReadsTheSameBothWays() throws {
-        let s = try story("[[scene: ship]] One two.\n\nThree.")
+        let s = try story("[[scene: hill]] One two.\n\nThree.")
         XCTAssertEqual(s.directedText, s.narrationText)
     }
 
     func testNarratorHeaderAndMarks() throws {
-        let s = try Story(id: "x", markup: "title: T\nnarrator: man\n\n[[scene: hero]] One two three. [[narrator: woman]] Four five. [[narrator: man]] Six.", cast: GreekCast())
+        let s = try Story(id: "x", markup: "title: T\nnarrator: man\n\n[[scene: walker]] One two three. [[narrator: woman]] Four five. [[narrator: man]] Six.", cast: TestCast())
         XCTAssertEqual(s.narrators, [0: "man", 3: "woman", 5: "man"])
         XCTAssertEqual(s.words.count, 6)
         XCTAssertEqual(s.warnings, [])
     }
 
     func testNoNarratorMeansNone() throws {
-        let s = try Story(id: "x", markup: "title: T\n\n[[scene: hero]] One two.", cast: GreekCast())
+        let s = try Story(id: "x", markup: "title: T\n\n[[scene: walker]] One two.", cast: TestCast())
         XCTAssertEqual(s.narrators, [:])
     }
 
     func testUnreadableNarratorWarns() throws {
-        let s = try Story(id: "x", markup: "title: T\n\n[[scene: hero]] One [[narrator: m4n!]] two. [[narrator: woman]]", cast: GreekCast())
+        let s = try Story(id: "x", markup: "title: T\n\n[[scene: walker]] One [[narrator: m4n!]] two. [[narrator: woman]]", cast: TestCast())
         XCTAssertEqual(s.narrators, [:], "a bad name is ignored, and one with no words after it is dropped")
         XCTAssertEqual(s.warnings.count, 1)
-    }
-
-    func testBundledStoriesNameTheirNarrators() throws {
-        for id in Story.bundledIDs {
-            let s = try Story.bundled(id: id)
-            XCTAssertNotNil(s.narrators[0], "\(id) says who begins")
-            XCTAssertTrue(Set(s.narrators.values).isSubset(of: ["man", "woman"]), id)
-        }
-        XCTAssertEqual(Set(try Story.bundled(id: "baucis").narrators.values), ["man", "woman"])
-        XCTAssertEqual(Set(try Story.bundled(id: "echo").narrators.values), ["man", "woman"])
     }
 
     // MARK: Tags
 
     func testHeaderTagsAreRead() throws {
-        let s = try Story(id: "x", markup: "title: T\ntones: calm, tender\ncharacters: Theseus, Aegeus\n\n[[scene: hero]] One two.", cast: GreekCast())
+        let s = try Story(id: "x", markup: "title: T\ntones: calm, tender\ncharacters: Theseus, Aegeus\n\n[[scene: walker]] One two.", cast: TestCast())
         XCTAssertEqual(s.tones, [.calm, .tender])
         XCTAssertEqual(s.characters, ["Theseus", "Aegeus"])
         XCTAssertEqual(s.warnings, [])
@@ -172,85 +150,53 @@ final class StoryTests: XCTestCase {
     }
 
     func testAStoryWithoutTagsHasNone() throws {
-        let s = try Story(id: "x", markup: "title: T\n\n[[scene: hero]] One two.", cast: GreekCast())
+        let s = try Story(id: "x", markup: "title: T\n\n[[scene: walker]] One two.", cast: TestCast())
         XCTAssertEqual(s.tones, [])
         XCTAssertEqual(s.characters, [])
     }
 
     func testAnUnknownToneIsLeftOutWithAWarning() throws {
-        let s = try Story(id: "x", markup: "title: T\ntones: calm, shouty, calm\n\n[[scene: hero]] One two.", cast: GreekCast())
+        let s = try Story(id: "x", markup: "title: T\ntones: calm, shouty, calm\n\n[[scene: walker]] One two.", cast: TestCast())
         XCTAssertEqual(s.tones, [.calm], "unknown ones dropped, repeats kept once")
         XCTAssertEqual(s.warnings, ["Unknown tone \"shouty\""])
     }
 
     func testFeaturingIgnoresCase() throws {
-        let s = try Story(id: "x", markup: "title: T\ncharacters: Theseus, King Minos\n\n[[scene: hero]] One two.", cast: GreekCast())
+        let s = try Story(id: "x", markup: "title: T\ncharacters: Theseus, King Minos\n\n[[scene: walker]] One two.", cast: TestCast())
         XCTAssertTrue(s.features("theseus"))
         XCTAssertTrue(s.features(" King minos "))
         XCTAssertFalse(s.features("Minos"), "a whole name, not a part of one")
         XCTAssertFalse(s.features("Ariadne"))
     }
 
-    func testEveryBundledStoryIsTagged() throws {
-        for id in Story.bundledIDs {
-            let s = try Story.bundled(id: id)
-            XCTAssertTrue((1...3).contains(s.tones.count), "\(id): \(s.tones)")
-            XCTAssertGreaterThanOrEqual(s.characters.count, 2, id)
-            XCTAssertEqual(Set(s.characters).count, s.characters.count, id)
-            for name in s.characters {
-                XCTAssertTrue(s.narrationText.contains(name), "\(id) is tagged with \(name), who is never named in it")
-            }
-        }
-    }
-
-    func testStoriesCanBeFoundByToneAndByCharacter() throws {
-        XCTAssertEqual(try Story.bundledIDs(featuring: "Theseus"), ["theseus", "theseus-stone"])
-        XCTAssertEqual(try Story.bundledIDs(featuring: "persephone"), ["persephone", "psyche", "orpheus"])
-        XCTAssertEqual(try Story.bundledIDs(featuring: "Orpheus"), ["orpheus", "orpheus-sirens"])
-        XCTAssertEqual(try Story.bundledIDs(featuring: "Zeus"), ["persephone", "baucis", "psyche"])
-        XCTAssertEqual(try Story.bundledIDs(featuring: "nobody"), [])
-        XCTAssertTrue(try Story.bundledIDs(tone: .fun).contains("arion"))
-        XCTAssertTrue(try Story.bundledIDs(tone: .calm).contains("baucis"))
-        for tone in Tone.allCases {
-            XCTAssertFalse(try Story.bundledIDs(tone: tone).isEmpty, "no story is \(tone.rawValue)")
-        }
-    }
-
-    func testEveryCharacterIsListedOnceInOrderOfFirstAppearance() throws {
-        let all = try Story.bundledCharacters()
-        XCTAssertEqual(Array(all.prefix(2)), ["Theseus", "Aegeus"])
-        XCTAssertEqual(Set(all).count, all.count)
-        XCTAssertTrue(all.contains("Psyche"))
-    }
-
     // MARK: The header
 
     func testUnknownHeaderLineWarnsAndIsNotSpoken() throws {
-        let story = try Story(id: "t", markup: "title: T\norders: 3\n\n[[scene: hero]] One two three.", cast: GreekCast())
+        let story = try Story(id: "t", markup: "title: T\norders: 3\n\n[[scene: walker]] One two three.", cast: TestCast())
         XCTAssertEqual(story.words, ["One", "two", "three."])
         XCTAssertEqual(story.warnings, ["Unknown header line \"orders: 3\""])
     }
 
     func testHeaderLinesAfterAnUnknownOneAreStillRead() throws {
-        let story = try Story(id: "t", markup: "title: T\ntone : calm\nsource: After Ovid\n\nOne.", cast: GreekCast())
+        let story = try Story(id: "t", markup: "title: T\ntone : calm\nsource: After Ovid\n\nOne.", cast: TestCast())
         XCTAssertEqual(story.source, "After Ovid")
         XCTAssertEqual(story.words, ["One."])
         XCTAssertEqual(story.warnings, ["Unknown header line \"tone : calm\""])
     }
 
     func testProseAndMarksStillEndTheHeader() throws {
-        let prose = try Story(id: "t", markup: "title: T\nThen he said: go.", cast: GreekCast())
+        let prose = try Story(id: "t", markup: "title: T\nThen he said: go.", cast: TestCast())
         XCTAssertEqual(prose.words, ["Then", "he", "said:", "go."])
         XCTAssertEqual(prose.warnings, [])
-        let mark = try Story(id: "t", markup: "title: T\n[[scene: ship]] One.", cast: GreekCast())
-        XCTAssertEqual(mark.scenes.map { $0.actors.map(\.name) }, [["ship"]])
+        let mark = try Story(id: "t", markup: "title: T\n[[scene: hill]] One.", cast: TestCast())
+        XCTAssertEqual(mark.scenes.map { $0.actors.map(\.name) }, [["hill"]])
         XCTAssertEqual(mark.warnings, [])
     }
 
     func testOrderHeader() throws {
-        XCTAssertEqual(try Story(id: "t", markup: "title: T\norder: 3\n\nOne.", cast: GreekCast()).order, 3)
-        XCTAssertNil(try Story(id: "t", markup: "title: T\n\nOne.", cast: GreekCast()).order)
-        let bad = try Story(id: "t", markup: "title: T\norder: soon\n\nOne.", cast: GreekCast())
+        XCTAssertEqual(try Story(id: "t", markup: "title: T\norder: 3\n\nOne.", cast: TestCast()).order, 3)
+        XCTAssertNil(try Story(id: "t", markup: "title: T\n\nOne.", cast: TestCast()).order)
+        let bad = try Story(id: "t", markup: "title: T\norder: soon\n\nOne.", cast: TestCast())
         XCTAssertNil(bad.order)
         XCTAssertEqual(bad.warnings, ["Unreadable order \"soon\""])
     }
@@ -270,7 +216,7 @@ final class StoryTests: XCTestCase {
     }
 
     func testPosesAndHeldThingsAreTheCasts() throws {
-        let story = try Story(id: "t", markup: "title: T\n\n[[scene: walker bow stick | walker stand sword]] One.", cast: MeadowCast())
+        let story = try Story(id: "t", markup: "title: T\n\n[[scene: walker bow stick | walker stand sword]] One.", cast: TestCast())
         XCTAssertEqual(story.scenes[0].actors, [ActorSpec(name: "walker", pose: "bow", holds: "stick"),
                                                 ActorSpec(name: "walker", pose: "stand")])
         XCTAssertEqual(story.warnings, ["walker cannot hold \"sword\""])

@@ -1,9 +1,11 @@
+import LoomKit
 import XCTest
-@testable import LoomKit
+@testable import GreekPack
 
 final class BundledStoriesTests: XCTestCase {
     private func each(_ body: (Story) throws -> Void) throws {
-        for id in Story.bundledIDs { try body(try Story.bundled(id: id)) }
+        let pack = try Greek.pack()
+        for id in pack.storyIDs() { try body(try pack.story(id: id)) }
     }
 
     /// Stories come in three lengths: about four minutes, about eight, and about fifteen.
@@ -21,7 +23,7 @@ final class BundledStoriesTests: XCTestCase {
     }
 
     func testTitlesAndSources() throws {
-        XCTAssertEqual(try Story.bundledIDs.map { try Story.bundled(id: $0).title },
+        XCTAssertEqual(try Greek.pack().stories().map(\.title),
                        ["Theseus and the thread", "Persephone and the seasons", "Arachne and Athena",
                         "Baucis and Philemon", "Echo and Narcissus",
                         "Theseus and the stone", "Arion and the dolphin", "Psyche and Eros",

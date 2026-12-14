@@ -1,7 +1,8 @@
+import LoomKit
 import XCTest
-@testable import LoomKit
+@testable import GreekPack
 
-final class CastTests: XCTestCase {
+final class GreekCastTests: XCTestCase {
     /// Anything in the Greek cast, figure or not, as a script would ask for it.
     private func draw(_ name: String, pose: String?, holds: String?, rng: inout SeededRandom) -> Drawing? {
         let cast = GreekCast()

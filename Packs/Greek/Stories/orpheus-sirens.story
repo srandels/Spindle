@@ -3,6 +3,7 @@ source: After Apollonius of Rhodes
 narrator: woman
 tones: wondrous, dramatic
 characters: Orpheus, Jason
+order: 10
 
 [[scene: jason stand spear | ship | orpheus stand lyre | waves]]
 [[mood:calm]]

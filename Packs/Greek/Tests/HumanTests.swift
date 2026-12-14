@@ -1,5 +1,6 @@
+import LoomKit
 import XCTest
-@testable import LoomKit
+@testable import GreekPack
 
 final class HumanTests: XCTestCase {
     private func draw(_ role: Role, _ pose: String, _ holds: Held? = nil, seed: UInt64 = 1) -> Drawing {

@@ -3,6 +3,7 @@ source: After Ovid and Bulfinch
 narrator: woman
 tones: dramatic, wondrous
 characters: Arachne, Athena
+order: 3
 
 [[scene: weaver stand basket | arachne sit spindle | loom]]
 [[mood:calm]]

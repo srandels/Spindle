@@ -1,4 +1,5 @@
 import Foundation
+import LoomKit
 
 /// Animals and monsters, drawn facing right with their feet on y = 0, at the
 /// size they should have beside a 104-thread person.

@@ -3,6 +3,7 @@ source: After the Homeric Hymn to Demeter, Ovid and Bulfinch
 narrator: woman
 tones: tender, bittersweet
 characters: Persephone, Demeter, Hades, Zeus, Hermes
+order: 2
 
 [[scene: demeter stand wheat | persephone stand flower | wheat-field]]
 [[voice: warmly]] In the first days of the world, there was no winter. Demeter, the goddess of the harvest, walked the earth, and wherever she walked, things grew. The wheat stood tall and golden. The trees were heavy with fruit. It was summer all the year round. Demeter had one daughter, and her name was Persephone. She loved her daughter more than all the fields and all the orchards in the world. And Persephone loved the flowers best of all.

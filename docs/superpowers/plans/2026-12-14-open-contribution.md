@@ -473,6 +473,8 @@ loom-preview [--pack <id>] figures|cast|story <id|loom> [hanging|frieze]|scene "
 
 `Packs/Package.swift`: tools 5.10; platforms as `LoomKit`; dependency `.package(path: "../LoomKit")`; targets `GreekPack` (`path: "Greek"`, `sources: ["Sources"]`, `resources: [.copy("Stories"), .copy("Motifs"), .copy("Narration")]`), `Packs` (`path: "Registry"`, depends on `GreekPack`), executable `loom-preview` (`path: "Tools/loom-preview"`, depends on `Packs`), tests `GreekPackTests` (`path: "Greek/Tests"`); products `Packs` and `GreekPack`.
 
+As built: there are ten stories, not eight (`orpheus` is 9 and `orpheus-sirens` 10). A pack draws with `Point`'s arithmetic and with `SeededRandom`'s `int(in:)`, `unit()` and `double(in:)`, so those are public in `LoomKit`; the shorthand strokes (`ell`, `cap`, `path` and the rest) are Greek's own, in `Strokes.swift`. Only `Greek` is public in `GreekPack`. `loom-preview cast` draws each different-looking figure as well as everything else.
+
 - [ ] **Step 1: Write the failing test** `Packs/Greek/Tests/GreekPackTests.swift`
 
 ```swift

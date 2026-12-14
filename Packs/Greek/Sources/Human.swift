@@ -1,12 +1,13 @@
 import Foundation
+import LoomKit
 
 /// Who a figure is. The first group is painted in glaze, as black-figure
 /// painters painted men; the second has slip skin, as they painted women.
-public enum Role: String, CaseIterable, Sendable {
+enum Role: String, CaseIterable, Sendable {
     case hero, youth, sailor, king, god, hermes, dionysus, minotaur, elder, eros
     case maiden, queen, goddess, athena, weaver, crone
 
-    public var isWoman: Bool {
+    var isWoman: Bool {
         switch self {
         case .maiden, .queen, .goddess, .athena, .weaver, .crone: return true
         default: return false
@@ -15,7 +16,7 @@ public enum Role: String, CaseIterable, Sendable {
 }
 
 /// A thing carried in the front hand.
-public enum Held: String, CaseIterable, Sendable {
+enum Held: String, CaseIterable, Sendable {
     case sword, spear, sceptre, thread, torch, wheat, pomegranate, flower, crown, spindle, shuttle, basket, staff, cup
     case lyre, lamp, box
 }
@@ -24,9 +25,9 @@ public enum Held: String, CaseIterable, Sendable {
 /// attributes on the engine's posable body (`Skeleton`). The figure faces
 /// right with its feet on y = 0 and its head toward negative y; the caller
 /// mirrors and places it.
-public enum Human {
+enum Human {
     /// Threads from the ground to the top of a standing head.
-    public static let height = 104.0
+    static let height = 104.0
 
     private enum Dress { case tunic, robe, peplos, none }
 
@@ -39,7 +40,7 @@ public enum Human {
         }
     }
 
-    public static func draw(role: Role, pose requested: Pose, holds: Held?, rng: inout SeededRandom) -> Drawing {
+    static func draw(role: Role, pose requested: Pose, holds: Held?, rng: inout SeededRandom) -> Drawing {
         var pose = requested
         if role == .crone { pose.lean += 14; pose.headTilt += 6 }
         if role == .elder { pose.lean += 9; pose.headTilt += 4 }

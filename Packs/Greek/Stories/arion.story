@@ -3,6 +3,7 @@ source: After Herodotus and Bulfinch
 narrator: woman
 tones: fun, wondrous
 characters: Arion, Periander
+order: 7
 
 [[scene: arion sit lyre | periander sit cup | column]]
 [[mood:calm]]

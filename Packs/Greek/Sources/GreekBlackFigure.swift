@@ -1,9 +1,11 @@
 import Foundation
+import LoomKit
 
-public extension Style {
+extension Style {
     /// Attic black-figure pottery, rendered as weaving: glaze figures on a
     /// clay ground, framed by the key pattern and a band of rays.
     static func greekBlackFigure() throws -> Style {
+        guard let folder = Greek.folder else { throw MotifError.missingResources }
         let meander = try Motif(name: "meander", chart: doubled(meanderChart))
         let meanderMirrored = try Motif(name: "meander-mirrored", chart: doubled(meanderChart.map { String($0.reversed()) }))
         let rays = try Motif(name: "rays", chart: rayChart(width: 6))
@@ -14,7 +16,7 @@ public extension Style {
             // the ground goes dark and the figures glow.
             palette: try Palette(day: [0xC2622D, 0x1B1410, 0xEAD9B5, 0x7B2A22],
                                  firelight: [0x140E0B, 0x8A4520, 0x6E5F45, 0x5A2018]),
-            ornaments: try MotifLibrary.bundled(),
+            ornaments: try MotifLibrary(folder: folder.appendingPathComponent("Motifs", isDirectory: true)),
             friezeBands: [
                 Band(3, .solid(.glaze)), Band(1, .solid(.clay)), Band(14, .meander), Band(1, .solid(.clay)),
                 Band(2, .solid(.glaze)), Band(1, .solid(.red)),

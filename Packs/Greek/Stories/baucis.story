@@ -3,6 +3,7 @@ source: After Ovid and Bulfinch
 narrator: man
 tones: calm, tender
 characters: Baucis, Philemon, Zeus, Hermes
+order: 4
 
 [[scene: twin-trees | sun | bird]]
 [[mood:calm]]

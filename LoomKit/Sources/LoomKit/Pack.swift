@@ -51,6 +51,25 @@ public struct Pack: Sendable {
         }
     }
 
+    /// The stories with this tone, in their usual order.
+    public func stories(tone: Tone) -> [Story] {
+        stories().filter { $0.tones.contains(tone) }
+    }
+
+    /// The stories this character is in, whatever the letters' case, in their usual order.
+    public func stories(featuring name: String) -> [Story] {
+        stories().filter { $0.features(name) }
+    }
+
+    /// Everyone the stories are tagged with, once each, in order of first appearance.
+    public func characters() -> [String] {
+        var all: [String] = []
+        for name in stories().flatMap(\.characters) where !all.contains(where: { $0.lowercased() == name.lowercased() }) {
+            all.append(name)
+        }
+        return all
+    }
+
     /// The story's recording, if `Narration/` has both its audio and its timings.
     public func recording(for id: String) -> Recording? {
         let folder = resources.appendingPathComponent("Narration", isDirectory: true)

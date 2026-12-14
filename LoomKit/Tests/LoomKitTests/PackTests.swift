@@ -12,8 +12,8 @@ final class PackTests: XCTestCase {
             try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
             try Data(text.utf8).write(to: file)
         }
-        return Pack(id: "meadow", name: "Meadow tales", summary: "For tests.", style: try Style.greekBlackFigure(),
-                    cast: MeadowCast(), calmCast: MeadowCast.calm, resources: folder)
+        return Pack(id: "meadow", name: "Meadow tales", summary: "For tests.", style: .test,
+                    cast: TestCast(), calmCast: TestCast.calm, resources: folder)
     }
 
     private func script(_ title: String, _ header: String = "") -> String {
@@ -65,6 +65,17 @@ final class PackTests: XCTestCase {
         XCTAssertEqual(try one.story(id: "a").title, "From one")
         XCTAssertEqual(try two.story(id: "a").title, "From two")
         XCTAssertEqual(one.stories().map(\.title) + two.stories().map(\.title), ["From one", "From two"])
+    }
+
+    func testStoriesAreFoundByToneAndByCharacter() throws {
+        let pack = try pack(["Stories/a.story": script("A", "order: 2\ntones: calm, fun\ncharacters: Wren, the Shepherd\n"),
+                             "Stories/b.story": script("B", "order: 1\ntones: calm\ncharacters: The shepherd, Hare\n")])
+        XCTAssertEqual(pack.stories(tone: .calm).map(\.id), ["b", "a"])
+        XCTAssertEqual(pack.stories(tone: .fun).map(\.id), ["a"])
+        XCTAssertEqual(pack.stories(tone: .dramatic), [])
+        XCTAssertEqual(pack.stories(featuring: "the shepherd").map(\.id), ["b", "a"])
+        XCTAssertEqual(pack.stories(featuring: "nobody"), [])
+        XCTAssertEqual(pack.characters(), ["The shepherd", "Hare", "Wren"], "once each, as first written")
     }
 
     func testRecordingNeedsAudioAndTimings() throws {

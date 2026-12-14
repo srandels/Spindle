@@ -3,6 +3,7 @@ source: After Ovid, Virgil and Bulfinch
 narrator: man
 tones: bittersweet, tender, dramatic
 characters: Orpheus, Eurydice, Hades, Persephone, Charon
+order: 9
 
 [[scene: orpheus sit lyre | deer | tree | bird]]
 [[mood:calm]]

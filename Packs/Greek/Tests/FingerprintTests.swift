@@ -1,6 +1,7 @@
 import Dispatch
+import LoomKit
 import XCTest
-@testable import LoomKit
+@testable import GreekPack
 
 /// A short name for exactly what was woven: one thread or region different
 /// and the fingerprint is different. FNV-1a, 64 bits, as 16 hex digits.
@@ -46,35 +47,35 @@ enum Fingerprint {
 /// fails and the look was not meant to change, the change that broke it is
 /// wrong. If it was meant to, record again and say so in the pull request:
 ///
-///     SPINDLE_RECORD_FINGERPRINTS=1 swift test --package-path LoomKit --filter FingerprintTests 2>&1 | grep '^        "'
+///     SPINDLE_RECORD_FINGERPRINTS=1 swift test --package-path Packs --filter FingerprintTests 2>&1 | grep '^        "'
 final class FingerprintTests: XCTestCase {
     static let seeds: [UInt64] = [1, 42, 2026]
 
     func testWeavingHasNotDrifted() throws {
-        let style = try Style.greekBlackFigure()
-        let stories = try Story.bundledIDs.map { ($0, try Story.bundled(id: $0)) }
+        let pack = try Greek.pack()
+        let stories = try pack.storyIDs().map { ($0, try pack.story(id: $0)) }
         var jobs: [(key: String, fingerprint: () -> String)] = []
         for layout in [Layout.hanging, .frieze] {
             for seed in Self.seeds {
                 for (id, story) in stories {
                     jobs.append(("story/\(id)/\(layout.rawValue)/\(seed)", {
-                        Fingerprint.of(Weaver.weave(story: story, seed: seed, style: style, cast: GreekCast(), calmCast: GreekCast.calm, layout: layout))
+                        Fingerprint.of(Weaver.weave(story: story, seed: seed, pack: pack, layout: layout))
                     }))
                 }
                 jobs.append(("loom/\(layout.rawValue)/\(seed)", {
-                    var loom = Weaver(seed: seed, style: style, cast: GreekCast(), calmCast: GreekCast.calm, layout: layout, story: nil)
+                    var loom = Weaver(seed: seed, pack: pack, layout: layout, story: nil)
                     for _ in 0..<1_200 { loom.tick() }
                     return Fingerprint.of(loom)
                 }))
             }
         }
-        for entry in GreekCast().entries {
+        for entry in pack.cast.entries {
             // Unposed as well: a chariot with no pose stands empty.
             for pose in [nil] + entry.poses.map(Optional.some) {
                 jobs.append(("cast/\(entry.name)/\(pose ?? "-")", {
                     let scene = SceneSpec(actors: [ActorSpec(name: entry.name, pose: pose)], firstWord: 0, wordCount: 1)
                     return Fingerprint.of(Composer.compose(
-                        scene, mood: .calm, ornaments: style.ornaments, cast: GreekCast(), flow: .down, threadIn: 40, seed: 5, mistake: false))
+                        scene, mood: .calm, ornaments: pack.style.ornaments, cast: pack.cast, flow: .down, threadIn: 40, seed: 5, mistake: false))
                 }))
             }
         }

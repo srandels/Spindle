@@ -35,18 +35,19 @@ public func hash2(_ a: Int, _ b: Int, seed: UInt64) -> UInt64 {
 
 extension SeededRandom {
     /// A whole number in `range`, which must not be empty.
-    mutating func int(in range: ClosedRange<Int>) -> Int {
+    public mutating func int(in range: ClosedRange<Int>) -> Int {
         // Not `Int.random(in:using:)`: its algorithm may change between Swift
         // versions, and tapestries must weave the same everywhere.
         range.lowerBound + Int(next() % UInt64(range.count))
     }
 
     /// A number in 0..<1.
-    mutating func unit() -> Double {
+    public mutating func unit() -> Double {
         Double(next() >> 11) * (1.0 / 9_007_199_254_740_992.0)
     }
 
-    mutating func double(in range: ClosedRange<Double>) -> Double {
+    /// A number in `range`.
+    public mutating func double(in range: ClosedRange<Double>) -> Double {
         range.lowerBound + unit() * (range.upperBound - range.lowerBound)
     }
 }

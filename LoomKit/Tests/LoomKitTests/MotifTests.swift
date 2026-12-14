@@ -42,19 +42,26 @@ final class MotifTests: XCTestCase {
         XCTAssertNil(lib["zzz"])
     }
 
-    func testBundledHasFourteen() throws {
-        XCTAssertEqual(try MotifLibrary.bundled().names, [
-            "bull", "crown", "flower", "labyrinth", "loom", "owl", "pomegranate",
-            "ship", "spider", "star", "sword", "thread", "torch", "wheat",
-        ])
+    private func folder(_ files: [String: String]) throws -> URL {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("charts-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: folder) }
+        for (name, text) in files { try Data(text.utf8).write(to: folder.appendingPathComponent(name)) }
+        return folder
     }
 
-    func testBundledFitInField() throws {
-        let lib = try MotifLibrary.bundled()
-        for name in lib.names {
-            let m = try XCTUnwrap(lib[name])
-            XCTAssertLessThanOrEqual(m.height, 76, name)
-            XCTAssertLessThanOrEqual(m.width, 80, name)
-        }
+    func testAFolderOfCharts() throws {
+        let lib = try MotifLibrary(folder: try folder(["owl.motif": "#.\n.#\n", "star.motif": "#\n", "README.md": "not a chart"]))
+        XCTAssertEqual(lib.names, ["owl", "star"])
+        XCTAssertEqual(lib["owl"], try Motif(name: "owl", chart: "#.\n.#"))
+    }
+
+    func testAFolderWithoutChartsThrows() throws {
+        let empty = try folder(["README.md": "not a chart"])
+        XCTAssertThrowsError(try MotifLibrary(folder: empty)) { XCTAssertEqual($0 as? MotifError, .missingResources) }
+        let missing = empty.appendingPathComponent("nowhere")
+        XCTAssertThrowsError(try MotifLibrary(folder: missing)) { XCTAssertEqual($0 as? MotifError, .missingResources) }
+        let bad = try folder(["bad.motif": "#x\n"])
+        XCTAssertThrowsError(try MotifLibrary(folder: bad)) { XCTAssertEqual($0 as? MotifError, .badCharacter) }
     }
 }

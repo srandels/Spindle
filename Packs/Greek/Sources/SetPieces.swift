@@ -1,4 +1,5 @@
 import Foundation
+import LoomKit
 
 /// Buildings, vessels, plants, ground and sky. Each sits on y = 0 with its
 /// centre on x = 0.

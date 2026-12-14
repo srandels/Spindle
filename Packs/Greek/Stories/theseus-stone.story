@@ -3,6 +3,7 @@ source: After Plutarch and Bulfinch
 narrator: man
 tones: calm, tender
 characters: Theseus, Aethra, Aegeus
+order: 6
 
 [[scene: aethra stand | theseus stand | olive]]
 [[mood:calm]]

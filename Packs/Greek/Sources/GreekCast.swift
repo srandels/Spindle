@@ -1,12 +1,13 @@
 import Foundation
+import LoomKit
 
 /// The cast of the Greek myths: everything that can appear on their cloth, by
 /// the name a story script uses.
-public struct GreekCast: Cast {
+struct GreekCast: Cast {
     /// What the endless loom draws from.
-    public static let calm = ["dolphin", "bird", "owl", "deer", "ship", "tree", "olive", "waves", "stars", "moon"]
+    static let calm = ["dolphin", "bird", "owl", "deer", "ship", "tree", "olive", "waves", "stars", "moon"]
 
-    public init() {}
+    init() {}
 
     /// Story names that are a role under another name.
     private static let aliases: [(String, Role)] = [
@@ -44,23 +45,23 @@ public struct GreekCast: Cast {
         return all
     }()
 
-    public var entries: [CastEntry] { GreekCast.all }
+    var entries: [CastEntry] { GreekCast.all }
 
-    public let heldNames = Set(Held.allCases.map(\.rawValue))
+    let heldNames = Set(Held.allCases.map(\.rawValue))
 
     /// The role a figure name is drawn as, or nil if the name is not a figure.
-    public static func role(_ name: String) -> Role? {
+    static func role(_ name: String) -> Role? {
         Role(rawValue: name) ?? aliases.first { $0.0 == name }?.1
     }
 
     /// An unknown held thing gives an empty hand.
-    public func drawFigure(_ name: String, pose: Pose, holds: String?, rng: inout SeededRandom) -> Drawing? {
+    func drawFigure(_ name: String, pose: Pose, holds: String?, rng: inout SeededRandom) -> Drawing? {
         guard let role = GreekCast.role(name) else { return nil }
         return Human.draw(role: role, pose: pose, holds: holds.flatMap(Held.init(rawValue:)), rng: &rng)
     }
 
     /// Faces right with its `feet` anchor on its ground line.
-    public func drawThing(_ name: String, variant: String?, rng: inout SeededRandom) -> Drawing? {
+    func drawThing(_ name: String, variant: String?, rng: inout SeededRandom) -> Drawing? {
         switch name {
         case "bull": return Creatures.bull()
         case "horse": return Creatures.horse()
