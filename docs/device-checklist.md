@@ -75,6 +75,13 @@ Try each of these on the iPhone 14 Pro, the iPhone 16 Pro and the iPad Air.
 - [ ] A long press on a cloth offers "Remove", and removing works.
 - [ ] Opening a cloth lets you draw it along with a finger from beginning to end.
 
+### Looking back along the cloth
+
+- [ ] Draw a long cloth back and forth quickly. There are no hairline seams between stretches of cloth and no stutter as older cloth comes into view.
+- [ ] Unplug headphones mid-story, and take a phone call mid-story. Afterwards the music comes back along with the voice.
+- [ ] After the story ends, the lock-screen play and pause buttons still stop and start the music and the loom.
+- [ ] A new cloth starts at the top of the screen (the left for a frieze) and grows; it does not begin at the bottom.
+
 ## iPhone 14 Pro and iPhone 16 Pro only
 
 - [ ] Crossing onto a figure, or off its edge, gives one soft tick. It feels like thread, not a buzz, and dragging fast never becomes a rattle.

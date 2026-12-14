@@ -3,7 +3,7 @@ import LoomKit
 @testable import Ted
 
 final class ClothTouchTests: XCTestCase {
-    // A hanging cloth in a 240 × 600 pt view: one point a thread, pick 500 resting at y = 540.
+    // A hanging cloth in a 240 × 600 pt view: one point a thread, the cloth 500 picks long so far.
     private let geometry = ClothGeometry(layout: .hanging, viewSize: CGSize(width: 240, height: 600), edgePick: 500, lookBack: 0)
     private let scenes = [WovenScene(index: 3, picks: 400..<552, firstWord: 0, wordCount: 10,
                                      regions: [Region(name: "theseus", x: 50, y: 430, width: 40, height: 60),
@@ -15,12 +15,14 @@ final class ClothTouchTests: XCTestCase {
 
     func testGeometry() {
         XCTAssertEqual(geometry.threadSize, 1)
-        XCTAssertEqual(geometry.position(ofPick: 500), 540)
-        XCTAssertEqual(geometry.clothPoint(CGPoint(x: 60, y: 480)).y, 440, accuracy: 0.001)
-        let frieze = ClothGeometry(layout: .frieze, viewSize: CGSize(width: 800, height: 356), edgePick: 100, lookBack: 10)
+        // Once the cloth is longer than nine-tenths of the view, its edge rests there.
+        let long = ClothGeometry(layout: .hanging, viewSize: CGSize(width: 240, height: 600), edgePick: 700, lookBack: 0)
+        XCTAssertEqual(long.position(ofPick: 700), 540)
+        XCTAssertEqual(long.clothPoint(CGPoint(x: 60, y: 480)).y, 640, accuracy: 0.001)
+        let frieze = ClothGeometry(layout: .frieze, viewSize: CGSize(width: 800, height: 356), edgePick: 500, lookBack: 10)
         XCTAssertEqual(frieze.threadSize, 2)
-        XCTAssertEqual(frieze.position(ofPick: 100), 720 + 20)
-        XCTAssertEqual(frieze.clothPoint(CGPoint(x: 740, y: 100)).x, 100, accuracy: 0.001)
+        XCTAssertEqual(frieze.position(ofPick: 500), 720 + 20)
+        XCTAssertEqual(frieze.clothPoint(CGPoint(x: 740, y: 100)).x, 500, accuracy: 0.001)
         XCTAssertEqual(frieze.clothPoint(CGPoint(x: 740, y: 100)).y, 50, accuracy: 0.001)
     }
 
