@@ -40,7 +40,8 @@ the first Japanese stories **(decided)**.
 Answered on the checklist page.
 
 - **A voice for each tradition.** Yes. Samples were made (six, 935 credits)
-  and the owner chooses by ear on the page.
+  and the owner chose by ear: Hansi for Norse and Satsuki for Japanese, with
+  Carin and Kei liked for more stories (see "A voice for each tradition").
 - **The first stories** are the four named below, and the drafts in
   `docs/drafts` are good as drafts.
 - **The app's look differs by tradition.** Each tradition has chrome of its
@@ -254,8 +255,16 @@ with the loom as the cloth does. The Greek stories keep the two they have.
 - A warm, unhurried storyteller first; where a candidate reads English
   stiffly or theatrically, a plainer one wins. These are stories to fall
   asleep to.
-- The owner chooses by ear from two or three short samples a tradition, the
-  same paragraph read by each, on the shared page.
+- The owner chose by ear from three short samples a tradition, the same
+  paragraph read by each, on the shared page:
+
+  | Tradition | Narrator | Library voice | Tells |
+  |---|---|---|---|
+  | Norse | `man` | Hansi, a Swedish speaker | Sif, Idun |
+  | Norse | `woman` | Carin, a Swedish speaker | Later stories |
+  | Japanese | `woman` | Satsuki, a Japanese speaker | Momotaro, Tanabata |
+  | Japanese | `man` | Kei, a Japanese speaker | Later stories |
+
 - Narrators belong to the pack. A story's `narrator:` line names one of its
   pack's narrators (Greek's are `man` and `woman`); which library voice each
   is stays out of the app and out of the story, as now. If narrators are
@@ -361,7 +370,7 @@ requests.
    owner first, then build. Each tradition's endless loom is chosen here.
 6. **Music for each tradition**: a pack names its scale and pluck; chosen by
    ear.
-7. **Voices**: the owner chooses from the samples, then the recordings, one
+7. **Voices**: chosen. The recordings follow once the stories are final, one
    recording pull request a tradition.
 
 Pieces 3 and 4 can run side by side once 2 is merged; each stays inside its
@@ -445,8 +454,7 @@ Both to be chosen by ear by the owner, from the app, before they are fixed.
 
 ## For the owner
 
-1. Choose a voice for each tradition from the samples on the checklist page.
-2. Mockups of each tradition's look, and of Home, when they are made.
-3. The music of each tradition, by ear, when it can be heard in the app.
-4. The four stories cost about 11,000 credits to record. Asked separately,
-   after the voices are chosen and the stories are final.
+1. Mockups of each tradition's look, and of Home, when they are made.
+2. The music of each tradition, by ear, when it can be heard in the app.
+3. The four stories cost about 11,000 credits to record. Asked separately,
+   once the stories are final.

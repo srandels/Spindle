@@ -1,6 +1,6 @@
 title: Tanabata, the weaver and the herdsman
 source: After Lafcadio Hearn, The Romance of the Milky Way (1905)
-narrator: undecided
+narrator: woman
 tones: tender, bittersweet
 characters: Orihime, Hikoboshi
 order: 2
