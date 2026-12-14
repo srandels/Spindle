@@ -852,6 +852,7 @@ Added at the owner's request. Interfaces changed:
 - `Story.tones: [Tone]` and `Story.characters: [String]`, from the header lines `tones:` and `characters:`. An unknown tone is a parse warning. `Story.features(_ name: String) -> Bool` (whole name, any case).
 - `Story.bundledIDs(tone:)`, `Story.bundledIDs(featuring:)`, `Story.bundledCharacters()` (each name once, in the order met). Nothing in the app calls these yet; the labels are not shown.
 - `Story.bundledIDs` is now `["theseus", "persephone", "arachne", "baucis", "echo", "theseus-stone", "arion", "psyche"]`.
+- Later, at the owner's request, `"orpheus"` and `"orpheus-sirens"` were added after `"psyche"`, with cast names `orpheus`, `eurydice`, `charon`, `jason`. The Sirens are drawn as birds on a rock.
 - `Role.eros` (a winged youth). `Held` gains `lyre`, `lamp`, `box`. Cast names added: `arion`, `periander`, `aethra`, `pittheus`, `psyche`, `aphrodite`.
 - `BundledStoriesTests` judges a story by its length: short (under 900 words), standard, long (over 2,000). `BundledNarrationTests` asks a short story for 150 s of sound, any other for 300 s.
 - `HomeModel.wordsPerMinute` is 180, the pace the recordings were measured at (it was 130, and promised 20 minutes for a 14 minute story).

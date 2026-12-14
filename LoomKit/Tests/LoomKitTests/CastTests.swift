@@ -120,6 +120,13 @@ final class CastTests: XCTestCase {
         XCTAssertGreaterThan(-twins.minY, 90, "as tall as a person")
     }
 
+    func testCastForTheOrpheusStories() {
+        XCTAssertEqual(Cast.role("orpheus"), .youth)
+        XCTAssertEqual(Cast.role("eurydice"), .maiden)
+        XCTAssertEqual(Cast.role("charon"), .elder)
+        XCTAssertEqual(Cast.role("jason"), .hero)
+    }
+
     func testCastForTheShortAndLongStories() {
         XCTAssertEqual(Cast.role("arion"), .youth)
         XCTAssertEqual(Cast.role("periander"), .king)

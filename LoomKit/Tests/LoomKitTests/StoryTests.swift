@@ -100,7 +100,8 @@ final class StoryTests: XCTestCase {
     }
 
     func testBundledStoriesParseCleanly() throws {
-        XCTAssertEqual(Story.bundledIDs, ["theseus", "persephone", "arachne", "baucis", "echo", "theseus-stone", "arion", "psyche"])
+        XCTAssertEqual(Story.bundledIDs, ["theseus", "persephone", "arachne", "baucis", "echo", "theseus-stone", "arion", "psyche",
+                                          "orpheus", "orpheus-sirens"])
         for id in Story.bundledIDs {
             let s = try Story.bundled(id: id)
             XCTAssertEqual(s.warnings, [], id)
@@ -204,7 +205,8 @@ final class StoryTests: XCTestCase {
 
     func testStoriesCanBeFoundByToneAndByCharacter() throws {
         XCTAssertEqual(try Story.bundledIDs(featuring: "Theseus"), ["theseus", "theseus-stone"])
-        XCTAssertEqual(try Story.bundledIDs(featuring: "persephone"), ["persephone", "psyche"])
+        XCTAssertEqual(try Story.bundledIDs(featuring: "persephone"), ["persephone", "psyche", "orpheus"])
+        XCTAssertEqual(try Story.bundledIDs(featuring: "Orpheus"), ["orpheus", "orpheus-sirens"])
         XCTAssertEqual(try Story.bundledIDs(featuring: "Zeus"), ["persephone", "baucis", "psyche"])
         XCTAssertEqual(try Story.bundledIDs(featuring: "nobody"), [])
         XCTAssertTrue(try Story.bundledIDs(tone: .fun).contains("arion"))
