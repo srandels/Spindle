@@ -2,6 +2,12 @@
 
 The owner records results on a page that can be ticked: https://claude.ai/artifact/7vgRcBCfLqi6ogFCFEeaJ9. Results, notes and replies live there, not in this file. When a check is added or changed here, change the page too (`checklist/index.html`; how is in `docs/workflow.md`), and keep the ids of the checks already on it.
 
+## Fifth round: tonight's myth, and light in the Gallery
+
+- [ ] Open Home in the evening. One story stands at the top, larger than the rest, with all the others and the loom below it. It is the same one until five in the morning, and another the next day.
+- [ ] Leave a story part way through and go back to Home. A button under tonight's story offers to carry on with it. It picks up about five seconds before where you left, and closing it brings you back to Home.
+- [ ] Open a tapestry in the Gallery and tap the sun or flame at the top right. The cloth changes between daylight and firelight, and stays that way until you close it. Both buttons can be seen over the cloth.
+
 ## Fourth round: the stories moved inside the app
 
 Nothing here should look or sound different. Checked in the simulator only; not yet on a device.
@@ -9,7 +15,7 @@ Nothing here should look or sound different. Checked in the simulator only; not 
 - [ ] Open the tapestries you made before this update. They are all still there, in the same colours, and look as they did.
 - [ ] Open an unfinished tapestry from before this update and tap "Carry on the story". The same cloth is on the loom and the voice picks up about five seconds before where you left.
 - [ ] Play any story for a minute or two. It is told by its recording, not the device's own voice, and the weaving keeps pace.
-- [ ] Look over Home. The stories, their order, their pictures and the lines beneath are as they were.
+- [ ] Look over Home. The pictures and the lines beneath the stories are as they were.
 
 ## Third round: keeping stories, turning the phone, touch and the Gallery
 

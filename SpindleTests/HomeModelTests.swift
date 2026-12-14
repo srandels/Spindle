@@ -76,6 +76,46 @@ final class HomeModelTests: XCTestCase {
         XCTAssertEqual(loom.pack.id, "one")
     }
 
+    // MARK: Tonight's myth
+
+    func testTonightPutsOneStoryForwardAndLosesNone() throws {
+        let entries = HomeModel.entries(packs: [try pack("one", stories: ["a": script("A"), "b": script("B"), "c": script("C")])])
+        for day in 20_000..<20_006 {
+            let (tonight, others) = HomeModel.tonight(from: entries, day: day)
+            let chosen = try XCTUnwrap(tonight)
+            XCTAssertNotNil(chosen.storyID, "the loom is never tonight's myth")
+            XCTAssertEqual(others.map(\.id), entries.map(\.id).filter { $0 != chosen.id }, "the others keep their order")
+        }
+    }
+
+    func testWithNoStoriesNothingIsPutForward() throws {
+        let entries = HomeModel.entries(packs: [try pack("one", stories: [:])])
+        let (tonight, others) = HomeModel.tonight(from: entries, day: 20_000)
+        XCTAssertNil(tonight)
+        XCTAssertEqual(others.map(\.id), ["loom"])
+    }
+
+    private func kept(_ storyID: String, finished: Bool, style: String = "one-cloth") throws -> SavedTapestry {
+        let one = try pack("one", stories: ["a": script("A")])
+        let weaver = Weaver.weave(story: try one.story(id: "a"), seed: 1, pack: one, layout: .hanging)
+        return SavedTapestry(WovenTapestry(storyID: storyID, title: storyID, seed: 1, styleID: style, layout: .hanging, cloth: weaver.cloth,
+                                           scenes: weaver.scenes, isFinished: finished), palette: greek.style.palette, date: .now)
+    }
+
+    func testTheNewestUnfinishedStoryCanBeCarriedOn() throws {
+        let entries = HomeModel.entries(packs: [try pack("one", stories: ["a": script("A"), "b": script("B")])])
+        let newestFirst = [try kept("a", finished: true), try kept("gone", finished: false), try kept("b", finished: false), try kept("a", finished: false)]
+        let found = try XCTUnwrap(HomeModel.toCarryOn(from: newestFirst, in: entries))
+        XCTAssertEqual(found.entry.id, "one/b")
+        XCTAssertEqual(found.saved.id, newestFirst[2].id)
+    }
+
+    func testNothingToCarryOnWhenAllAreFinished() throws {
+        let entries = HomeModel.entries(packs: [try pack("one", stories: ["a": script("A")])])
+        XCTAssertNil(HomeModel.toCarryOn(from: [try kept("a", finished: true)], in: entries))
+        XCTAssertNil(HomeModel.toCarryOn(from: [], in: entries))
+    }
+
     // MARK: Carrying on with a saved cloth
 
     /// Cloths are kept under the story's own id, as they were before there were packs.

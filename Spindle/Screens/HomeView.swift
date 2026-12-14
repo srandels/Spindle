@@ -1,18 +1,27 @@
 import SwiftUI
+import SwiftData
 import LoomKit
 
-/// The first screen: tonight's myths, the loom, the sleep timer and the Gallery.
+/// The first screen: tonight's myth, all the others, the loom, the sleep timer
+/// and the Gallery.
 struct HomeView: View {
     let entries: [HomeEntry]
     /// Said in place of the stories when they could not be loaded.
     var message: String?
     @Binding var sleep: SleepSetting
     let onPick: (HomeEntry, LoomKit.Layout) -> Void
+    /// Takes up an unfinished story where it was left.
+    let onCarryOn: (HomeEntry, SavedTapestry) -> Void
     let onGallery: () -> Void
+
+    @Environment(\.scenePhase) private var scenePhase
+    @Query(filter: #Predicate<SavedTapestry> { !$0.isFinished }, sort: \SavedTapestry.date, order: .reverse) private var unfinished: [SavedTapestry]
+    @State private var day = Tonight.day(of: .now, calendar: .current)
 
     var body: some View {
         GeometryReader { proxy in
             let landscape = proxy.size.width > proxy.size.height
+            let (tonight, others) = HomeModel.tonight(from: entries, day: day)
             VStack(spacing: 0) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 22) {
@@ -27,10 +36,30 @@ struct HomeView: View {
                                 .foregroundStyle(Theme.parchment)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
+                        if let tonight {
+                            Button {
+                                onPick(tonight, landscape ? .frieze : .hanging)
+                            } label: {
+                                HomeRow(entry: tonight, isTonight: true)
+                            }
+                            .buttonStyle(RowPress())
+                        }
+                        if let left = HomeModel.toCarryOn(from: unfinished, in: entries) {
+                            Button("Carry on with \(left.entry.title)") { onCarryOn(left.entry, left.saved) }
+                                .buttonStyle(PaintedButtonStyle(seed: 13))
+                                .accessibilityHint("Takes up the telling where it was left")
+                        }
+                        if tonight != nil {
+                            Text("Or another")
+                                .font(.fell(FellSize.mythName, italic: true, relativeTo: .title2))
+                                .foregroundStyle(Theme.parchment)
+                                .accessibilityAddTraits(.isHeader)
+                                .padding(.top, 10)
+                        }
                         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 24, alignment: .topLeading),
                                                  count: landscape ? 2 : 1),
                                   alignment: .leading, spacing: 22) {
-                            ForEach(entries) { entry in
+                            ForEach(others) { entry in
                                 Button {
                                     onPick(entry, landscape ? .frieze : .hanging)
                                 } label: {
@@ -72,20 +101,25 @@ struct HomeView: View {
             }
         }
         .background(ClayGrain().ignoresSafeArea())
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { day = Tonight.day(of: .now, calendar: .current) }
+        }
     }
 }
 
 private struct HomeRow: View {
     let entry: HomeEntry
+    /// Tonight's is shown larger than the rest.
+    var isTonight = false
 
     var body: some View {
         HStack(alignment: .top, spacing: 18) {
             ClothPicture(cloth: entry.preview.cloth, layout: entry.preview.layout, palette: entry.preview.palette)
-                .frame(width: 78)
+                .frame(width: isTonight ? 140 : 78)
                 .overlay(RoughRectangle(seed: UInt64((entry.storyID ?? entry.id).count) + 5, wobble: 1.2, cornerRadius: 1).stroke(Theme.slip.opacity(0.35), lineWidth: 1))
             VStack(alignment: .leading, spacing: 6) {
                 Text(entry.title)
-                    .font(.fell(FellSize.mythName, relativeTo: .title2))
+                    .font(.fell(isTonight ? FellSize.tonight : FellSize.mythName, relativeTo: isTonight ? .title : .title2))
                     .foregroundStyle(Theme.slip)
                     .multilineTextAlignment(.leading)
                 Text(entry.caption)

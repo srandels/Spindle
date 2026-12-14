@@ -77,6 +77,21 @@ enum HomeModel {
         entries.first { $0.storyID == storyID && $0.pack.style.id == styleID }
     }
 
+    /// The story put forward on this day (`Tonight.day`), and all the rest with
+    /// the loom, in their usual order.
+    static func tonight(from entries: [HomeEntry], day: Int) -> (tonight: HomeEntry?, others: [HomeEntry]) {
+        let chosen = Tonight.pick(from: entries.filter { $0.storyID != nil }.map(\.id), day: day)
+        return (entries.first { $0.id == chosen }, entries.filter { $0.id != chosen })
+    }
+
+    /// The first unfinished cloth whose story is still in the app.
+    static func toCarryOn(from newestFirst: [SavedTapestry], in entries: [HomeEntry]) -> (entry: HomeEntry, saved: SavedTapestry)? {
+        for saved in newestFirst where !saved.isFinished {
+            if let entry = entry(forStory: saved.storyID, styleID: saved.styleID, in: entries) { return (entry, saved) }
+        }
+        return nil
+    }
+
     private static func preview(_ weaver: Weaver, _ pack: Pack) -> ClothViewState {
         let end = Double(weaver.cloth.endPick)
         return ClothViewState(cloth: weaver.cloth, scenes: weaver.scenes, layout: weaver.layout, seed: previewSeed, palette: pack.style.palette,
