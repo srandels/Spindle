@@ -4,11 +4,13 @@ import LoomKit
 
 final class HomeModelTests: XCTestCase {
     func testCaptionRoundsToMinutes() {
-        XCTAssertEqual(HomeModel.caption(wordCount: 1_300), "ten minutes")
-        XCTAssertEqual(HomeModel.caption(wordCount: 1_170), "nine minutes")
+        // The recordings run at about 180 words a minute: Theseus and the stone 3:12, Baucis 7:20, Psyche 14:06.
+        XCTAssertEqual(HomeModel.caption(wordCount: 573), "three minutes")
+        XCTAssertEqual(HomeModel.caption(wordCount: 1_300), "seven minutes")
+        XCTAssertEqual(HomeModel.caption(wordCount: 2_572), "fourteen minutes")
         XCTAssertEqual(HomeModel.caption(wordCount: 60), "one minute")
         XCTAssertEqual(HomeModel.caption(wordCount: 0), "one minute")
-        XCTAssertEqual(HomeModel.caption(wordCount: 2_800), "twenty-two minutes")
+        XCTAssertEqual(HomeModel.caption(wordCount: 4_000), "twenty-two minutes")
     }
 
     func testEntriesListTheStoriesThenLoom() throws {

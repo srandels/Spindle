@@ -844,6 +844,20 @@ Added after Task 21 at the owner's request. Interfaces changed:
 - `scripts/narration.py parts` writes `parts.json` (narrator of each part); `build` takes `--answer-gap`. `scripts/align.py` finds word times.
 - `BundledStoriesTests` allows up to 45 voice directions in a story with two narrators.
 
+## Addendum: three lengths, tones and characters
+
+Added at the owner's request. Interfaces changed:
+
+- `enum Tone: String, CaseIterable, Sendable { case calm, fun, dramatic, tender, bittersweet, wondrous }`.
+- `Story.tones: [Tone]` and `Story.characters: [String]`, from the header lines `tones:` and `characters:`. An unknown tone is a parse warning. `Story.features(_ name: String) -> Bool` (whole name, any case).
+- `Story.bundledIDs(tone:)`, `Story.bundledIDs(featuring:)`, `Story.bundledCharacters()` (each name once, in the order met). Nothing in the app calls these yet; the labels are not shown.
+- `Story.bundledIDs` is now `["theseus", "persephone", "arachne", "baucis", "echo", "theseus-stone", "arion", "psyche"]`.
+- `Role.eros` (a winged youth). `Held` gains `lyre`, `lamp`, `box`. Cast names added: `arion`, `periander`, `aethra`, `pittheus`, `psyche`, `aphrodite`.
+- `BundledStoriesTests` judges a story by its length: short (under 900 words), standard, long (over 2,000). `BundledNarrationTests` asks a short story for 150 s of sound, any other for 300 s.
+- `HomeModel.wordsPerMinute` is 180, the pace the recordings were measured at (it was 130, and promised 20 minutes for a 14 minute story).
+- `loom-preview words` also prints `tones` and `characters`.
+- `scripts/narration.py` `hold_peaks(track, rate, ceiling)`: a peak over -1 dBFS is eased where it happens and no longer turns the whole story down.
+
 ## Addendum: before the first local build
 
 Interface changes made after the plan's tasks were complete:

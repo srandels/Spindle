@@ -135,6 +135,23 @@ MAX_STEP = 4.0       # the most one sentence may rise above the one before, dB
 MAX_GAIN = 6.0
 
 
+def hold_peaks(track, rate, ceiling):
+    """The track with any moment louder than ceiling eased under it, and everything else as it was.
+
+    One shouted syllable should not make a whole story quieter: the gain dips for a few
+    hundredths of a second round the peak and nowhere else.
+    """
+    import numpy as np
+    from scipy.ndimage import minimum_filter1d, uniform_filter1d
+    size = np.abs(track)
+    if not len(track) or float(size.max()) <= ceiling:
+        return track
+    need = np.minimum(1.0, ceiling / np.maximum(size, 1e-9))
+    reach = max(3, int(rate * 0.02)) | 1
+    gain = uniform_filter1d(minimum_filter1d(need, 2 * reach + 1, mode="nearest"), reach, mode="nearest")
+    return (track * np.minimum(gain, need)).astype(track.dtype)
+
+
 def settle(levels, usual):
     """The gain, in dB, to give each sentence so that none leaps out.
 
@@ -267,10 +284,12 @@ def cmd_build(args):
         curve = np.interp(np.arange(len(track)) / RATE, [t for t, _ in times], [g for _, g in times])
         track = track * 10 ** (curve / 20)
         print(f"{moved} of {len(sentences)} sentences eased by 1 dB or more")
-        peak = float(np.max(np.abs(track)))
-        if peak > 10 ** (-1.0 / 20):
-            track *= 10 ** (-1.0 / 20) / peak
-            print(f"turned down {20 * math.log10(peak) + 1:.1f} dB to keep the peak at -1 dBFS")
+        ceiling = 10 ** (-1.0 / 20)
+        over = int(np.sum(np.abs(track) > ceiling))
+        if over:
+            peak = float(np.max(np.abs(track)))
+            track = hold_peaks(track, RATE, ceiling)
+            print(f"held {over / RATE:.2f} s of peaks (the loudest {20 * math.log10(peak):+.1f} dBFS) under -1 dBFS")
     command = ["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "-",
                "-c:a", "aac", "-b:a", "72k", "-movflags", "+faststart", str(target)]
     subprocess.run(command, check=True, input=track.astype(np.float32).tobytes())

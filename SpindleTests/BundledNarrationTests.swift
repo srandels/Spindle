@@ -26,7 +26,8 @@ final class BundledNarrationTests: XCTestCase {
             let lastEnd = try XCTUnwrap(timings.ends.last)
             XCTAssertLessThanOrEqual(lastEnd, duration + 0.1, "\(id): the last word is inside the audio")
             XCTAssertGreaterThan(lastEnd, duration - 2, "\(id): the audio ends soon after the last word")
-            XCTAssertGreaterThan(duration, 300, "\(id): a story lasts minutes")
+            let least: TimeInterval = story.words.count < 900 ? 150 : 300
+            XCTAssertGreaterThan(duration, least, "\(id): a story lasts minutes, a short one a few")
         }
     }
 

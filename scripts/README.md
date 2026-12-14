@@ -36,11 +36,13 @@ The speech itself comes from ElevenLabs. It was generated through the ElevenLabs
    python3 scripts/narration.py build theseus
    ```
 
+   The local model spells names its own way (it wrote "Arian" for Arion) and joins or splits some words ("sundown", "anymore"). In a short part that alone can fall under the mark below: correct the spelling in `part-NN.words.json` and build again.
+
    It stops with a message if fewer than 97 in 100 of a part's words were found. That has so far meant the local model skipped a sentence, not that the voice did: listen to the part, and if the words are there, run the model again over just that stretch of audio before paying for a new take.
 
 ### Levelling
 
-The voice sometimes whispers a sentence and returns at full strength in the next, 7 to 10 dB louder. The owner heard that as a jolt, so `build` evens it out: each voice's ordinary sentence is brought to -24 LUFS, quiet sentences keep a third of their drop below 2 dB, loud ones half of their lift above 3 dB, and no sentence rises more than 4 dB above the one before. A whisper stays a whisper and a dramatic passage keeps its lift. `--as-recorded` turns this off. It needs numpy and scipy. Tests: `python3 -m unittest scripts/test_narration.py`.
+The voice sometimes whispers a sentence and returns at full strength in the next, 7 to 10 dB louder. The owner heard that as a jolt, so `build` evens it out: each voice's ordinary sentence is brought to -24 LUFS, quiet sentences keep a third of their drop below 2 dB, loud ones half of their lift above 3 dB, and no sentence rises more than 4 dB above the one before. A whisper stays a whisper and a dramatic passage keeps its lift. A single syllable that would go over -1 dBFS is held under it for a few hundredths of a second; the rest of the story keeps its level (before, one such peak made the whole of Psyche 2 dB quieter than the other stories). `--as-recorded` turns this off. It needs numpy and scipy. Tests: `python3 -m unittest scripts/test_narration.py`.
 
 ### Directions for the voice
 
@@ -48,7 +50,7 @@ A story can tell the narrator how to speak: `[[voice: softly]]`, `[[voice: whisp
 
 ### Spending
 
-Speech costs ElevenLabs credits from the owner's monthly plan. The rule for this project while it is a prototype: stay inside the plan, never into overage. Check the remaining credits before a batch, price it first, make one take of each part, and never generate a part twice to "retry". A whole story is about 7,500 characters and costs about half a credit a character: the three stories together cost 11,086 credits, one take each.
+Speech costs ElevenLabs credits from the owner's monthly plan. The rule for this project while it is a prototype: stay inside the plan, never into overage. Check the remaining credits before a batch, price it first, make one take of each part, and never generate a part twice to "retry". A whole story is about 7,500 characters and costs about half a credit a character: the first three stories together cost 11,086 credits, one take each, and the two short stories and the long one 9,856.
 
 If a story's prose changes, its narration must be made again: the timings are one entry for each word.
 

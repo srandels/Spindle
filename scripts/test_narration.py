@@ -33,5 +33,23 @@ class SettleTests(unittest.TestCase):
         self.assertEqual(narration.settle([-24.0, float("-inf"), -24.0], -24.0), [0.0, 0.0, 0.0])
 
 
+class HoldPeaksTests(unittest.TestCase):
+    def test_one_loud_moment_is_held_and_the_rest_is_untouched(self):
+        import numpy as np
+        rate = 44100
+        track = 0.2 * np.sin(np.arange(rate * 2) * 2 * np.pi * 200 / rate).astype(np.float32)
+        track[rate:rate + 200] *= 6.0  # a 5 ms burst to 1.2, as in Psyche's "Hans"
+        ceiling = 10 ** (-1.0 / 20)
+        out = narration.hold_peaks(track, rate, ceiling)
+        self.assertLessEqual(float(np.max(np.abs(out))), ceiling + 1e-6)
+        self.assertTrue(np.array_equal(out[: rate // 2], track[: rate // 2]), "speech away from the peak keeps its level")
+        self.assertTrue(np.array_equal(out[-rate // 2:], track[-rate // 2:]))
+
+    def test_a_track_under_the_ceiling_is_returned_as_it_was(self):
+        import numpy as np
+        track = 0.3 * np.ones(1000, dtype=np.float32)
+        self.assertTrue(np.array_equal(narration.hold_peaks(track, 44100, 0.89), track))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -20,7 +20,7 @@ enum HomeModel {
     static let sessionFailureMessage = "The loom could not be set up. Go back and try again."
     static let voiceLostMessage = "The voice has stopped. The loom weaves on."
     static let loomID = "loom"
-    static let wordsPerMinute = 130.0
+    static let wordsPerMinute = 180.0
 
     static func caption(wordCount: Int) -> String {
         Spoken.minutes(max(Int((Double(wordCount) / wordsPerMinute).rounded()), 1))

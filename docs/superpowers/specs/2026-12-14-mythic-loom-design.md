@@ -168,6 +168,23 @@ on its own and the stretches are joined.
 If narrators are ever named in the app, they get names of our own, not the
 voice library's.
 
+### Lengths, tones and characters (added with three more stories)
+
+Stories come in three lengths. A short one is about three and a half
+minutes (500 to 700 words, 5 to 8 scenes), a standard one seven or eight
+(1,200 to 1,500 words, 13 to 17 scenes), a long one about fourteen (2,400 to
+2,800 words, 26 to 31 scenes). The short ones are **Theseus and the stone**
+(his) and **Arion and the dolphin** (hers); the long one is **Psyche and
+Eros** (hers).
+
+Every story carries two quiet labels in its header. `tones:` takes one to
+three of calm, fun, dramatic, tender, bittersweet, wondrous. `characters:`
+lists the people in it by name, the one it is about first. The loom never
+reads them and the app does not show them yet. They are there so that the
+app can later offer "something calm" or "more with Theseus" without anyone
+re-reading the stories: `Story.bundledIDs(tone:)`,
+`Story.bundledIDs(featuring:)` and `Story.bundledCharacters()`.
+
 ## Intent
 
 A native iOS app in which a Greek myth is told aloud while a tapestry weaves
