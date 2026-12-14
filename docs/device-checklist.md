@@ -2,6 +2,16 @@
 
 The owner records results on a page that can be ticked: https://claude.ai/artifact/7vgRcBCfLqi6ogFCFEeaJ9. Results, notes and replies live there, not in this file. When a check is added or changed here, change the page too (`checklist/index.html`; how is in `docs/workflow.md`), and keep the ids of the checks already on it.
 
+## Your call: Norse and Japanese
+
+Asked once, not for each device. The design is `docs/superpowers/specs/2026-12-14-three-traditions-design.md`.
+
+- [ ] Should each tradition have narrators of its own? Suggested: yes, a Japanese speaker for the Japanese stories and a Scandinavian or Icelandic speaker for the Norse ones, each telling them in English. A real speaker's voice, never a put-on accent.
+- [ ] May Claude spend about 1,000 ElevenLabs credits on voice samples for you to choose from? The four stories would then cost about 11,000, asked separately.
+- [ ] Are these the right first stories? Norse: Sif's golden hair, and Idun's apples. Japanese: Momotarō, and Tanabata.
+- [ ] Should the app's buttons, type and background stay the same in every tradition? Suggested: yes for now.
+- [ ] Read the four story drafts in `docs/drafts`. Do they sound right for bedtime? First drafts, not yet checked against their sources and not recorded; two endings are gentler than the old books (`docs/drafts/README.md` says where).
+
 ## Fourth round: the stories moved inside the app
 
 Nothing here should look or sound different. Checked in the simulator only; not yet on a device.
