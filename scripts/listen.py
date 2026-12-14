@@ -664,7 +664,7 @@ def find_faults(s):
                 b["start"] - 4, b["start"] + 4, serious=b["first"] not in tag_starts)
         if not math.isnan(f0_steps[n]) and abs(f0_steps[n]) >= max(5.0, 3 * s.step_spread[1]):
             add("pitch jump", b["start"], f"{f0_steps[n]:+.1f} semitones from one sentence to the next{why} (a character's voice, or a slipped register): “{words}…”",
-                b["start"] - 4, b["start"] + 4, serious=b["first"] not in tag_starts)
+                b["start"] - 4, b["start"] + 4, serious=False)     # the owner heard one of these as good dramatic reading, not a fault
 
     # Octave slips and odd registers inside a sentence: voiced stretches far from the voice's centre.
     semis = np.where(s.f0 > 0, 12 * np.log2(np.maximum(s.f0, 1) / s.centre), 0)

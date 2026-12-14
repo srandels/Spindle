@@ -38,6 +38,10 @@ The speech itself comes from ElevenLabs. It was generated through the ElevenLabs
 
    It stops with a message if fewer than 97 in 100 of a part's words were found. That has so far meant the local model skipped a sentence, not that the voice did: listen to the part, and if the words are there, run the model again over just that stretch of audio before paying for a new take.
 
+### Levelling
+
+The voice sometimes whispers a sentence and returns at full strength in the next, 7 to 10 dB louder. The owner heard that as a jolt, so `build` evens it out: each voice's ordinary sentence is brought to -24 LUFS, quiet sentences keep a third of their drop below 2 dB, loud ones half of their lift above 3 dB, and no sentence rises more than 4 dB above the one before. A whisper stays a whisper and a dramatic passage keeps its lift. `--as-recorded` turns this off. It needs numpy and scipy. Tests: `python3 -m unittest scripts/test_narration.py`.
+
 ### Directions for the voice
 
 A story can tell the narrator how to speak: `[[voice: softly]]`, `[[voice: whispers]]`, `[[voice: long pause]]`. The parts step turns each into an audio tag in single square brackets before its word, which the `eleven_v4` model performs rather than reads. A direction holds until the next one. They are never shown, never woven, and are left out when the device's own voice reads the story.

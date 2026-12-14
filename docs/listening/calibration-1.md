@@ -46,3 +46,15 @@ The point is to learn which measured things a listener actually minds, so the th
 ## What I cannot predict at all
 
 Whether either voice is pleasant, whether the two belong together, whether sad sounds sad, and whether any of this would keep someone winding down.
+
+## What the owner heard
+
+- Abrupt volume shifts stood out most, above all in the man's sections where a whisper is followed by a sudden jump. This confirms the predictions for sample 1 at 17 s and the same pattern in sample 3.
+- The octave drop in sample 2 at 20 s ("But Theseus did not run") was a nice dramatic reading, not a lurch.
+- Nothing was said about the echoes' loudness, the name Baucis, pace, or the joins. Those predictions are untested, not confirmed.
+
+## What changed because of it
+
+- `narration.py build` now levels sentences (see `scripts/README.md`, "Levelling"). The 7.3 dB and 9.9 dB jumps measure about 3.5 and 4.5 dB afterwards, and no story has a sentence-to-sentence loudness jump of 5 dB or more. The five stories now sit within 0.7 dB of each other.
+- `listen.py` reports pitch jumps between sentences as minor notes, not faults.
+- Not changed: the voice still returns from whisper to ordinary voice in those places. Only the loudness of the return is eased.

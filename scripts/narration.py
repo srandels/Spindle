@@ -16,6 +16,7 @@ for each spoken word, as the speech service reports them.
 import argparse
 import difflib
 import json
+import math
 import pathlib
 import re
 import subprocess
@@ -126,12 +127,69 @@ def duration(path):
     return float(out.stdout.strip())
 
 
-def sounding(path):
-    """Seconds of sound in a file once decoded. A container's stated duration counts
-    padding the decoder throws away, a few hundredths of a second for each mp3."""
-    out = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-af", "aresample=44100", "-ac", "1", "-f", "s16le", "-"],
+RATE = 44100
+LEVEL = -24.0        # where each voice's ordinary sentence sits, LUFS
+QUIET_KNEE, QUIET_RATIO = -2.0, 3.0     # under the knee, a sentence keeps a third of its drop
+LOUD_KNEE, LOUD_RATIO = 3.0, 2.0        # over it, half of its lift
+MAX_STEP = 4.0       # the most one sentence may rise above the one before, dB
+MAX_GAIN = 6.0
+
+
+def settle(levels, usual):
+    """The gain, in dB, to give each sentence so that none leaps out.
+
+    The voice sometimes whispers a sentence and comes back at full strength in
+    the next, 7 to 10 dB louder, which a listener hears as a jolt. Quiet
+    sentences are lifted towards the voice's usual level, loud ones are eased a
+    little, and what is left of a sudden rise is shared between the two sentences.
+    """
+    shaped = []
+    for level in levels:
+        d = level - usual
+        if not math.isfinite(d):
+            shaped.append(None)
+        elif d < QUIET_KNEE:
+            shaped.append(QUIET_KNEE + (d - QUIET_KNEE) / QUIET_RATIO)
+        elif d > LOUD_KNEE:
+            shaped.append(LOUD_KNEE + (d - LOUD_KNEE) / LOUD_RATIO)
+        else:
+            shaped.append(d)
+    last = None
+    for i, d in enumerate(shaped):
+        if d is None:
+            continue
+        if last is not None and d - shaped[last] > MAX_STEP:
+            over = d - shaped[last] - MAX_STEP
+            shaped[last] += over / 2
+            shaped[i] -= over / 2
+        last = i
+    return [0.0 if d is None else round(max(-MAX_GAIN, min(MAX_GAIN, d - (level - usual))), 3) + 0.0
+            for d, level in zip(shaped, levels)]
+
+
+def decoded(path):
+    """A file's sound as samples. (A container's stated duration counts padding the
+    decoder throws away, a few hundredths of a second for each mp3, so lengths are
+    always taken from here.)"""
+    import numpy as np
+    out = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-af", f"aresample={RATE}", "-ac", "1", "-f", "f32le", "-"],
                          check=True, capture_output=True)
-    return len(out.stdout) / 2 / 44100
+    return np.frombuffer(out.stdout, dtype=np.float32).astype(np.float64)
+
+
+def loudness(weighted, a, b):
+    """Gated loudness of seconds a..b of a K-weighted signal, LUFS."""
+    import numpy as np
+    x = weighted[int(a * RATE):int(b * RATE)]
+    block = int(0.1 * RATE)
+    if len(x) < block:
+        return float("-inf")
+    power = np.array([np.mean(x[i:i + block] ** 2) for i in range(0, len(x) - block + 1, block // 2)])
+    power = power[power > 10 ** (-7.0)]
+    if not len(power):
+        return float("-inf")
+    power = power[power > np.mean(power) / 10]
+    return -0.691 + 10 * math.log10(np.mean(power))
 
 
 def cmd_parts(args):
@@ -157,8 +215,12 @@ def cmd_build(args):
     if not texts:
         sys.exit("No parts. Run the parts step first.")
     manifest_file = folder / "parts.json"
-    ends_scene = {m["part"]: m["endsScene"] for m in json.loads(manifest_file.read_text())} if manifest_file.exists() else {}
-    starts, ends, offset, audio, gaps = [], [], 0.0, [], []
+    import numpy as np
+    from listen import k_weight
+    manifest = {m["part"]: m for m in json.loads(manifest_file.read_text())} if manifest_file.exists() else {}
+    ends_scene = {name: m["endsScene"] for name, m in manifest.items()}
+    starts, ends, offset, audio = [], [], 0.0, []
+    sentences = []      # (narrator, start, end, loudness) in the finished file's time
     for text in texts:
         # Directions in square brackets are for the voice; they are not words of the story.
         words = re.sub(r"\[[^\]]*\]", " ", text.read_text()).split()
@@ -174,22 +236,44 @@ def cmd_build(args):
         ends += [round(t + offset, 3) for t in part_ends]
         # A full breath between scenes; less when the other voice answers within one.
         silence = args.gap if ends_scene.get(text.stem, True) else args.answer_gap
-        offset += sounding(mp3) + silence
-        audio.append(mp3)
-        gaps.append(silence)
+        sound = decoded(mp3)
+        weighted = k_weight(sound, RATE)
+        first = 0
+        for k, word in enumerate(words):
+            if re.search(r"[.!?][\"'”’)]*$", word) or k == len(words) - 1:
+                a, b = part_starts[first], part_ends[k]
+                sentences.append((manifest.get(text.stem, {}).get("narrator", "narrator"), a + offset, b + offset, loudness(weighted, a, b)))
+                first = k + 1
+        audio += [sound, np.zeros(int(round(silence * RATE)))]
+        offset += (len(audio[-2]) + len(audio[-1])) / RATE
     if len(starts) != len(data["words"]):
         sys.exit(f"The parts hold {len(starts)} words but the story has {len(data['words'])}. Run the parts step again.")
 
     OUT.mkdir(parents=True, exist_ok=True)
     target = OUT / f"{args.story}.m4a"
-    command = ["ffmpeg", "-v", "error", "-y"]
-    for mp3 in audio:
-        command += ["-i", str(mp3)]
-    # Join the parts with a breath of silence between them, in one mono track.
-    chain = "".join(f"[{i}:a]aresample=44100,apad=pad_dur={gaps[i]}[a{i}];" for i in range(len(audio)))
-    chain += "".join(f"[a{i}]" for i in range(len(audio))) + f"concat=n={len(audio)}:v=0:a=1[out]"
-    command += ["-filter_complex", chain, "-map", "[out]", "-ac", "1", "-c:a", "aac", "-b:a", "72k", "-movflags", "+faststart", str(target)]
-    subprocess.run(command, check=True)
+    # The parts, with a breath of silence between them, in one mono track.
+    track = np.concatenate(audio)
+    if not args.as_recorded:
+        # Each voice's ordinary sentence is brought to one level, and no sentence leaps out of its neighbours.
+        times, gains, moved = [], [], 0
+        for narrator in dict.fromkeys(s[0] for s in sentences):
+            mine = [s for s in sentences if s[0] == narrator]
+            usual = float(np.median([s[3] for s in mine if s[2] - s[1] >= 1.0 and math.isfinite(s[3])]))
+            for (_, a, b, _), gain in zip(mine, settle([s[3] for s in mine], usual)):
+                times += [(a, LEVEL - usual + gain), (b, LEVEL - usual + gain)]
+                moved += abs(gain) >= 1.0
+            print(f"the {narrator}: usual sentence {usual:.1f} LUFS, moved to {LEVEL:.1f}")
+        times.sort()
+        curve = np.interp(np.arange(len(track)) / RATE, [t for t, _ in times], [g for _, g in times])
+        track = track * 10 ** (curve / 20)
+        print(f"{moved} of {len(sentences)} sentences eased by 1 dB or more")
+        peak = float(np.max(np.abs(track)))
+        if peak > 10 ** (-1.0 / 20):
+            track *= 10 ** (-1.0 / 20) / peak
+            print(f"turned down {20 * math.log10(peak) + 1:.1f} dB to keep the peak at -1 dBFS")
+    command = ["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "-",
+               "-c:a", "aac", "-b:a", "72k", "-movflags", "+faststart", str(target)]
+    subprocess.run(command, check=True, input=track.astype(np.float32).tobytes())
     total = duration(target)
     if abs(total - offset) > 0.1:
         sys.exit(f"{target.name} runs {total:.2f} s but its parts and gaps add up to {offset:.2f} s: the word times would drift.")
@@ -207,6 +291,7 @@ def main():
     build = sub.add_parser("build")
     build.add_argument("story")
     build.add_argument("--gap", type=float, default=0.6, help="seconds of quiet between parts")
+    build.add_argument("--as-recorded", action="store_true", help="leave every sentence at the loudness the voice gave it")
     build.add_argument("--answer-gap", type=float, default=0.3, help="seconds of quiet when the voice changes inside a scene")
     build.set_defaults(run=cmd_build)
     args = parser.parse_args()
