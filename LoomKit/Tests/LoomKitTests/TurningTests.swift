@@ -7,7 +7,7 @@ final class TurningTests: XCTestCase {
 
     func testATurnedClothIsTheSameStoryWovenAsFar() throws {
         let story = try theseus()
-        var hanging = Weaver(seed: 9, style: style, layout: .hanging, story: story)
+        var hanging = Weaver(seed: 9, style: style, cast: GreekCast(), calmCast: GreekCast.calm, layout: .hanging, story: story)
         hanging.advance(throughWord: 300)
         let frieze = hanging.turned(to: .frieze)
         XCTAssertEqual(frieze.layout, .frieze)
@@ -18,15 +18,15 @@ final class TurningTests: XCTestCase {
 
     func testTurningAndCarryingOnGivesTheClothOfAStraightWeaving() throws {
         let story = try theseus()
-        var weaver = Weaver(seed: 9, style: style, layout: .hanging, story: story)
+        var weaver = Weaver(seed: 9, style: style, cast: GreekCast(), calmCast: GreekCast.calm, layout: .hanging, story: story)
         weaver.advance(throughWord: 300)
         var turned = weaver.turned(to: .frieze)
         turned.advance(throughWord: story.words.count - 1)
-        XCTAssertEqual(turned.cloth, Weaver.weave(story: story, seed: 9, style: style, layout: .frieze).cloth)
+        XCTAssertEqual(turned.cloth, Weaver.weave(story: story, seed: 9, style: style, cast: GreekCast(), calmCast: GreekCast.calm, layout: .frieze).cloth)
     }
 
     func testTurningAfterTheStoryKeepsWeaving() throws {
-        var weaver = Weaver.weave(story: try theseus(), seed: 4, style: style, layout: .frieze)
+        var weaver = Weaver.weave(story: try theseus(), seed: 4, style: style, cast: GreekCast(), calmCast: GreekCast.calm, layout: .frieze)
         weaver.carryOnEndlessly()
         for _ in 0..<500 { weaver.tick() }
         var turned = weaver.turned(to: .hanging)
@@ -38,22 +38,22 @@ final class TurningTests: XCTestCase {
 
     func testTakingUpASavedClothWeavesOnFromIt() throws {
         let story = try theseus()
-        var first = Weaver(seed: 21, style: style, layout: .hanging, story: story)
+        var first = Weaver(seed: 21, style: style, cast: GreekCast(), calmCast: GreekCast.calm, layout: .hanging, story: story)
         first.advance(throughWord: 200)
-        var second = Weaver(seed: 21, style: style, layout: .hanging, story: story)
+        var second = Weaver(seed: 21, style: style, cast: GreekCast(), calmCast: GreekCast.calm, layout: .hanging, story: story)
         XCTAssertTrue(second.takeUp(first.cloth, scenes: first.scenes))
         XCTAssertEqual(second.cloth, first.cloth)
         second.advance(throughWord: 100)
         XCTAssertEqual(second.cloth, first.cloth, "going back in the story never unweaves")
         second.advance(throughWord: story.words.count - 1)
-        XCTAssertEqual(second.cloth, Weaver.weave(story: story, seed: 21, style: style, layout: .hanging).cloth)
+        XCTAssertEqual(second.cloth, Weaver.weave(story: story, seed: 21, style: style, cast: GreekCast(), calmCast: GreekCast.calm, layout: .hanging).cloth)
     }
 
     func testSavedThreadsAreKeptEvenWhenTheFiguresHaveChanged() throws {
         let story = try theseus()
         var old = Cloth(across: 240)
         for _ in 0..<200 { old.append(pick: [ThreadColor](repeating: .slip, count: 240)) }
-        var weaver = Weaver(seed: 21, style: style, layout: .hanging, story: story)
+        var weaver = Weaver(seed: 21, style: style, cast: GreekCast(), calmCast: GreekCast.calm, layout: .hanging, story: story)
         XCTAssertTrue(weaver.takeUp(old, scenes: []))
         weaver.tick()
         XCTAssertEqual(weaver.cloth.color(pick: 150, at: 100), .slip)
@@ -61,7 +61,7 @@ final class TurningTests: XCTestCase {
     }
 
     func testAClothOfAnotherShapeIsRefused() throws {
-        var weaver = Weaver(seed: 1, style: style, layout: .hanging, story: try theseus())
+        var weaver = Weaver(seed: 1, style: style, cast: GreekCast(), calmCast: GreekCast.calm, layout: .hanging, story: try theseus())
         XCTAssertFalse(weaver.takeUp(Cloth(across: 178), scenes: []))
         XCTAssertEqual(weaver.cloth.endPick, 0)
     }

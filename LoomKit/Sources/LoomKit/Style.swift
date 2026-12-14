@@ -22,10 +22,11 @@ public struct Band: Equatable, Sendable {
     }
 }
 
-/// One visual tradition: its borders, edges and ornaments. Adding a tradition
+/// One visual tradition: its colours, borders, edges and ornaments. Adding a tradition
 /// means adding a `Style`, a cast and stories; the weaver does not change.
 public struct Style: Sendable {
     public let id: String
+    public let palette: Palette
     /// Charts used as ornaments in empty ground.
     public let ornaments: MotifLibrary
     /// The frieze from top to bottom: 178 threads, of which 128 are field.
@@ -37,6 +38,20 @@ public struct Style: Sendable {
 
     let meanders: [Mood: Motif]
     let rayTiles: [Mood: Motif]
+
+    /// `meanders` (14 tall) and `rayTiles` (12 tall) each need a `.calm`
+    /// chart, which stands in for any mood without its own.
+    public init(id: String, palette: Palette, ornaments: MotifLibrary, friezeBands: [Band], registerBorder: [Band],
+                selvedge: [ThreadColor], meanders: [Mood: Motif], rayTiles: [Mood: Motif]) {
+        self.id = id
+        self.palette = palette
+        self.ornaments = ornaments
+        self.friezeBands = friezeBands
+        self.registerBorder = registerBorder
+        self.selvedge = selvedge
+        self.meanders = meanders
+        self.rayTiles = rayTiles
+    }
 
     /// 14 tall.
     public func meander(for mood: Mood) -> Motif { meanders[mood] ?? meanders[.calm]! }

@@ -22,8 +22,8 @@ public struct WovenScene: Equatable, Codable, Sendable {
 }
 
 /// Weaves a cloth pick by pick: a story's scenes in step with its words, or
-/// an endless cloth of its own invention. The same seed, style, layout and
-/// story always give the same cloth.
+/// an endless cloth of its own invention. The same seed, style, cast,
+/// layout and story always give the same cloth.
 public struct Weaver: Sendable {
     public let layout: Layout
     public private(set) var cloth: Cloth
@@ -35,6 +35,9 @@ public struct Weaver: Sendable {
 
     private let seed: UInt64
     private let style: Style
+    private let cast: any Cast
+    /// The names the endless loom draws from. With none it weaves only ornament.
+    private let calmCast: [String]
     private let story: Story?
     private var current: ComposedScene?
     private var currentIndex = -1
@@ -44,9 +47,11 @@ public struct Weaver: Sendable {
     private var endless = false
     private var moodRandom: SeededRandom
 
-    public init(seed: UInt64, style: Style, layout: Layout, story: Story?) {
+    public init(seed: UInt64, style: Style, cast: any Cast, calmCast: [String], layout: Layout, story: Story?) {
         self.seed = seed
         self.style = style
+        self.cast = cast
+        self.calmCast = calmCast
         self.layout = layout
         self.story = story
         cloth = Cloth(across: layout.across)
@@ -97,7 +102,7 @@ public struct Weaver: Sendable {
     /// woven just as far. A hanging becomes a frieze, or a frieze a hanging.
     public func turned(to other: Layout) -> Weaver {
         guard other != layout else { return self }
-        var turned = Weaver(seed: seed, style: style, layout: other, story: story)
+        var turned = Weaver(seed: seed, style: style, cast: cast, calmCast: calmCast, layout: other, story: story)
         turned.maxPicks = maxPicks.map { $0 * other.picksPerScene / layout.picksPerScene }
         turned.endless = endless
         turned.catchUp(with: self)
@@ -122,8 +127,8 @@ public struct Weaver: Sendable {
         return true
     }
 
-    public static func weave(story: Story, seed: UInt64, style: Style, layout: Layout) -> Weaver {
-        var weaver = Weaver(seed: seed, style: style, layout: layout, story: story)
+    public static func weave(story: Story, seed: UInt64, style: Style, cast: any Cast, calmCast: [String], layout: Layout) -> Weaver {
+        var weaver = Weaver(seed: seed, style: style, cast: cast, calmCast: calmCast, layout: layout, story: story)
         weaver.advance(throughWord: story.words.count - 1)
         return weaver
     }
@@ -139,8 +144,6 @@ public struct Weaver: Sendable {
         return best?.1 ?? .calm
     }
 
-    private static let calmCast = ["dolphin", "bird", "owl", "deer", "ship", "tree", "olive", "waves", "stars", "moon"]
-
     private mutating func begin(scene k: Int) {
         let spec: SceneSpec
         if let story, k < story.scenes.count {
@@ -149,10 +152,10 @@ public struct Weaver: Sendable {
         } else {
             var r = SeededRandom(seed: hash2(k, 0xE0D, seed: seed))
             var actors: [ActorSpec] = []
-            if r.int(in: 0...2) == 2 {
+            if r.int(in: 0...2) == 2, !calmCast.isEmpty {
                 let count = r.int(in: 1...2)
                 for _ in 0..<count {
-                    let name = Weaver.calmCast[r.int(in: 0...(Weaver.calmCast.count - 1))]
+                    let name = calmCast[r.int(in: 0...(calmCast.count - 1))]
                     if !actors.contains(where: { $0.name == name }) { actors.append(ActorSpec(name: name)) }
                 }
             }
@@ -165,8 +168,8 @@ public struct Weaver: Sendable {
             moodHolds -= 1
         }
         threadIn = threadCarry
-        let composed = Composer.compose(spec, mood: mood, ornaments: style.ornaments, flow: layout.flow, threadIn: threadIn,
-                                        seed: hash2(k, 0x5CE0, seed: seed), mistake: k == mistakeScene)
+        let composed = Composer.compose(spec, mood: mood, ornaments: style.ornaments, cast: cast, flow: layout.flow,
+                                        threadIn: threadIn, seed: hash2(k, 0x5CE0, seed: seed), mistake: k == mistakeScene)
         threadCarry = composed.threadOut
         current = composed
         currentIndex = k

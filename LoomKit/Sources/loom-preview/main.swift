@@ -37,6 +37,8 @@ func writePPM(_ panel: Panel, to path: String, scale: Int, firelight: Bool) thro
     try data.write(to: URL(fileURLWithPath: path))
 }
 
+let greek = GreekCast()
+
 func figures(seed: UInt64) -> Panel {
     let cellW = 124, cellH = 132
     let roles = Role.allCases, poses = Pose.names
@@ -55,14 +57,14 @@ func figures(seed: UInt64) -> Panel {
 }
 
 func cast(seed: UInt64) -> Panel {
-    let names = Cast.entries.filter { $0.category != .figure }.map(\.name)
+    let names = greek.entries.filter { $0.category != .figure }.map(\.name)
     let cellW = 232, cellH = 136, columns = 4
     let rows = (names.count + columns - 1) / columns
     var panel = Panel(width: cellW * columns, height: cellH * rows, fill: .clay)
     var rng = SeededRandom(seed: seed)
     for (i, name) in names.enumerated() {
-        let pose: String? = name == "chariot" ? "driven" : nil
-        guard let drawing = Cast.draw(name, pose: pose, holds: nil, rng: &rng) else { continue }
+        let variant: String? = name == "chariot" ? "driven" : nil
+        guard let drawing = greek.drawThing(name, variant: variant, rng: &rng) else { continue }
         panel.draw(drawing.transformed(scale: 1, mirrored: false,
                                        dx: Double((i % columns) * cellW + cellW / 2), dy: Double((i / columns) * cellH + 130)))
     }
@@ -71,7 +73,7 @@ func cast(seed: UInt64) -> Panel {
 
 func scene(_ spec: String, seed: UInt64, flow: Flow, mood: Mood) -> Panel {
     let ornaments = (try? MotifLibrary.bundled()) ?? (try! MotifLibrary(charts: [:]))
-    guard let story = try? Story(id: "preview", markup: "title: Preview\n\n[[scene: \(spec)]] word"), let first = story.scenes.first else {
+    guard let story = try? Story(id: "preview", markup: "title: Preview\n\n[[scene: \(spec)]] word", cast: greek), let first = story.scenes.first else {
         return Panel(width: 8, height: 8, fill: .red)
     }
     for warning in story.warnings { FileHandle.standardError.write(Data("warning: \(warning)\n".utf8)) }
@@ -79,7 +81,8 @@ func scene(_ spec: String, seed: UInt64, flow: Flow, mood: Mood) -> Panel {
     let cellH = Composer.height + Composer.overhangRows
     var sheet = Panel(width: columns * (Composer.width + gap) + gap, height: rows * (cellH + gap) + gap, fill: .glaze)
     for i in 0..<(columns * rows) {
-        let c = Composer.compose(first, mood: mood, ornaments: ornaments, flow: flow, threadIn: 60, seed: seed &+ UInt64(i), mistake: i == 0)
+        let c = Composer.compose(first, mood: mood, ornaments: ornaments, cast: greek, flow: flow, threadIn: 60,
+                                 seed: seed &+ UInt64(i), mistake: i == 0)
         let ox = gap + (i % columns) * (Composer.width + gap), oy = gap + (i / columns) * (cellH + gap)
         for y in 0..<Composer.overhangRows { for x in 0..<Composer.width { sheet[ox + x, oy + y] = c.overhang[x, y] } }
         for y in 0..<Composer.height { for x in 0..<Composer.width { sheet[ox + x, oy + Composer.overhangRows + y] = c.panel[x, y] } }
@@ -92,12 +95,12 @@ func storyCloth(_ id: String, layout: Layout, seed: UInt64) -> Panel? {
     let woven: Weaver
     if id == "loom" {
         // The endless loom, with no story: its first six scenes.
-        var loom = Weaver(seed: seed, style: style, layout: layout, story: nil)
+        var loom = Weaver(seed: seed, style: style, cast: greek, calmCast: GreekCast.calm, layout: layout, story: nil)
         for _ in 0..<(6 * layout.picksPerScene) { loom.tick() }
         woven = loom
     } else {
         guard let story = try? Story.bundled(id: id) else { return nil }
-        woven = Weaver.weave(story: story, seed: seed, style: style, layout: layout)
+        woven = Weaver.weave(story: story, seed: seed, style: style, cast: greek, calmCast: GreekCast.calm, layout: layout)
     }
     let picks = woven.cloth.endPick
     var panel = layout == .hanging ? Panel(width: layout.across, height: picks, fill: .clay)

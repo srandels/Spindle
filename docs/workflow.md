@@ -34,7 +34,8 @@ The owner has decided the repository will be public. It is **not public yet**. W
 
 - No keys, passwords, device ids or signing details are in the files or the history.
 - Commits made on the owner's Mac use their GitHub no-reply address, never a personal one. Check `git config user.email` before committing there.
-- Still for the owner to decide: whether the MIT licence should cover the recordings in `Spindle/Resources/Narration/`.
+- The code is under the MIT licence and the content under CC BY 4.0 (`LICENSE-CONTENT`). The owner's own recordings are covered by neither: all rights reserved.
+- Still for the owner to decide: a private way to report a breach of `CODE_OF_CONDUCT.md`. It points to the issue tracker, which everyone can read.
 
 Before the switch: run that check again over every branch, and delete merged branches. Changing the visibility needs the owner's yes at the time. Straight after it, have GitHub guard `main`:
 
@@ -81,9 +82,10 @@ Anything the owner has to do, test, decide or confirm goes on a page you both wo
 
 Once TestFlight is set up:
 
-1. In a pull request, set `MARKETING_VERSION` in `project.yml` (0.2.0 for new things, 0.2.1 for fixes) and raise `CURRENT_PROJECT_VERSION` by one. It never goes down or repeats: Apple refuses a build number it has seen. (On 2026-12-14 the app still reported 1.0, build 1, whatever these say: `Info.plist` in `project.yml` has to take them from the settings first. That job is on the TestFlight page.)
+1. In a pull request, set `MARKETING_VERSION` in `project.yml` (0.2.0 for new things, 0.2.1 for fixes) and raise `CURRENT_PROJECT_VERSION` by one. It never goes down or repeats: Apple refuses a build number it has seen.
 2. After it merges, tag that commit: `git tag -a v0.2.0 -m "<what is new, in a line>" && git push origin v0.2.0`.
-3. Build from the tag and upload. Uploading, inviting testers and sending anything to App Review each need the owner's yes.
-4. Promote to the App Store the same build the testers had. A fix is a new version through the same path, never a change to an old tag.
+3. Try it: `scripts/testflight.sh v0.2.0` builds that tag in a clean copy and checks what Apple would refuse. Nothing leaves the Mac.
+4. Upload: the same command with `--upload`. Uploading, inviting testers and sending anything to App Review each need the owner's yes.
+5. Promote to the App Store the same build the testers had. A fix is a new version through the same path, never a change to an old tag.
 
 Tapestries are kept on people's devices. Before any release, check that it opens what the last one saved: `SavedTapestryTests` holds the store as it was in 0.1.0, and each release that changes `SavedTapestry` adds its own.

@@ -17,8 +17,9 @@ public enum Tone: String, CaseIterable, Sendable {
 /// A retelling: the words to be spoken, and the scenes to weave as they are.
 ///
 /// A script starts with `title:` and optional `source:`, `narrator:`,
-/// `tones:` and `characters:` lines, a blank line, then prose. Marks in double square brackets shape the weaving and are never
-/// spoken: `[[scene: theseus stride sword | labyrinth]]` and `[[mood:storm]]`.
+/// `tones:`, `characters:` and `order:` lines, a blank line, then prose. Marks in
+/// double square brackets shape the weaving and are never spoken:
+/// `[[scene: theseus stride sword | labyrinth]]` and `[[mood:storm]]`.
 public struct Story: Equatable, Sendable {
     public let id: String
     public let title: String
@@ -42,6 +43,9 @@ public struct Story: Equatable, Sendable {
     /// Who the story is about, by the name it gives them, from the header's
     /// `characters: Theseus, Ariadne`. The most important first.
     public let characters: [String]
+    /// Where the story comes among its tradition's, from the header's
+    /// `order: 3`. Those without one come last.
+    public let order: Int?
 
     /// Whether the story is tagged with this character, whatever the letters' case.
     public func features(_ name: String) -> Bool {
@@ -96,16 +100,26 @@ public struct Story: Equatable, Sendable {
         guard let folder = LoomResources.url(for: "Stories") else { throw StoryError.missingResources }
         let file = folder.appendingPathComponent("\(id).story")
         guard let markup = try? String(contentsOf: file, encoding: .utf8) else { throw StoryError.missingResources }
-        return try Story(id: id, markup: markup)
+        return try Story(id: id, markup: markup, cast: GreekCast())
     }
 
-    public init(id: String, markup: String) throws {
+    /// The word before the colon in a line shaped like a header line
+    /// (`orders: 3`), or nil for anything else: prose, or a mark.
+    private static func headerWord(_ line: String) -> String? {
+        guard let colon = line.firstIndex(of: ":") else { return nil }
+        let word = line[..<colon].trimmingCharacters(in: .whitespaces)
+        let shaped = !word.isEmpty && word.allSatisfy { $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" }
+        return shaped ? word : nil
+    }
+
+    public init(id: String, markup: String, cast: any Cast) throws {
         var lines = markup.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")
         var title: String?
         var source = ""
         var firstNarrator: String?
         var tones: [Tone] = []
         var characters: [String] = []
+        var order: Int?
         var headerWarnings: [String] = []
         func list(_ text: Substring) -> [String] {
             text.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
@@ -130,6 +144,13 @@ public struct Story: Equatable, Sendable {
                 }
             } else if trimmed.hasPrefix("characters:") {
                 for name in list(trimmed.dropFirst(11)) where !characters.contains(name) { characters.append(name) }
+            } else if trimmed.hasPrefix("order:") {
+                let value = trimmed.dropFirst(6).trimmingCharacters(in: .whitespaces)
+                order = Int(value)
+                if order == nil { headerWarnings.append("Unreadable order \"\(value)\"") }
+            } else if Story.headerWord(trimmed) != nil {
+                // A mistyped line must be reported, never read aloud.
+                headerWarnings.append("Unknown header line \"\(trimmed)\"")
             } else {
                 break
             }
@@ -199,7 +220,7 @@ public struct Story: Equatable, Sendable {
                 for part in value.split(separator: "|") {
                     let bits = part.split(separator: " ").map(String.init)
                     guard let name = bits.first else { continue }
-                    guard let entry = Cast.entry(name) else {
+                    guard let entry = cast.entry(name) else {
                         warnings.append("Nobody called \"\(name)\" is in the cast")
                         continue
                     }
@@ -209,7 +230,7 @@ public struct Story: Equatable, Sendable {
                         if entry.poses.contains(bits[1]) { pose = bits[1] } else { warnings.append("\(name) has no pose \"\(bits[1])\"") }
                     }
                     if bits.count > 2 {
-                        if entry.canHold, Held(rawValue: bits[2]) != nil { holds = bits[2] } else { warnings.append("\(name) cannot hold \"\(bits[2])\"") }
+                        if entry.canHold, cast.heldNames.contains(bits[2]) { holds = bits[2] } else { warnings.append("\(name) cannot hold \"\(bits[2])\"") }
                     }
                     actors.append(ActorSpec(name: name, pose: pose, holds: holds))
                 }
@@ -255,6 +276,7 @@ public struct Story: Equatable, Sendable {
         self.narrators = narrators.filter { $0.key < words.count }
         self.tones = tones
         self.characters = characters
+        self.order = order
         self.warnings = warnings
     }
 }
