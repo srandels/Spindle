@@ -12,7 +12,9 @@ public enum Japanese {
             style: try Style.japaneseIrezumi(),
             cast: JapaneseCast(),
             calmCast: JapaneseCast.calm,
-            resources: folder
+            resources: folder,
+            // Five notes, after the koto: spacious, with hardly any drone.
+            tuning: Tuning(tonic: 146.83, ratios: [1, 9.0 / 8, 6.0 / 5, 3.0 / 2, 8.0 / 5], pace: 1.3, ring: 1.2, brightness: 0.6, drone: 0.15)
         )
     }
 
