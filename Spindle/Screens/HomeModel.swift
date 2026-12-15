@@ -2,28 +2,30 @@ import Foundation
 import LoomKit
 
 struct HomeEntry: Identifiable {
-    /// "<pack>/<story>", or `HomeModel.loomID`: two packs may each have a story of the same name.
+    /// "<pack>/<story>", or `HomeModel.loomID(_:isFirst:)`: two packs may each have a story of the same name.
     let id: String
     let pack: Pack
     let title: String
     let caption: String
-    /// The line under the caption: where the story comes from. Empty for the loom.
+    /// The line under the caption: where the story comes from. Empty for a loom.
     let source: String
     let kind: SessionKind
-    /// The first three registers as the loom would weave them, for the row's picture.
-    let preview: ClothViewState
 
-    /// The story's own id, which is what a kept cloth remembers; nil for the loom.
+    /// The story's own id, which is what a kept cloth remembers; nil for a loom.
     var storyID: String? {
         if case .story(let story) = kind { return story.id }
         return nil
     }
 }
 
+/// One tradition's stories, in their order, and then its endless loom.
+struct HomeGroup: Identifiable {
+    let pack: Pack
+    let entries: [HomeEntry]
+    var id: String { pack.id }
+}
+
 enum HomeModel {
-    /// Chosen by eye: at this seed every story's first three scenes, and the loom's, sit clear of each other.
-    /// See them with `loom-preview story <id|loom> hanging out.png --seed 42`.
-    static let previewSeed: UInt64 = 42
     static let loadFailureMessage = "The stories could not be opened. Close Spindle and open it again."
     static let sessionFailureMessage = "The loom could not be set up. Go back and try again."
     static let voiceLostMessage = "The voice has stopped. The loom weaves on."
@@ -34,39 +36,53 @@ enum HomeModel {
         Spoken.minutes(max(Int((Double(wordCount) / wordsPerMinute).rounded()), 1))
     }
 
-    /// Every story of every pack, in the packs' order, and then the loom, which
-    /// is the first pack's. A story that cannot be read is left out.
+    /// Every pack in turn: its stories, and then its own endless loom. A story
+    /// that cannot be read is left out. Nothing is woven here: see `HomePreviews`.
     static func entries(packs: [Pack]) -> [HomeEntry] {
-        guard let first = packs.first else { return [] }
-        var entries: [HomeEntry] = []
-        for pack in packs {
-            for story in pack.stories() {
-                var weaver = Weaver(seed: previewSeed, pack: pack, layout: .hanging, story: story)
-                if story.scenes.count >= 3 {
-                    let third = story.scenes[2]
-                    weaver.advance(throughWord: third.firstWord + third.wordCount - 1)
-                } else {
-                    weaver.advance(throughWord: story.words.count - 1)
-                }
-                entries.append(HomeEntry(id: "\(pack.id)/\(story.id)", pack: pack, title: story.title, caption: caption(wordCount: story.words.count),
-                                         source: sourceLine(packName: pack.name, source: story.source, packCount: packs.count),
-                                         kind: .story(story), preview: preview(weaver, pack)))
-            }
+        packs.enumerated().flatMap { place, pack in
+            pack.stories().map { story in
+                HomeEntry(id: "\(pack.id)/\(story.id)", pack: pack, title: story.title, caption: caption(wordCount: story.words.count),
+                          source: story.source, kind: .story(story))
+            } + [HomeEntry(id: loomID(pack, isFirst: place == 0), pack: pack, title: "The endless loom", caption: "Music, no story", source: "",
+                           kind: .endlessLoom)]
         }
-        var loom = Weaver(seed: previewSeed, pack: first, layout: .hanging, story: nil)
-        for _ in 0..<(3 * Layout.hanging.picksPerScene) { loom.tick() }
-        entries.append(HomeEntry(id: loomID, pack: first, title: "The endless loom", caption: "Music, no story", source: "",
-                                 kind: .endlessLoom, preview: preview(loom, first)))
-        return entries
     }
 
-    /// The tradition is named only when there is more than one to tell apart.
+    /// The first pack's loom keeps the name it had when it was the only one.
+    private static func loomID(_ pack: Pack, isFirst: Bool) -> String {
+        isFirst ? loomID : "\(pack.id)/\(loomID)"
+    }
+
+    /// The entries under their traditions, in the packs' order. `filter` is a pack's id, or "" for all of them.
+    static func groups(from entries: [HomeEntry], packs: [Pack], filter: String) -> [HomeGroup] {
+        let chosen = self.filter(remembered: filter, packs: packs)
+        return packs.filter { chosen.isEmpty || $0.id == chosen }.compactMap { pack in
+            let own = entries.filter { $0.pack.id == pack.id }
+            return own.isEmpty ? nil : HomeGroup(pack: pack, entries: own)
+        }
+    }
+
+    /// The choice the device remembers, or "" (all) if that tradition is no longer in the app.
+    static func filter(remembered: String, packs: [Pack]) -> String {
+        packs.contains { $0.id == remembered } ? remembered : ""
+    }
+
+    /// A tradition's name in the filter: "Greek" for "Greek myths". A name that ends otherwise is given whole.
+    static func filterName(_ packName: String) -> String {
+        for ending in [" myths", " tales", " stories", " legends"] where packName.hasSuffix(ending) {
+            return String(packName.dropLast(ending.count))
+        }
+        return packName
+    }
+
+    /// For tonight's myth, which stands apart from its tradition's group. The
+    /// tradition is named only when there is more than one to tell apart.
     static func sourceLine(packName: String, source: String, packCount: Int) -> String {
         guard packCount > 1 else { return source }
         return source.isEmpty ? packName : "\(packName) · \(source)"
     }
 
-    /// True when there is no story to tell, whether or not there is a loom.
+    /// True when there is no story to tell, whether or not there are looms.
     static func storiesAreMissing(from entries: [HomeEntry]) -> Bool {
         entries.allSatisfy { $0.storyID == nil }
     }
@@ -78,7 +94,7 @@ enum HomeModel {
     }
 
     /// The story put forward on this day (`Tonight.day`), and all the rest with
-    /// the loom, in their usual order.
+    /// the looms, in their usual order.
     static func tonight(from entries: [HomeEntry], day: Int) -> (tonight: HomeEntry?, others: [HomeEntry]) {
         let chosen = Tonight.pick(from: entries.filter { $0.storyID != nil }.map(\.id), day: day)
         return (entries.first { $0.id == chosen }, entries.filter { $0.id != chosen })
@@ -90,11 +106,5 @@ enum HomeModel {
             if let entry = entry(forStory: saved.storyID, styleID: saved.styleID, in: entries) { return (entry, saved) }
         }
         return nil
-    }
-
-    private static func preview(_ weaver: Weaver, _ pack: Pack) -> ClothViewState {
-        let end = Double(weaver.cloth.endPick)
-        return ClothViewState(cloth: weaver.cloth, scenes: weaver.scenes, layout: weaver.layout, seed: previewSeed, palette: pack.style.palette,
-                              wovenPicks: end, edgePick: end, showsGrowingEdge: false)
     }
 }

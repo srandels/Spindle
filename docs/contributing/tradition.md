@@ -97,7 +97,7 @@ public enum Norse {
 }
 ```
 
-`name` is what people see on Home. `calmCast` lists what the endless loom draws: creatures and things from your cast, and no figures.
+`name` is what people see on Home. End it in myths, tales, stories or legends: the line that filters Home drops that word, so "Norse myths" is "Norse" there. `calmCast` lists what the endless loom draws: creatures and things from your cast, and no figures.
 
 **The music.** A melody is made up as each story is told, and by default plays in an old Greek mode. To give your tradition its own, add a `tuning` after `resources: folder`:
 
@@ -286,7 +286,7 @@ final class NorsePackTests: XCTestCase {
    swift run --package-path Packs loom-preview --pack norse story loom hanging scratch/loom.png --scale 2
    ```
 
-   Put your own story's id in place of `my-story`. Git ignores `scratch/`. The last picture is the endless loom, drawn from your `calmCast`. The app shows it only if your tradition is first in the registry.
+   Put your own story's id in place of `my-story`. Git ignores `scratch/`. The last picture is the endless loom, drawn from your `calmCast`. The app shows it on Home, after your tradition's stories.
 4. Draw each thing a figure can hold, in six stagings. The sheet of poses does not show them all:
 
    ```sh
