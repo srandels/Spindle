@@ -1,6 +1,6 @@
 # Changing the app, the loom or the tools
 
-This is the lane for everything that is not a story, a recording or a tradition.
+This is the lane for everything that is not a story, a recording, a hidden detail or a tradition.
 
 ## Steps
 
@@ -32,7 +32,7 @@ This is the lane for everything that is not a story, a recording or a tradition.
 
 ## Fingerprints
 
-The same story, seed and layout always give the same cloth, thread for thread. `Packs/Greek/Tests/FingerprintTests.swift` holds a fingerprint of every weaving of the first ten stories, the endless loom and the whole Greek cast.
+The same story, seed and layout always give the same cloth, thread for thread. `Packs/Greek/Tests/FingerprintTests.swift` holds a fingerprint of every weaving of the first ten stories, the endless loom and the whole Greek cast. Hidden details are left out of them, so adding one changes none.
 
 If that test fails and you did not mean to change how Greek looks, your change is wrong: fix the change, not the fingerprints. If you did mean to, the pull request is about how Greek looks. Say so, show before and after pictures, and record the fingerprints again in the same pull request. The command is in the comment above the test.
 
@@ -42,14 +42,14 @@ Copied from [CLAUDE.md](../../CLAUDE.md). If the two ever differ, `CLAUDE.md` is
 
 - Apple frameworks only at runtime. No third-party Swift packages.
 - `LoomKit` and the app never name a tradition: the app takes its packs from `Packs.all()`. A saved tapestry remembers the story's own id and its style's id, so neither may change.
-- A story or a recording adds its own files and edits no other. A tradition edits nothing outside its folder but `Packs/Package.swift` and `Packs/Registry/Packs.swift`.
+- A story, a recording or a hidden detail adds its own files and edits no other. A tradition edits nothing outside its folder but `Packs/Package.swift` and `Packs/Registry/Packs.swift`.
 - `LoomKit` imports only `Foundation`. It never reads the clock or the system random generator: weaving is a pure function of (seed, style, cues).
 - iOS 18.0 minimum, iPhone and iPad, both orientations, dark only. Swift language mode 5.
 - No network use, accounts, analytics or purchases in the app.
 - The cloth is woven in registers, hanging by default (240 threads across, 152 picks a scene) or as a frieze (178 across, 236 picks a scene). A scene panel is 224 by 128 threads. Palette: Clay `#C2622D`, Glaze `#1B1410`, Slip `#EAD9B5`, Added red `#7B2A22`, Kiln `#120D0A`, Parchment `#CDB68C`.
 - All text is IM Fell DW Pica, sized through Dynamic Type. No text on the tapestry.
 - No stock system chrome: no navigation bars, sheets, pill buttons, sliders or SF Symbols. Controls are real SwiftUI controls with custom styles, 44 pt targets and VoiceOver labels.
-- Touch never changes what is woven and never pauses or seeks narration. No rewards, scores or prompts.
+- Touch never changes what is woven and never pauses or seeks narration. No rewards, scores or prompts: the app never mentions a hidden detail.
 - Reduce Motion: no ripple; the weave arrives in whole columns.
 - `ThreadColor` raw values and the `Cloth` encoding are stored on users' devices. Never change them incompatibly.
 - Recorded fingerprints never change, unless the pull request is about how Greek looks and says so. Something new has none yet, and that is no failure.

@@ -1,9 +1,36 @@
 import LoomKit
 import Packs
+import PreviewKit
 import XCTest
 
 /// What every tradition must supply, and how its drawings must behave.
 final class PackRules: XCTestCase {
+    /// A hidden detail is one file that nobody else's work depends on, so it
+    /// is checked for all that a file alone can get wrong.
+    func testHiddenDetailsCanBeReadAndFound() throws {
+        for pack in try Packs.all() {
+            var details: [Detail] = []
+            for id in pack.detailIDs() {
+                let what = "\(pack.id)/\(id).detail"
+                XCTAssertTrue(Pack.isWellFormedID(id), "\(what): name it with lowercase letters, digits and hyphens")
+                XCTAssertNil(pack.cast.entry(id), "\(what): the cast has something of that name")
+                do { details.append(try pack.detail(id: id)) } catch { XCTFail("\(what): \(error)") }
+            }
+            for detail in details {
+                let what = "\(pack.id)/\(detail.id).detail"
+                let most = detail.spot == .border ? (10, 14) : (48, 40)
+                for chart in detail.charts {
+                    XCTAssertTrue(chart.width <= most.0 && chart.height <= most.1, "\(what): a chart is \(chart.width) by \(chart.height), and at most \(most.0) by \(most.1) fits")
+                }
+                for id in detail.keptOutOf { XCTAssertTrue(pack.storyIDs().contains(id), "\(what): no story \(id)") }
+            }
+            let found = sideBySide(details.count) { Hiding.find(details[$0], in: pack, layout: .hanging, seed: 1) != nil }
+            for (detail, found) in zip(details, found) where !found {
+                XCTFail("\(pack.id)/\(detail.id).detail: no cloth has room for it. Make it smaller, or name more places")
+            }
+        }
+    }
+
     func testPackIdentity() throws {
         let packs = try Packs.all()
         XCTAssertFalse(packs.isEmpty)
@@ -193,9 +220,11 @@ final class PackRules: XCTestCase {
             }
             for companion in world.companions { XCTAssertFalse(pack.cast.isFigure(companion.actor.name), "\(pack.id): a companion is a creature or a thing") }
             for (_, names) in world.signs { for name in names { XCTAssertNotNil(pack.cast.entry(name), "\(pack.id): sign \(name) is not in the cast") } }
-            for (id, names) in world.keptOut {
-                XCTAssertTrue(pack.storyIDs().contains(id), "\(pack.id): no story \(id)")
-                for name in names { XCTAssertNotNil(pack.cast.entry(name), "\(pack.id): \(name), kept out of \(id), is not in the cast") }
+            let details = Set(pack.detailIDs())
+            for story in pack.stories() {
+                for name in story.without where !details.contains(name) {
+                    XCTAssertNotNil(pack.cast.entry(name), "\(pack.id)/\(story.id): \(name), in `without:`, is neither in the cast nor a hidden detail")
+                }
             }
             for scene in world.vignettes {
                 for actor in scene { check(actor, "small scene") }
