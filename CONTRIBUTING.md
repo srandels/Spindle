@@ -1,6 +1,6 @@
 # Contributing to Spindle
 
-Spindle is meant to be built on, not sold. It tells a myth aloud while a tapestry weaves itself on screen in step with the words: something calm to look at while you listen. The weaving engine is the gift, and the Greek myths are the first thing made with it. You can add a story, a recording, a whole new tradition with its own look, or improve the app. You can also [make your own fork](docs/contributing/forking.md) and owe nothing beyond the licences.
+Spindle is meant to be built on, not sold. It tells a myth aloud while a tapestry weaves itself on screen in step with the words: something calm to look at while you listen. The weaving engine is the gift, and the Greek, Norse and Japanese stories are the first things made with it. You can add a story, a recording, a whole new tradition with its own look, or improve the app. You can also [make your own fork](docs/contributing/forking.md) and owe nothing beyond the licences.
 
 ## The four lanes
 
@@ -46,7 +46,7 @@ The standing rules of the app are in [CLAUDE.md](CLAUDE.md), under "Rules". They
 
 Code is under the [MIT licence](LICENSE). Stories, charts, pictures and contributed recordings are under [CC BY 4.0](LICENSE-CONTENT). Opening a pull request means that you may release your work under these licences, and that you do.
 
-The ten recordings Spindle began with are not covered: all rights are reserved, as [their notice](Packs/Greek/Narration/NOTICE.md) says.
+The owner's own recordings, whose credits files say `reserved`, are not covered: all rights are reserved, as the `NOTICE.md` beside them says ([the Greek one](Packs/Greek/Narration/NOTICE.md), for example).
 
 ## Working with an AI agent
 

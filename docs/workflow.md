@@ -26,18 +26,16 @@ TestFlight and the App Store are **not set up yet**. The steps, who does each, a
 7. When its checks are green, the owner says when it merges, unless their request already did. Merge with `gh pr merge <number> --merge`. Merge commits keep each task's message and do not strand other branches, so the repository allows no other kind.
 8. The branch is deleted on merging. New work starts from `main` again at step 1, even under the same branch name.
 
-`main` is guarded by `.githooks/pre-push`, which `scripts/session-start.sh` turns on at the start of every Claude session; a person cloning by hand runs that script once. Do not get round it. Once the repository is public, GitHub enforces the same rules itself (next section).
+`main` is guarded by `.githooks/pre-push`, which `scripts/session-start.sh` turns on at the start of every Claude session; a person cloning by hand runs that script once. Do not get round it. GitHub enforces the same rules itself ("The rules for main").
 
 ## Going public
 
-The owner has decided the repository will be public. It is **not public yet**. What was checked and settled on 2026-12-14:
+The repository has been public since 14 December 2026. Nothing is announced before the App Store release. What was checked and settled that day:
 
 - No keys, passwords, device ids or signing details are in the files or the history.
 - Commits made on the owner's Mac use their GitHub no-reply address, never a personal one. Check `git config user.email` before committing there.
 - The code is under the MIT licence and the content under CC BY 4.0 (`LICENSE-CONTENT`). The owner's own recordings are covered by neither: all rights reserved.
 - Still for the owner to decide: a private way to report a breach of `CODE_OF_CONDUCT.md`. It points to the issue tracker, which everyone can read.
-
-Before the switch: run that check again over every branch, and delete merged branches. Changing the visibility needs the owner's yes at the time. Straight after it, have GitHub guard `main` (next section).
 
 ## The rules for main
 
@@ -45,12 +43,12 @@ Before the switch: run that check again over every branch, and delete merged bra
 
 GitHub does not read that file by itself. `scripts/guard-main` hands it over: it adds the rules if the repository has none by that name and replaces them if it has, so it is safe to run again. Two things run it:
 
-- **By hand, once**, straight after the repository goes public, from the owner's Mac: `scripts/guard-main`. GitHub offers these rules only on a public repository or a paid plan, so before that it answers 403.
+- **By hand**, from the owner's Mac: `scripts/guard-main`. Done on 14 December 2026, and the rules are active.
 - **The "Guard main" workflow**, whenever the file changes on `main`. To change the rules, change the file in a pull request; nobody edits them on the website. The workflow needs a secret named `RULESET_TOKEN`: a fine-grained token for this repository alone with "Administration: read and write", which the built-in token cannot have. The owner makes it and saves it under Settings, Secrets and variables, Actions. Without it the workflow says so and does nothing. It runs only from `main`, never for a pull request, so a contribution cannot reach the token.
 
 If the names of the checks in `ci.yml` change, change them in the file too; a test in `scripts/test_guard_main.py` fails otherwise.
 
-Write everything here as if it were public already: no personal details, and nothing about the owner's accounts.
+Everything here is public, pull requests included: no personal details, and nothing about the owner's accounts.
 
 ## CI
 
@@ -59,7 +57,7 @@ Write everything here as if it were public already: no personal details, and not
 - **LoomKit tests** run on Linux, where machines are plentiful and cheap. They also run on `main` after a merge. The job tests both packages, `LoomKit` and `Packs`, and the narration tools, which call no service here.
   - **Coverage.** It fails if the tests reach less of the loom and the packs than `Packs/coverage-floor.txt` says, by more than 0.2 of a percentage point. Run `scripts/coverage --check` to see the same, with the files that fall short. When it says "raise the floor", write the new number in that file. Nothing may lower it.
   - **Pictures.** If a story, figure or chart changed, the cloth is drawn and attached to the run as `woven-pictures`, and the run's summary lists them. Look at them before merging: `gh run download <run> -n woven-pictures`.
-- **App build and tests** need a Mac. GitHub's Macs are often scarce, and while the repository is private they use up its monthly allowance many times faster, so this job runs only when something other than documents changed, and not again on `main`. Run it on any branch by hand with `gh workflow run ci.yml --ref <branch>`.
+- **App build and tests** need a Mac. GitHub's Macs are often scarce, so this job runs only when something other than documents changed, and not again on `main`. Run it on any branch by hand with `gh workflow run ci.yml --ref <branch>`.
 
 A pushed branch without a pull request runs nothing.
 
@@ -69,7 +67,7 @@ Read results with `gh pr checks <number>` and `gh run view <run> --log-failed`. 
 - `gh api repos/srandels/Spindle/actions/runs/<id>/jobs`
 - `gh api repos/srandels/Spindle/actions/jobs/<job_id>/logs`
 
-"The job was not acquired by Runner" means GitHub had no machine free, not that anything failed. Run it again with `gh run rerun <run> --failed`. If that keeps happening, run `scripts/check all` on the owner's Mac and write the result and commit in the pull request; that counts as green.
+"The job was not acquired by Runner" means GitHub had no machine free, not that anything failed. Run it again with `gh run rerun <run> --failed`. If that keeps happening, run `scripts/check all` on the owner's Mac and write the result and commit in the pull request, so that work can go on. It does not count as green: GitHub merges nothing until both of its own checks have passed, and nobody may go round that.
 
 This repository uses SHA-256 object ids. `actions/checkout` cannot fetch it, so the jobs clone directly. The one action used, which keeps the pictures, is named by its commit, so that nobody outside can change it. The jobs can only read, and hold no secrets: keep it so, and never use `pull_request_target`, since a pull request may come from anyone.
 

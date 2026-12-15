@@ -1,6 +1,6 @@
 # Spindle
 
-Spindle tells Greek myths aloud while a tapestry weaves itself on screen in step with the words. It is a native iOS app for winding down: something calm to look at while you listen.
+Spindle tells Greek, Norse and Japanese stories aloud while a tapestry weaves itself on screen in step with the words. It is a native iOS app for winding down: something calm to look at while you listen.
 
 The project is open to build on. You can add a story, a recording, a whole tradition with its own look, or a change to the app: start with [CONTRIBUTING.md](CONTRIBUTING.md). To make a version of your own, read [docs/contributing/forking.md](docs/contributing/forking.md).
 
@@ -44,13 +44,13 @@ Add `--firelight` for the night palette and `--seed N` for a different weaving o
 
 ## Stories and narration
 
-The ten retellings are plain text in `Packs/Greek/Stories/`. Marks in double square brackets stage the scenes, set the mood, direct the voice and say which narrator speaks; everything else is read aloud. To add one, put its file in the folder: [docs/contributing/story.md](docs/contributing/story.md) has the format and the rules, and the tests in `Packs/Checks/` say if a story is too long or a scene names someone the loom cannot draw. If the prose of a recorded story changes, its recording no longer fits and must be made again.
+There are ten retellings in each tradition, as plain text in `Packs/<Folder>/Stories/`. Marks in double square brackets stage the scenes, set the mood, direct the voice and say which narrator speaks; everything else is read aloud. To add one, put its file in the folder: [docs/contributing/story.md](docs/contributing/story.md) has the format and the rules, and the tests in `Packs/Checks/` say if a story is too long or a scene names someone the loom cannot draw. If the prose of a recorded story changes, its recording no longer fits and must be made again.
 
-Recorded narration lives in `Packs/Greek/Narration/` as `<id>.m4a` with `<id>.timings.json` and `<id>.credits.json` beside it. A story without a recording is read by the device's own voice. [docs/contributing/narration.md](docs/contributing/narration.md) says how to add one, and `scripts/README.md` describes the tools.
+Recorded narration lives in `Packs/<Folder>/Narration/` as `<id>.m4a` with `<id>.timings.json` and `<id>.credits.json` beside it. A story without a recording is read by the device's own voice. [docs/contributing/narration.md](docs/contributing/narration.md) says how to add one, and `scripts/README.md` describes the tools.
 
 ## Licences
 
-The code is under the MIT licence (`LICENSE`). Stories, charts, pictures and contributed recordings are under CC BY 4.0 (`LICENSE-CONTENT`). The ten recordings Spindle began with are all rights reserved, as `Packs/Greek/Narration/NOTICE.md` says.
+The code is under the MIT licence (`LICENSE`). Stories, charts, pictures and contributed recordings are under CC BY 4.0 (`LICENSE-CONTENT`). The owner's own recordings are all rights reserved: their credits files say `reserved`, and the `NOTICE.md` in each `Narration/` folder has the terms.
 
 ## Trying it on a device
 

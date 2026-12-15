@@ -2,6 +2,25 @@
 
 The owner records results on a page that can be ticked: https://claude.ai/artifact/7vgRcBCfLqi6ogFCFEeaJ9. Results, notes and replies live there, not in this file. When a check is added or changed here, change the page too (`checklist/index.html`; how is in `docs/workflow.md`), and keep the ids of the checks already on it.
 
+## Seventh round: ten stories each, Home by tradition, and a living cloth
+
+Looked at in the simulator only; nothing here has been tried on a device.
+
+- [ ] Open Home and tap Greek, Japanese, Norse and All. Only that tradition's stories show under tonight's, and the choice is still there after closing the app.
+- [ ] Scroll Home quickly from top to bottom with All chosen. It is smooth, and the small pictures come in without anything jumping.
+- [ ] Watch a story in a dark room, by daylight and by firelight. There is a soft, uneven light behind the cloth. It is there if you look for it, and does not draw the eye.
+- [ ] Watch the same cloth for a minute. It swells and settles very slowly, like breathing. It never looks like a wobble or a fault in the screen.
+- [ ] Turn on Reduce Motion, and then Low Power Mode, in the middle of a story. The cloth is still and the light is steady, and the story goes on.
+- [ ] Let the sleep timer run out in a dark room. The screen ends quite black.
+- [ ] Leave a tapestry open in the Gallery for five minutes. The phone does not get warm.
+- [ ] Run a story and then the loom for an hour. Note the battery before: ____% and after: ____%.
+- [ ] Play a few minutes of a Norse and of a Japanese endless loom. Each has music of its own, as quiet as the Greek.
+- [ ] Look over the sixteen new stories as they weave. Every figure can be made out.
+
+Asked once, not for each device:
+
+- [ ] Listen to the sixteen new recordings, on the checklist page. They go into the app once you have.
+
 ## Norse myths, first weaving
 
 Asked once, not for each device. The pictures are at https://claude.ai/artifact/6s9aTYdosqRx1yNZBQY4LP.
