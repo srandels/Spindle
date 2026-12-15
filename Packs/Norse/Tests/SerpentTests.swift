@@ -92,6 +92,25 @@ final class SerpentTests: XCTestCase {
         }
     }
 
+    /// Each of the heads takes the tail, and each of the cords runs on from
+    /// there, the same way all night.
+    func testEveryHeadAndCordClosesAStory() throws {
+        for layout in [Layout.hanging, .frieze] {
+            for head in Hide.Head.allCases {
+                let seed = try XCTUnwrap((0..<200 as Range<UInt64>).first { Hide(seed: $0).head == head })
+                let open = try XCTUnwrap(serpent.crossing(stretch(layout, seed: seed))), closing = try XCTUnwrap(serpent.crossing(stretch(layout, closes: true, seed: seed)))
+                XCTAssertNotEqual(open, closing, "\(head)")
+                XCTAssertEqual(closing, serpent.crossing(stretch(layout, closes: true, seed: seed)), "\(head)")
+            }
+            for cord in Hide.Cord.allCases {
+                let seed = try XCTUnwrap((0..<200 as Range<UInt64>).first { Hide(seed: $0).cord == cord })
+                let after = stretch(layout, after: true, seed: seed)
+                let edge = try (60..<84).flatMap { try XCTUnwrap(serpent.edge(after, side: .leading, at: $0, count: layout == .hanging ? 8 : 25)) }
+                XCTAssertEqual(Set(edge), [.clay, .glaze, .red], "\(cord)")
+            }
+        }
+    }
+
     /// The small marks between the figures: plainer in the dark, and never
     /// the same field for two seeds.
     func testFillerMarks() throws {

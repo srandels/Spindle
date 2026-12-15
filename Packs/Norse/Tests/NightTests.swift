@@ -70,6 +70,19 @@ final class NightTests: XCTestCase {
         }
     }
 
+    /// However a smith builds, he has fire, bellows and an anvil, and stands
+    /// no wider than the first forge.
+    func testEverySmithyHasRoomForItsSmith() throws {
+        let first = try XCTUnwrap(Things.forge().bounds)
+        var different: [Drawing] = []
+        for seed in 0..<40 as Range<UInt64> {
+            let forge = Things.forge(Night(seed: seed).look(for: "forge")), b = try XCTUnwrap(forge.bounds)
+            XCTAssertLessThanOrEqual(b.maxX - b.minX, first.maxX - first.minX)
+            if !different.contains(forge) { different.append(forge) }
+        }
+        XCTAssertGreaterThanOrEqual(different.count, 8)
+    }
+
     /// Those no story names are in no story, so they can be anyone.
     func testNeighboursAreInNoStory() throws {
         let strangers = Set(Who.neighbours.map(\.rawValue) + NorseCast.neighbours + NorseCast.yard)

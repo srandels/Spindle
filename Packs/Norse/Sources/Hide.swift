@@ -29,10 +29,6 @@ struct Hide: Equatable {
     var skin = Skin.pellets, dye = Dye.madder, coil = Coil.sharp, knot = Knot.middle, between = Between.bare
     var head = Head.turnedUp, marks = Marks.mixed, spacing = 0, ground = Ground.bare, cord = Cord.twist
 
-    static let plain = Hide()
-
-    private init() {}
-
     init(seed: UInt64) {
         let night = Night(seed: seed)
         func pick<T: CaseIterable>(_ slot: Int) -> T { let all = Array(T.allCases); return all[night.choice(slot, of: all.count)] }

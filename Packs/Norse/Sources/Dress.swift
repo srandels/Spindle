@@ -17,8 +17,6 @@ struct Attire {
     var dye = 0, work = Work.plain, workWool = 0, hem = Hem.line, hair = 0, beard = 0, cloak = Work.plain
     var brooch = 0, beads = 0, legs = 0, cape = 0, build = 0, shawl = Work.plain, hat = 0
 
-    init() {}
-
     init(_ who: Who, _ look: Look) {
         // Wildfire and a thought are not dressed by anybody.
         if who == .logi || who == .hugi { return }
