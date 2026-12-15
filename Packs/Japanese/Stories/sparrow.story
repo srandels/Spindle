@@ -1,5 +1,5 @@
 title: The sparrows' inn
-source: After Yei Theodora Ozaki, Japanese Fairy Tales (1908)
+source: After Yei Theodora Ozaki
 narrator: woman
 tones: tender, fun
 characters: Suzume

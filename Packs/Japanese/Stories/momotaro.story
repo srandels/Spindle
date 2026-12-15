@@ -1,5 +1,5 @@
 title: Momotaro, the peach boy
-source: After Yei Theodora Ozaki, Japanese Fairy Tales (1908)
+source: After Yei Theodora Ozaki
 narrator: woman
 tones: fun, wondrous
 characters: Momotaro

@@ -1,5 +1,5 @@
 title: The lost fish hook
-source: After Yei Theodora Ozaki, Japanese Fairy Tales (1908)
+source: After Yei Theodora Ozaki
 narrator: man
 tones: wondrous, fun
 characters: Yamasachi, Umisachi, Toyotama

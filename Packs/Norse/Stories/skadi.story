@@ -1,5 +1,5 @@
 title: Skadi and Njord
-source: After the Prose Edda of Snorri Sturluson, in the translation of Arthur Gilchrist Brodeur (1916)
+source: After Snorri Sturluson and Brodeur
 narrator: woman
 tones: bittersweet, fun
 characters: Skadi, Njord, Loki, Odin
