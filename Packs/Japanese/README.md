@@ -33,10 +33,11 @@ Irezumi is a living art with living masters, and has long been looked down on in
 
 ## Where the stories come from
 
-Each is retold in new words, named in the `source:` line of its script. Both sources are in the public domain.
+Each is retold in new words, named in the `source:` line of its script. The sources are in the public domain. "Ozaki" is Yei Theodora Ozaki, *Japanese Fairy Tales* (1908).
 
 - *Momotaro, the peach boy*: after Yei Theodora Ozaki, *Japanese Fairy Tales* (1908). This retelling keeps Ozaki's order of events but follows the common telling in three places: the old woman's cakes are millet dumplings (*kibi dango*), the monkey opens the gate from inside, and the oni give their word and are spared rather than taken captive.
 - *Tanabata, the weaver and the herdsman*: after Lafcadio Hearn, "The Romance of the Milky Way", in *The Romance of the Milky Way, and Other Studies and Stories* (1905). Hearn's weaver is the daughter of the god of the sky; here he is the king of the sky.
+- *Kaguya, the shining princess*: after Ozaki, "The Bamboo-Cutter and the Moon-Child". Told under stars. Kept: the five suitors and their five errands, the Emperor's letters, the moon people, the smoke on Mount Fuji. Changed, mostly towards the old *Tale of the Bamboo Cutter* that Ozaki worked from: the fifth lord's fall from the swallow's nest and Kaguya's kind letter are from there, though here he gets over it; the goldsmiths are paid and not beaten afterwards; the feather cloak makes her forget. The old couple's evenings on the veranda at the end are added.
 
 ## What is here
 
