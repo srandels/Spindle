@@ -14,41 +14,59 @@ final class HomeModelTests: XCTestCase {
         XCTAssertEqual(HomeModel.caption(wordCount: 4_000), "twenty-two minutes")
     }
 
-    func testEntriesListEveryPacksStoriesThenLoom() throws {
+    func testEachPackListsItsStoriesThenItsLoom() throws {
         let packs = try Packs.all()
         let entries = HomeModel.entries(packs: packs)
-        XCTAssertEqual(entries.map(\.id), packs.flatMap { pack in pack.stories().map { "\(pack.id)/\($0.id)" } } + ["loom"])
-        XCTAssertEqual(entries.last?.caption, "Music, no story")
-        XCTAssertEqual(entries.last?.title, "The endless loom")
-        XCTAssertEqual(entries.last?.source, "")
-        XCTAssertEqual(entries.last?.pack.id, packs.first?.id)
+        XCTAssertEqual(entries.filter { $0.storyID != nil }.map(\.id), packs.flatMap { pack in pack.stories().map { "\(pack.id)/\($0.id)" } })
         XCTAssertEqual(entries.first?.storyID, packs.first?.stories().first?.id)
-        for entry in entries.dropLast() {
-            XCTAssertTrue(entry.caption.hasSuffix("minutes"), entry.caption)
-            XCTAssertFalse(entry.title.isEmpty)
-            XCTAssertFalse(entry.source.isEmpty)
-            if case .endlessLoom = entry.kind { XCTFail("\(entry.id) should be a story") }
-        }
         for entry in entries {
-            XCTAssertEqual(entry.preview.cloth.endPick, 3 * Layout.hanging.picksPerScene)
-            XCTAssertEqual(entry.preview.layout, .hanging)
-            XCTAssertEqual(entry.preview.palette, entry.pack.style.palette)
-            XCTAssertFalse(entry.preview.showsGrowingEdge)
+            XCTAssertFalse(entry.title.isEmpty)
+            if case .endlessLoom = entry.kind {
+                XCTAssertEqual(entry.title, "The endless loom")
+                XCTAssertEqual(entry.caption, "Music, no story")
+                XCTAssertEqual(entry.source, "")
+                XCTAssertNil(entry.storyID)
+            } else {
+                XCTAssertTrue(entry.caption.hasSuffix("minutes"), entry.caption)
+                XCTAssertFalse(entry.source.isEmpty)
+            }
         }
+    }
+
+    func testEveryPackHasItsOwnLoomWithADistinctID() throws {
+        let packs = try Packs.all()
+        let entries = HomeModel.entries(packs: packs)
+        let looms = entries.filter { $0.storyID == nil }
+        XCTAssertEqual(looms.map(\.pack.id), packs.map(\.id))
+        XCTAssertEqual(looms.map(\.id), ["loom"] + packs.dropFirst().map { "\($0.id)/loom" })
+        XCTAssertEqual(Set(entries.map(\.id)).count, entries.count)
+    }
+
+    /// Home opens at once however many stories there are: nothing is drawn until a row is seen.
+    func testEntriesWeaveNothing() throws {
+        let drawn = Tally()
+        let packs = try Packs.all().map { pack in
+            Pack(id: pack.id, name: pack.name, summary: pack.summary, style: pack.style, cast: TallyingCast(cast: pack.cast, drawn: drawn),
+                 calmCast: pack.calmCast, resources: pack.resources)
+        }
+        let entries = HomeModel.entries(packs: packs)
+        XCTAssertGreaterThan(entries.count, packs.count)
+        XCTAssertEqual(drawn.count, 0)
+        _ = HomePreviews.weave(try XCTUnwrap(entries.first))
+        XCTAssertGreaterThan(drawn.count, 0, "weaving does draw, so the count above means something")
     }
 
     func testEntriesFromTwoPacksKeepBothStories() throws {
         let one = try pack("one", stories: ["a": script("First")]), two = try pack("two", palette: .odd, stories: ["a": script("Second")])
         let entries = HomeModel.entries(packs: [one, two])
-        XCTAssertEqual(entries.map(\.id), ["one/a", "two/a", "loom"])
-        XCTAssertEqual(entries.map(\.title), ["First", "Second", "The endless loom"])
-        XCTAssertEqual(entries.map(\.pack.id), ["one", "two", "one"])
-        XCTAssertEqual(entries[1].preview.palette, .odd)
+        XCTAssertEqual(entries.map(\.id), ["one/a", "loom", "two/a", "two/loom"])
+        XCTAssertEqual(entries.map(\.title), ["First", "The endless loom", "Second", "The endless loom"])
+        XCTAssertEqual(entries.map(\.pack.id), ["one", "one", "two", "two"])
     }
 
     func testPacksInRegistryOrderThenStoryOrder() throws {
         let one = try pack("one", stories: ["a": script("A", order: 2), "b": script("B", order: 1)]), two = try pack("two", stories: ["c": script("C")])
-        XCTAssertEqual(HomeModel.entries(packs: [one, two]).map(\.id), ["one/b", "one/a", "two/c", "loom"])
+        XCTAssertEqual(HomeModel.entries(packs: [one, two]).map(\.id), ["one/b", "one/a", "loom", "two/c", "two/loom"])
     }
 
     func testBrokenStoryIsSkipped() throws {
@@ -63,18 +81,71 @@ final class HomeModelTests: XCTestCase {
         XCTAssertEqual(HomeModel.entries(packs: []).count, 0)
     }
 
+    /// Only tonight's myth says its tradition: the rest stand under its name.
     func testSourceLine() throws {
         XCTAssertEqual(HomeModel.sourceLine(packName: "Greek myths", source: "After Ovid", packCount: 1), "After Ovid")
         XCTAssertEqual(HomeModel.sourceLine(packName: "Greek myths", source: "After Ovid", packCount: 2), "Greek myths · After Ovid")
         XCTAssertEqual(HomeModel.sourceLine(packName: "Greek myths", source: "", packCount: 2), "Greek myths")
-        XCTAssertEqual(HomeModel.entries(packs: [try pack("one", stories: ["a": script("A")])]).map(\.source), ["After A", ""])
+        let entries = HomeModel.entries(packs: [try pack("one", stories: ["a": script("A")]), try pack("two", stories: ["b": script("B")])])
+        XCTAssertEqual(entries.map(\.source), ["After A", "", "After B", ""])
     }
 
-    func testLoomUsesTheDefaultPack() throws {
-        let one = try pack("one", stories: ["a": script("A")]), two = try pack("two", stories: ["b": script("B")])
-        let loom = try XCTUnwrap(HomeModel.entries(packs: [one, two]).last)
-        XCTAssertEqual(loom.id, HomeModel.loomID)
-        XCTAssertEqual(loom.pack.id, "one")
+    // MARK: Traditions
+
+    private func threePacks() throws -> [Pack] {
+        [try pack("one", stories: ["a": script("A", order: 1), "b": script("B", order: 2)]), try pack("two", stories: ["c": script("C")]),
+         try pack("three", stories: ["d": script("D")])]
+    }
+
+    func testGroupsKeepPackOrderAndEndWithTheirLoom() throws {
+        let packs = try threePacks()
+        let groups = HomeModel.groups(from: HomeModel.entries(packs: packs), packs: packs, filter: "")
+        XCTAssertEqual(groups.map(\.id), ["one", "two", "three"])
+        XCTAssertEqual(groups.map { $0.entries.map(\.id) }, [["one/a", "one/b", "loom"], ["two/c", "two/loom"], ["three/d", "three/loom"]])
+    }
+
+    func testFilterLeavesOneGroup() throws {
+        let packs = try threePacks()
+        let groups = HomeModel.groups(from: HomeModel.entries(packs: packs), packs: packs, filter: "two")
+        XCTAssertEqual(groups.map(\.id), ["two"])
+        XCTAssertEqual(groups.first?.entries.map(\.id), ["two/c", "two/loom"])
+    }
+
+    func testNoGroupIsEmpty() throws {
+        XCTAssertTrue(HomeModel.groups(from: [], packs: try threePacks(), filter: "").isEmpty)
+    }
+
+    /// A tradition can leave the app while the device still remembers it was chosen.
+    func testUnknownFilterIsAll() throws {
+        let packs = try threePacks()
+        XCTAssertEqual(HomeModel.filter(remembered: "gone", packs: packs), "")
+        XCTAssertEqual(HomeModel.filter(remembered: "", packs: packs), "")
+        XCTAssertEqual(HomeModel.filter(remembered: "two", packs: packs), "two")
+        XCTAssertEqual(HomeModel.filter(remembered: "two", packs: []), "")
+        let entries = HomeModel.entries(packs: packs)
+        XCTAssertEqual(HomeModel.groups(from: entries, packs: packs, filter: "gone").map(\.id), ["one", "two", "three"])
+    }
+
+    func testTonightIgnoresTheFilter() throws {
+        let packs = try threePacks()
+        let entries = HomeModel.entries(packs: packs)
+        for day in 20_000..<20_008 {
+            let (tonight, others) = HomeModel.tonight(from: entries, day: day)
+            let chosen = try XCTUnwrap(tonight)
+            for filter in ["", "one", "two", "three"] {
+                let shown = HomeModel.groups(from: others, packs: packs, filter: filter).flatMap(\.entries)
+                XCTAssertFalse(shown.contains { $0.id == chosen.id }, "tonight's is not listed twice")
+                XCTAssertEqual(shown.map(\.id), others.filter { filter.isEmpty || $0.pack.id == filter }.map(\.id))
+            }
+        }
+    }
+
+    func testTheFilterNamesATraditionInAWord() {
+        XCTAssertEqual(HomeModel.filterName("Greek myths"), "Greek")
+        XCTAssertEqual(HomeModel.filterName("Japanese tales"), "Japanese")
+        XCTAssertEqual(HomeModel.filterName("West African folk tales"), "West African folk")
+        XCTAssertEqual(HomeModel.filterName("Tales"), "Tales")
+        XCTAssertEqual(HomeModel.filterName("Tales of the Dreaming"), "Tales of the Dreaming")
     }
 
     // MARK: Tonight's myth
@@ -141,9 +212,28 @@ final class HomeModelTests: XCTestCase {
     func testAFailureToLoadIsSaidPlainly() {
         XCTAssertEqual(HomeModel.loadFailureMessage, "The stories could not be opened. Close Spindle and open it again.")
     }
+}
 
-    func testPreviewsAreDeterministic() throws {
-        let packs = try Packs.all()
-        XCTAssertEqual(HomeModel.entries(packs: packs).map(\.preview.cloth), HomeModel.entries(packs: packs).map(\.preview.cloth))
+private final class Tally: @unchecked Sendable {
+    private let lock = NSLock()
+    private var number = 0
+    var count: Int { lock.withLock { number } }
+    func add() { lock.withLock { number += 1 } }
+}
+
+/// Another cast, noting every time something is drawn from it.
+private struct TallyingCast: Cast {
+    let cast: any Cast
+    let drawn: Tally
+    var entries: [CastEntry] { cast.entries }
+    var heldNames: Set<String> { cast.heldNames }
+    func pose(named name: String) -> Pose? { cast.pose(named: name) }
+    func drawFigure(_ name: String, pose: Pose, holds: String?, rng: inout SeededRandom) -> Drawing? {
+        drawn.add()
+        return cast.drawFigure(name, pose: pose, holds: holds, rng: &rng)
+    }
+    func drawThing(_ name: String, variant: String?, rng: inout SeededRandom) -> Drawing? {
+        drawn.add()
+        return cast.drawThing(name, variant: variant, rng: &rng)
     }
 }

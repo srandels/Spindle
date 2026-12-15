@@ -12,37 +12,33 @@ public struct Note: Equatable, Sendable {
 /// An endless, unhurried melody that never repeats and is never the same
 /// twice for two seeds.
 ///
-/// The scale is the Dorian mode in just intonation over D3 (146.83 Hz):
-/// 1, 9/8, 6/5, 4/3, 3/2, 5/3, 9/5. It is minor but not mournful, and every
-/// note sits well over a drone of the tonic and its fifth. Mood changes how
-/// high and how often the notes fall, never the scale.
+/// The notes are its tuning's, over two octaves. Mood changes how high and how
+/// often they fall, never the scale.
 public struct MelodyGenerator: Sendable {
-    public static let tonic = 146.83
-    private static let ratios: [Double] = [1.0, 1.125, 1.2, 4.0 / 3.0, 1.5, 5.0 / 3.0, 1.8]
-
-    /// Fifteen notes: two octaves and the tonic above.
-    public static let scale: [Double] = (0..<15).map { (index: Int) -> Double in
-        let octave: Double = index >= 14 ? 4 : (index >= 7 ? 2 : 1)
-        let ratio: Double = ratios[index % 7]
-        return tonic * ratio * octave
-    }
-
     public var mood: Mood = .calm
+    private let tuning: Tuning
+    private let scale: [Double]
     private var rng: SeededRandom
-    private var degree = 7
+    /// Where the melody is in the scale. It starts on the middle tonic.
+    private var degree: Int
 
-    public init(seed: UInt64) {
+    public init(seed: UInt64, tuning: Tuning = .dorian) {
+        self.tuning = tuning
+        scale = tuning.scale
+        degree = tuning.ratios.count
         rng = SeededRandom(seed: seed ^ 0x3E10D7)
     }
 
     public mutating func next() -> Note {
         let range: ClosedRange<Int>
         let gaps: ClosedRange<Double>
+        let octave = tuning.ratios.count
         switch mood {
-        case .calm: range = 0...14; gaps = 1.6...3.4
-        case .wonder: range = 3...14; gaps = 1.0...2.4
-        case .storm: range = 0...7; gaps = 0.5...1.4
-        case .dark: range = 0...7; gaps = 2.4...4.5
+        case .calm: range = 0...2 * octave; gaps = 1.6...3.4
+        // Off the lowest notes: the first three of seven, the first two of five.
+        case .wonder: range = octave * 3 / 7...2 * octave; gaps = 1.0...2.4
+        case .storm: range = 0...octave; gaps = 0.5...1.4
+        case .dark: range = 0...octave; gaps = 2.4...4.5
         }
         // Mostly a step up or down, sometimes the same note again, now and then a leap.
         let roll = rng.int(in: 0...99)
@@ -60,11 +56,11 @@ public struct MelodyGenerator: Sendable {
         // Coming from another mood's register, walk toward this one a step at a time.
         if next > range.upperBound { next = max(degree - 1, range.upperBound) }
         if next < range.lowerBound { next = min(degree + 1, range.lowerBound) }
-        degree = min(max(next, 0), 14)
+        degree = min(max(next, 0), 2 * octave)
 
-        let gap = rng.double(in: gaps)
+        let gap = rng.double(in: gaps) * tuning.pace
         let velocity = rng.double(in: 0.35...0.8)
-        let duration = min(max(gap * rng.double(in: 1.4...2.4), 1), 6)
-        return Note(frequency: MelodyGenerator.scale[degree], gapBefore: gap, velocity: velocity, duration: duration)
+        let duration = min(max(gap * rng.double(in: 1.4...2.4), 1), 6) * tuning.ring
+        return Note(frequency: scale[degree], gapBefore: gap, velocity: velocity, duration: duration)
     }
 }

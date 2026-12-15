@@ -9,3 +9,5 @@ scratch/
 .superpowers/
 __pycache__/
 Config/Local.xcconfig
+# Apple API keys live in ~/private_keys, never here.
+*.p8
