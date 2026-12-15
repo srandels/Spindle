@@ -11,11 +11,17 @@ enum Who: String, CaseIterable, Sendable {
     case logi, hugi, elli
     // People of the farm.
     case thjalfi, roskva, farmer, farmwife
+    // People no story names, at their own work.
+    case fisher, spinner, weaver, child, harper, smithsBoy = "smiths-boy", shepherd, milkmaid, skier, oldMan = "old-man"
+
+    /// The ones no story names.
+    static let neighbours: [Who] = [.fisher, .spinner, .weaver, .child, .harper, .smithsBoy, .shepherd, .milkmaid, .skier, .oldMan]
 }
 
 enum Carried: String, CaseIterable, Sendable {
     case hammer, spear, ring, hair, box, apple, staff, horn
     case scythe, whetstone, auger, ribbon, chain, bow, bag, longHorn = "long-horn"
+    case lyre, distaff, rod, fish, basket, bucket, crook, tongs
 }
 
 /// Gods and smiths as the picture stones and the weavings draw people: in
@@ -31,7 +37,7 @@ enum Folk {
     private enum Hair { case cropped, long, knot, toFeet, covered }
     private enum Hat { case none, brim, cap, hood, circlet, helm, flame, veil }
 
-    private struct Look {
+    private struct Garb {
         var build = Build()
         var gown = false
         var tunic: ThreadColor = .glaze, legs: ThreadColor = .red, trim: ThreadColor = .slip
@@ -47,8 +53,105 @@ enum Folk {
         /// Fur over the shoulders, its edge left ragged.
         var fur: ThreadColor? = nil
         var keys = false, skis = false, oneHand = false
+        /// A cloak only to the thigh.
+        var shortCloak = false
         /// Degrees an old back bends.
         var stoop = 0.0
+    }
+
+    /// The dyes each of them may wear, the first being their own. What tells
+    /// them apart in a story is in none of these.
+    private static func wardrobe(_ who: Who, _ dye: Int, _ g: inout Garb) {
+        func wear(_ sets: [(tunic: ThreadColor, legs: ThreadColor, trim: ThreadColor)]) {
+            guard dye > 0, dye <= sets.count else { return }
+            (g.tunic, g.legs, g.trim) = sets[dye - 1]
+        }
+        switch who {
+        case .odin: wear([(.slip, .glaze, .red), (.red, .slip, .slip), (.glaze, .red, .slip)])
+        case .thor: wear([(.glaze, .slip, .red), (.glaze, .red, .clay), (.glaze, .clay, .slip)])
+        case .loki: wear([(.red, .slip, .slip), (.glaze, .slip, .red), (.clay, .red, .red)])
+        case .frey: wear([(.slip, .clay, .red), (.clay, .glaze, .slip)])
+        case .idun:
+            wear([(.glaze, .red, .red), (.clay, .red, .red), (.slip, .red, .glaze)])
+            g.apron = [.slip, .red, .glaze, .red][dye]
+        case .freyja: wear([(.slip, .glaze, .red), (.red, .glaze, .glaze), (.clay, .glaze, .red)])
+        case .dwarf: wear([(.glaze, .slip, .red), (.clay, .glaze, .red), (.glaze, .clay, .slip)])
+        case .brokk: wear([(.red, .slip, .slip), (.red, .clay, .glaze)])
+        case .sindri: wear([(.glaze, .slip, .red), (.glaze, .clay, .slip)])
+        case .heimdall: g.cloak = [.red, .glaze, .slip, .red][dye]
+        case .njord:
+            wear([(.glaze, .clay, .slip), (.slip, .glaze, .red)])
+            g.cloak = [.red, .slip, .red, .glaze][dye]
+        case .mimir: wear([(.red, .glaze, .slip), (.slip, .glaze, .glaze)])
+        case .norn:
+            wear([(.red, .glaze, .slip), (.glaze, .glaze, .slip), (.slip, .glaze, .glaze)])
+            g.hatWool = [.slip, .slip, .red, .clay][dye]
+        case .kvasir: wear([(.slip, .glaze, .red), (.clay, .glaze, .slip)])
+        case .fjalar: wear([(.red, .glaze, .slip), (.red, .clay, .glaze)])
+        case .galar: wear([(.glaze, .red, .slip), (.glaze, .clay, .red)])
+        case .giant:
+            wear([(.red, .slip, .slip), (.slip, .glaze, .red), (.clay, .glaze, .red)])
+            g.fur = [.slip, .glaze, .red, .glaze][dye]
+        case .giantess:
+            wear([(.red, .red, .slip), (.slip, .red, .red), (.clay, .red, .red)])
+            g.shawl = [.red, .glaze, .glaze, .red][dye]
+        case .utgardaLoki:
+            wear([(.slip, .red, .glaze), (.slip, .glaze, .glaze)])
+            g.cloak = [.red, .glaze, .red, .glaze][dye]
+        case .thrym: wear([(.red, .slip, .glaze), (.red, .clay, .slip)])
+        case .suttung: wear([(.glaze, .slip, .red), (.glaze, .clay, .red)])
+        case .baugi: wear([(.slip, .glaze, .red), (.slip, .clay, .red)])
+        case .gunnlod:
+            wear([(.glaze, .glaze, .slip), (.slip, .glaze, .red)])
+            g.shawl = [.slip, .slip, .glaze, .slip][dye]
+        case .elli:
+            wear([(.glaze, .glaze, .red), (.red, .glaze, .slip)])
+            g.shawl = [.red, .slip, .glaze, .red][dye]
+        case .thjalfi: wear([(.slip, .glaze, .red), (.red, .slip, .slip), (.clay, .red, .red)])
+        case .roskva: wear([(.red, .red, .slip), (.clay, .red, .red), (.glaze, .red, .slip)])
+        case .farmer:
+            wear([(.red, .glaze, .slip), (.slip, .red, .glaze), (.clay, .glaze, .red)])
+            (g.hair, g.beardWool) = ([.slip, .glaze, .glaze, .red][dye], [.slip, .glaze, .glaze, .red][dye])
+        case .farmwife:
+            wear([(.red, .red, .slip), (.slip, .red, .red), (.clay, .red, .glaze)])
+            g.apron = [.red, .slip, .glaze, .red][dye]
+        case .fisher: wear([(.slip, .glaze, .red), (.clay, .red, .glaze), (.glaze, .clay, .slip)])
+        case .spinner:
+            wear([(.glaze, .glaze, .slip), (.slip, .glaze, .red), (.clay, .glaze, .red)])
+            (g.apron, g.hair) = ([.clay, .slip, .red, .red][dye], [.glaze, .red, .glaze, .slip][dye])
+        case .weaver:
+            wear([(.red, .glaze, .slip), (.clay, .glaze, .red), (.slip, .glaze, .glaze)])
+            (g.apron, g.hair) = ([.red, .slip, .glaze, .red][dye], [.slip, .glaze, .red, .glaze][dye])
+        case .child:
+            wear([(.slip, .red, .glaze), (.glaze, .slip, .red), (.clay, .red, .red)])
+            g.hair = [.slip, .glaze, .red, .glaze][dye]
+        case .harper:
+            wear([(.red, .glaze, .slip), (.clay, .glaze, .red), (.glaze, .glaze, .slip)])
+            g.cloak = [.slip, .glaze, .glaze, .red][dye]
+        case .smithsBoy: wear([(.glaze, .red, .slip), (.clay, .glaze, .red), (.glaze, .slip, .red)])
+        case .shepherd: wear([(.red, .glaze, .slip), (.clay, .red, .red), (.glaze, .slip, .slip)])
+        case .milkmaid:
+            wear([(.red, .glaze, .slip), (.glaze, .glaze, .slip), (.clay, .glaze, .red)])
+            g.apron = [.glaze, .slip, .red, .red][dye]
+        case .skier: wear([(.glaze, .red, .slip), (.slip, .glaze, .red), (.clay, .glaze, .red)])
+        case .oldMan: wear([(.glaze, .red, .slip), (.red, .glaze, .slip), (.clay, .glaze, .red)])
+        default: break
+        }
+    }
+
+    /// A little broader, taller or slighter, and for some a short cloak.
+    private static func fit(_ g: inout Garb, _ a: Attire) {
+        switch a.build {
+        case 1: g.build.shoulderHalf += 1; g.build.limb *= 1.05
+        case 2: g.build.torso -= 1.2; g.build.limb *= 0.94
+        case 3: g.build.torso += 1.2; g.build.shoulderHalf -= 0.5
+        default: break
+        }
+        if a.cape > 0, g.cloak == nil, g.fur == nil, g.shawl == nil, !g.gown {
+            g.shortCloak = true
+            let choices: [ThreadColor] = [.red, .slip, .glaze, .clay].filter { $0 != g.tunic }
+            g.cloak = choices[a.cape - 1]
+        }
     }
 
     /// A head above the gods, and half as broad again.
@@ -56,136 +159,163 @@ enum Folk {
         Build(thigh: 30 * k, shin: 29 * k, torso: 40 * k, upperArm: 20 * k, foreArm: 19 * k, shoulderHalf: 15 * k, limb: 1.5 * k)
     }
 
-    private static func look(_ who: Who) -> Look {
+    private static func garb(_ who: Who) -> Garb {
         switch who {
         case .odin:
-            return Look(build: Build(torso: 32, shoulderHalf: 10), tunic: .red, legs: .glaze, hair: .clay, beard: .long, beardWool: .clay,
+            return Garb(build: Build(torso: 32, shoulderHalf: 10), tunic: .red, legs: .glaze, hair: .clay, beard: .long, beardWool: .clay,
                         hat: .brim, cloak: .glaze)
         case .thor:
-            return Look(build: Build(thigh: 25, shin: 24, torso: 33, upperArm: 16, foreArm: 15, shoulderHalf: 12.5, limb: 1.25),
+            return Garb(build: Build(thigh: 25, shin: 24, torso: 33, upperArm: 16, foreArm: 15, shoulderHalf: 12.5, limb: 1.25),
                         tunic: .glaze, legs: .red, hair: .red, hairStyle: .long, beard: .full, beardWool: .red)
         case .loki:
-            return Look(build: Build(torso: 30, shoulderHalf: 8.5, limb: 0.9), tunic: .red, legs: .glaze, hair: .slip, hairStyle: .knot,
+            return Garb(build: Build(torso: 30, shoulderHalf: 8.5, limb: 0.9), tunic: .red, legs: .glaze, hair: .slip, hairStyle: .knot,
                         beard: .moustache, beardWool: .glaze, shoes: .slip)
         case .frey:
-            return Look(build: Build(shoulderHalf: 10), tunic: .slip, legs: .glaze, trim: .red, hair: .red, hairStyle: .long, beard: .short, beardWool: .red,
+            return Garb(build: Build(shoulderHalf: 10), tunic: .slip, legs: .glaze, trim: .red, hair: .red, hairStyle: .long, beard: .short, beardWool: .red,
                         cloak: .red)
         case .sif:
-            return Look(build: Build(shoulderHalf: 8), gown: true, tunic: .red, trim: .slip, hair: .slip, hairStyle: .toFeet, shawl: .glaze)
+            return Garb(build: Build(shoulderHalf: 8), gown: true, tunic: .red, trim: .slip, hair: .slip, hairStyle: .toFeet, shawl: .glaze)
         case .sifShorn:
-            return Look(build: Build(shoulderHalf: 8), gown: true, tunic: .red, trim: .slip, hairStyle: .covered, shawl: .glaze)
+            return Garb(build: Build(shoulderHalf: 8), gown: true, tunic: .red, trim: .slip, hairStyle: .covered, shawl: .glaze)
         case .idun:
-            return Look(build: Build(torso: 29, shoulderHalf: 8), gown: true, tunic: .glaze, trim: .slip, hair: .red, hairStyle: .knot, apron: .slip)
+            return Garb(build: Build(torso: 29, shoulderHalf: 8), gown: true, tunic: .glaze, trim: .slip, hair: .red, hairStyle: .knot, apron: .slip)
         case .freyja:
-            return Look(build: Build(shoulderHalf: 8.5), gown: true, tunic: .red, trim: .slip, hair: .slip, hairStyle: .knot, cloak: .glaze,
+            return Garb(build: Build(shoulderHalf: 8.5), gown: true, tunic: .red, trim: .slip, hair: .slip, hairStyle: .knot, cloak: .glaze,
                         necklace: true, feathers: true)
         case .dwarf:
-            return Look(build: Build(thigh: 24, shin: 23, torso: 30, shoulderHalf: 11, limb: 1.12), tunic: .glaze, legs: .glaze, trim: .red,
+            return Garb(build: Build(thigh: 24, shin: 23, torso: 30, shoulderHalf: 11, limb: 1.12), tunic: .glaze, legs: .glaze, trim: .red,
                         hair: .glaze, beard: .full, beardWool: .glaze, hat: .cap, hatWool: .red, apron: .slip)
         case .brokk:
-            return Look(build: Build(thigh: 24, shin: 23, torso: 30, shoulderHalf: 11.5, limb: 1.15), tunic: .red, legs: .glaze, trim: .glaze,
+            return Garb(build: Build(thigh: 24, shin: 23, torso: 30, shoulderHalf: 11.5, limb: 1.15), tunic: .red, legs: .glaze, trim: .glaze,
                         hair: .glaze, beard: .full, beardWool: .glaze, hat: .cap, hatWool: .glaze, apron: .slip)
         case .sindri:
-            return Look(build: Build(thigh: 24, shin: 23, torso: 31, shoulderHalf: 10.5, limb: 1.08), tunic: .glaze, legs: .red, trim: .red,
+            return Garb(build: Build(thigh: 24, shin: 23, torso: 31, shoulderHalf: 10.5, limb: 1.08), tunic: .glaze, legs: .red, trim: .red,
                         hair: .clay, beard: .long, beardWool: .clay, apron: .slip)
         case .heimdall:
             // The whitest of the gods: undyed wool, and gold hair.
-            return Look(build: Build(shoulderHalf: 10), tunic: .clay, legs: .clay, trim: .red, hair: .slip, hairStyle: .long, beard: .short, beardWool: .slip,
+            return Garb(build: Build(shoulderHalf: 10), tunic: .clay, legs: .clay, trim: .red, hair: .slip, hairStyle: .long, beard: .short, beardWool: .slip,
                         cloak: .red)
         case .tyr:
-            return Look(build: Build(torso: 32, shoulderHalf: 11, limb: 1.1), tunic: .slip, legs: .red, trim: .glaze, hairStyle: .long, beard: .full,
+            return Garb(build: Build(torso: 32, shoulderHalf: 11, limb: 1.1), tunic: .slip, legs: .red, trim: .glaze, hairStyle: .long, beard: .full,
                         cloak: .glaze)
         case .tyrOneHand:
-            var tyr = look(.tyr)
+            var tyr = garb(.tyr)
             tyr.oneHand = true
             return tyr
         case .njord:
             // Barefoot, since it was his feet that Skadi chose.
-            return Look(build: Build(shoulderHalf: 10), tunic: .glaze, legs: .slip, trim: .red, hair: .clay, hairStyle: .long, beard: .full, beardWool: .clay,
+            return Garb(build: Build(shoulderHalf: 10), tunic: .glaze, legs: .slip, trim: .red, hair: .clay, hairStyle: .long, beard: .full, beardWool: .clay,
                         cloak: .red, shoes: .clay)
         case .thorLad:
-            return Look(build: Build(thigh: 22, shin: 21, torso: 26, upperArm: 13, foreArm: 12, shoulderHalf: 9), tunic: .glaze, legs: .red, hair: .red)
+            return Garb(build: Build(thigh: 22, shin: 21, torso: 26, upperArm: 13, foreArm: 12, shoulderHalf: 9), tunic: .glaze, legs: .red, hair: .red)
         case .thorBride:
-            return Look(build: Build(thigh: 25, shin: 24, torso: 33, upperArm: 16, foreArm: 15, shoulderHalf: 12.5, limb: 1.25), gown: true,
+            return Garb(build: Build(thigh: 25, shin: 24, torso: 33, upperArm: 16, foreArm: 15, shoulderHalf: 12.5, limb: 1.25), gown: true,
                         tunic: .slip, trim: .red, hair: .red, beard: .full, beardWool: .red, hat: .veil, hatWool: .clay, necklace: true, keys: true)
         case .lokiMaid:
-            return Look(build: Build(torso: 30, shoulderHalf: 8.5, limb: 0.9), gown: true, tunic: .red, trim: .slip, hairStyle: .covered,
+            return Garb(build: Build(torso: 30, shoulderHalf: 8.5, limb: 0.9), gown: true, tunic: .red, trim: .slip, hairStyle: .covered,
                         beard: .moustache, beardWool: .glaze, apron: .slip)
         case .skadi:
-            return Look(build: Build(thigh: 27, shin: 26, torso: 32, shoulderHalf: 9), gown: true, tunic: .glaze, trim: .red, hair: .slip, hairStyle: .knot,
+            return Garb(build: Build(thigh: 27, shin: 26, torso: 32, shoulderHalf: 9), gown: true, tunic: .glaze, trim: .red, hair: .slip, hairStyle: .knot,
                         fur: .red)
         case .skadiArmed:
-            var skadi = look(.skadi)
+            var skadi = garb(.skadi)
             skadi.hat = .helm
             return skadi
         case .skadiSkis:
-            var skadi = look(.skadi)
+            var skadi = garb(.skadi)
             skadi.gown = false
             skadi.skis = true
             return skadi
         case .mimir:
-            return Look(build: Build(torso: 32, shoulderHalf: 10), gown: true, tunic: .glaze, trim: .slip, hair: .clay, hairStyle: .long, beard: .long,
+            return Garb(build: Build(torso: 32, shoulderHalf: 10), gown: true, tunic: .glaze, trim: .slip, hair: .clay, hairStyle: .long, beard: .long,
                         beardWool: .clay, stoop: 6)
         case .norn:
-            return Look(build: Build(shoulderHalf: 8), gown: true, tunic: .glaze, trim: .red, hat: .veil, hatWool: .slip)
+            return Garb(build: Build(shoulderHalf: 8), gown: true, tunic: .glaze, trim: .red, hat: .veil, hatWool: .slip)
         case .kvasir:
-            return Look(build: Build(torso: 32, shoulderHalf: 9), gown: true, tunic: .slip, trim: .glaze, hair: .glaze, hairStyle: .long, beard: .short)
+            return Garb(build: Build(torso: 32, shoulderHalf: 9), gown: true, tunic: .slip, trim: .glaze, hair: .glaze, hairStyle: .long, beard: .short)
         case .fjalar:
-            return Look(build: Build(thigh: 24, shin: 23, torso: 30, shoulderHalf: 11, limb: 1.12), tunic: .red, legs: .red, trim: .slip,
+            return Garb(build: Build(thigh: 24, shin: 23, torso: 30, shoulderHalf: 11, limb: 1.12), tunic: .red, legs: .red, trim: .slip,
                         beard: .long, hat: .cap, hatWool: .slip)
         case .galar:
-            return Look(build: Build(thigh: 24, shin: 23, torso: 29, shoulderHalf: 11.5, limb: 1.12), tunic: .glaze, legs: .glaze, trim: .slip,
+            return Garb(build: Build(thigh: 24, shin: 23, torso: 29, shoulderHalf: 11.5, limb: 1.12), tunic: .glaze, legs: .glaze, trim: .slip,
                         hair: .red, beard: .full, beardWool: .red, hat: .cap, hatWool: .slip)
         case .giant:
-            return Look(build: huge(), tunic: .glaze, legs: .red, trim: .red, hairStyle: .long, beard: .full, fur: .slip)
+            return Garb(build: huge(), tunic: .glaze, legs: .red, trim: .red, hairStyle: .long, beard: .full, fur: .slip)
         case .giantess:
-            return Look(build: huge(0.96), gown: true, tunic: .glaze, trim: .slip, hairStyle: .knot, shawl: .red, necklace: true)
+            return Garb(build: huge(0.96), gown: true, tunic: .glaze, trim: .slip, hairStyle: .knot, shawl: .red, necklace: true)
         case .builder:
-            return Look(build: Build(thigh: 27, shin: 26, torso: 34, upperArm: 16.5, foreArm: 15.5, shoulderHalf: 12.5, limb: 1.25), tunic: .red,
+            return Garb(build: Build(thigh: 27, shin: 26, torso: 34, upperArm: 16.5, foreArm: 15.5, shoulderHalf: 12.5, limb: 1.25), tunic: .red,
                         legs: .glaze, trim: .glaze, beard: .full, hat: .hood, hatWool: .glaze, apron: .slip)
         case .builderGiant:
-            return Look(build: huge(), tunic: .red, legs: .glaze, trim: .glaze, hairStyle: .long, beard: .full, apron: .slip)
+            return Garb(build: huge(), tunic: .red, legs: .glaze, trim: .glaze, hairStyle: .long, beard: .full, apron: .slip)
         case .skrymir:
-            return Look(build: huge(), tunic: .red, legs: .glaze, trim: .slip, hair: .glaze, hairStyle: .long, beard: .long, fur: .slip)
+            return Garb(build: huge(), tunic: .red, legs: .glaze, trim: .slip, hair: .glaze, hairStyle: .long, beard: .long, fur: .slip)
         case .utgardaLoki:
-            return Look(build: huge(0.98), tunic: .slip, legs: .glaze, trim: .red, hairStyle: .long, beard: .long, hat: .circlet, hatWool: .slip, cloak: .red)
+            return Garb(build: huge(0.98), tunic: .slip, legs: .glaze, trim: .red, hairStyle: .long, beard: .long, hat: .circlet, hatWool: .slip, cloak: .red)
         case .thrym:
-            return Look(build: huge(0.97), tunic: .red, legs: .glaze, trim: .slip, hair: .slip, hairStyle: .long, beard: .full, beardWool: .slip,
+            return Garb(build: huge(0.97), tunic: .red, legs: .glaze, trim: .slip, hair: .slip, hairStyle: .long, beard: .full, beardWool: .slip,
                         hat: .circlet, hatWool: .red, fur: .glaze)
         case .hymir:
-            return Look(build: huge(0.97), tunic: .glaze, legs: .glaze, trim: .slip, hair: .clay, beard: .long, beardWool: .clay, hat: .hood, hatWool: .red)
+            return Garb(build: huge(0.97), tunic: .glaze, legs: .glaze, trim: .slip, hair: .clay, beard: .long, beardWool: .clay, hat: .hood, hatWool: .red)
         case .suttung:
-            return Look(build: huge(), tunic: .glaze, legs: .glaze, trim: .slip, hair: .red, hairStyle: .long, beard: .long, beardWool: .red)
+            return Garb(build: huge(), tunic: .glaze, legs: .glaze, trim: .slip, hair: .red, hairStyle: .long, beard: .long, beardWool: .red)
         case .baugi:
-            return Look(build: huge(0.96), tunic: .slip, legs: .red, trim: .glaze, hair: .red, beard: .full, beardWool: .red)
+            return Garb(build: huge(0.96), tunic: .slip, legs: .red, trim: .glaze, hair: .red, beard: .full, beardWool: .red)
         case .gunnlod:
-            return Look(build: Build(thigh: 28, shin: 27, torso: 34, upperArm: 16, foreArm: 15, shoulderHalf: 9.5), gown: true, tunic: .red, trim: .slip,
+            return Garb(build: Build(thigh: 28, shin: 27, torso: 34, upperArm: 16, foreArm: 15, shoulderHalf: 9.5), gown: true, tunic: .red, trim: .slip,
                         hair: .red, hairStyle: .knot, shawl: .slip)
         case .logi:
             // Wildfire, in the shape of a man.
-            return Look(build: Build(shoulderHalf: 9), tunic: .red, legs: .red, trim: .slip, hat: .flame, hatWool: .red, shoes: .red)
+            return Garb(build: Build(shoulderHalf: 9), tunic: .red, legs: .red, trim: .slip, hat: .flame, hatWool: .red, shoes: .red)
         case .hugi:
             // A thought, in the shape of a boy: no colour in him at all.
-            return Look(build: Build(thigh: 25, shin: 25, torso: 27, shoulderHalf: 8, limb: 0.85), tunic: .clay, legs: .clay, trim: .glaze,
+            return Garb(build: Build(thigh: 25, shin: 25, torso: 27, shoulderHalf: 8, limb: 0.85), tunic: .clay, legs: .clay, trim: .glaze,
                         hair: .clay, hairStyle: .long, shoes: .clay)
         case .elli:
-            return Look(build: Build(thigh: 25, shin: 24, torso: 29, shoulderHalf: 8), gown: true, tunic: .glaze, trim: .slip, hairStyle: .covered,
+            return Garb(build: Build(thigh: 25, shin: 24, torso: 29, shoulderHalf: 8), gown: true, tunic: .glaze, trim: .slip, hairStyle: .covered,
                         shawl: .red, stoop: 20)
         case .thjalfi:
-            return Look(build: Build(thigh: 24, shin: 24, torso: 26, upperArm: 13.5, foreArm: 12.5, shoulderHalf: 8, limb: 0.9), tunic: .slip, legs: .red,
+            return Garb(build: Build(thigh: 24, shin: 24, torso: 26, upperArm: 13.5, foreArm: 12.5, shoulderHalf: 8, limb: 0.9), tunic: .slip, legs: .red,
                         trim: .glaze)
         case .roskva:
-            return Look(build: Build(thigh: 23, shin: 22, torso: 26, upperArm: 13, foreArm: 12, shoulderHalf: 7.5, limb: 0.9), gown: true, tunic: .slip,
+            return Garb(build: Build(thigh: 23, shin: 22, torso: 26, upperArm: 13, foreArm: 12, shoulderHalf: 7.5, limb: 0.9), gown: true, tunic: .slip,
                         trim: .red, hairStyle: .knot)
         case .farmer:
-            return Look(build: Build(shoulderHalf: 9.5), tunic: .glaze, legs: .slip, trim: .red, hair: .slip, beard: .short, beardWool: .slip)
+            return Garb(build: Build(shoulderHalf: 9.5), tunic: .glaze, legs: .slip, trim: .red, hair: .slip, beard: .short, beardWool: .slip)
         case .farmwife:
-            return Look(build: Build(shoulderHalf: 8.5), gown: true, tunic: .glaze, trim: .red, hairStyle: .covered, apron: .red)
+            return Garb(build: Build(shoulderHalf: 8.5), gown: true, tunic: .glaze, trim: .red, hairStyle: .covered, apron: .red)
+        case .fisher:
+            return Garb(build: Build(shoulderHalf: 10, limb: 1.05), tunic: .clay, legs: .glaze, trim: .red, beard: .full, hat: .hood, hatWool: .red)
+        case .spinner:
+            return Garb(build: Build(shoulderHalf: 8.5), gown: true, tunic: .red, trim: .slip, hair: .glaze, hairStyle: .knot, apron: .clay)
+        case .weaver:
+            return Garb(build: Build(shoulderHalf: 8.2), gown: true, tunic: .glaze, trim: .slip, hair: .slip, hairStyle: .knot, apron: .red)
+        case .child:
+            return Garb(build: Build(thigh: 15, shin: 14, torso: 20, upperArm: 9.5, foreArm: 9, shoulderHalf: 6.6, limb: 0.82), tunic: .red, legs: .glaze,
+                        hair: .slip)
+        case .harper:
+            return Garb(build: Build(torso: 32, shoulderHalf: 9.5), gown: true, tunic: .glaze, trim: .red, hair: .clay, hairStyle: .long, beard: .long, beardWool: .clay,
+                        cloak: .slip)
+        case .smithsBoy:
+            return Garb(build: Build(thigh: 20, shin: 19, torso: 25, upperArm: 12.5, foreArm: 11.5, shoulderHalf: 8.4, limb: 0.95), tunic: .red, legs: .glaze,
+                        trim: .glaze, hair: .glaze, apron: .slip)
+        case .shepherd:
+            return Garb(build: Build(shoulderHalf: 9), tunic: .slip, legs: .glaze, trim: .red, beard: .short, hat: .hood, hatWool: .glaze)
+        case .milkmaid:
+            return Garb(build: Build(shoulderHalf: 8), gown: true, tunic: .slip, trim: .red, hair: .red, hairStyle: .knot, apron: .glaze)
+        case .skier:
+            return Garb(build: Build(shoulderHalf: 9), tunic: .red, legs: .slip, trim: .slip, hat: .cap, hatWool: .glaze, skis: true)
+        case .oldMan:
+            return Garb(build: Build(thigh: 24, shin: 23, torso: 30, shoulderHalf: 8.5), tunic: .slip, legs: .glaze, trim: .red, hair: .clay, beard: .long, beardWool: .clay,
+                        stoop: 10)
         }
     }
 
-    static func draw(_ who: Who, pose requested: Pose, holds: Carried?, rng: inout SeededRandom) -> Drawing {
-        var look = look(who)
+    static func draw(_ who: Who, pose requested: Pose, holds: Carried?, tonight: Look = .plain, rng: inout SeededRandom) -> Drawing {
+        let attire = Attire(who, tonight)
+        var look = garb(who)
+        wardrobe(who, attire.dye, &look)
+        fit(&look, attire)
         look.build.torso += rng.double(in: -0.5...0.5)
         var pose = requested
         if look.stoop != 0 {
@@ -199,7 +329,16 @@ enum Folk {
         /// Edged in woad if the wool is pale.
         func edge(_ c: ThreadColor) -> ThreadColor { c == .slip || c == .clay ? .glaze : .clay }
 
+        /// The wool a pattern is worked in: one that shows on the cloth under it.
+        let workWool: ThreadColor = look.tunic == .glaze ? [.slip, .clay][attire.workWool] : look.tunic == .red ? [.slip, .clay][attire.workWool] : [.red, .glaze][attire.workWool]
+
         var k = Wool()
+        /// Undyed cloth needs its edge run round every corner to show on
+        /// undyed linen. Those first drawn without keep the look they had.
+        let edged = attire.dye > 0 || Who.neighbours.contains(who)
+        func cloth(_ shapes: [Shape], _ c: ThreadColor) {
+            if c == .clay, edged { k.cut(shapes, c, edge: .glaze) } else { k.form(shapes, c, edge: edge(c)) }
+        }
 
         // Something to sit on: a bench for most, and for Odin a high seat
         // with a carved post behind.
@@ -233,7 +372,20 @@ enum Folk {
             let gather = knee.lerp(ankle, 0.62)
             k.form([cap(gather, ankle, 2.6 * limb, 2.1 * limb)], look.legs, edge: edge(look.legs))
             k.form([cap(hip, knee, 7.0 * limb, 6.6 * limb), cap(knee, gather, 6.6 * limb, 4.6 * limb)], look.legs, edge: edge(look.legs))
-            k.line([hip.lerp(knee, 0.35) + P(1.5, 0), knee + P(1.2, 0), gather + P(0.4, -2)], 1, edge(look.legs))
+            switch attire.legs {
+            case 1:
+                // Bands wound from the ankle to the gather, over plain trousers.
+                for t in [0.3, 0.62, 0.94] { let c = gather.lerp(ankle, t); k.line([c + P(-2.6, 1), c + P(2.6, -1)], 1, edge(look.legs)) }
+                k.line([hip.lerp(knee, 0.35) + P(1.5, 0), knee + P(1.2, 0), gather + P(0.4, -2)], 1, edge(look.legs))
+            case 2:
+                // Trousers of striped wool.
+                let wool: ThreadColor = look.legs == .slip || look.legs == .clay ? .red : .slip
+                for t in [0.5, 0.8] { let c = hip.lerp(knee, t), a = knee - hip, n = P(-a.y, a.x) * (5.6 * limb / 26); k.line([c + n, c - n], 1.6, wool) }
+                let c = knee.lerp(gather, 0.5)
+                k.line([c + P(-4.4 * limb, 0), c + P(4.4 * limb, 0)], 1.6, wool)
+            default:
+                k.line([hip.lerp(knee, 0.35) + P(1.5, 0), knee + P(1.2, 0), gather + P(0.4, -2)], 1, edge(look.legs))
+            }
             k.line([gather + P(-3.6, 0), gather + P(3.6, 0)], 1.4, look.trim)
         }
 
@@ -242,9 +394,26 @@ enum Folk {
         // A cloak hangs behind, from the shoulders to the calf.
         if let cloak = look.cloak {
             let low = hip + P(-12, 0) + up * -22, lowFront = hip + P(-2, 0) + up * -26
-            let shape = Shape.polygon([shoulder + fwd * (sh * 0.5) + up * 2.5, shoulder + fwd * -(sh + 3) + up * 1.5, waist + fwd * -(sh + 6), low, lowFront, waist + fwd * 2])
-            k.form([shape], cloak)
-            if look.feathers {
+            let lowShort = (hip + P(-14.5, 0) + up * -5, hip + P(-4, 0) + up * -11)
+            let shape = look.shortCloak
+                ? Shape.polygon([shoulder + fwd * (sh * 0.5) + up * 3, shoulder + fwd * -(sh + 0.5) + up * 1.5, waist + fwd * -(sh + 1.5) + up * 6, lowShort.0, lowShort.1, waist + fwd * 2])
+                : Shape.polygon([shoulder + fwd * (sh * 0.5) + up * 2.5, shoulder + fwd * -(sh + 3) + up * 1.5, waist + fwd * -(sh + 6), low, lowFront, waist + fwd * 2])
+            cloth([shape], cloak)
+            let cloakWork: ThreadColor = cloak == .slip || cloak == .clay ? .glaze : .slip
+            if look.shortCloak {
+                k.line([lowShort.0 + P(1, -1.5), lowShort.1 + P(-1, -1.5)], 1.4, cloakWork)
+            } else if look.feathers, attire.hair > 1 {
+                // The same feathers, long ones, lying over each other down the back.
+                for row in 0..<3 {
+                    let t = 0.16 + Double(row) * 0.3
+                    let a = (shoulder + fwd * -(sh + 1)).lerp(low + P(2, -2), t), z = (shoulder + fwd * 1).lerp(lowFront + P(-2, -3), t)
+                    for i in 0..<3 {
+                        let c = a.lerp(z, (Double(i) + 0.5) / 3)
+                        k.line([c + P(-2.2, 0), c + P(-1.6, 6), c + P(0, 8), c + P(1.6, 6), c + P(2.2, 0)], 1, .slip)
+                        k.line([c + P(0, 1), c + P(0, 5)], 1, attire.hair == 2 ? .red : .slip)
+                    }
+                }
+            } else if look.feathers {
                 // Freyja's cloak of falcon feathers: rows of small pale barbs.
                 for row in 0..<5 {
                     let t = 0.12 + Double(row) * 0.19
@@ -256,7 +425,10 @@ enum Folk {
                 }
                 k.line([low + P(0, 1), lowFront + P(0, 1)], 1.4, .slip)
             } else {
-                k.line([low + P(1, -1.5), lowFront + P(-1, -1.5)], 1.4, .slip)
+                k.line([low + P(1, -1.5), lowFront + P(-1, -1.5)], 1.4, cloakWork)
+                if attire.cloak != .plain, case .polygon(let outline) = shape {
+                    k.work(attire.cloak, in: outline, origin: waist + fwd * -6, up: (shoulder + fwd * -6 - low) * (1 / 60.0), cloakWork)
+                }
             }
         }
 
@@ -281,26 +453,40 @@ enum Folk {
             pts += [P(front + 5.5, -1), P(back - 5, -1)]
             // The train, drawn out behind along the ground.
             let train = Shape.polygon([hip + P(-7, 2), P(back - 4, -14), P(back - 19, -0.6), P(back - 2, -0.6)])
-            k.form([chest, yoke, .polygon(hull(pts)), train], look.tunic, edge: edge(look.tunic))
-            k.line([P(back - 16, -2.4), P(front + 4.5, -2.4)], 1.6, look.trim)
-            for t in [0.3, 0.62] {
+            let skirt = hull(pts)
+            cloth([chest, yoke, .polygon(skirt), train], look.tunic)
+            let bodice = [shoulder + fwd * -sh, shoulder + fwd * sh + up * -1, waist + fwd * 6.2, waist + fwd * -6.2]
+            k.work(attire.work, in: skirt, origin: waist, up: P(0, -1), workWool, reach: 90)
+            k.work(attire.work, in: bodice, origin: waist, up: up, workWool)
+            // Bare cloth behind a worked hem, so that the two do not run together.
+            if attire.hem != .line, attire.work != .plain { k.line([P(back - 11, -4.4), P(front + 3.6, -4.4)], 6.4, look.tunic) }
+            k.hem(attire.hem, P(back - 16 + (attire.hem == .line ? 0 : 3), -2.4), P(front + 4.5, -2.4), rise: P(0, -1), look.trim == look.tunic ? .clay : look.trim, on: look.tunic)
+            if attire.work == .plain { for t in [0.3, 0.62] {
                 let top = hip + P((t - 0.5) * 10, 4), end = P(back - 4 + (front - back + 8) * t, -5)
                 k.line([top, top.lerp(end, 0.5) + P(((fK.x + bK.x) / 2 - hip.x) * 0.5, 0), end], 1, .clay)
-            }
+            } }
             if let apron = look.apron {
                 // The front panel of a strap dress, hung from two brooches.
                 let a = shoulder + fwd * (sh - 3.5) + up * -6, z = (hip + P(7, 0)).lerp(P(front + 4, -3), 0.72)
-                k.form([.polygon([a + fwd * -3.4, a + fwd * 2.2, z + P(1.5, 0), z + P(-5.5, 0)])], apron, edge: .glaze)
-                k.dot(a + fwd * -0.6 + up * 1, 1.3, .red)
+                let panel = [a + fwd * -3.4, a + fwd * 2.2, z + P(1.5, 0), z + P(-5.5, 0)]
+                if apron == .clay { k.cut([.polygon(panel)], apron, edge: .glaze) } else { k.form([.polygon(panel)], apron, edge: .glaze) }
+                if attire.shawl != .plain { k.work(attire.shawl == .checks ? .bars : attire.shawl, in: panel, origin: a, up: (a - z) * (1 / max(1, z.y - a.y)), apron == .red ? .slip : .red) }
+                k.dot(a + fwd * -0.6 + up * 1, 1.3, apron == .red ? .slip : .red)
             }
         } else {
             let hemBack = hip + fwd * -9.5 + up * -12, hemFront = hip + fwd * 9.5 + up * -12
-            k.form([chest, yoke, .polygon([waist + fwd * 6.2, waist + fwd * -6.2, hemBack, hemFront])], look.tunic, edge: edge(look.tunic))
-            k.line([hemBack + up * 2.2 + fwd * 1, hemFront + up * 2.2 + fwd * -1], 1.6, look.trim == look.tunic ? .clay : look.trim)
+            cloth([chest, yoke, .polygon([waist + fwd * 6.2, waist + fwd * -6.2, hemBack, hemFront])], look.tunic)
+            let body = [shoulder + fwd * -sh, shoulder + fwd * sh + up * -1, waist + fwd * 6.2, waist + fwd * -6.2], skirt = [waist + fwd * 6.2, waist + fwd * -6.2, hemBack, hemFront]
+            k.work(attire.work, in: body, origin: waist, up: up, workWool)
+            k.work(attire.work, in: skirt, origin: waist, up: up, workWool)
+            if attire.hem != .line, attire.work != .plain { k.line([hemBack + up * 4 + fwd * 3, hemFront + up * 4 + fwd * -3], 6, look.tunic) }
+            k.hem(attire.hem, hemBack + up * 2.2 + fwd * 1, hemFront + up * 2.2 + fwd * -1, rise: up, look.trim == look.tunic ? .clay : look.trim, on: look.tunic)
             if let apron = look.apron {
                 // A smith's leather apron.
                 let a = shoulder + fwd * (sh - 5) + up * -9
                 k.form([.polygon([a + fwd * -3, a + fwd * 4.5, hemFront + up * -5 + fwd * -1, hemFront + up * -5 + fwd * -9])], apron, edge: .glaze)
+                if attire.hat == 1 { k.line([a + fwd * -1 + up * -12, a + fwd * 5 + up * -12], 1.2, .red) }
+                if attire.hat == 2 { k.dot(a + fwd * 2 + up * -13, 1.6, .glaze) }
             }
         }
         // The belt. Thor's is his belt of strength, broad and gold.
@@ -309,8 +495,9 @@ enum Folk {
         if who == .thor { k.dot(waist + fwd * 4 + up * 0.5, 1.5, .red) }
 
         if let shawl = look.shawl {
-            k.form([.polygon([shoulder + fwd * (sh + 1) + up * 2.5, shoulder + fwd * -(sh + 2) + up * 2.5, waist + fwd * -8.5 + up * -3, waist + fwd * 2 + up * 6])],
-                   shawl, edge: edge(shawl))
+            let wrap = [shoulder + fwd * (sh + 1) + up * 2.5, shoulder + fwd * -(sh + 2) + up * 2.5, waist + fwd * -8.5 + up * -3, waist + fwd * 2 + up * 6]
+            k.form([.polygon(wrap)], shawl, edge: edge(shawl))
+            k.work(attire.shawl, in: wrap, origin: shoulder, up: up, shawl == .slip || shawl == .clay ? .red : .slip)
             k.dot(shoulder + fwd * 2.5 + up * -6.5, 1.4, .slip)
         }
         if look.keys {
@@ -345,6 +532,25 @@ enum Folk {
             }
         }
 
+        if !look.necklace, attire.beads > 0, look.gown, look.fur == nil {
+            // A string of beads between two brooches, and perhaps a second below it.
+            for (row, sag) in [6.0, 10.5].prefix(attire.beads).enumerated() {
+                let a = shoulder + fwd * (sh - 2) + up * -3.5, z = shoulder + fwd * -(sh - 5) + up * -3.5
+                for i in 0...5 {
+                    let t = Double(i) / 5, c = a.lerp(z, t) + up * (-sag * 4 * t * (1 - t))
+                    k.dot(c, 1.15, look.tunic == .slip ? (i + row) % 2 == 0 ? .red : .glaze : look.tunic == .clay ? .red : (i + row) % 3 == 2 ? .clay : .slip)
+                }
+                if row == 0 { for p in [a, z] { k.dot(p, 1.9, look.tunic == .slip ? .glaze : .slip) } }
+            }
+        }
+        if look.cloak != nil, !look.feathers, !look.necklace, attire.brooch > 0 {
+            // The pin that holds the cloak: a disc, or a ring open at one side.
+            let c = shoulder + fwd * (sh * 0.45) + up * -2.5
+            k.dot(c, 2.9, .glaze)
+            k.dot(c, 2.0, .slip)
+            if attire.brooch == 2 { k.dot(c, 1, .red); k.line([c + up * 3.4, c + up * -5], 1, .slip) }
+        }
+
         // Neck and head.
         k.form([cap(shoulder + up * 1, b.neckTop, 3.0 * limb, 2.6 * limb),
                 .ellipse(center: head(0.5, 0), rx: 6.3, ry: 6.9, rotation: b.headAngle),
@@ -355,23 +561,84 @@ enum Folk {
         switch look.hairStyle {
         case .cropped:
             k.form([.polygon(crown)], look.hair, edge: edge(look.hair))
+            if attire.hair == 2, look.hat == .none { k.form([.ellipse(center: head(-4.4, -9.2), rx: 2.8, ry: 2.6, rotation: 0)], look.hair, edge: edge(look.hair)) }
+            if attire.hair == 3, look.hat == .none { k.form([cap(head(-7.4, 2), head(-9.4, 8), 2.2, 1.2)], look.hair, edge: edge(look.hair)) }
         case .long:
-            k.form([.polygon(crown), cap(head(-6.2, 2), head(-8.4, 11.5), 3.4, 2.4)], look.hair, edge: edge(look.hair))
+            if attire.hair == 2 {
+                // One plait, tied at the end.
+                let pts = [head(-6.6, 2), head(-8.6, 6.6), head(-9.6, 11.2), head(-9.8, 15.8)]
+                k.form([.polygon(crown)], look.hair, edge: edge(look.hair))
+                for p in pts { k.form([.ellipse(center: p, rx: 3.0, ry: 2.8, rotation: 0)], look.hair, edge: edge(look.hair)) }
+                k.line([head(-12, 18.6), head(-7.8, 18.6)], 1.6, look.hair == .slip ? .red : .slip)
+            } else if attire.hair == 3 {
+                // Let down to the shoulder blades.
+                k.form([.polygon(crown), cap(head(-6.2, 2), head(-9.4, 10), 3.6, 3.6), cap(head(-9.4, 10), head(-10.4, 19), 3.6, 1.4)], look.hair, edge: edge(look.hair))
+                k.line([head(-7.4, 4), head(-10, 15)], 1, edge(look.hair))
+            } else {
+                k.form([.polygon(crown), cap(head(-6.2, 2), head(-8.4, 11.5), 3.4, 2.4)], look.hair, edge: edge(look.hair))
+            }
         case .knot:
             // Hair drawn back to a knot at the nape, its end hanging loose.
-            k.form([.polygon(crown), .ellipse(center: head(-9.2, 0.6), rx: 3.2, ry: 3.0, rotation: 0),
-                    cap(head(-10, 2.5), shoulder + fwd * -(sh + 4.5) + up * -9, 2.2, 1.1)], look.hair, edge: edge(look.hair))
+            switch attire.hair {
+            case 2:
+                // Coiled high, with a pin through it.
+                k.form([.polygon(crown), .ellipse(center: head(-7.6, -6.4), rx: 4.6, ry: 4.2, rotation: 0)], look.hair, edge: edge(look.hair))
+                k.line([head(-12.4, -10.6), head(-3.6, -3.4)], 1.1, look.hair == .slip ? .red : .slip)
+            case 3:
+                // A long plait down the back.
+                k.form([.polygon(crown)], look.hair, edge: edge(look.hair))
+                let end = waist + fwd * -(sh + 4) + up * -2
+                for i in 0..<7 {
+                    let t = Double(i) / 6, c = head(-8.4, 1.4).lerp(end, t) + fwd * (-3.4 * sin(t * .pi))
+                    k.form([.ellipse(center: c, rx: 3.1 - t, ry: 3.1 - t * 0.6, rotation: 0)], look.hair, edge: edge(look.hair))
+                }
+                k.line([end + P(-2.4, 2.4), end + P(2.4, 2.4)], 1.6, look.hair == .slip ? .red : .slip)
+            default:
+                k.form([.polygon(crown), .ellipse(center: head(-9.2, 0.6), rx: 3.2, ry: 3.0, rotation: 0),
+                        cap(head(-10, 2.5), shoulder + fwd * -(sh + 4.5) + up * -9, 2.2, 1.1)], look.hair, edge: edge(look.hair))
+            }
         case .toFeet:
             // Sif's hair: all the way down, and gold.
             let foot = P(min(b.frontAnkle.x, b.backAnkle.x) - 11, -3)
             let mid = hip + fwd * -12.5 + up * 4
             k.form([.polygon(crown), cap(head(-6.4, 1), shoulder + fwd * -(sh + 2.5) + up * -2, 4.6, 5.4),
                     cap(shoulder + fwd * -(sh + 2.5) + up * -2, mid, 5.4, 5.0), cap(mid, foot, 5.0, 2.2)], .slip, edge: .glaze)
-            k.line([head(-6, -2), shoulder + fwd * -(sh + 2.5) + up * -4, mid + P(0.5, 0), foot + P(1, -4)], 1, .red)
+            let fall = [head(-6, -2), shoulder + fwd * -(sh + 2.5) + up * -4, mid + P(0.5, 0), foot + P(1, -4)]
+            func along(_ t: Double) -> Point {
+                let u = min(2.999, max(0, t) * 3), i = Int(u)
+                return fall[i].lerp(fall[i + 1], u - Double(i))
+            }
+            switch attire.hair {
+            case 1:
+                // Bound with ribbon, all the way down.
+                for i in 1...6 { let c = along(Double(i) / 6.6); k.line([c + P(-5, 0.6), c + P(5, -0.6)], 1.8, .red) }
+            case 2:
+                // One great plait.
+                for i in 0...10 {
+                    let c = along(0.06 + Double(i) * 0.085), r = 4.6 - Double(i) * 0.16
+                    k.line([c + P(-r, -2.2), c + P(0, 1.8), c + P(r, -2.2)], 1.2, .glaze)
+                }
+                let c = along(0.97)
+                k.line([c + P(-3, 0), c + P(3, 0)], 2, .red)
+            case 3:
+                // Loose, in waves.
+                for dx in [-2.4, 1.2] {
+                    k.line((0...22).map { i in along(Double(i) / 23) + P(dx + 1.5 * sin(Double(i) * 1.1), 0) }, 1, dx < 0 ? .glaze : .red)
+                }
+            default:
+                k.line(fall, 1, .red)
+            }
         case .covered:
             // A linen kerchief, tied under the chin.
             k.form([.polygon([head(5.2, -6.4), head(0, -8.8), head(-6.4, -7.4), head(-9.2, -1), head(-8.6, 6.6), head(-2, 8.2), head(2.4, 6.4), head(0.6, -3.6)])],
                    .clay, edge: .glaze)
+            if attire.hair == 1 { for (a, z) in [((-6.6, -5.4), (1.4, -7.0)), ((-8.4, -1.0), (0.0, -2.8)), ((-8.4, 3.4), (-0.4, 2.2))] { k.line([head(a.0, a.1), head(z.0, z.1)], 1.2, .red) } }
+            if attire.hair == 2 { for (x, y) in [(-5.6, -4.6), (-1.4, -6.0), (-6.6, 0.2), (-2.6, -1.4), (-6.2, 4.8), (-2.4, 4.0)] { k.dot(head(x, y), 1, .red) } }
+            if attire.hair == 3 { k.line([head(4.2, -5.6), head(-0.2, -2.8), head(0.8, 5.6)], 1.8, .red) }
+        }
+        if look.hairStyle != .covered, look.hairStyle != .toFeet, look.hat == .none, attire.hair == 1 {
+            // A woven band about the brow.
+            k.line([head(4.8, -4.6), head(-8, -3.0)], 2, look.hair == .slip ? .red : .slip)
         }
 
         switch look.beard {
@@ -379,9 +646,23 @@ enum Folk {
         case .short:
             k.form([.polygon([head(1.0, 5.0), head(6.2, 3.4), head(7.4, 9.5), head(3, 8)])], look.beardWool, edge: edge(look.beardWool))
         case .full:
-            k.form([.polygon([head(-1.5, 4.6), head(6.4, 3.0), head(9.2, 8.5), head(6.4, 14.5), head(0.6, 10)])], look.beardWool, edge: edge(look.beardWool))
+            if attire.beard == 2 {
+                // Combed into two.
+                k.form([.polygon([head(-1.5, 4.6), head(6.4, 3.0), head(10.4, 9), head(10, 16.5), head(6, 11), head(3.4, 16), head(0.2, 10)])], look.beardWool, edge: edge(look.beardWool))
+            } else {
+                k.form([.polygon([head(-1.5, 4.6), head(6.4, 3.0), head(9.2, 8.5), head(6.4, 14.5), head(0.6, 10)])], look.beardWool, edge: edge(look.beardWool))
+            }
+            if attire.beard == 3 { k.form([.ellipse(center: head(6.2, 15.6), rx: 2, ry: 2.2, rotation: 0)], look.beardWool == .slip ? .red : .slip, edge: .glaze) }
         case .long:
-            k.form([.polygon([head(-1.6, 4.8), head(6.6, 3.0), head(10.2, 11), head(6.4, 25), head(0.4, 14)])], look.beardWool, edge: edge(look.beardWool))
+            if attire.beard == 2 {
+                // Plaited, with a ring at the end.
+                k.form([.polygon([head(-1.6, 4.8), head(6.6, 3.0), head(9.4, 9), head(6.6, 12.5), head(1.6, 12)])], look.beardWool, edge: edge(look.beardWool))
+                for i in 0..<3 { k.form([.ellipse(center: head(5.2 + Double(i) * 0.3, 14.5 + Double(i) * 4.2), rx: 3.0 - Double(i) * 0.3, ry: 2.6, rotation: 0)], look.beardWool, edge: edge(look.beardWool)) }
+                k.line([head(3, 26), head(8.6, 26)], 1.8, look.beardWool == .slip ? .red : .slip)
+            } else {
+                k.form([.polygon([head(-1.6, 4.8), head(6.6, 3.0), head(10.2, 11), head(6.4, 25), head(0.4, 14)])], look.beardWool, edge: edge(look.beardWool))
+            }
+            if attire.beard == 3 { k.line([head(0.8, 14.6), head(9.4, 14.6)], 1.8, look.beardWool == .slip ? .red : .slip) }
         case .moustache:
             k.line([head(5.2, 3.4), head(9.6, 4.6), head(11.4, 2.6), head(10.2, 1.2)], 1.3, look.beardWool)
         }
@@ -396,6 +677,8 @@ enum Folk {
         case .cap:
             k.form([.polygon([head(-6.6, -4.4), head(5.6, -5.4), head(2, -11.5), head(-5, -15.5), head(-9.5, -12.5), head(-5.6, -11)])],
                    look.hatWool, edge: edge(look.hatWool))
+            if attire.hat == 1 { k.line([head(-6, -5.8), head(5, -6.8)], 2, look.hatWool == .slip ? .red : .slip) }
+            if attire.hat == 2 { k.form([.ellipse(center: head(-9.6, -13), rx: 2.4, ry: 2.4, rotation: 0)], look.hatWool == .slip ? .red : .slip, edge: .glaze) }
         case .hood:
             k.form([.polygon([head(5.6, -6.2), head(0, -9.6), head(-6.8, -9.4), head(-12.5, -5), head(-9.4, 1), head(-9.6, 8.6), head(-2.4, 8.2), head(-2.8, 0), head(0.6, -4.4)])],
                    look.hatWool, edge: edge(look.hatWool))
@@ -525,6 +808,53 @@ enum Folk {
             k.form([poly([(g.x - 4, g.y + 2), (g.x - 5, g.y - 5), (g.x + 1, g.y - 2), (g.x + 7, g.y - 5), (g.x + 6, g.y + 2)])], .slip, edge: .glaze)
             k.line([(g.x - 4, g.y + 3), (g.x + 6, g.y + 3)], 1.8, .red)
             k.line([(g.x - 8, g.y + 16), (g.x + 11, g.y + 16)], 1, .red)
+        case .lyre:
+            // The flat lyre of the north: a long box of one piece, six strings, resting on the knee.
+            let box = [P(g.x - 6, g.y + 13), P(g.x + 7, g.y + 13), P(g.x + 9, g.y + 2), P(g.x + 6, g.y - 20), P(g.x - 5, g.y - 20), P(g.x - 8, g.y + 2)]
+            k.pale([.polygon(box)])
+            k.flat(poly([(g.x - 3.4, g.y - 4), (g.x + 4.4, g.y - 4), (g.x + 3.8, g.y - 16.6), (g.x - 2.8, g.y - 16.6)]), .clay)
+            for i in 0..<3 { let x = g.x - 1.7 + Double(i) * 2.2; k.line([(x, g.y - 17.5), (x, g.y + 8)], 1, .glaze) }
+            k.line([(g.x - 4, g.y + 9.4), (g.x + 5, g.y + 9.4)], 1.6, .red)
+        case .distaff:
+            // Wool on the distaff, and the spindle hanging by its thread.
+            k.form([cap(g.x - 3, g.y + 12, g.x + 3, g.y - 25, 1.1, 1.0)], .glaze)
+            k.pale([ell(g.x + 1.8, g.y - 18, 5.4, 9, 8)], .clay)
+            for dy in [-21.0, -15.0] { k.line([(g.x - 2.6, g.y + dy), (g.x + 6, g.y + dy - 1.4)], 1.4, .red) }
+            let end = min(g.y + 34, -9)
+            k.line([(g.x + 7, g.y - 14), (g.x + 11, g.y), (g.x + 11, end - 7)], 1, .slip)
+            k.form([cap(g.x + 11, end - 8, g.x + 11, end + 4, 1, 0.8)], .glaze)
+            k.pale([ell(g.x + 11, end - 2.6, 3.4, 3.2)])
+            k.form([ell(g.x + 11, end + 2, 3.8, 1.5)], .red)
+        case .rod:
+            let tip = P(g.x + 42, g.y - 30)
+            k.form([cap(P(g.x - 9, g.y + 7), tip, 1.3, 0.8)], .red)
+            k.line([tip, P(tip.x + 1.5, -8)], 1, .glaze)
+            k.form([ell(tip.x + 1.5, -8, 2, 2.6)], .slip, edge: .glaze)
+        case .fish:
+            // Held up by the gill.
+            k.form([ell(g.x + 1, g.y + 13, 4.6, 11), poly([(g.x + 1, g.y + 21), (g.x - 5, g.y + 30), (g.x + 7, g.y + 30)])], .slip, edge: .glaze)
+            k.dot(g.x + 2.4, g.y + 6, 1, .glaze)
+            for dy in [10.0, 14, 18] { k.line([(g.x - 2, g.y + dy), (g.x + 1, g.y + dy + 2), (g.x + 4, g.y + dy)], 1, .red) }
+        case .basket:
+            k.form([.line(arcPts(g.x + 1, g.y + 8, 8, 9, from: -90, to: 90, steps: 10), width: 1.8)], .glaze)
+            k.form([ell(g.x - 4, g.y + 8, 3.4, 3.2), ell(g.x + 2, g.y + 6.4, 3.6, 3.4), ell(g.x + 7, g.y + 8, 3.2, 3)], .red)
+            k.pale([poly([(g.x - 10, g.y + 8), (g.x + 12, g.y + 8), (g.x + 9, g.y + 20), (g.x - 7, g.y + 20)])])
+            for dy in [11.6, 15.4] { k.line([(g.x - 8, g.y + dy), (g.x + 10, g.y + dy)], 1, .glaze) }
+            for dx in [-4.0, 1, 6] { k.line([(g.x + dx, g.y + 9), (g.x + dx * 0.9, g.y + 19)], 1, .glaze) }
+        case .bucket:
+            k.form([.line(arcPts(g.x + 1, g.y + 10, 7, 10, from: -90, to: 90, steps: 10), width: 1.4)], .glaze)
+            k.pale([ell(g.x + 1, g.y + 10, 8, 2.4)], .clay)
+            k.form([poly([(g.x - 7, g.y + 10.6), (g.x + 9, g.y + 10.6), (g.x + 7.4, g.y + 24), (g.x - 5.4, g.y + 24)])], .red)
+            for dy in [14.0, 20.6] { k.line([(g.x - 6, g.y + dy), (g.x + 8, g.y + dy)], 1.5, .slip) }
+        case .crook:
+            let top = g.y - 30
+            k.form([cap(g.x - 1.5, -1, g.x + 1.5, top, 1.2, 1.1),
+                    .line(arcPts(g.x + 6, top, 4.6, 6, from: -90, to: 130, steps: 10), width: 2.2)], .red)
+        case .tongs:
+            // A glowing bar, held in the tongs.
+            k.form([.line([P(g.x - 6, g.y + 5), P(g.x + 5, g.y - 2), P(g.x + 16, g.y - 7)], width: 1.6), .line([P(g.x - 7, g.y), P(g.x + 5, g.y - 3), P(g.x + 16, g.y - 4)], width: 1.6)], .glaze)
+            k.form([cap(g.x + 15, g.y - 5.6, g.x + 26, g.y - 9, 1.9, 1.9)], .red)
+            k.line([(g.x + 18, g.y - 6.6), (g.x + 25, g.y - 8.8)], 1, .slip)
         case .longHorn:
             // The horn at Utgard: so long that nobody sees the end of it.
             var pts = [P(g.x + 4, g.y - 13)]

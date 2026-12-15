@@ -52,8 +52,9 @@ extension Things {
 
     // MARK: Farm and hearth
 
-    static func goat() -> Drawing {
+    static func goat(_ look: Look = .plain) -> Drawing {
         var k = Wool()
+        let marks = look.choice(0, of: 4)
         for x in [-15.0, 11.0] { k.form([cap(x, -18, x - 2, -2, 2.2, 1.5)], .slip, edge: .glaze) }
         k.pale([ell(-1, -24, 18, 8.5), cap(13, -28, 21, -42, 6, 4.2), cap(21, -43, 32, -38, 4.2, 2.4), poly([(-17, -28), (-25, -35), (-20, -24)])])
         // Horns swept back, an ear, and the beard.
@@ -65,17 +66,23 @@ extension Things {
             k.form([cap(x, -18, x + 2, -2, 2.4, 1.6)], .slip, edge: .glaze)
         }
         for x in [-17.0, 9.0, -8.0, 18.0] { k.form([poly([(x - 2.4, -2.5), (x + 2.4, -2.5), (x + 2.8, 0), (x - 2.4, 0)])], .glaze) }
-        for (x, y) in [(-9.0, -27.0), (-3, -23), (4, -27)] { k.line([(x, y), (x - 1.5, y + 4)], 1, .red) }
+        switch marks {
+        case 1: for s in [ell(-8, -26, 5, 3.6, 12), ell(4, -22, 4, 2.6, -10)] { k.flat(s, .clay) }
+        case 2: for x in [-11.0, -5, 1, 7] { k.line([(x, -30.4), (x - 1, -18.4)], 1.8, .red) }
+        case 3: for (x, y) in [(-12.0, -26.0), (-7, -22), (-3, -28), (2, -23), (7, -27)] { k.dot(x, y, 1.3, .glaze) }
+        default: for (x, y) in [(-9.0, -27.0), (-3, -23), (4, -27)] { k.line([(x, y), (x - 1.5, y + 4)], 1, .red) }
+        }
         return k.done()
     }
 
     /// Thor's two goats and his cart: empty, with Thor in it, or with Thor as
     /// a bride and Loki beside him as his maid.
-    static func goatCart(_ variant: String?, rng: inout SeededRandom) -> Drawing {
+    static func goatCart(_ variant: String?, _ look: Look = .plain, rng: inout SeededRandom) -> Drawing {
+        let body: ThreadColor = [.red, .glaze][look.choice(1, of: 2)], carving = look.choice(2, of: 3)
         var k = Wool()
         var out = Drawing()
-        out.append(goat().transformed(scale: 1.02, mirrored: false, dx: 60, dy: 0))
-        out.append(goat().transformed(scale: 1.02, mirrored: false, dx: 43, dy: 0))
+        out.append(goat(look).transformed(scale: 1.02, mirrored: false, dx: 60, dy: 0))
+        out.append(goat(look).transformed(scale: 1.02, mirrored: false, dx: 43, dy: 0))
         k.form([cap(-22, -17, 34, -26, 1.4, 1.2)], .red)
         out.append(k.d)
         k = Wool()
@@ -89,11 +96,16 @@ extension Things {
             if who != .lokiMaid, let hand = d.anchors["hand"] { k.line([hand, P(52, -44), P(66, -38)], 1, .glaze) }
         }
         // The body of the cart hides the riders' feet, as on the Oseberg wagon.
-        k.form([poly([(-76, -42), (-18, -42), (-23, -18), (-71, -18)])], .red)
+        k.form([poly([(-76, -42), (-18, -42), (-23, -18), (-71, -18)])], body)
         k.line([(-74, -37), (-20, -37)], 1.6, .slip)
-        for i in 0..<5 {
-            let x = -66 + Double(i) * 9.4
-            k.form([poly([(x, -32), (x + 3.4, -28), (x, -24), (x - 3.4, -28)])], .slip, edge: .glaze)
+        switch carving {
+        case 1: k.line((0...10).map { P(-71 + Double($0) * 4.8, $0 % 2 == 0 ? -24 : -32) }, 1.8, .slip)
+        case 2: for x in [-65.0, -54, -43, -32] { k.line(arcPts(x, -23, 5, 9, from: -90, to: 90, steps: 8), 1.7, .slip) }
+        default:
+            for i in 0..<5 {
+                let x = -66 + Double(i) * 9.4
+                k.form([poly([(x, -32), (x + 3.4, -28), (x, -24), (x - 3.4, -28)])], .slip, edge: .glaze)
+            }
         }
         // A solid wheel, studded: never spokes, which would make a cross in a ring.
         k.form([ell(-47, -13.5, 13.5, 13.5)], .glaze)
@@ -225,13 +237,19 @@ extension Things {
 
     /// The Midgard Serpent, his head up out of the sea: the same beast as the
     /// cloth's own border, band and pellets and all.
-    static func midgardSerpent() -> Drawing {
+    static func midgardSerpent(_ look: Look = .plain) -> Drawing {
         var k = Wool()
+        let skin = look.choice(0, of: 3)
         func band(_ pts: [Point], _ w: Double) {
             k.form([.line(pts, width: w)], .clay)
             k.flat(.line(pts, width: w), .glaze)
             k.flat(.line(pts, width: w - 3.4), .red)
-            for i in stride(from: 2, to: pts.count - 1, by: 3) { k.dot(pts[i], 1.5, .slip) }
+            for i in stride(from: 2, to: pts.count - 1, by: skin == 0 ? 3 : 2) {
+                guard skin > 0 else { k.dot(pts[i], 1.5, .slip); continue }
+                // Rungs across him, or scales.
+                let d = pts[i + 1] - pts[i - 1], n = (d.x * d.x + d.y * d.y).squareRoot(), side = P(-d.y / n, d.x / n) * (w / 2 - 2.4), ahead = P(d.x / n, d.y / n) * 2.6
+                k.line(skin == 1 ? [pts[i] + side, pts[i] - side] : [pts[i] + side, pts[i] + ahead, pts[i] - side], 1.5, .slip)
+            }
         }
         // Two loops of him, far off, and then the neck.
         band(arcPts(-76, 2, 15, 21, from: -90, to: 90, steps: 12), 10)
