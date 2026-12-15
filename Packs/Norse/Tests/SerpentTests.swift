@@ -27,19 +27,19 @@ final class SerpentTests: XCTestCase {
                 for scene in [0, 2] {
                     let s = stretch(layout, mood: mood, scene: scene), what = "\(layout) \(mood) \(scene)"
                     let cross = try XCTUnwrap(serpent.crossing(s), what), back = try XCTUnwrap(serpent.backdrop(s), what)
-                    XCTAssertGreaterThan(count(cross, .red), 20, what)
+                    XCTAssertGreaterThan(count(cross, .red) + count(cross, .glaze), 40, what)
                     XCTAssertGreaterThan(count(back, .clay), back.width * back.height * 8 / 10, what)
                     XCTAssertEqual(cross, serpent.crossing(s), what)
                     XCTAssertEqual(back, serpent.backdrop(s), what)
                     let along = layout == .hanging ? 152 : 236, deep = layout == .hanging ? 8 : 25
                     for side in [EdgeSide.leading, .trailing] {
-                        var red = 0
+                        var body = 0
                         for j in 0..<along {
                             let threads = try XCTUnwrap(serpent.edge(s, side: side, at: j, count: deep), what)
                             XCTAssertEqual(threads.count, deep, what)
-                            red += threads.filter { $0 == .red }.count
+                            body += threads.filter { $0 != .clay }.count
                         }
-                        XCTAssertGreaterThan(red, along / 2, "\(what) \(side)")
+                        XCTAssertGreaterThan(body, along, "\(what) \(side)")
                     }
                 }
             }
@@ -51,6 +51,14 @@ final class SerpentTests: XCTestCase {
         XCTAssertLessThan(SerpentDrawing.knees(.calm).count, SerpentDrawing.knees(.wonder).count)
         XCTAssertLessThan(SerpentDrawing.knees(.wonder).count, SerpentDrawing.knees(.storm).count)
         XCTAssertLessThan(SerpentDrawing.knees(.storm).count, SerpentDrawing.knees(.dark).count)
+        for seed in 0..<60 as Range<UInt64> {
+            let hide = Hide(seed: seed), knots = [Mood.calm, .wonder, .storm, .dark].map { hide.knees($0) }
+            for (quiet, wild) in zip(knots, knots.dropFirst()) { XCTAssertLessThan(quiet.count, wild.count, "night \(seed)") }
+            for k in knots {
+                XCTAssertEqual(k.count % 2, 1, "each half leaves by the other side")
+                XCTAssertEqual(k, k.sorted())
+            }
+        }
         for layout in [Layout.hanging, .frieze] {
             XCTAssertNotEqual(serpent.crossing(stretch(layout, mood: .calm)), serpent.crossing(stretch(layout, mood: .storm)))
         }
@@ -76,11 +84,11 @@ final class SerpentTests: XCTestCase {
             let body = try XCTUnwrap(serpent.crossing(stretch(layout)))
             let cross = try XCTUnwrap(serpent.crossing(stretch(layout, after: true)))
             XCTAssertLessThan(count(cross, .red) + count(cross, .glaze), count(body, .red) + count(body, .glaze))
-            XCTAssertEqual(count(cross, .slip), 0, "the pellets belong to the serpent")
+            XCTAssertEqual(count(cross, .slip), 0, "the cord is in two wools")
             let edge = try XCTUnwrap(serpent.edge(stretch(layout, after: true), side: .leading, at: 60, count: layout == .hanging ? 8 : 25))
             XCTAssertTrue(edge.contains(.clay))
             let loom = try XCTUnwrap(serpent.crossing(stretch(layout, story: nil)))
-            XCTAssertGreaterThan(count(loom, .slip), 0)
+            XCTAssertGreaterThan(count(loom, .red) + count(loom, .glaze), count(cross, .red) + count(cross, .glaze))
         }
     }
 
@@ -92,6 +100,50 @@ final class SerpentTests: XCTestCase {
         XCTAssertLessThan(count(dark, .red), count(wonder, .red))
         XCTAssertGreaterThan(count(dark, .glaze), 0)
         XCTAssertNotEqual(serpent.backdrop(stretch(.hanging, mood: .wonder, seed: 1)), serpent.backdrop(stretch(.hanging, mood: .wonder, seed: 2)))
+    }
+
+    /// No two of these nights are in the same serpent, and it keeps its skin,
+    /// coils and marks all night.
+    func testEveryNightHasItsOwnSerpent() throws {
+        var seen: [Panel] = []
+        for seed in 0..<24 as Range<UInt64> {
+            let cross = try XCTUnwrap(serpent.crossing(stretch(.hanging, seed: seed)))
+            XCTAssertFalse(seen.contains(cross), "night \(seed)")
+            XCTAssertEqual(cross, serpent.crossing(stretch(.hanging, scene: 5, seed: seed)), "night \(seed)")
+            seen.append(cross)
+        }
+    }
+
+    /// The weaver's mark is in the first border, whole, where the running
+    /// thread does not cross it.
+    func testTheFirstBorderHoldsTheWeaversMark() throws {
+        for seed in 0..<8 as Range<UInt64> {
+            for thread in [60, 112, 190] {
+                let s = Stretch(layout: .hanging, scene: 0, mood: .calm, previousMood: .calm, seed: seed, afterStory: false, closesStory: false,
+                                threadIn: thread, threadOut: 60, story: "sif", names: [])
+                let cross = try XCTUnwrap(serpent.crossing(s)), mark = Hide.mark(seed: seed), x0 = Int(SerpentDrawing.markMiddle(s, from: 0)) - 7
+                XCTAssertFalse((x0 - 4...x0 + 18).contains(thread))
+                for y in 0..<15 { for x in 0..<15 where mark.isSet(x: x, y: y) { XCTAssertNotEqual(cross[x0 + x, 8 + y], .clay, "night \(seed)") } }
+            }
+        }
+    }
+
+    /// A mark is never a cross in a ring, a spoked wheel or one large cross,
+    /// and the next seed's is another.
+    func testTheWeaversMarkIsNoOtherSign() throws {
+        func chart(_ f: (Int, Int) -> Bool) throws -> Motif {
+            try Motif(name: "sign", chart: (-7...7).map { y in String((-7...7).map { x in f(x, y) ? "#" : "." }) }.joined(separator: "\n"))
+        }
+        func ring(_ x: Int, _ y: Int) -> Bool { (34...52).contains(x * x + y * y) }
+        XCTAssertTrue(Hide.looksLikeASign(try chart { ring($0, $1) || $0 == 0 || $1 == 0 }), "a sun cross")
+        XCTAssertTrue(Hide.looksLikeASign(try chart { ring($0, $1) || $0 == $1 || $0 == -$1 || $0 == 0 || $1 == 0 }), "a wheel")
+        XCTAssertTrue(Hide.looksLikeASign(try chart { x, y in abs(x) <= 1 || abs(y) <= 1 }), "a cross")
+        XCTAssertTrue(Hide.looksLikeASign(try chart { x, y in min(abs(x), abs(y)) * 2 <= max(abs(x), abs(y)) }), "a flared cross")
+        XCTAssertFalse(Hide.looksLikeASign(try chart { abs($0) == abs($1) || abs(abs($0) - 5) + abs(abs($1) - 5) == 2 }), "four lozenges on a slanting cross")
+        for seed in 0..<200 as Range<UInt64> {
+            XCTAssertFalse(Hide.looksLikeASign(Hide.mark(seed: seed)))
+            XCTAssertNotEqual(Hide.mark(seed: seed), Hide.mark(seed: seed + 1))
+        }
     }
 
     func testWholeNumbersRoundDown() {

@@ -275,8 +275,9 @@ extension Things {
 
     /// The Serpent at the bottom of the sea with his eyes shut, lying around
     /// in a ring with the tip of his tail in his mouth.
-    static func serpentAsleep() -> Drawing {
+    static func serpentAsleep(_ look: Look = .plain) -> Drawing {
         var k = Wool()
+        let skin = look.choice(0, of: 3)
         // The sea over him.
         for i in -5...5 {
             let x = Double(i) * 15.4
@@ -286,7 +287,12 @@ extension Things {
         func r(_ i: Int) -> Double { i > 44 ? max(1.8, 7 - Double(i - 44) * 0.36) : 7 }
         for i in 0..<60 { k.flat(cap(ring[i], ring[i + 1], r(i), r(i + 1)), .glaze) }
         for i in 0..<60 where r(i) > 2.4 { k.flat(cap(ring[i], ring[i + 1], r(i) - 1.7, max(0.6, r(i + 1) - 1.7)), .red) }
-        for i in stride(from: 3, to: 52, by: 3) { k.dot(ring[i], 1.4, .slip) }
+        for i in stride(from: 3, to: 52, by: skin == 0 ? 3 : 2) {
+            // The same skin as when he is awake.
+            guard skin > 0 else { k.dot(ring[i], 1.4, .slip); continue }
+            let d = ring[i + 1] - ring[i - 1], n = (d.x * d.x + d.y * d.y).squareRoot(), side = P(-d.y / n, d.x / n) * max(1, r(i) - 2.4), ahead = P(d.x / n, d.y / n) * 2.4
+            k.line(skin == 1 ? [ring[i] + side, ring[i] - side] : [ring[i] + side, ring[i] + ahead, ring[i] - side], 1.4, .slip)
+        }
         // The head, laid along the ring, its lips closed on the tail.
         let o = ring[0]
         func q(_ x: Double, _ y: Double) -> (Double, Double) { (o.x + (x * 0.62 + y * 0.78), o.y + (-x * 0.78 + y * 0.62)) }

@@ -84,7 +84,7 @@ struct NorseCast: Cast {
         case "wolf": return Things.wolf()
         case "wolf-bound": return Things.wolfBound()
         case "cat": return Things.cat(lifted: variant == "lifted")
-        case "midgard-serpent": return variant == "asleep" ? Things.serpentAsleep() : Things.midgardSerpent(look)
+        case "midgard-serpent": return variant == "asleep" ? Things.serpentAsleep(look) : Things.midgardSerpent(look)
         case "snake": return Things.snake()
         case "swan": return Things.swan()
         case "sleeping-giant": return Things.sleepingGiant()

@@ -178,6 +178,8 @@ struct Hide: Equatable {
         return motif
     }
 
+    /// Strict on purpose: it also turns down some harmless charts, and there
+    /// are always others.
     static func looksLikeASign(_ m: Motif) -> Bool {
         let c = m.width / 2
         // The mark is the same in all eight wedges, so one quarter tells all.

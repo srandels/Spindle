@@ -4,54 +4,59 @@ import LoomKit
 extension NorseCast {
     public var surroundings: Surroundings { Self.world }
 
+    private static let land: Set<Place> = [.field, .wild, .heights, .heavens, .open]
+
     private static let world = Surroundings(
         signs: [
-            (.sea, ["sea", "longship", "fishing-boat", "midgard-serpent", "gull", "swan"]),
+            (.sea, ["fishing-boat", "midgard-serpent"]),
+            (.shore, ["sea", "longship", "gull", "swan"]),
             // Only a feast is a public place in these stories.
             (.town, ["feast-table", "trough"]),
             (.underworld, ["forge", "vats"]),
             // A hall is seen from outside, so what stands by it stands in the yard.
-            (.field, ["farmer", "farmwife", "baugi", "thjalfi", "roskva", "grass", "hay", "apple-tree", "ox", "goat-cart", "goat",
-                      "hall", "wall", "half-wall", "stone-sledge", "castle"]),
-            (.wild, ["ash-tree", "oak", "pine", "well", "wolf", "glove", "sleeping-giant", "skrymir", "mare"]),
-            (.heights, ["mountain", "snow", "cliff", "rock"]),
+            (.field, ["farmer", "farmwife", "baugi", "grass", "hay", "apple-tree", "ox", "goat-cart", "goat", "hall", "wall", "half-wall", "stone-sledge"]),
+            (.wild, ["ash-tree", "oak", "pine", "well", "wolf", "wolf-bound", "glove", "sleeping-giant", "skrymir", "mare"]),
+            (.heights, ["mountain", "snow", "cliff", "rock", "castle"]),
+            (.heavens, ["rainbow-bridge"]),
             (.field, ["horse", "foal", "sleipnir"]),
-            (.heavens, ["rainbow-bridge", "stars", "moon", "sun"]),
-            // Gods and giants with nothing round them are talking indoors.
-            (.hall, Set(Who.allCases.filter { !Who.neighbours.contains($0) }.map(\.rawValue)).union(["curtain", "fire", "boar", "cat", "wolf-cub"])),
+            // These are always met indoors, when nothing else tells. The sun, the
+            // moon and the stars tell nothing: they are everywhere.
+            (.hall, ["curtain", "fire", "boar", "cat", "wolf-cub", "utgarda-loki", "logi", "thor-bride", "loki-maid", "heimdall", "frey"]),
         ],
         guests: [
-            // The shore.
-            Guest("seal", in: [.sea], weight: 14), Guest("puffin", in: [.sea], weight: 12), Guest("salmon", in: [.sea], weight: 10),
-            Guest("fish-rack", in: [.sea], weight: 10), Guest("whale", in: [.sea], weight: 6), Guest("reeds", in: [.sea], weight: 6, inTheDark: true),
-            Guest("otter", in: [.sea, .wild], weight: 6), Guest("gull", in: [.sea], weight: 8),
+            // The sea and its edge.
+            Guest("seal", in: [.shore], weight: 14), Guest("puffin", in: [.shore], weight: 12), Guest("salmon", in: [.sea, .shore], weight: 10),
+            Guest("fish-rack", in: [.shore], weight: 8), Guest("whale", in: [.sea, .shore], weight: 6), Guest("gull", in: [.sea, .shore], weight: 9),
+            Guest("reeds", in: [.shore, .wild], weight: 6, inTheDark: true), Guest("otter", in: [.shore, .wild], weight: 7),
             // The farm.
-            Guest("sheep", in: [.field], weight: 14), Guest("cow", in: [.field], weight: 9), Guest("hen", in: [.field], weight: 13),
+            Guest("sheep", in: [.field, .open], weight: 12), Guest("cow", in: [.field], weight: 9), Guest("hen", in: [.field], weight: 13),
             Guest("turf-house", in: [.field], weight: 7), Guest("storehouse", in: [.field], weight: 9), Guest("beehive", in: [.field], weight: 8),
-            Guest("fence", in: [.field], weight: 11, inTheDark: true), Guest("woodpile", in: [.field], weight: 9, inTheDark: true),
-            Guest("churn", in: [.field], weight: 6), Guest("sledge", in: [.field, .heights], weight: 6), Guest("rowan", in: [.field, .wild], weight: 8),
-            Guest("dog", in: [.field, .hall, .town], weight: 7),
+            Guest("fence", in: [.field, .open], weight: 10, inTheDark: true), Guest("woodpile", in: [.field, .underworld], weight: 9, inTheDark: true),
+            Guest("churn", in: [.field], weight: 6), Guest("sledge", in: [.field, .heights], weight: 6), Guest("rowan", in: [.field, .wild, .open], weight: 8),
+            Guest("dog", in: [.field, .hall, .town, .open], weight: 8),
             // Indoors.
             Guest("chest", in: [.hall], weight: 12, inTheDark: true), Guest("loom", in: [.hall], weight: 10), Guest("cauldron", in: [.hall, .town], weight: 10),
-            Guest("barrels", in: [.hall, .town, .underworld], weight: 9, inTheDark: true), Guest("woodpile", in: [.underworld], weight: 9, inTheDark: true),
+            Guest("barrels", in: [.hall, .town, .underworld], weight: 9, inTheDark: true),
             // A feast is open to everyone, and has music.
             Guest("harper", "sit", holds: "lyre", in: [.town], weight: 24), Guest("old-man", "stand", holds: "staff", in: [.town], weight: 8),
             // The wood.
-            Guest("fox", in: [.wild], weight: 10), Guest("hare", in: [.wild, .field, .heights], weight: 8), Guest("elk", in: [.wild], weight: 9),
+            Guest("fox", in: [.wild], weight: 10), Guest("hare", in: [.wild, .field, .heights, .open], weight: 8), Guest("elk", in: [.wild], weight: 9),
             Guest("bear", in: [.wild], weight: 6), Guest("owl", in: [.wild], weight: 9), Guest("squirrel", in: [.wild], weight: 9),
-            Guest("birch", in: [.wild, .field], weight: 9, inTheDark: true), Guest("ferns", in: [.wild], weight: 12, inTheDark: true),
+            Guest("birch", in: [.wild, .field, .open], weight: 10, inTheDark: true), Guest("ferns", in: [.wild, .open], weight: 11, inTheDark: true),
             Guest("mushrooms", in: [.wild], weight: 10, inTheDark: true),
             // The fells.
-            Guest("reindeer", in: [.heights], weight: 13), Guest("ptarmigan", in: [.heights], weight: 13), Guest("skis", in: [.heights], weight: 7),
-            Guest("picture-stone", in: [.heights, .field], weight: 5, inTheDark: true), Guest("crane", in: [.heights, .wild], weight: 6),
+            Guest("reindeer", in: [.heights], weight: 13), Guest("ptarmigan", in: [.heights, .open], weight: 10), Guest("skis", in: [.heights], weight: 7),
+            Guest("picture-stone", in: [.heights, .field, .open], weight: 6, inTheDark: true), Guest("crane", in: [.heights, .wild, .shore], weight: 6),
             // The sky.
-            Guest("geese", in: [.sea, .field, .heights, .wild, .heavens], weight: 9), Guest("swallow", in: [.field, .heavens], weight: 10),
-            Guest("cloud", in: [.sea, .field, .heights, .heavens], weight: 9, inTheDark: true), Guest("northern-lights", in: [.heights, .heavens], weight: 2),
+            Guest("geese", in: [.sea, .shore, .field, .heights, .wild, .heavens, .open], weight: 9), Guest("swallow", in: [.field, .heavens, .open], weight: 9),
+            Guest("cloud", in: [.sea, .shore, .field, .heights, .heavens, .open], weight: 9, inTheDark: true),
+            Guest("northern-lights", in: [.heights, .heavens, .open], weight: 2),
         ],
         companions: [
-            Guest("hare"), Guest("hedgehog"), Guest("hen"), Guest("dog"), Guest("otter"), Guest("squirrel"), Guest("ptarmigan"), Guest("fox"),
+            Guest("hare", in: land), Guest("hedgehog", in: land), Guest("hen", in: land), Guest("dog", in: land.union([.shore, .hall, .town, .underworld])),
+            Guest("otter", in: land.union([.shore])), Guest("squirrel", in: land), Guest("ptarmigan", in: land), Guest("fox", in: land),
             // Seldom seen.
-            Guest("owl", weight: 1), Guest("white-reindeer", weight: 1), Guest("crane", weight: 1),
+            Guest("owl", in: land, weight: 1), Guest("white-reindeer", in: land, weight: 1), Guest("crane", in: land.union([.shore]), weight: 1),
         ],
         vignettes: [
             [a("spinner", "sit", "distaff"), a("sheep")],
