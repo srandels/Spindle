@@ -2,19 +2,15 @@
 
 The owner records results on a page that can be ticked: https://claude.ai/artifact/7vgRcBCfLqi6ogFCFEeaJ9. Results, notes and replies live there, not in this file. When a check is added or changed here, change the page too (`checklist/index.html`; how is in `docs/workflow.md`), and keep the ids of the checks already on it.
 
-## Your call: Norse and Japanese
+## Norse myths, first weaving
 
-Asked once, not for each device. The design is `docs/superpowers/specs/2026-12-14-three-traditions-design.md`.
+Asked once, not for each device. The pictures are at https://claude.ai/artifact/6s9aTYdosqRx1yNZBQY4LP.
 
-- [ ] Should each tradition have narrators of its own? Suggested: yes, a Japanese speaker for the Japanese stories and a Scandinavian or Icelandic speaker for the Norse ones, each telling them in English. A real speaker's voice, never a put-on accent.
-- [ ] May Claude spend about 1,000 ElevenLabs credits on voice samples for you to choose from? The four stories would then cost about 11,000, asked separately.
-- [ ] Are these the right first stories? Norse: Sif's golden hair, and Idun's apples. Japanese: Momotarō, and Tanabata.
-- [ ] Should the app's buttons, type and background stay the same in every tradition? Suggested: yes for now.
-- [ ] Read the four story drafts in `docs/drafts`. Do they sound right for bedtime? First drafts, not yet checked against their sources and not recorded; two endings are gentler than the old books (`docs/drafts/README.md` says where).
-- [ ] Which voice should tell the Japanese stories? Three samples on the page: Satsuki, Yuki, Kei.
-- [ ] Which voice should tell the Norse stories? Three samples on the page: Hansi, Johann, Carin.
-- [ ] First sketch of the Japanese cloth as irezumi (pictures on the page): is this the right direction, or back to the scroll?
-- [ ] First sketch of the Norse cloth and its serpent (pictures on the page): is this the right direction?
+- [ ] Listen to Sif's golden hair and Idun's apples as Hansi tells them, on the pictures page. Say if a name is said wrongly, a word is slurred or missing, or the voice changes between parts.
+- [ ] Look over Sif's golden hair and Idun's apples as woven, by day and by firelight. Is this the cloth for the Norse myths?
+- [ ] Where a story ends, should the serpent take its own tail in its mouth, or tie a knot as on the rune stones?
+- [ ] Are the words of Sif's golden hair and Idun's apples final, so Hansi can record them? About 5,000 ElevenLabs credits, one take each.
+- [ ] Read what is kept off the cloth (no runes, no signs now used as hate signs). Is that the right line to hold?
 
 ## Sixth round: settings
 

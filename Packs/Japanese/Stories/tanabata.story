@@ -22,7 +22,7 @@ order: 2
 [[mood:storm]]
 [[voice: slowly]] "You shall live on one side of the river," he said to his daughter, "and he on the other. And each of you shall do your work." [[voice: sad]] So it was done. The river of stars ran wide and deep between them, and there was no bridge and no boat. Orihime sat down at her loom again. She wove, because she had promised. But the cloth came out grey, every day, and the king could not bear to look at it.
 
-[[scene: princess stride | magpie | bridge | young-man reach | star-river]]
+[[scene: princess stride | bridge | young-man reach | star-river]]
 [[mood:wonder]]
 [[voice: softly]] He was not a hard father. "Once a year," he said, "on the seventh night of the seventh month, you may cross." But when the night came, the river was as wide as ever. Orihime stood at the edge and wept. [[voice: curious]] And the magpies heard her. They came from every corner of the sky, hundreds and hundreds of them. They spread their wings, tip to tip, from one bank to the other, and made a bridge. Orihime ran across it, light as a thread. And Hikoboshi was waiting on the other side.
 

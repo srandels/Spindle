@@ -1,5 +1,5 @@
 title: Momotaro, the peach boy
-source: After Yei Theodora Ozaki, Japanese Fairy Book (1903)
+source: After Yei Theodora Ozaki, Japanese Fairy Tales (1908)
 narrator: woman
 tones: fun, wondrous
 characters: Momotaro
@@ -11,7 +11,7 @@ order: 1
 
 [[scene: old-woman kneel | washing-rock | peach | river]]
 [[mood:wonder]]
-[[voice: curious]] One morning in summer, she was kneeling on her flat stone, rinsing the clothes, when she heard a small bumping sound. Something was coming down the river. It was round, and rosy, and it rolled over and over in the water as it came. It was a peach. But such a peach! It was as big as a rice pot. "Well now," said the old woman. "I have lived sixty years, and I never saw the like." She held out her hands. And the peach came bobbing straight into them, as if it had been looking for her.
+[[voice: curious]] One morning, she was kneeling on her flat stone, rinsing the clothes, when she heard a small bumping sound. Something was coming down the river. It was round, and rosy, and it rolled over and over in the water as it came. It was a peach. But such a peach! It was as big as a rice pot. "Well now," said the old woman. "I have lived sixty years, and I never saw the like." She held out her hands. And the peach came bobbing straight into them, as if it had been looking for her.
 
 [[scene: old-woman reach | peach | old-man sit | farmhouse]]
 She carried it home in her arms, and set it down to wait. When the old man came in that evening with his bundle of grass, there it sat in the middle of the floor. "Old woman," he said, "where did you buy a peach like that?" "I did not buy it," she said. "The river gave it to me." He fetched the kitchen knife. But before the blade could touch it, the peach trembled. Then it split neatly in two, all by itself. [[voice: softly]] And out stepped a little boy, as bright and bare as a new morning.

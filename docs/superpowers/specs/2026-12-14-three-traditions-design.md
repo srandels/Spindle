@@ -5,7 +5,9 @@ conversation; this document is the written form, for the owner to correct.
 
 Builds on `2026-12-14-mythic-loom-design.md` (the app) and
 `2026-12-14-open-contribution-design.md` (tradition folders, called packs).
-Written against `main` at `59780c8`.
+Written against `main` at `59780c8`. Both packs, with their first two stories
+and recordings, have since been built and merged. Home by tradition, a look
+and an endless loom for each, and music for each have not.
 
 Marks: **(decided)** is the owner's decision. **(call)** is the designer's
 choice, open to correction.
@@ -42,8 +44,8 @@ Answered on the checklist page.
 - **A voice for each tradition.** Yes. Samples were made (six, 935 credits)
   and the owner chose by ear: Hansi for Norse and Satsuki for Japanese, with
   Carin and Kei liked for more stories (see "A voice for each tradition").
-- **The first stories** are the four named below, and the drafts in
-  `docs/drafts` are good as drafts.
+- **The first stories** are the four named below, and their drafts were
+  approved. They are now in each pack's `Stories` folder.
 - **The app's look differs by tradition.** Each tradition has chrome of its
   own, not one look for all. What that is, is shown as mockups before it is
   built (see "A look for each tradition").
