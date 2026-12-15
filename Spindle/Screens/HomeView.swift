@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import LoomKit
 
-/// The first screen: tonight's story, all the others and the looms by
-/// tradition, the sleep timer and the Gallery.
+/// The first screen: tonight's story, every story and the looms by tradition,
+/// the sleep timer and the Gallery.
 struct HomeView: View {
     let entries: [HomeEntry]
     let packs: [Pack]
@@ -26,7 +26,7 @@ struct HomeView: View {
     var body: some View {
         GeometryReader { proxy in
             let landscape = proxy.size.width > proxy.size.height
-            let (tonight, others) = HomeModel.tonight(from: entries, day: day)
+            let tonight = HomeModel.tonight(from: entries, day: day)
             let filter = HomeModel.filter(remembered: remembered, packs: packs)
             VStack(spacing: 0) {
                 ScrollView {
@@ -69,7 +69,7 @@ struct HomeView: View {
                         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 24, alignment: .topLeading),
                                                  count: landscape ? 2 : 1),
                                   alignment: .leading, spacing: 22) {
-                            ForEach(HomeModel.groups(from: others, packs: packs, filter: filter)) { group in
+                            ForEach(HomeModel.groups(from: entries, packs: packs, filter: filter)) { group in
                                 Section {
                                     ForEach(group.entries) { entry in
                                         Button {

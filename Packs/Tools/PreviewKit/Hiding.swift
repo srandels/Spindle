@@ -2,11 +2,12 @@ import LoomKit
 
 /// Finds a hidden detail in a cloth, by weaving the same cloth without it.
 public enum Hiding {
-    /// The scene it is in, with the border before it or the gap after it.
     public struct Found {
         public let story: String?
-        public let scene: Int
-        public let picture: Panel
+        /// The scenes it is in, one for each of its charts, and how each
+        /// looks, with the border before it or the gap after it.
+        public let scenes: [Int]
+        public let pictures: [Panel]
     }
 
     /// Looks in the endless loom, and then in one story after another. Nil if
@@ -24,15 +25,18 @@ public enum Hiding {
             let scenes = (0..<(with.cloth.endPick / per)).filter { k in
                 (k * per..<(k + 1) * per).contains { p in (0..<layout.across).contains { plain.cloth.color(pick: p, at: $0) != with.cloth.color(pick: p, at: $0) } }
             }
-            guard scenes.count == detail.charts.count, let scene = scenes.first else { continue }
-            var picture = layout == .hanging ? Panel(width: layout.across, height: per, fill: .clay) : Panel(width: per, height: layout.across, fill: .clay)
-            for p in 0..<per {
-                for a in 0..<layout.across {
-                    let thread = with.cloth.color(pick: scene * per + p, at: a)
-                    if layout == .hanging { picture[a, p] = thread } else { picture[p, a] = thread }
+            guard scenes.count == detail.charts.count else { continue }
+            let pictures = scenes.map { scene -> Panel in
+                var picture = layout == .hanging ? Panel(width: layout.across, height: per, fill: .clay) : Panel(width: per, height: layout.across, fill: .clay)
+                for p in 0..<per {
+                    for a in 0..<layout.across {
+                        let thread = with.cloth.color(pick: scene * per + p, at: a)
+                        if layout == .hanging { picture[a, p] = thread } else { picture[p, a] = thread }
+                    }
                 }
+                return picture
             }
-            return Found(story: story?.id, scene: scene, picture: picture)
+            return Found(story: story?.id, scenes: scenes, pictures: pictures)
         }
         return nil
     }

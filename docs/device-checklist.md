@@ -2,11 +2,16 @@
 
 The owner records results on a page that can be ticked: https://claude.ai/artifact/7vgRcBCfLqi6ogFCFEeaJ9. Results, notes and replies live there, not in this file. When a check is added or changed here, change the page too (`checklist/index.html`; how is in `docs/workflow.md`), and keep the ids of the checks already on it.
 
+## Eighth round: the endless loom is kept
+
+- [ ] Play an endless loom for a few minutes and leave it. It is in the Gallery as "The endless loom", with today's date, and opening it shows the cloth you watched.
+- [ ] Fall asleep to an endless loom, with the sleep timer on and the phone locked. In the morning its first hour is in the Gallery, once.
+
 ## Seventh round: ten stories each, Home by tradition, and a living cloth
 
 Looked at in the simulator only; nothing here has been tried on a device.
 
-- [ ] Open Home and tap Greek, Japanese, Norse and All. Only that tradition's stories show under tonight's, and the choice is still there after closing the app.
+- [ ] Open Home and tap Greek, Japanese, Norse and All. Only that tradition's stories show under tonight's, with tonight's in its own list as well, and the choice is still there after closing the app.
 - [ ] Scroll Home quickly from top to bottom with All chosen. It is smooth, and the small pictures come in without anything jumping.
 - [ ] Watch a story in a dark room, by daylight and by firelight. There is a soft, uneven light behind the cloth. It is there if you look for it, and does not draw the eye.
 - [ ] Watch the same cloth for a minute. It swells and settles very slowly, like breathing. It never looks like a wobble or a fault in the screen.

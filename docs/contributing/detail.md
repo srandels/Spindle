@@ -17,7 +17,7 @@ It is one text file, drawn with four characters. You need git, and Swift 5.10 or
    swift run --package-path Packs loom-preview --pack greek hidden sleeping-wren frieze scratch/wren-frieze.png --scale 2
    ```
 
-   Each picture is the one scene it is in. Can you tell what it is, at about the size of a phone? Is it easy to miss if you are not looking? Add `--firelight` to see it in a dark room.
+   Each picture is the one scene it is in. For a tale there is one for each chart, night by night. Can you tell what it is, at about the size of a phone? Is it easy to miss if you are not looking? Add `--firelight` to see it in a dark room.
 5. Run `scripts/check content`. It must end with `OK:`.
 6. Commit that one file, push your branch and open a pull request. Choose the lane "hidden detail". Adding one changes no other file.
 

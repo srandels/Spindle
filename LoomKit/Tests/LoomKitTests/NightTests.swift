@@ -50,6 +50,24 @@ final class NightTests: XCTestCase {
         XCTAssertEqual(choices, [0, 1, 2, 3])
     }
 
+    /// The ready-made ways to stand in a pose: the first is the pose itself,
+    /// the others differ, and each still does what the pose is for.
+    func testEveryPoseHasFormsThatKeepItsMeaning() {
+        for name in Pose.names {
+            let forms = Pose.forms(of: name)
+            XCTAssertEqual(forms.first, Pose.named(name), name)
+            XCTAssertGreaterThan(forms.count, 1, name)
+            for (i, form) in forms.enumerated() {
+                XCTAssertFalse(forms[..<i].contains(form), "\(name): form \(i) is another's twin")
+                let body = Skeleton(pose: form, build: Build()), plain = Skeleton(pose: forms[0], build: Build())
+                XCTAssertEqual(body.isSeated, plain.isSeated, "\(name), form \(i)")
+                let hand = body.frontHand, usual = plain.frontHand
+                XCTAssertLessThan(hypot(hand.x - usual.x, hand.y - usual.y), 30, "\(name), form \(i): what it holds would be elsewhere")
+            }
+        }
+        XCTAssertEqual(Pose.forms(of: "no such pose"), [])
+    }
+
     func testThePlainNightTakesEveryFirstChoice() {
         for slot in 0..<20 {
             XCTAssertEqual(Night.plain.choice(slot, of: 5), 0)

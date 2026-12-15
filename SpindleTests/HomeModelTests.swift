@@ -126,16 +126,15 @@ final class HomeModelTests: XCTestCase {
         XCTAssertEqual(HomeModel.groups(from: entries, packs: packs, filter: "gone").map(\.id), ["one", "two", "three"])
     }
 
-    func testTonightIgnoresTheFilter() throws {
+    /// Tonight's story is put forward and keeps its place in the list too.
+    func testTonightStaysInItsTraditionsList() throws {
         let packs = try threePacks()
         let entries = HomeModel.entries(packs: packs)
         for day in 20_000..<20_008 {
-            let (tonight, others) = HomeModel.tonight(from: entries, day: day)
-            let chosen = try XCTUnwrap(tonight)
-            for filter in ["", "one", "two", "three"] {
-                let shown = HomeModel.groups(from: others, packs: packs, filter: filter).flatMap(\.entries)
-                XCTAssertFalse(shown.contains { $0.id == chosen.id }, "tonight's is not listed twice")
-                XCTAssertEqual(shown.map(\.id), others.filter { filter.isEmpty || $0.pack.id == filter }.map(\.id))
+            let tonight = try XCTUnwrap(HomeModel.tonight(from: entries, day: day))
+            for filter in ["", tonight.pack.id] {
+                let shown = HomeModel.groups(from: entries, packs: packs, filter: filter).flatMap(\.entries)
+                XCTAssertEqual(shown.filter { $0.id == tonight.id }.count, 1)
             }
         }
     }
@@ -150,21 +149,16 @@ final class HomeModelTests: XCTestCase {
 
     // MARK: Tonight's story
 
-    func testTonightPutsOneStoryForwardAndLosesNone() throws {
+    func testTonightIsAStoryAndNeverTheLoom() throws {
         let entries = HomeModel.entries(packs: [try pack("one", stories: ["a": script("A"), "b": script("B"), "c": script("C")])])
         for day in 20_000..<20_006 {
-            let (tonight, others) = HomeModel.tonight(from: entries, day: day)
-            let chosen = try XCTUnwrap(tonight)
-            XCTAssertNotNil(chosen.storyID, "the loom is never tonight's story")
-            XCTAssertEqual(others.map(\.id), entries.map(\.id).filter { $0 != chosen.id }, "the others keep their order")
+            XCTAssertNotNil(try XCTUnwrap(HomeModel.tonight(from: entries, day: day)).storyID)
         }
     }
 
     func testWithNoStoriesNothingIsPutForward() throws {
         let entries = HomeModel.entries(packs: [try pack("one", stories: [:])])
-        let (tonight, others) = HomeModel.tonight(from: entries, day: 20_000)
-        XCTAssertNil(tonight)
-        XCTAssertEqual(others.map(\.id), ["loom"])
+        XCTAssertNil(HomeModel.tonight(from: entries, day: 20_000))
     }
 
     private func kept(_ storyID: String, finished: Bool, style: String = "one-cloth") throws -> SavedTapestry {
