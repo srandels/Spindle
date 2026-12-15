@@ -50,7 +50,7 @@ struct GalleryDetailView: View {
                 Spacer()
                 if let onCarryOn, cloth != nil {
                     Button("Carry on the story", action: onCarryOn)
-                        .buttonStyle(PaintedButtonStyle(filled: true, seed: 17))
+                        .buttonStyle(PaintedButtonStyle(seed: 17, firelight: firelight, grounded: true))
                         .accessibilityHint("Takes up the telling where it was left")
                         // On its side there is a bare margin to sit in, clear of the figures.
                         .frame(maxWidth: .infinity, alignment: height == .compact ? .trailing : .center)

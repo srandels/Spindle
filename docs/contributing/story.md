@@ -53,7 +53,7 @@ Header lines come first, one to a line, and a blank line ends them.
 | Line | Needed | What it holds |
 |---|---|---|
 | `title:` | Yes | The title, as Home shows it. |
-| `source:` | Yes | Where the story comes from, as Home shows it: `After Ovid and Bulfinch`. |
+| `source:` | Yes | Where the story comes from, as Home shows it, in a few words: `After Ovid and Bulfinch`. Titles, years and translators go in the tradition's README. |
 | `narrator:` | No | Who begins. One word, made only of letters. `man` and `woman` are what the first stories use, but any such word will do. |
 | `tones:` | In a Greek story | One to three of `calm`, `fun`, `dramatic`, `tender`, `bittersweet`, `wondrous`, with commas between. |
 | `characters:` | In a Greek story | At least two people in the story, the most important first, with commas between. Spell each as the prose does: the checks look for the name there. |
@@ -142,7 +142,7 @@ Many of these traditions are living religions. Retell them from named sources an
 
 ## Sources
 
-Use sources in the public domain, or retell in your own words a tale that belongs to a tradition's common stock. Old translations are often free to use and modern ones are usually not: check the translator, not only the author. Copy nothing from a translation or retelling still in copyright. Name your sources in the `source:` line, and again in the pull request.
+Use sources in the public domain, or retell in your own words a tale that belongs to a tradition's common stock. Old translations are often free to use and modern ones are usually not: check the translator, not only the author. Copy nothing from a translation or retelling still in copyright. Name your sources in the `source:` line, and in full in the pull request.
 
 ## If a check fails
 

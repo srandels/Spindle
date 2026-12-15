@@ -10,6 +10,16 @@ enum Theme {
     static let kiln = Color(hex: 0x120D0A)
     static let parchment = Color(hex: 0xCDB68C)
 
+    /// Small print, and words not chosen. Every quieter text is this one shade,
+    /// the faintest that small letters can be read in over Kiln.
+    static let faint = Color(hex: 0x958365)
+
+    /// Behind words and icons that lie straight on a cloth.
+    static let ground = kiln.opacity(0.8)
+
+    /// The widest a page of words and pictures grows, the same for every screen.
+    static let pageWidth: CGFloat = 900
+
     /// Text and strokes drawn over Kiln: Slip by day, dimmer by firelight.
     static func ink(firelight: Bool) -> Color {
         firelight ? Color(hex: 0x8A7A5C) : slip

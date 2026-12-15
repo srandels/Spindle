@@ -25,7 +25,7 @@ struct SettingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 6) {
-                    IconButton(icon: .back, label: "Back to myths", action: onBack)
+                    IconButton(icon: .back, label: "Back to the stories", action: onBack)
                     Text("Settings")
                         .font(.fell(FellSize.screenTitle, relativeTo: .largeTitle))
                         .foregroundStyle(Theme.slip)
@@ -47,13 +47,13 @@ struct SettingsView: View {
                 if let version = AppVersion.label(from: Bundle.main.infoDictionary) {
                     Text(version)
                         .font(.fell(FellSize.caption, italic: true, relativeTo: .footnote))
-                        .foregroundStyle(Theme.parchment.opacity(0.75))
+                        .foregroundStyle(Theme.faint)
                         .padding(.top, 18)
                 }
             }
             .padding(.horizontal, 26)
             .padding(.bottom, 30)
-            .frame(maxWidth: 900, alignment: .leading)
+            .frame(maxWidth: Theme.pageWidth, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
         .scrollIndicators(.hidden)

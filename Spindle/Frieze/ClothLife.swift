@@ -30,10 +30,10 @@ struct ClothLife: Equatable {
         let full = (firelight ? candleByFirelight : 1) * (1 - min(max(dim, 0), 1))
         guard !still else { return ClothLife(light: full, swell: 0, phase: 0) }
         let waver = wavers.reduce(0) { $0 + $1.weight * sin(2 * .pi * time / $1.period + $1.start) }
-        // The sum is mostly near its middle; the sine spreads it over the whole of a tenth either way.
         let breath = time / breathSeconds
         // No two breaths are quite as deep.
         let depth = 1.2 + 0.25 * sin(2 * .pi * time / 41.3)
+        // The sum is mostly near its middle; the sine spreads it over the whole of a tenth either way.
         return ClothLife(light: full * (0.9 + 0.1 * sin(2.4 * waver)), swell: depth,
                          phase: 2 * .pi * max(min(breath - breath.rounded(.down), 1.0.nextDown), 0))
     }

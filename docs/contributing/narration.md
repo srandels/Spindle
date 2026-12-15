@@ -1,6 +1,6 @@
 # Adding a recording
 
-A recording gives a story a voice better than the device's own. It is for a story that has none yet. The ten Greek stories Spindle began with have theirs, which belong to the owner: do not replace them.
+A recording gives a story a voice better than the device's own. It is for a story that has none yet. Many stories have one that belongs to the owner, whose credits file says `reserved`: do not replace those.
 
 Your voice need not match any other recording. Nobody is asked to imitate the first two narrators.
 

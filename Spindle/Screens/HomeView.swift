@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import LoomKit
 
-/// The first screen: tonight's myth, all the others and the looms by
+/// The first screen: tonight's story, all the others and the looms by
 /// tradition, the sleep timer and the Gallery.
 struct HomeView: View {
     let entries: [HomeEntry]
@@ -32,7 +32,7 @@ struct HomeView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 22) {
                         HStack(spacing: 6) {
-                            Text("Tonight's myth")
+                            Text("Tonight's story")
                                 .font(.fell(FellSize.screenTitle, relativeTo: .largeTitle))
                                 .foregroundStyle(Theme.slip)
                                 .accessibilityAddTraits(.isHeader)
@@ -56,7 +56,7 @@ struct HomeView: View {
                                         source: HomeModel.sourceLine(packName: tonight.pack.name, source: tonight.source, packCount: packs.count),
                                         isTonight: true)
                             }
-                            .buttonStyle(RowPress())
+                            .buttonStyle(PressFade())
                         }
                         if let left = HomeModel.toCarryOn(from: unfinished, in: entries) {
                             Button("Carry on with \(left.entry.title)") { onCarryOn(left.entry, left.saved) }
@@ -77,7 +77,7 @@ struct HomeView: View {
                                         } label: {
                                             HomeRow(entry: entry, previews: previews, source: entry.source)
                                         }
-                                        .buttonStyle(RowPress())
+                                        .buttonStyle(PressFade())
                                     }
                                 } header: {
                                     TraditionHeading(pack: group.pack, previews: previews)
@@ -86,31 +86,24 @@ struct HomeView: View {
                         }
                         Text("Read by a synthetic voice. The words are the same each night; the cloth never is.")
                             .font(.fell(FellSize.caption, italic: true, relativeTo: .footnote))
-                            .foregroundStyle(Theme.parchment.opacity(0.75))
+                            .foregroundStyle(Theme.faint)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.bottom, 16)
                     }
                     .padding(.horizontal, 26)
-                    .frame(maxWidth: 900, alignment: .leading)
+                    .frame(maxWidth: Theme.pageWidth, alignment: .leading)
                     .frame(maxWidth: .infinity)
                 }
                 .scrollIndicators(.hidden)
 
-                HStack(spacing: 16) {
-                    Button {
-                        sleep = sleep.next
-                    } label: {
-                        HStack(spacing: 10) {
-                            LoomIcon.moon.view(size: 20)
-                            Text(sleep.buttonLabel)
-                        }
-                    }
-                    .buttonStyle(PaintedButtonStyle(seed: 21))
-                    .accessibilityHint("Changes when the story and music fade out")
-
-                    Button("Gallery", action: onGallery)
-                        .buttonStyle(PaintedButtonStyle(seed: 34))
+                // Side by side, or one above the other where the letters are too
+                // large for that: a word is never broken. They stay on screen, so
+                // the very largest sizes stop short here, to leave the stories room.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 16) { footButtons }
+                    VStack(spacing: 10) { footButtons }
                 }
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .padding(.horizontal, 26)
                 .padding(.vertical, 14)
                 .frame(maxWidth: .infinity)
@@ -120,6 +113,22 @@ struct HomeView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { day = Tonight.day(of: .now, calendar: .current) }
         }
+    }
+
+    @ViewBuilder private var footButtons: some View {
+        Button {
+            sleep = sleep.next
+        } label: {
+            HStack(spacing: 10) {
+                LoomIcon.moon.view(size: 20)
+                Text(sleep.buttonLabel)
+            }
+        }
+        .buttonStyle(PaintedButtonStyle(seed: 21))
+        .accessibilityHint("Changes when the story and music fade out")
+
+        Button("Gallery", action: onGallery)
+            .buttonStyle(PaintedButtonStyle(seed: 34))
     }
 }
 
@@ -152,12 +161,12 @@ private struct TraditionLine: View {
         } label: {
             Text(name)
                 .font(.fell(FellSize.control, relativeTo: .body))
-                .foregroundStyle(id == chosen ? Theme.slip : Theme.parchment.opacity(0.6))
+                .foregroundStyle(id == chosen ? Theme.slip : Theme.faint)
                 .padding(.horizontal, Self.halfGap)
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(RowPress())
+        .buttonStyle(PressFade())
         .accessibilityAddTraits(id == chosen ? .isSelected : [])
     }
 }
@@ -266,7 +275,7 @@ private struct HomeRow: View {
                 if !source.isEmpty {
                     Text(source)
                         .font(.fell(FellSize.caption - 2, relativeTo: .footnote))
-                        .foregroundStyle(Theme.parchment.opacity(0.6))
+                        .foregroundStyle(Theme.faint)
                         .multilineTextAlignment(.leading)
                 }
             }
@@ -275,11 +284,5 @@ private struct HomeRow: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-    }
-}
-
-private struct RowPress: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label.opacity(configuration.isPressed ? 0.6 : 1)
     }
 }

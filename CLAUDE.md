@@ -1,6 +1,6 @@
 # Spindle
 
-A native iOS app that narrates Greek myths while a black-figure tapestry weaves itself in step with the words. Design: `docs/superpowers/specs/2026-12-14-mythic-loom-design.md`. Plan: `docs/superpowers/plans/2026-12-14-mythic-loom.md`. Mockups: https://claude.ai/artifact/5ZCPDCSURmfmXfcXGeb8ft
+A native iOS app that tells old stories while a tapestry weaves itself in step with the words. Three traditions, ten stories each: Greek (black-figure pottery), Norse (an embroidered serpent) and Japanese (irezumi). Design: `docs/superpowers/specs/2026-12-14-mythic-loom-design.md`. Plan: `docs/superpowers/plans/2026-12-14-mythic-loom.md`. Mockups: https://claude.ai/artifact/5ZCPDCSURmfmXfcXGeb8ft
 
 Given one task from the plan, read this file, that task, and the Interfaces blocks of the tasks it consumes. Interfaces are contracts: changing one means updating every consumer and the plan in the same commit.
 
@@ -20,11 +20,11 @@ Given one task from the plan, read this file, that task, and the Interfaces bloc
 | Path | What lives there |
 |---|---|
 | `LoomKit/Sources/LoomKit/` | Weaving logic: seed + style + story scenes -> cloth. Staging, weaver, and what a pack is. Foundation only, and no tradition by name. |
-| `Packs/Greek/` | The Greek tradition: style, cast and figures (`Sources/`), story scripts (`Stories/*.story`), motif charts (`Motifs/*.motif`), recordings and their credits (`Narration/`). |
+| `Packs/Greek/`, `Packs/Norse/`, `Packs/Japanese/` | One tradition each: style, cast and figures (`Sources/`), story scripts (`Stories/*.story`), motif charts (`Motifs/*.motif`), recordings and their credits (`Narration/`). |
 | `Packs/Registry/` | The list of traditions in the app. |
 | `Packs/Checks/` | Rules every registered pack is tested against. |
 | `Packs/Tools/` | `loom-preview`, a developer tool: renders figures, cast, scenes and whole stories to a picture. |
-| `Spindle/Frieze/` | Drawing the frieze. The only place that knows about `Canvas`, tiles or the shader. |
+| `Spindle/Frieze/` | Drawing the cloth, its candlelight and its breath. The only place that knows about `Canvas`, tiles or the shader. |
 | `Spindle/Theme/` | Colours, the typeface, brushed shapes, buttons, icons, transitions. |
 | `Spindle/Audio/` | Narration players, audio session, generated music. |
 | `Spindle/Haptics/` | Core Haptics. |
@@ -47,10 +47,11 @@ Given one task from the plan, read this file, that task, and the Interfaces bloc
 - iOS 18.0 minimum, iPhone and iPad, both orientations, dark only. Swift language mode 5.
 - No network use, accounts, analytics or purchases in the app.
 - The cloth is woven in registers, hanging by default (240 threads across, 152 picks a scene) or as a frieze (178 across, 236 picks a scene). A scene panel is 224 by 128 threads. Palette: Clay `#C2622D`, Glaze `#1B1410`, Slip `#EAD9B5`, Added red `#7B2A22`, Kiln `#120D0A`, Parchment `#CDB68C`.
-- All text is IM Fell DW Pica, sized through Dynamic Type. No text on the tapestry.
+- All text is IM Fell DW Pica, sized through Dynamic Type. Small print is `Theme.faint`, never a shade of its own. No text on the tapestry.
+- The app looks the same in every tradition. A tradition shows in its cloth, its music, its voices and a strip of its border on Home.
 - No stock system chrome: no navigation bars, sheets, pill buttons, sliders or SF Symbols. Controls are real SwiftUI controls with custom styles, 44 pt targets and VoiceOver labels.
 - Touch never changes what is woven and never pauses or seeks narration. No rewards, scores or prompts.
-- Reduce Motion: no ripple; the weave arrives in whole columns.
+- Reduce Motion: no ripple, no breath, a steady light; the weave arrives in whole columns.
 - `ThreadColor` raw values and the `Cloth` encoding are stored on users' devices. Never change them incompatibly.
 - Recorded fingerprints never change, unless the pull request is about how Greek looks and says so. Something new has none yet, and that is no failure.
 - The coverage floor in `Packs/coverage-floor.txt` may go up and never down.

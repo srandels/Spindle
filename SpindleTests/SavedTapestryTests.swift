@@ -30,14 +30,18 @@ final class SavedTapestryTests: XCTestCase {
         }
     }
 
-    func testThumbnailIsASmallPictureOfTheWholeCloth() throws {
+    func testThumbnailShowsWhereTheClothBeginsThreadForThread() throws {
         for layout in [Layout.hanging, .frieze] {
             let original = try finished(layout: layout)
             let saved = SavedTapestry(original, palette: greek.style.palette, date: .now)
             let image = try XCTUnwrap(ClothImage.image(fromThumbnail: saved.thumbnail))
-            let picks = original.cloth.endPick
-            XCTAssertEqual(image.width, (layout == .hanging ? layout.across : picks) / 2)
-            XCTAssertEqual(image.height, (layout == .hanging ? picks : layout.across) / 2)
+            let picks = min(original.cloth.endPick, SavedTapestry.picksInPicture)
+            XCTAssertEqual(image.width, layout == .hanging ? layout.across : picks)
+            XCTAssertEqual(image.height, layout == .hanging ? picks : layout.across)
+            // As much as a Gallery cell can show, whichever way the cloth hangs.
+            let part = GalleryLayout.shown(width: layout == .hanging ? layout.across : 10_000,
+                                           height: layout == .hanging ? 10_000 : layout.across, isFrieze: layout == .frieze)
+            XCTAssertGreaterThanOrEqual(SavedTapestry.picksInPicture, Int(layout == .hanging ? part.height : part.width))
             XCTAssertLessThan(saved.thumbnail.count, saved.clothData.count * 4)
         }
         XCTAssertNil(ClothImage.image(fromThumbnail: Data([1, 2, 3])))
