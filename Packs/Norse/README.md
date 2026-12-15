@@ -13,7 +13,7 @@ Long before these myths were written down, people in Scandinavia hung narrow wov
 - **It ends by taking its own tail.** Where the story closes, the head comes round and bites the tail, and from there the edge is a plain two-colour cord. The serpent that circles the world with its tail in its mouth is from Snorri's Edda. No carving of the Viking Age shows it so; on the stones head and tail are tied with a knot. The ending is the text's picture in the stones' drawing.
 - **The endless loom has no end**, so there the serpent runs on.
 
-The style id is `norse-serpent`, drawn by the dressing in `Sources/Serpent.swift`. People are drawn in `Sources/Folk.swift` and animals, places and things in `Sources/Things.swift`, both with the helper in `Sources/Wool.swift`.
+The style id is `norse-serpent`, drawn by the dressing in `Sources/Serpent.swift`. People are drawn in `Sources/Folk.swift`, animals in `Sources/Beasts.swift`, places in `Sources/Places.swift` and other things in `Sources/Things.swift`, all with the helper in `Sources/Wool.swift`.
 
 ### Who is who
 
@@ -29,6 +29,22 @@ Almost no god has a sure portrait from the Viking Age. Each figure is built from
 | Idun | apron dress, a box of apples | Snorri says a chest of ash wood |
 | Freyja | feather cloak, a broad necklace | Snorri |
 | The dwarves | a smith's apron | no early source calls dwarves small, so they are as tall as anyone |
+| Heimdall | all in undyed wool, a red cloak | the Lay of Thrym calls him the brightest of the gods |
+| Tyr | dark hair, yellow tunic; after the wolf, no right hand (`tyr-one-hand`) | Snorri |
+| Njord | white beard, bare pale feet | Snorri gives him the fairest feet; the rest is ours |
+| Skadi | a red fur collar; helmet and spear (`skadi-armed`), or skis and bow (`skadi-skis`) | Snorri |
+| Thor as a bride, Loki as her maid | veil, necklace and keys over a red beard; a kerchief and the same curled moustache | the Lay of Thrym |
+| Mimir | an old man in a long gown, with a horn | the horn is Snorri's |
+| Kvasir | a long yellow gown | our own choice |
+| Fjalar and Galar | dwarves with caps and no apron | our own choice |
+| Gunnlod | yellow and red, hair tied up | our own choice |
+| The giants | a head and more above the gods, broad, with big hands. Skrymir has a ragged yellow collar, Utgarda-Loki a crown and a yellow robe, Thrym a red cap and a fur, Hymir a long pale beard, Suttung a red one, the builder a mason's apron | Snorri says how big; the clothes are ours |
+| Logi, Hugi, Elli | hair of flame; no colour at all; an old woman bent over | Fire, Thought and Old Age, as Snorri explains them |
+| Thor as a boy, Thjalfi, Roskva, the farmers, a norn | plain clothes | Snorri names them and says little more |
+
+Of beasts there are Sleipnir with his eight legs (and the foal and the mare), Thor's two goats and their cart, Hymir's ox, Fenrir as a cub, grown and bound, the grey cat, the Midgard Serpent awake and asleep, a snake, a swan and a gull. Of places and things: the half-built wall and the sledge of stones, the castle of Utgard, Skrymir asleep and his glove, an oak, a pine, the trough and the feast table, Mimir's well (with the eye in it, or without), the three vessels of mead, a cliff with a bore-hole, the curtain with the gods' feet below it, the fishing boat, snow and a hayfield. In the hand: scythe, whetstone, auger, ribbon, chain, bow, food bag and the long horn.
+
+The sleeping Serpent has its tail in its mouth, as the edge of the cloth has when a story ends.
 
 Women have their hair in a knot at the nape and a gown that trails behind, as on the stones and the silver figures. Nobody has horns on a helmet: that is a costume of the nineteenth century.
 
@@ -37,7 +53,7 @@ Women have their hair in a knot at the nape and a gown that trails behind, as on
 These stories belong to the history of the Nordic countries, and to people who honour the old gods today. Some of the old north's signs have also been taken up, in the last hundred years, by people who preach hatred. This cloth gives them nothing to borrow.
 
 - **No runes, anywhere.** No text is woven on any Spindle cloth, and several single runes are now used as hate signs.
-- **None of these, though some are found on genuine Viking Age things:** hooked crosses of any kind (there are some on the Oseberg weaving itself), the three linked triangles called the valknut, a cross in a ring or sun wheel, the wolf hook. The sun here is a plain disc with dots round it. The small filler marks were chosen, and looked over as woven, so that none of them, and no gap between repeats, makes one of those shapes.
+- **None of these, though some are found on genuine Viking Age things:** hooked crosses of any kind (there are some on the Oseberg weaving itself), the three linked triangles called the valknut, a cross in a ring or sun wheel, the wolf hook. The sun here is a plain disc with dots round it. The wheel of Thor's cart is a solid disc with studs, and has no spokes, so that it cannot be taken for one. The small filler marks were chosen, and looked over as woven, so that none of them, and no gap between repeats, makes one of those shapes.
 - **Thor's hammer is a thing in a story**, held in a hand, never a badge on its own.
 - **The eagle is a bird in flight**, never the spread, front-facing eagle of a coat of arms.
 - We say "Norse myths" and not "Viking": the stories are older and wider than the raiders.
@@ -46,7 +62,7 @@ It copies no artist's work and traces nothing. The drawings follow the public gr
 
 ## Where the stories come from
 
-Both are retold in new words from Snorri Sturluson's Prose Edda, in the English of Arthur Gilchrist Brodeur (1916), and each was checked against it. They are told for bedtime, and where they leave Snorri they do it by leaving out, not by changing who did what.
+Both are retold in new words from Snorri Sturluson's Prose Edda, in the English of Arthur Gilchrist Brodeur (1916), and each was checked against it. They are told for bedtime, and where they leave the source they do it by leaving out, not by changing who did what.
 
 - *Sif's golden hair* (Skáldskaparmál, chapter 35). Kept: Loki cuts the hair for mischief; the sons of Ivaldi make the hair, the spear Gungnir and the ship Skidbladnir; Loki wagers his head with Brokk that Brokk's brother Sindri cannot do as well; a fly bites three times; the boar, the ring Draupnir and the hammer with the short handle; the gifts go to the same gods; Loki keeps his head because he never wagered his neck. Changed: Snorri does not say the fly is Loki, and neither do we, though ours has "a look of Loki about it". Snorri ends with Brokk sewing Loki's lips shut; we stop before that. Snorri does not say dwarves are small, and neither do we.
 - *Idun's apples* (Skáldskaparmál, chapter 1). Kept: Loki stuck to the eagle and his promise; Idun lured beyond the wall; the gods growing old; Freyja's feather cloak; Thjazi out at sea; Idun turned into a nut; the fire on the wall. Changed: Snorri begins with Odin, Loki and Hœnir cooking an ox that will not cook, which we leave out. Brodeur has "hawk's plumage" where the Old Norse word means a falcon's; we say falcon. Snorri never says the apples are golden, and we do not. In Snorri the gods kill Thjazi at the gate; here he comes down singed "and troubled the gods no more".
