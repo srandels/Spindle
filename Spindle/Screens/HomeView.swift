@@ -2,10 +2,12 @@ import SwiftUI
 import SwiftData
 import LoomKit
 
-/// The first screen: tonight's myth, all the others, the loom, the sleep timer
-/// and the Gallery.
+/// The first screen: tonight's myth, all the others and the looms by
+/// tradition, the sleep timer and the Gallery.
 struct HomeView: View {
     let entries: [HomeEntry]
+    let packs: [Pack]
+    let previews: HomePreviews
     /// Said in place of the stories when they could not be loaded.
     var message: String?
     @Binding var sleep: SleepSetting
@@ -17,12 +19,15 @@ struct HomeView: View {
 
     @Environment(\.scenePhase) private var scenePhase
     @Query(filter: #Predicate<SavedTapestry> { !$0.isFinished }, sort: \SavedTapestry.date, order: .reverse) private var unfinished: [SavedTapestry]
+    /// The tradition Home is kept to, by its pack's id; "" for all of them.
+    @AppStorage("homeTradition") private var remembered = ""
     @State private var day = Tonight.day(of: .now, calendar: .current)
 
     var body: some View {
         GeometryReader { proxy in
             let landscape = proxy.size.width > proxy.size.height
             let (tonight, others) = HomeModel.tonight(from: entries, day: day)
+            let filter = HomeModel.filter(remembered: remembered, packs: packs)
             VStack(spacing: 0) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 22) {
@@ -47,7 +52,9 @@ struct HomeView: View {
                             Button {
                                 onPick(tonight, landscape ? .frieze : .hanging)
                             } label: {
-                                HomeRow(entry: tonight, pictureWidth: landscape ? 100 : 140, isTonight: true)
+                                HomeRow(entry: tonight, previews: previews, pictureWidth: landscape ? 100 : 140,
+                                        source: HomeModel.sourceLine(packName: tonight.pack.name, source: tonight.source, packCount: packs.count),
+                                        isTonight: true)
                             }
                             .buttonStyle(RowPress())
                         }
@@ -56,23 +63,25 @@ struct HomeView: View {
                                 .buttonStyle(PaintedButtonStyle(seed: 13))
                                 .accessibilityHint("Takes up the telling where it was left")
                         }
-                        if tonight != nil {
-                            Text("Or another")
-                                .font(.fell(FellSize.mythName, italic: true, relativeTo: .title2))
-                                .foregroundStyle(Theme.parchment)
-                                .accessibilityAddTraits(.isHeader)
-                                .padding(.top, 10)
+                        if packs.count > 1, !entries.isEmpty {
+                            TraditionLine(packs: packs, chosen: filter) { remembered = $0 }
                         }
                         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 24, alignment: .topLeading),
                                                  count: landscape ? 2 : 1),
                                   alignment: .leading, spacing: 22) {
-                            ForEach(others) { entry in
-                                Button {
-                                    onPick(entry, landscape ? .frieze : .hanging)
-                                } label: {
-                                    HomeRow(entry: entry)
+                            ForEach(HomeModel.groups(from: others, packs: packs, filter: filter)) { group in
+                                Section {
+                                    ForEach(group.entries) { entry in
+                                        Button {
+                                            onPick(entry, landscape ? .frieze : .hanging)
+                                        } label: {
+                                            HomeRow(entry: entry, previews: previews, source: entry.source)
+                                        }
+                                        .buttonStyle(RowPress())
+                                    }
+                                } header: {
+                                    TraditionHeading(pack: group.pack, previews: previews)
                                 }
-                                .buttonStyle(RowPress())
                             }
                         }
                         Text("Read by a synthetic voice. The words are the same each night; the cloth never is.")
@@ -114,17 +123,128 @@ struct HomeView: View {
     }
 }
 
+/// One line of words that keeps Home to a single tradition, or to none.
+private struct TraditionLine: View {
+    let packs: [Pack]
+    let chosen: String
+    let onChoose: (String) -> Void
+
+    var body: some View {
+        WordLine(spacing: 24) {
+            word("All", id: "")
+            ForEach(packs, id: \.id) { pack in
+                word(HomeModel.filterName(pack.name), id: pack.id)
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Traditions")
+    }
+
+    private func word(_ name: String, id: String) -> some View {
+        Button {
+            onChoose(id)
+        } label: {
+            Text(name)
+                .font(.fell(FellSize.control, relativeTo: .body))
+                .foregroundStyle(id == chosen ? Theme.slip : Theme.parchment.opacity(0.6))
+                .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(RowPress())
+        .accessibilityAddTraits(id == chosen ? .isSelected : [])
+    }
+}
+
+/// Words set one after another, going on to a new line where the first is full.
+private struct WordLine: SwiftUI.Layout {
+    var spacing: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let places = arrange(subviews, width: proposal.width ?? .infinity)
+        return CGSize(width: places.map(\.maxX).max() ?? 0, height: places.map(\.maxY).max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for (subview, place) in zip(subviews, arrange(subviews, width: bounds.width)) {
+            subview.place(at: CGPoint(x: bounds.minX + place.minX, y: bounds.minY + place.minY), proposal: ProposedViewSize(place.size))
+        }
+    }
+
+    private func arrange(_ subviews: Subviews, width: CGFloat) -> [CGRect] {
+        var places: [CGRect] = []
+        var x: CGFloat = 0, y: CGFloat = 0, tallest: CGFloat = 0
+        for subview in subviews {
+            let size = subview.sizeThatFits(ProposedViewSize(width: width.isFinite ? width : nil, height: nil))
+            // Half a point's grace, so that rounding never sends the last word down.
+            if x > 0, x + size.width > width + 0.5 {
+                x = 0
+                y += tallest
+                tallest = 0
+            }
+            places.append(CGRect(origin: CGPoint(x: x, y: y), size: size))
+            x += size.width + spacing
+            tallest = max(tallest, size.height)
+        }
+        return places
+    }
+}
+
+/// A tradition's name over a strip of the border its own cloths are woven with.
+private struct TraditionHeading: View {
+    let pack: Pack
+    let previews: HomePreviews
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(pack.name)
+                .font(.fell(FellSize.mythName, italic: true, relativeTo: .title2))
+                .foregroundStyle(Theme.parchment)
+                .accessibilityAddTraits(.isHeader)
+            WovenPicture(image: previews.strip(for: pack), aspect: HomePreviews.stripAspect)
+                .frame(width: 150)
+                .task { await previews.prepareStrip(for: pack) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// A picture from the loom, in a space it has from the start, so that nothing moves when it comes.
+private struct WovenPicture: View {
+    let image: CGImage?
+    let aspect: CGFloat
+
+    var body: some View {
+        Theme.kiln
+            .aspectRatio(aspect, contentMode: .fit)
+            .overlay(alignment: .top) {
+                if let image {
+                    Image(decorative: image, scale: 1)
+                        .resizable()
+                        .interpolation(.medium)
+                        .aspectRatio(contentMode: .fit)
+                        .transition(.opacity)
+                }
+            }
+            .animation(.easeOut(duration: 0.4), value: image == nil)
+            .accessibilityHidden(true)
+    }
+}
+
 private struct HomeRow: View {
     let entry: HomeEntry
+    let previews: HomePreviews
     var pictureWidth: CGFloat = 78
+    /// Where the story comes from; nothing is shown if it is empty.
+    let source: String
     /// Tonight's is shown larger than the rest.
     var isTonight = false
 
     var body: some View {
         HStack(alignment: .top, spacing: 18) {
-            ClothPicture(cloth: entry.preview.cloth, layout: entry.preview.layout, palette: entry.preview.palette)
+            WovenPicture(image: previews.picture(for: entry), aspect: HomePreviews.aspect)
                 .frame(width: pictureWidth)
                 .overlay(RoughRectangle(seed: UInt64((entry.storyID ?? entry.id).count) + 5, wobble: 1.2, cornerRadius: 1).stroke(Theme.slip.opacity(0.35), lineWidth: 1))
+                .task(id: entry.id) { await previews.prepare(entry) }
             VStack(alignment: .leading, spacing: 6) {
                 Text(entry.title)
                     .font(.fell(isTonight ? FellSize.tonight : FellSize.mythName, relativeTo: isTonight ? .title : .title2))
@@ -133,8 +253,8 @@ private struct HomeRow: View {
                 Text(entry.caption)
                     .font(.fell(FellSize.caption, italic: true, relativeTo: .subheadline))
                     .foregroundStyle(Theme.parchment)
-                if !entry.source.isEmpty {
-                    Text(entry.source)
+                if !source.isEmpty {
+                    Text(source)
                         .font(.fell(FellSize.caption - 2, relativeTo: .footnote))
                         .foregroundStyle(Theme.parchment.opacity(0.6))
                         .multilineTextAlignment(.leading)
