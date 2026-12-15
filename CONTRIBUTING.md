@@ -42,7 +42,7 @@ The standing rules of the app are in [CLAUDE.md](CLAUDE.md), under "Rules". They
 
 1. Keep to one lane. A pull request that mixes lanes is sent back to be split.
 2. Fill in the template. It asks for the lane, what you ran, who did the work, and, for content, its source and credits.
-3. Wait for the checks to go green. `LoomKit tests` tests the loom and every tradition, on Linux. `App build and tests` runs on a Mac.
+3. Wait for the checks to go green. `LoomKit tests` tests the loom and every tradition, on Linux. `App build and tests` runs on a Mac, and is skipped when nothing you changed can affect the app.
 4. If you changed a story, a figure, a chart or a hidden detail, `LoomKit tests` also draws it. The pictures are attached to that run as `woven-pictures`. Look at them.
 5. Say plainly what you could not check, such as anything only a real device can show.
 6. The owner reviews and merges. A story is read, a recording is listened to, and code is read.

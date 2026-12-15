@@ -57,7 +57,10 @@ Everything here is public, pull requests included: no personal details, and noth
 - **LoomKit tests** run on Linux, where machines are plentiful and cheap. They also run on `main` after a merge. The job tests both packages, `LoomKit` and `Packs`, and the narration tools, which call no service here.
   - **Coverage.** It fails if the tests reach less of the loom and the packs than `Packs/coverage-floor.txt` says, by more than 0.2 of a percentage point. Run `scripts/coverage --check` to see the same, with the files that fall short. When it says "raise the floor", write the new number in that file. Nothing may lower it.
   - **Pictures.** If a story, figure or chart changed, the cloth is drawn and attached to the run as `woven-pictures`, and the run's summary lists them. Look at them before merging: `gh run download <run> -n woven-pictures`.
-- **App build and tests** need a Mac. GitHub's Macs are often scarce, so this job runs only when something other than documents changed, and not again on `main`. Run it on any branch by hand with `gh workflow run ci.yml --ref <branch>`.
+- **App build and tests** need a Mac, and GitHub's Macs are scarce. So this job runs only when a change can affect the app: its own code and tests, `project.yml`, `Config/`, the loom's sources, which traditions are registered, or `ci.yml`. `scripts/app-touched` is the rule. It names what needs no Mac, so anything new gets one until somebody says otherwise.
+  - **What goes without one.** A story, a recording, a hidden detail, a tradition's drawings and their tests, documents and developer tools. Linux tests them all. What that could miss is an app test that leans on a tradition's art, or Swift that builds on Linux and not on a Mac.
+  - **Why that is enough.** Nothing reaches anybody without a new version number, which is a change to `project.yml`: that pull request always gets a Mac, with everything merged before it. If its Mac job fails, fix it there, before the tag.
+  - **Run it on any branch by hand** with `gh workflow run ci.yml --ref <branch>`. Do that, or run `scripts/check app` on a Mac, for a change to a tradition's drawing code that is larger than usual.
 
 A pushed branch without a pull request runs nothing.
 
@@ -67,9 +70,9 @@ Read results with `gh pr checks <number>` and `gh run view <run> --log-failed`. 
 - `gh api repos/srandels/Spindle/actions/runs/<id>/jobs`
 - `gh api repos/srandels/Spindle/actions/jobs/<job_id>/logs`
 
-"The job was not acquired by Runner" means GitHub had no machine free, not that anything failed. Run it again with `gh run rerun <run> --failed`. If that keeps happening, run `scripts/check all` on the owner's Mac and write the result and commit in the pull request, so that work can go on. It does not count as green: GitHub merges nothing until both of its own checks have passed, and nobody may go round that.
+"The job was not acquired by Runner" means GitHub had no machine free, not that anything failed. The "No Mac found" workflow asks again by itself, up to four times in all, so wait for it before calling a check failed. After that, run it again with `gh run rerun <run> --failed`. If that keeps happening, run `scripts/check all` on the owner's Mac and write the result and commit in the pull request, so that work can go on. It does not count as green: GitHub merges nothing until both of its own checks have passed, and nobody may go round that.
 
-This repository uses SHA-256 object ids. `actions/checkout` cannot fetch it, so the jobs clone directly. The one action used, which keeps the pictures, is named by its commit, so that nobody outside can change it. The jobs can only read, and hold no secrets: keep it so, and never use `pull_request_target`, since a pull request may come from anyone.
+This repository uses SHA-256 object ids. `actions/checkout` cannot fetch it, so the jobs clone directly. The one action used, which keeps the pictures, is named by its commit, so that nobody outside can change it. The jobs can only read, and hold no secrets: keep it so, and never use `pull_request_target`, since a pull request may come from anyone. "No Mac found" may start a run again, and for that reason it runs from `main` and checks out nothing. Do not connect the owner's Mac to GitHub as a machine for these jobs: the repository is public, and a pull request from a stranger would run its code there.
 
 ## The checklist page
 
