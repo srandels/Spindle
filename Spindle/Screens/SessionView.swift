@@ -131,7 +131,7 @@ struct SessionView: View {
         let hour = Calendar.current.component(.hour, from: Date())
         let session = SessionModel(kind: entry.kind, seed: seed, pack: entry.pack, layout: layout,
                                    firelight: Firelight.isDefault(hour: hour), narration: narration,
-                                   music: MusicEngine(seed: seed), sleep: sleep, reduceMotion: reduceMotion, resuming: resumption,
+                                   music: MusicEngine(seed: seed, tuning: entry.pack.tuning), sleep: sleep, reduceMotion: reduceMotion, resuming: resumption,
                                    setIdleTimerDisabled: { UIApplication.shared.isIdleTimerDisabled = $0 },
                                    onSave: { SavedTapestry.keep($0, palette: palette, in: context, now: Date()) })
         let audio = AudioSession.shared
