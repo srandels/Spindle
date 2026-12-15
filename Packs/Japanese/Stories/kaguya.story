@@ -4,6 +4,7 @@ narrator: woman
 tones: wondrous, bittersweet, fun
 characters: Kaguya
 order: 3
+without: moon, moon-hare, stars, fireflies, swallow, crane, cranes, tanuki, fox, white-fox, frog, butterflies, dragonflies, cloth-rack, plum, wisteria, cherry-tree, fallen-petals, kite, sheaves
 
 [[scene: old-man stride axe | bamboo-grove]]
 [[mood:calm]]

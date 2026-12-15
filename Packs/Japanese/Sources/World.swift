@@ -1,9 +1,10 @@
 import LoomKit
 
-/// The world round the stories: where a scene is, who may wander into it,
-/// and what must not.
+/// The world round the stories: where a scene is, and who may wander into it.
+/// What must not is in each story's own `without:` line.
 extension JapaneseCast {
-    /// What belongs to some seasons only. Anything not named here is at home all year.
+    /// What belongs to some seasons only. Anything not named here is at home all
+    /// year. A test tells which names a story of another season must keep out.
     static let seasonal: [String: Set<Season>] = [
         "plum": [.blossom], "wisteria": [.blossom], "cherry-tree": [.blossom], "fallen-petals": [.blossom], "kite": [.blossom, .snow],
         "butterflies": [.blossom, .stars], "frog": [.blossom, .stars], "irises": [.blossom, .stars], "paddy": [.blossom, .stars], "willow": [.blossom, .stars],
@@ -16,7 +17,7 @@ extension JapaneseCast {
 
     var surroundings: Surroundings { Self.world }
 
-    private static let world = Surroundings(signs: signs, guests: guests, companions: companions, vignettes: vignettes, keptOut: keptOut)
+    private static let world = Surroundings(signs: signs, guests: guests, companions: companions, vignettes: vignettes)
 
     /// The most telling first. Snow comes before a house, and a house before
     /// the grass it stands in; a person tells where they are only when
@@ -38,7 +39,9 @@ extension JapaneseCast {
 
     /// The loom's scenes are all by the sea, in the fields or indoors, and it
     /// is always spring there. What belongs to another season may therefore
-    /// come only to the yard, the mountain, the snow or the sky.
+    /// come only to the yard, the mountain, the snow or the sky. Only autumn
+    /// tales go up the mountain and only a winter one into the snow, so what
+    /// belongs to those seasons comes there, and other tales need not name it.
     private static let guests: [Guest] = [
         // On the sea, and at its edge. What sits on the ground would stand in
         // the waves, so only the sky and the sails go out on the water.
@@ -67,14 +70,15 @@ extension JapaneseCast {
         Guest("well", in: [.town, .field], weight: 5, inTheDark: true),
         Guest("cloth-rack", in: [.town, .heavens], weight: 8),
         Guest("umbrella-drying", in: [.town], weight: 6),
-        Guest("spinning-wheel", in: [.town, .heavens], weight: 6),
+        Guest("spinning-wheel", in: [.town], weight: 6),
         Guest("cat", "sit", in: [.town], weight: 6),
-        Guest("persimmons", in: [.town, .wild], weight: 8),
+        Guest("persimmons", in: [.wild], weight: 8),
         Guest("sheaves", in: [.town], weight: 8),
-        Guest("chrysanthemums", in: [.town, .wild], weight: 9),
-        Guest("dragonflies", in: [.town, .wild, .heavens], weight: 8),
-        Guest("camellia", in: [.town, .heights], weight: 10),
-        Guest("snowman", in: [.town, .heights], weight: 8),
+        Guest("lotus", in: [.town], weight: 8),
+        Guest("chrysanthemums", in: [.wild], weight: 9),
+        Guest("dragonflies", in: [.wild, .heavens], weight: 8),
+        Guest("camellia", in: [.heights], weight: 10),
+        Guest("snowman", in: [.heights], weight: 8),
         // In the fields and along the road.
         Guest("plum", in: [.field, .town], weight: 8),
         Guest("wisteria", in: [.field], weight: 4),
@@ -83,7 +87,7 @@ extension JapaneseCast {
         Guest("butterflies", in: [.field, .town, .heavens, .open], weight: 8),
         Guest("swallow", in: [.field, .town, .sea, .shore, .open], weight: 6),
         Guest("kite", in: [.field, .town], weight: 5),
-        Guest("irises", in: [.field, .heavens], weight: 7),
+        Guest("irises", in: [.field], weight: 7),
         Guest("frog", in: [.field], weight: 8),
         Guest("paddy", in: [.field], weight: 5),
         Guest("willow", in: [.field, .town], weight: 6, inTheDark: true),
@@ -100,14 +104,13 @@ extension JapaneseCast {
         Guest("koi-pond", in: [.field, .town], weight: 4),
         Guest("stepping-stones", in: [.field], weight: 4),
         // On the mountain in autumn, and in the snow.
-        Guest("pampas", in: [.wild, .town], weight: 11),
-        Guest("geese", in: [.wild, .town], weight: 9),
-        Guest("fallen-leaves", in: [.wild, .town], weight: 9),
+        Guest("pampas", in: [.wild], weight: 11),
+        Guest("geese", in: [.wild], weight: 9),
+        Guest("fallen-leaves", in: [.wild], weight: 9),
         Guest("deer", in: [.wild, .heights], weight: 5),
         Guest("crow", in: [.wild, .heights, .town], weight: 5),
         Guest("pine", in: [.wild, .heights, .shore, .open], weight: 5, inTheDark: true),
         // In the sky's own country.
-        Guest("lotus", in: [.heavens], weight: 10),
         Guest("fireflies", in: [.heavens], weight: 8, inTheDark: true),
         // Whatever the moon looks down on.
         Guest("moon", in: [.sea, .shore, .field, .heights, .wild], weight: 3, inTheDark: true),
@@ -161,45 +164,4 @@ extension JapaneseCast {
         [a("traveller", "sit", "bowl"), a("pine"), a("road")],
         [a("tanuki"), a("stone-lantern"), a("moon")],
     ]
-
-    /// Beside what is out of season, what would mean something in a tale.
-    private static let unwanted: [String: Set<String>] = [
-        // Any beast on the road would be one more companion, and they "saw
-        // only water" on the way to the island.
-        "momotaro": ["tanuki", "fox", "white-fox", "hare", "cat", "crane", "deer", "crow", "far-sails"],
-        // The magpies are the only birds in it, and she never plays.
-        "tanabata": ["frog", "heron", "crane", "cranes", "swallow", "koto", "crow", "ducks"],
-        // Nothing may shine before the moon does, nothing in it changes its
-        // shape, and the swallow has a part of its own.
-        "kaguya": ["moon", "moon-hare", "stars", "fireflies", "swallow", "crane", "cranes", "tanuki", "fox", "white-fox", "lotus",
-                   "irises", "butterflies", "cloth-rack", "spinning-wheel", "dragonflies", "frog"],
-        // A crab beside a monkey is another tale altogether; the octopus has a part.
-        "jellyfish": ["crab", "octopus", "stars", "far-sails"],
-        // There was no boat anywhere near, and the spring in the palace is a wonder.
-        "urashima": ["far-sails", "cherry-tree", "shells", "cat", "tanuki", "frog"],
-        // What eats sparrows, and what might be taken for something out of the box.
-        "sparrow": ["cat", "crow", "fox", "white-fox", "tanuki", "umbrella-drying"],
-        // Nothing may flower before the ashes fall; nothing may be taken for
-        // Shiro, or for his grave.
-        "withered-trees": ["plum", "wisteria", "cherry-tree", "fallen-petals", "irises", "fox", "white-fox", "tanuki", "hare", "frog", "shrine",
-                           "stone-lantern", "crow", "moon-hare"],
-        // Nobody there had ever seen their own face: no water to look in. And
-        // nothing that speaks of a death out loud.
-        "mirror": ["well", "koi-pond", "water-jar", "camellia", "crow", "fox", "white-fox", "tanuki", "stone-lantern", "moon-hare"],
-        // He knows every animal on the mountain by name; there was no way over the river.
-        "kintaro": ["hare", "deer", "tanuki", "fox", "white-fox", "cat", "crow", "stepping-stones", "waterwheel", "moon-hare", "kite"],
-        // The hunter came home with nothing, the fisher had lost his hook, and
-        // the bream has it.
-        "fish-hook": ["fish-rack", "bream", "octopus", "hare", "deer", "fox", "white-fox", "tanuki", "koi-pond", "crane", "cranes", "geese", "well"],
-    ]
-
-    static let keptOut: [String: Set<String>] = {
-        var out = unwanted
-        // She keeps company under the sea, so only where a tale goes there.
-        for id in Irezumi.storySeasons.keys where !["urashima", "jellyfish", "fish-hook"].contains(id) { out[id, default: []].insert("seahorse") }
-        for (id, season) in Irezumi.storySeasons {
-            out[id, default: []].formUnion(seasonal.filter { !$0.value.contains(season) }.keys)
-        }
-        return out
-    }()
 }

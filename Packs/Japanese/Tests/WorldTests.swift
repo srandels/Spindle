@@ -22,13 +22,19 @@ final class JapaneseWorldTests: XCTestCase {
         for guest in callers { XCTAssertFalse(cast.isFigure(guest.actor.name) || guest.actor.name == "net-mender", guest.actor.name) }
     }
 
+    /// Whether something by this name could turn up in the story: it belongs
+    /// in a place the story goes to, and the story does not keep it out.
+    private func couldCome(_ name: String, to story: Story) -> Bool {
+        guard !story.without.contains(name) else { return false }
+        let places = Set(story.scenes.map { world.place(of: $0) })
+        return callers.contains { $0.actor.name == name && ($0.places.isEmpty || !$0.places.isDisjoint(with: places)) }
+    }
+
     func testNothingComesOutOfSeason() throws {
-        for (id, season) in Irezumi.storySeasons {
-            let out = try XCTUnwrap(world.keptOut[id], id)
-            for guest in callers {
-                if let seasons = JapaneseCast.seasonal[guest.actor.name], !seasons.contains(season) {
-                    XCTAssertTrue(out.contains(guest.actor.name), "\(guest.actor.name) in \(id)")
-                }
+        for story in try Japanese.pack().stories() {
+            let season = try XCTUnwrap(Irezumi.storySeasons[story.id], story.id)
+            for (name, seasons) in JapaneseCast.seasonal where !seasons.contains(season) {
+                XCTAssertFalse(couldCome(name, to: story), "\(story.id).story is told in another season: add \(name) to its `without:`")
             }
         }
     }
@@ -49,16 +55,17 @@ final class JapaneseWorldTests: XCTestCase {
     }
 
     /// What would say something in a tale that nobody meant.
-    func testWhatEachTaleKeepsOut() {
+    func testWhatEachTaleKeepsOut() throws {
         let never: [String: [String]] = [
-            "momotaro": ["tanuki", "fox", "cat", "far-sails"], "tanabata": ["cranes", "heron", "koto"],
+            "momotaro": ["tanuki", "fox", "cat", "far-sails"], "tanabata": ["cranes", "heron", "koto", "irises", "lotus", "spinning-wheel"],
             "kaguya": ["moon", "moon-hare", "fireflies", "swallow", "crane"], "jellyfish": ["crab", "octopus"],
             "urashima": ["far-sails", "cherry-tree"], "sparrow": ["cat", "fox", "crow", "umbrella-drying"],
             "withered-trees": ["cherry-tree", "plum", "white-fox", "shrine"], "mirror": ["well", "koi-pond", "water-jar"],
             "kintaro": ["hare", "tanuki", "stepping-stones"], "fish-hook": ["fish-rack", "bream"],
         ]
-        XCTAssertEqual(Set(never.keys), Set(world.keptOut.keys))
-        for (id, names) in never { for name in names { XCTAssertTrue(world.keptOut[id]?.contains(name) ?? false, "\(name) in \(id)") } }
+        let stories = try Japanese.pack().stories()
+        XCTAssertEqual(Set(never.keys), Set(stories.map(\.id)))
+        for story in stories { for name in never[story.id] ?? [] { XCTAssertFalse(couldCome(name, to: story), "\(name) in \(story.id)") } }
     }
 
     /// Wherever the stories go, someone or something may come by.
@@ -66,6 +73,14 @@ final class JapaneseWorldTests: XCTestCase {
         for story in try Japanese.pack().stories() {
             let known = story.scenes.filter { world.place(of: $0) != .open }.count
             XCTAssertGreaterThanOrEqual(Double(known), Double(story.scenes.count) * 0.7, story.id)
+        }
+    }
+
+    /// A hidden detail that winks at a tale is only a wink in another one.
+    func testWinksStayOutOfTheirOwnTale() throws {
+        let pack = try Japanese.pack()
+        for (id, story) in [("drifting-peach", "momotaro"), ("shining-stalk", "kaguya"), ("hare-in-the-moon", "kaguya"), ("puffed-sparrows", "sparrow")] {
+            XCTAssertTrue(try pack.detail(id: id).keptOutOf.contains(story), id)
         }
     }
 }

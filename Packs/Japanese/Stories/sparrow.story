@@ -4,6 +4,7 @@ narrator: woman
 tones: tender, fun
 characters: Suzume
 order: 6
+without: cat, crow, white-fox, tanuki, umbrella-drying, plum, fallen-petals, butterflies, swallow, frog, koi-pond, lotus, willow, sheaves
 
 [[scene: old-man sit | sparrow | old-woman stand]]
 [[mood:calm]]

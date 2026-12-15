@@ -4,6 +4,7 @@ narrator: man
 tones: fun, tender
 characters: Kintaro, Sadamitsu
 order: 5
+without: hare, deer, tanuki, fox, white-fox, cat, crow, moon-hare, stepping-stones, waterwheel, plum, wisteria, cherry-tree, fallen-petals, kite, butterflies, swallow, frog, irises, lotus, paddy, willow
 
 [[scene: mother stand | kintaro sit | farmhouse]]
 [[mood:calm]]

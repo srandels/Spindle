@@ -4,6 +4,7 @@ narrator: man
 tones: wondrous, fun
 characters: Yamasachi, Umisachi, Toyotama
 order: 9
+without: bream, octopus, deer, fox, white-fox, tanuki, cranes, geese, swallow, butterflies, frog, fallen-petals
 
 [[scene: hunter stand bow | fisher stand rod | far-mountain]]
 [[mood:calm]]

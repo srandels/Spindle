@@ -1,0 +1,40 @@
+rarity: uncommon
+where: ground
+places: field, town, wild, shore, open
+not-in: mirror, sparrow
+about: A snail on a long journey. Some scenes on it has stopped for a rest, and later it finds a red leaf for its supper.
+by: Spindle
+
+....####............
+..##oooo##.....#..#.
+.#oo####oo#....#..#.
+.#o#oooo#o#.....#.#.
+#oo#o##o#oo#....####
+#oo#o#oo#oo#...#...#
+.#oo####oo#...#....#
+.##oooooo##..#....#.
+#..#######.##....#..
+#...............#...
+################....
+
+....####....
+..##oooo##..
+.#oo####oo#.
+.#o#oooo#o#.
+#oo#o##o#oo#
+#oo#o#oo#oo#
+.#oo####oo#.
+.##oooooo##.
+...######...
+
+....####...................
+..##oooo##.....#..#....##..
+.#oo####oo#....#..#...#++#.
+.#o#oooo#o#.....#.#..#+++#.
+#oo#o##o#oo#....####.#++#+#
+#oo#o#oo#oo#...#...#.#+#++#
+.#oo####oo#...#....#..#++#.
+.##oooooo##..#....#...###..
+#..#######.##....#...#.....
+#...............#....#.....
+################.....#.....

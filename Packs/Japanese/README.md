@@ -23,8 +23,28 @@ Two people who hear the same tale get two cloths. A night makes these choices on
 - **The weather:** five winds (drifting, broad and fine bars, bars that curl at the end, and the stacked mist bands of old picture scrolls), four clouds, four waters, three kinds of ground, five edges, three weights of black, and four ways of drawing the season. The season itself is the story's and never changes.
 - **Dress:** the colour of cloth, its pattern (stripes, checks, waves, hemp leaf, crests, scattered leaves, arrow feathers, dots, lattice, scales), hems, sashes, hair and hats, and small differences of build. What tells who someone is stays: Momotaro's red jacket and peach, Kaguya's hair, Kintaro's bib.
 - **Places and animals:** the shape of a pine, the roof of a farmhouse, the painting on a screen, the cloth on a loom, the spots on a dog. Shiro never has any.
-- **Who comes by:** guests where there is room, and one companion for the night. `Sources/World.swift` says who belongs where, what belongs to which season, and what is kept out of which story and why. No person is ever a guest.
+- **Who comes by:** guests where there is room, and one companion for the night. `Sources/World.swift` says who belongs where, and what belongs to which season; each story's `without:` line says what stays out of it. No person is ever a guest.
+- **Now and then, something hidden:** most nights nothing, and at most two. They are in `Details/`, and reading the files spoils the finding.
 - **The weaver's mark:** a small vermilion figure in a round crest at the head of the cloth, where a painter would set his seal.
+
+### What stays out, and why
+
+Guests and companions come by themselves, so each story names in its `without:` line what must not. Out of season comes first: a test says which names a story must add. `sheaves` and `lotus` are the usual ones, then spring's flowers and creatures in the autumn and winter tales. The rest would mean something nobody meant:
+
+| Story | Stays out | Why |
+|---|---|---|
+| `momotaro` | other animals, crane, far sails | Any beast on the road would be one more companion. On the way to the island they saw only water. |
+| `tanabata` | nothing to name | The magpies are the only birds in it. No other bird, flower or wheel belongs in the sky's country (`.heavens`), so none can come. |
+| `kaguya` | moon, stars, fireflies; hare in the moon, frog, fox, tanuki; swallow, cranes; cloth rack | Nothing may shine before the moon does. She alone is not what she seems. The swallow has a part of its own, and a robe on a rack could be taken for the feather cloak. |
+| `jellyfish` | crab, octopus, stars, far sails | A crab beside a monkey is another tale. The octopus is the doctor. |
+| `urashima` | far sails, cherry tree, shells, cat, tanuki, frog | No boat was near. The spring in the palace is a wonder, so it must not be ordinary. |
+| `kintaro` | other animals; stepping stones, waterwheel, kite | He knows every animal on the mountain by name. There was no way over the river until he made one. |
+| `sparrow` | cat, crow, fox, tanuki; umbrella | What eats sparrows, and what could be taken for something out of the box. |
+| `withered-trees` | everything in flower; fox, tanuki, hare, frog, crow; shrine, stone lantern | Nothing may flower before the ashes fall. Nothing may be taken for Shiro, or for his grave. |
+| `mirror` | well, pond, water jar; crow, fox, tanuki, stone lantern | Nobody there had ever seen their own face, so there is no water to look in. Nothing speaks of a death out loud. |
+| `fish-hook` | bream, octopus; deer, fox, tanuki, cranes, geese | The bream has the hook, and the octopus gives evidence. The hunter comes home with nothing, so there is no game about. |
+
+A hidden detail names the stories it stays out of in its own `not-in:` line.
 
 ### With respect
 
@@ -68,6 +88,7 @@ Each is retold in new words, named in the `source:` line of its script. The sour
 | `Stories/` | The scripts, `<id>.story`. |
 | `Narration/` | Recordings, `<id>.m4a`, with the time of each word in `<id>.timings.json` and who speaks in `<id>.credits.json`. |
 | `Motifs/` | Ornament charts. |
+| `Details/` | Hidden details, `<id>.detail`: small things that turn up on a few nights. To add one, see [detail.md](../../docs/contributing/detail.md). |
 | `Sources/` | The pack, its style and dressing, and the cast: people and what they hold (`People.swift`), how they are dressed (`Wardrobe.swift`), animals, places and things (`Things.swift`, `Beasts.swift`, `Places.swift`, `Visitors.swift`, `Garden.swift`, `Village.swift`), and what may turn up where (`World.swift`). |
 | `Tests/` | What is particular to this tradition. |
 

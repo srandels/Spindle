@@ -3,6 +3,7 @@ source: After Yei Theodora Ozaki
 narrator: man
 tones: fun, calm
 order: 10
+without: crab, octopus, stars, far-sails
 
 [[scene: sea-king stand | sea-princess sit | octopus | seabed]]
 [[mood:calm]]

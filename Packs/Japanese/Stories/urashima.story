@@ -4,6 +4,7 @@ narrator: woman
 tones: wondrous, bittersweet
 characters: Urashima Taro, Otohime
 order: 4
+without: far-sails, cherry-tree, shells, cat, tanuki, frog, lotus, sheaves
 
 [[scene: child reach | turtle stand | fisherman stand rod | sea]]
 [[mood:calm]]
