@@ -342,7 +342,9 @@ enum Things {
             k.dot(P(x, y), rng.int(in: 0...3) == 0 ? 1.6 : 1.0, .clay)
             x += rng.double(in: 7...15)
         }
-        k.line(top.map { ($0.0, $0.1 + 3.5) }.enumerated().filter { $0.offset % 2 == 0 }.map(\.element), 0.8, .clay)
+        var ripple: [(Double, Double)] = []
+        for i in stride(from: 0, to: top.count, by: 2) { ripple.append((top[i].0, top[i].1 + 3.5)) }
+        k.line(ripple, 0.8, .clay)
         return k.done()
     }
 

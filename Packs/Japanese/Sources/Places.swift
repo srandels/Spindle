@@ -251,7 +251,17 @@ extension Things {
         while x < 100 {
             switch rng.int(in: 0...4) {
             case 0, 1, 2:
-                for (dx, h) in [(0.0, 17.0), (4, 12)] { k.line((0...6).map { j in (x + dx + 2 * sin(Double(j) * 1.3 + x), -4 - Double(j) / 6 * h) }, 1.8, .slip) }
+                let stems: [(Double, Double)] = [(0, 17), (4, 12)]
+                for (dx, h) in stems {
+                    var stem: [(Double, Double)] = []
+                    for j in 0...6 {
+                        let step = Double(j)
+                        let sway: Double = 2 * sin(step * 1.3 + x)
+                        let rise: Double = step / 6 * h
+                        stem.append((x + dx + sway, -4 - rise))
+                    }
+                    k.line(stem, 1.8, .slip)
+                }
             case 3:
                 k.group([poly([(x, -2)] + arcPts(x, -3, 5, 6, from: -80, to: 80, steps: 8))], .red)
                 for a in [-40.0, 0, 40] { k.line([(x, -3), (x + sin(a * .pi / 180) * 4.4, -3 - cos(a * .pi / 180) * 5)], 1, .clay) }
