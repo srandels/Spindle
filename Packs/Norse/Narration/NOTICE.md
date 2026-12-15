@@ -1,4 +1,4 @@
-The recordings of Sif and Idun were generated with ElevenLabs under the project owner's subscription. All rights are reserved, and they are not covered by `LICENSE-CONTENT`. The owner gives this much permission:
+The recordings here whose credits file says `reserved` were generated with ElevenLabs under the project owner's subscription. All rights are reserved, and they are not covered by `LICENSE-CONTENT`. The owner gives this much permission:
 
 - **Without asking:** build and run Spindle with them, change them for yourself, and keep them in a fork of this repository, for personal use.
 - **Ask first:** releasing them again in any other way, such as in an app you publish or on their own, and any commercial use. Open an issue to ask.

@@ -1,5 +1,5 @@
 title: Sif's golden hair
-source: After the Prose Edda of Snorri Sturluson, in the translation of Arthur Gilchrist Brodeur (1916)
+source: After Snorri Sturluson and Brodeur
 narrator: man
 tones: fun, wondrous
 characters: Loki, Sif, Thor, Odin

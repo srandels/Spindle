@@ -1,5 +1,5 @@
 title: Kaguya, the shining princess
-source: After Yei Theodora Ozaki, Japanese Fairy Tales (1908)
+source: After Yei Theodora Ozaki
 narrator: woman
 tones: wondrous, bittersweet, fun
 characters: Kaguya
