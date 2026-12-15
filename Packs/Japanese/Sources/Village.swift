@@ -251,7 +251,8 @@ extension Things {
         var k = Ink()
         for x in [-30.0, 30] { k.group([path([(x - 8, 0), (x, -58)], 2.8), path([(x + 8, 0), (x, -58)], 2.8)], .slip) }
         k.group([path([(-40, -56), (40, -56)], 3)], .clay)
-        for (i, x) in (way == 1 ? [-20.0, 0, 20] : [-22.0, -11, 0, 11, 22]).enumerated() {
+        let across: [Double] = way == 1 ? [-20, 0, 20] : [-22, -11, 0, 11, 22]
+        for (i, x) in across.enumerated() {
             k.line([(x, -55), (x, -50)], 1)
             if way == 1 { k.group([poly([(x - 6, -46), (x, -51), (x + 6, -46), (x + 5, -32), (x - 5, -32)])], .clay); for d in [-4.0, -1.4, 1.4, 4] { k.group([path([(x + d, -32), (x + d * 1.3, -20)], 1)], .clay) } }
             else { k.group([poly([(x - 4, -23), (x, -29), (x + 4, -23)]), ell(x, -39, 4, 11)], i % 2 == 0 ? .slip : .clay); k.dot(P(x + 1, -46), 1, i % 2 == 0 ? .clay : .glaze) }
