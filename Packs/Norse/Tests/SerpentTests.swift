@@ -170,4 +170,38 @@ final class SerpentTests: XCTestCase {
         XCTAssertEqual(floorDiv(31, 30), 1)
         XCTAssertEqual(mod(-1, 30), 29)
     }
+
+    /// Several single runes are hate signs now, and a small plant drawn as a
+    /// bare stem with arms is one of them. No mark may be one, or
+    /// within a thread of one, either way up.
+    func testNoSmallMarkIsARune() {
+        let runes = [
+            "y": ["#...#|.#.#.|..#..|..#..", "#...#|#...#|.#.#.|..#..|..#.."],
+            "man or yr": ["#.#.#|.###.|..#..|..#..", "#.#.#|#.#.#|.###.|..#..|..#.."],
+            "tyr": ["..#..|.###.|#.#.#|..#..|..#..", "..#..|.###.|#####|..#.."],
+            "odal": ["..#..|.#.#.|#...#|.#.#.|..#..|.#.#.|#...#"],
+        ].mapValues { $0.map { $0.split(separator: "|").map(Array.init) } }
+        for (family, charts) in Hide.charts {
+            for (i, chart) in charts.enumerated() {
+                for (rune, shapes) in runes {
+                    for shape in shapes {
+                        for turned in [shape, shape.reversed()] {
+                            XCTAssertGreaterThan(least(turned, in: chart), 1, "\(family) \(i) looks like \(rune)")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// The fewest threads to change for `shape` to be all there is in some
+    /// stretch of whole rows of `chart`.
+    private func least(_ shape: [[Character]], in chart: [[Character]]) -> Int {
+        guard chart.count >= shape.count, chart[0].count == shape[0].count else { return .max }
+        return (0...chart.count - shape.count).map { top in
+            shape.indices.reduce(0) { sum, y in
+                sum + shape[y].indices.filter { (shape[y][$0] == ".") != (chart[top + y][$0] == ".") }.count
+            }
+        }.min() ?? .max
+    }
 }
