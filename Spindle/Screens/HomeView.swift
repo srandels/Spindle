@@ -129,13 +129,19 @@ private struct TraditionLine: View {
     let chosen: String
     let onChoose: (String) -> Void
 
+    /// Each word carries half the gap on either side, so that a short one is
+    /// wide enough to tap and the gaps still look the same.
+    private static let halfGap: CGFloat = 12
+
     var body: some View {
-        WordLine(spacing: 24) {
+        WordLine {
             word("All", id: "")
             ForEach(packs, id: \.id) { pack in
                 word(HomeModel.filterName(pack.name), id: pack.id)
             }
         }
+        // The first word stands in line with everything else on the page.
+        .padding(.horizontal, -Self.halfGap)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Traditions")
     }
@@ -147,7 +153,8 @@ private struct TraditionLine: View {
             Text(name)
                 .font(.fell(FellSize.control, relativeTo: .body))
                 .foregroundStyle(id == chosen ? Theme.slip : Theme.parchment.opacity(0.6))
-                .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+                .padding(.horizontal, Self.halfGap)
+                .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
@@ -157,8 +164,6 @@ private struct TraditionLine: View {
 
 /// Words set one after another, going on to a new line where the first is full.
 private struct WordLine: SwiftUI.Layout {
-    var spacing: CGFloat
-
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let places = arrange(subviews, width: proposal.width ?? .infinity)
         return CGSize(width: places.map(\.maxX).max() ?? 0, height: places.map(\.maxY).max() ?? 0)
@@ -182,7 +187,7 @@ private struct WordLine: SwiftUI.Layout {
                 tallest = 0
             }
             places.append(CGRect(origin: CGPoint(x: x, y: y), size: size))
-            x += size.width + spacing
+            x += size.width
             tallest = max(tallest, size.height)
         }
         return places
@@ -239,8 +244,13 @@ private struct HomeRow: View {
     /// Tonight's is shown larger than the rest.
     var isTonight = false
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
-        HStack(alignment: .top, spacing: 18) {
+        // Beside a picture the largest letters would have room for a few to a line.
+        let placing = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+                                                   : AnyLayout(HStackLayout(alignment: .top, spacing: 18))
+        placing {
             WovenPicture(image: previews.picture(for: entry), aspect: HomePreviews.aspect)
                 .frame(width: pictureWidth)
                 .overlay(RoughRectangle(seed: UInt64((entry.storyID ?? entry.id).count) + 5, wobble: 1.2, cornerRadius: 1).stroke(Theme.slip.opacity(0.35), lineWidth: 1))
@@ -261,7 +271,6 @@ private struct HomeRow: View {
                 }
             }
             .padding(.top, 4)
-            Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
