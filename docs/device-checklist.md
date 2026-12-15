@@ -2,6 +2,11 @@
 
 The owner records results on a page that can be ticked: https://claude.ai/artifact/7vgRcBCfLqi6ogFCFEeaJ9. Results, notes and replies live there, not in this file. When a check is added or changed here, change the page too (`checklist/index.html`; how is in `docs/workflow.md`), and keep the ids of the checks already on it.
 
+## Eighth round: the endless loom is kept
+
+- [ ] Play an endless loom for a few minutes and leave it. It is in the Gallery as "The endless loom", with today's date, and opening it shows the cloth you watched.
+- [ ] Fall asleep to an endless loom, with the sleep timer on and the phone locked. In the morning its first hour is in the Gallery, once.
+
 ## Seventh round: ten stories each, Home by tradition, and a living cloth
 
 Looked at in the simulator only; nothing here has been tried on a device.

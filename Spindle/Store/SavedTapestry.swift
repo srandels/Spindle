@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 import LoomKit
 
-/// A story's cloth, kept for the Gallery.
+/// A cloth from a story or from the endless loom, kept for the Gallery.
 ///
 /// These are on people's devices: a new property needs a default value, so
 /// that cloths kept before it existed can still be opened.

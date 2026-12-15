@@ -29,8 +29,12 @@ enum Firelight {
     }
 }
 
-/// A story's cloth as it stands, finished or not: what is kept for the Gallery.
+/// A cloth as it stands, a story's or the endless loom's: what is kept for the Gallery.
 struct WovenTapestry {
+    /// What stands for the story of a cloth from the endless loom. It is kept on
+    /// people's devices, so it never changes; a story's id can have no space in it.
+    static let loomID = "endless loom"
+
     let storyID: String
     let title: String
     let seed: UInt64
@@ -78,7 +82,8 @@ final class SessionModel {
     static let shuttleSeconds = 2.2
     /// A story taken up again starts a little before where it was left.
     static let resumeLead = 5.0
-    /// How much of what is woven after a story is kept with it: about an hour.
+    /// How much of what is woven after a story is kept with it, and how much
+    /// of the endless loom: about an hour.
     static let keptAfterStory = 7_200
 
     private(set) var phase: SessionPhase {
@@ -167,7 +172,7 @@ final class SessionModel {
         id = resuming?.id ?? UUID()
         resumed = resuming != nil
         position = resuming?.position ?? 0
-        keeping = story != nil
+        keeping = true
         wantedLayout = weaver.layout
         self.weaver = weaver
         self.narration = story == nil ? nil : narration
@@ -286,20 +291,22 @@ final class SessionModel {
         didSet { if screenHidden, !oldValue { save() } }
     }
 
-    /// Puts the cloth in the Gallery as it stands now. A story only just begun
-    /// is not kept: it has to have finished a scene.
+    /// Puts the cloth in the Gallery as it stands now. One only just begun
+    /// is not kept: it has to have finished a scene. The endless loom has no
+    /// end to wait for, so its cloth is whole whenever it is left.
     func save() {
         lastSave = lastNow
-        guard started, keeping, let story, weaver.cloth.firstPick == 0,
+        guard started, keeping, weaver.cloth.firstPick == 0,
               storyFinished || resumed || weaver.cloth.endPick >= weaver.layout.picksPerScene else { return }
-        onSave(WovenTapestry(storyID: story.id, title: story.title, seed: seed, styleID: styleID, layout: weaver.layout,
-                             cloth: weaver.cloth, scenes: weaver.scenes, isFinished: storyFinished, position: position, id: id))
+        onSave(WovenTapestry(storyID: story?.id ?? WovenTapestry.loomID, title: title, seed: seed, styleID: styleID, layout: weaver.layout,
+                             cloth: weaver.cloth, scenes: weaver.scenes, isFinished: story == nil || storyFinished, position: position, id: id))
     }
 
     /// The most cloth to hold at once. After a story that is the whole story
-    /// and about an hour more; the endless loom lets its oldest cloth go.
+    /// and about an hour more, and of the endless loom an hour; past that the
+    /// oldest cloth is let go.
     private static func mostPicks(story: Story?, layout: Layout) -> Int {
-        let hanging = story.map { $0.scenes.count * Layout.hanging.picksPerScene + keptAfterStory } ?? 3_000
+        let hanging = (story?.scenes.count ?? 0) * Layout.hanging.picksPerScene + keptAfterStory
         return hanging * layout.picksPerScene / Layout.hanging.picksPerScene
     }
 
