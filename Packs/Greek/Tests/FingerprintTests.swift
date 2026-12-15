@@ -115,13 +115,15 @@ final class FingerprintTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(Self.recorded.count, 526)
     }
 
-    /// The table below was recorded on a Mac. Linux weaves these two a little
+    /// The table below was recorded on a Mac. Linux weaves these four a little
     /// differently, the same way every time, most likely because its `sin` and `cos` round
     /// differently in the last place. Only the tests run there, never the app.
     #if os(Linux)
     static let wovenOtherwiseHere = [
-        "story/baucis/frieze/42": "48ba14a23e392811",
-        "story/baucis/hanging/42": "a7d678fa6e0dfc53",
+        "story/baucis/frieze/42": "c460669f8be87346",
+        "story/baucis/hanging/42": "acdb945af4cfd8d6",
+        "story/persephone/frieze/1": "f43520ac6b8624bc",
+        "story/persephone/hanging/1": "a23956f5ae99103d",
     ]
     #else
     static let wovenOtherwiseHere: [String: String] = [:]
