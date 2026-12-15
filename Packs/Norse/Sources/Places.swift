@@ -58,7 +58,7 @@ extension Things {
         let hanging = [P(-52, -84), P(52, -84), P(52, -27), P(-52, -27)]
         switch design {
         case 1:
-            for y in [-74.0, -55, -36] { k.line((0...26).map { P(-52 + Double($0) * 4, y + ($0 % 2 == 0 ? 4.4 : -4.4)) }, 2.4, y == -55 ? (wool == .glaze ? .clay : .glaze) : bright) }
+            for y in [-74.0, -55, -36] { k.line((0...26).map { (i: Int) -> Point in let px: Double = -52 + Double(i) * 4, up: Double = i % 2 == 0 ? 4.4 : -4.4; return P(px, y + up) }, 2.4, y == -55 ? (wool == .glaze ? .clay : .glaze) : bright) }
         case 2: k.work(.bars, in: hanging, origin: P(0, -56), up: P(0, -1), bright)
         case 3:
             // A row of ships, and waves under them.
@@ -214,7 +214,7 @@ extension Things {
             // A cloth on it tonight.
             let cloth = [P(-40, -32), P(40, -32), P(39, -20), P(-39, -20)], c: ThreadColor = laid == 1 ? .clay : .slip
             k.cut([.polygon(cloth)], c, edge: .glaze)
-            k.line((0...26).map { P(-39 + Double($0) * 3, $0 % 2 == 0 ? -23 : -27) }, 1.2, .red)
+            k.line((0...26).map { (i: Int) -> Point in let px: Double = -39 + Double(i) * 3, py: Double = i % 2 == 0 ? -23 : -27; return P(px, py) }, 1.2, .red)
         }
         // Two salmon on a board.
         for (x, y) in [(-27.0, -37.0), (-21, -44)] {
@@ -261,7 +261,7 @@ extension Things {
             k.form([poly([(x - 16, -37), (x + 16, -37), (x + 13, 0), (x - 13, 0)])], x < 0 ? pair[0] : pair[1])
             for y in [-30.0, -9.0] { k.line([(x - 14.5, y), (x + 14.5, y)], 2, .slip) }
             if crossed {
-                k.line((0...8).map { P(x - 12 + Double($0) * 3, $0 % 2 == 0 ? -24 : -15) }, 1.5, .slip)
+                k.line((0...8).map { (i: Int) -> Point in let px: Double = x - 12 + Double(i) * 3, py: Double = i % 2 == 0 ? -24 : -15; return P(px, py) }, 1.5, .slip)
             } else {
                 for dx in [-6.0, 6.0] { k.line([(x + dx, -27), (x + dx * 0.9, -12)], 1, .clay) }
             }

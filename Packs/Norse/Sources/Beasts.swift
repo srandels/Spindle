@@ -99,7 +99,7 @@ extension Things {
         k.form([poly([(-76, -42), (-18, -42), (-23, -18), (-71, -18)])], body)
         k.line([(-74, -37), (-20, -37)], 1.6, .slip)
         switch carving {
-        case 1: k.line((0...10).map { P(-71 + Double($0) * 4.8, $0 % 2 == 0 ? -24 : -32) }, 1.8, .slip)
+        case 1: k.line((0...10).map { (i: Int) -> Point in let px: Double = -71 + Double(i) * 4.8, py: Double = i % 2 == 0 ? -24 : -32; return P(px, py) }, 1.8, .slip)
         case 2: for x in [-65.0, -54, -43, -32] { k.line(arcPts(x, -23, 5, 9, from: -90, to: 90, steps: 8), 1.7, .slip) }
         default:
             for i in 0..<5 {

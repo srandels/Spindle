@@ -9,7 +9,7 @@ extension Things {
     static func turfHouse(_ look: Look) -> Drawing {
         var k = Wool()
         // A thread of smoke from the hole in the roof.
-        k.line((0...12).map { i in P(-12 + (1 + Double(i) * 0.28) * sin(Double(i) * 0.75), -54 - Double(i) * 2.2) }, 1.4, .glaze)
+        k.line((0...12).map { (i: Int) -> Point in let px: Double = -12 + (1 + Double(i) * 0.28) * sin(Double(i) * 0.75), py: Double = -54 - Double(i) * 2.2; return P(px, py) }, 1.4, .glaze)
         k.cut([.polygon(arcPts(0, -16, 47, 38, from: -90, to: 90, steps: 20))], .glaze)
         let blades = look.choice(0, of: 3)
         for i in 1..<14 {
@@ -164,7 +164,7 @@ extension Things {
         k.cut([.polygon(arcPts(0, -20, 25, 8, from: -90, to: 90, steps: 12))], c == .red ? .glaze : .red)
         switch look.choice(1, of: 3) {
         case 0: for x in [-15.0, -5, 5, 15] { k.cut([poly([(x, -17), (x + 3.6, -12), (x, -7), (x - 3.6, -12)])], .slip, edge: .glaze) }
-        case 1: k.line((0...14).map { P(-20 + Double($0) * 40 / 14, $0 % 2 == 0 ? -8.4 : -15.6) }, 1.5, .slip)
+        case 1: k.line((0...14).map { (i: Int) -> Point in let px: Double = -20 + Double(i) * 40 / 14, py: Double = i % 2 == 0 ? -8.4 : -15.6; return P(px, py) }, 1.5, .slip)
         default: for x in [-14.0, 0, 14] { k.line(arcPts(x, -7, 6, 9, from: -90, to: 90, steps: 8), 1.5, .slip) }
         }
         k.cut([ell(0, -20.6, 2.4, 2.8)], .slip, edge: .glaze)
