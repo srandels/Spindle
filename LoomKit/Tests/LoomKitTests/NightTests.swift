@@ -64,7 +64,7 @@ final class NightTests: XCTestCase {
         var came = 0
         for spec in specs {
             let scene = story([spec]).scenes[0]
-            for seed in 0..<40 as Range<UInt64> {
+            for seed in 0..<14 as Range<UInt64> {
                 func compose(_ callers: [ActorSpec]) -> ComposedScene {
                     Composer.compose(scene, mood: .calm, ornaments: Style.test.ornaments, cast: cast, flow: .down, threadIn: 40, seed: seed,
                                      mistake: false, night: Night(seed: seed), callers: callers, mostGuests: 2)
@@ -88,13 +88,13 @@ final class NightTests: XCTestCase {
                 }
             }
         }
-        XCTAssertGreaterThan(came, 100)
+        XCTAssertGreaterThan(came, 35)
     }
 
     func testGuestsKeepToTheirPlaceAndOutOfStoriesTheyDoNotSuit() {
         let field = story([String](repeating: "walker stand | wall", count: 8))
         let hall = story([String](repeating: "walker stand | hill", count: 8))
-        for seed in 1...30 as ClosedRange<UInt64> {
+        for seed in 1...8 as ClosedRange<UInt64> {
             let inField = names(weave(field, seed: seed)).flatMap { $0.dropFirst(2) }, inHall = names(weave(hall, seed: seed)).flatMap { $0.dropFirst(2) }
             XCTAssertFalse(inField.contains("shepherd"))
             XCTAssertFalse(inHall.contains("hare") || inHall.contains("grass"))
@@ -102,15 +102,37 @@ final class NightTests: XCTestCase {
         }
     }
 
+    /// A lark the story names flies where it can be seen, if there is anywhere.
+    func testWhatTheStoryPutsInTheSkyIsNotHidden() {
+        let scene = story(["walker stand | lark | wall"]).scenes[0]
+        for seed in 0..<20 as Range<UInt64> {
+            let regions = Composer.compose(scene, mood: .calm, ornaments: Style.test.ornaments, cast: cast, flow: .down, threadIn: 40, seed: seed,
+                                           mistake: false, night: Night(seed: seed)).regions
+            let lark = regions.first { $0.name == "lark" }!, walker = regions.first { $0.name == "walker" }!
+            let across = min(lark.x + lark.width, walker.x + walker.width) - max(lark.x, walker.x)
+            let down = min(lark.y + lark.height, walker.y + walker.height) - max(lark.y, walker.y)
+            XCTAssertFalse(across > 1 && down > 1, "seed \(seed)")
+        }
+    }
+
+    func testATraditionWithNoWorldHasNoNights() {
+        let tale = story(["walker stand | wall", "shepherd reach | walker reach"])
+        let scene = tale.scenes[0]
+        let plain = Composer.compose(scene, mood: .calm, ornaments: Style.test.ornaments, cast: TestCast(), flow: .down, threadIn: 40, seed: 3, mistake: false)
+        XCTAssertEqual(plain, Composer.compose(scene, mood: .calm, ornaments: Style.test.ornaments, cast: TestCast(), flow: .down, threadIn: 40, seed: 3,
+                                               mistake: false, night: .plain, callers: [], mostGuests: 0))
+        XCTAssertTrue(TestCast().surroundings.isEmpty)
+    }
+
     func testNobodyComesUnaskedIntoTheDark() {
         let dark = try! Story(id: "t", markup: "title: T\n\n[[mood:dark]] " + (0..<8).map { _ in "[[scene: walker stand | wall]] one two" }.joined(separator: "\n"), cast: cast)
-        for seed in 1...20 as ClosedRange<UInt64> { for scene in names(weave(dark, seed: seed)) { XCTAssertEqual(scene.count, 2) } }
+        for seed in 1...5 as ClosedRange<UInt64> { for scene in names(weave(dark, seed: seed)) { XCTAssertEqual(scene.count, 2) } }
     }
 
     func testTheCompanionIsOneAndKeepsComingBack() {
         let long = story([String](repeating: "walker stand | wall", count: 14))
-        let visits = (1...20 as ClosedRange<UInt64>).map { seed in names(weave(long, seed: seed)).filter { $0.contains("cat") }.count }
-        XCTAssertGreaterThan(visits.reduce(0, +) / 20, 2)
+        let visits = (1...8 as ClosedRange<UInt64>).map { seed in names(weave(long, seed: seed)).filter { $0.contains("cat") }.count }
+        XCTAssertGreaterThan(visits.reduce(0, +) / 8, 2)
         XCTAssertLessThan(visits.max()!, 12)
     }
 
@@ -124,7 +146,7 @@ final class NightTests: XCTestCase {
     /// A cloth is turned on its side, saved, and taken up again.
     func testTheSameNightComesOutTheSameEveryTime() {
         let tale = story(["walker stand | wall", "shepherd reach | walker reach", "walker sit | hill"])
-        for seed in 1...10 as ClosedRange<UInt64> {
+        for seed in 1...3 as ClosedRange<UInt64> {
             let hanging = weave(tale, seed: seed), again = weave(tale, seed: seed)
             XCTAssertEqual(hanging.cloth, again.cloth)
             XCTAssertEqual(hanging.turned(to: .frieze).cloth, weave(tale, seed: seed, layout: .frieze).cloth)

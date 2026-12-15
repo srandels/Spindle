@@ -54,6 +54,10 @@ public struct Surroundings: Sendable {
 
     public static let none = Surroundings()
 
+    /// A tradition with no world around its stories has no nights either: its
+    /// cloths are woven as they were before there were any.
+    public var isEmpty: Bool { guests.isEmpty && companions.isEmpty && vignettes.isEmpty }
+
     public func place(of scene: SceneSpec) -> Place? {
         let names = Set(scene.actors.map(\.name))
         return signs.first { !$0.names.isDisjoint(with: names) }?.place

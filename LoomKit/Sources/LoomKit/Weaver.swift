@@ -67,7 +67,7 @@ public struct Weaver: Sendable {
         threadIn = layout == .hanging ? 16 + 2 * first.int(in: 0...95) : 8 + 2 * first.int(in: 0...53)
         threadCarry = threadIn
         moodRandom = SeededRandom(seed: hash2(0, 0x300D, seed: seed))
-        night = Night(seed: seed)
+        night = cast.surroundings.isEmpty ? .plain : Night(seed: seed)
     }
 
     /// The scene that carries the one kept mistake.
