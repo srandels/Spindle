@@ -4,6 +4,7 @@ narrator: man
 tones: dramatic, tender
 characters: Theseus, Aegeus, Ariadne, Minos, Minotaur, Dionysus
 order: 1
+without: asphodel, rowing-boat
 
 [[scene: aegeus sit sceptre | theseus stand | column]]
 [[mood:calm]]

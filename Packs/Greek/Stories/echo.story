@@ -4,6 +4,7 @@ narrator: woman
 tones: bittersweet, tender
 characters: Echo, Narcissus, Hera
 order: 5
+without: child, water-carrier, piper
 
 [[scene: echo stand | mountain | maiden sit | tree]]
 [[mood:calm]]

@@ -1,0 +1,20 @@
+rarity: rare
+where: ground
+places: wild, field, town, open
+not-in: baucis
+about: The Battle of the Frogs and the Mice, which is nearly as old as Homer and nobody took seriously. The mouse has a needle and the frog has a reed.
+by: Spindle
+
+............................#
+............o...............#
+..##.##....o...............##
+..######..o.......###......##
+.##o####oo.......#o###.....#.
+#######oo.......########...#.
+..####oo........++++####.###.
+.#####o##..........########..
+.####o...........########....
+.######..........########....
+..#####.........####..####...
+#.##.##.......######...#####.
+.####..##....................

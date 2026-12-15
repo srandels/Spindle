@@ -4,6 +4,7 @@ narrator: woman
 tones: fun, wondrous
 characters: Arion, Periander
 order: 7
+without: rowing-boat, lyre-stand, hippocamp, pegasus
 
 [[scene: arion sit lyre | periander sit cup | column]]
 [[mood:calm]]

@@ -4,6 +4,7 @@ narrator: woman
 tones: wondrous, tender, dramatic
 characters: Psyche, Eros, Aphrodite, Zeus, Persephone
 order: 8
+without: lampstand, brazier, sheep, child, water-carrier, piper, couch
 
 [[scene: psyche stand | king sit sceptre | column]]
 [[mood:calm]]
