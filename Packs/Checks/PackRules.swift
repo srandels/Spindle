@@ -80,6 +80,22 @@ final class PackRules: XCTestCase {
         }
     }
 
+    /// The music plays under a voice at bedtime: low, unhurried and soft.
+    func testTuningIsPlayable() throws {
+        for pack in try Packs.all() {
+            let tuning = pack.tuning
+            XCTAssertTrue((60...300).contains(tuning.tonic), "\(pack.id): tonic \(tuning.tonic)")
+            XCTAssertTrue((5...7).contains(tuning.ratios.count), "\(pack.id): \(tuning.ratios.count) notes to the octave")
+            XCTAssertEqual(tuning.ratios.first, 1, "\(pack.id): the scale starts on its tonic")
+            XCTAssertTrue(zip(tuning.ratios, tuning.ratios.dropFirst()).allSatisfy { $0 < $1 }, "\(pack.id): the scale rises")
+            XCTAssertTrue(tuning.ratios.allSatisfy { $0 < 2 }, "\(pack.id): the scale stays inside one octave")
+            XCTAssertTrue((0.5...2.5).contains(tuning.pace), "\(pack.id): pace \(tuning.pace)")
+            XCTAssertTrue((0.5...2.5).contains(tuning.ring), "\(pack.id): ring \(tuning.ring)")
+            XCTAssertTrue((0...2).contains(tuning.drone), "\(pack.id): drone \(tuning.drone)")
+            XCTAssertTrue((0.2...0.8).contains(tuning.brightness), "\(pack.id): brightness \(tuning.brightness)")
+        }
+    }
+
     /// Each entry unposed and in every pose it claims, and a figure that can hold
     /// things holding every one of them in every pose.
     private func everyWay(of entry: CastEntry, in cast: any Cast) -> [ActorSpec] {

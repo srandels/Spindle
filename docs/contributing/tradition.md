@@ -99,6 +99,15 @@ public enum Norse {
 
 `name` is what people see on Home. End it in myths, tales, stories or legends: the line that filters Home drops that word, so "Norse myths" is "Norse" there. `calmCast` lists what the endless loom draws: creatures and things from your cast, and no figures.
 
+**The music.** A melody is made up as each story is told, and by default plays in an old Greek mode. To give your tradition its own, add a `tuning` after `resources: folder`:
+
+```swift
+            resources: folder,
+            tuning: Tuning(tonic: 130.81, ratios: [1, 9.0 / 8, 6.0 / 5, 4.0 / 3, 3.0 / 2], pace: 1.1, ring: 1, brightness: 0.28, drone: 1.15)
+```
+
+`tonic` is the lowest note in hertz, and `ratios` are the five to seven notes of one octave as multiples of it, rising from 1. The other four are explained in `LoomKit/Sources/LoomKit/Tuning.swift`, and `testTuningIsPlayable` in `Packs/Checks/PackRules.swift` has their limits. It plays under a voice at bedtime, so keep it soft, and as loud as the others: `SpindleTests/MusicTests.swift` measures that, and can write 45 seconds of each tradition to listen to.
+
 The pack's `id` and the style's `id` are remembered in people's saved tapestries. Once released, they never change.
 
 ## 5. The style

@@ -7,3 +7,9 @@ BUNDLE_ID_PREFIX = com.example
 // The ten-character team ID from developer.apple.com > Membership,
 // or from Xcode > Settings > Accounts.
 DEVELOPMENT_TEAM = ABCDE12345
+
+// Only for sending builds to TestFlight with an App Store Connect API key.
+// The key file goes in ~/private_keys, not here. Leave these out to use the
+// Apple account in Xcode instead.
+// ASC_KEY_ID = ABCDE12345
+// ASC_ISSUER_ID = 00000000-0000-0000-0000-000000000000
