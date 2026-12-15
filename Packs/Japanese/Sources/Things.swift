@@ -5,7 +5,8 @@ import LoomKit
 enum Things {
     // MARK: Animals
 
-    static func dog(_ variant: String?) -> Drawing {
+    /// `spots` is false for Shiro, whose name means white.
+    static func dog(_ variant: String?, spots: Bool = true) -> Drawing {
         var k = Ink()
         if variant == "sit" {
             k.group([path([(-12, -3), (-21, -5), (-24, -12)], 3)], .clay)
@@ -13,7 +14,8 @@ enum Things {
                      cap(-4, -3, 5, -2, 2.6, 2.2), cap(9, -23, 11, -1.5, 3.1, 2.4),
                      ell(12, -38, 6.4, 5.6), cap(15, -37, 21.5, -35.2, 3.4, 2.6),
                      poly([(7.5, -42), (9.5, -49), (13, -43)])], .clay)
-            k.flat(ell(-3, -15, 4, 3.2, -40), .glaze); k.flat(poly([(8.5, -43), (9.7, -47.5), (11.5, -43.3)]), .glaze)
+            if spots { k.flat(ell(-3, -15, 4, 3.2, -40), .glaze) }
+            k.flat(poly([(8.5, -43), (9.7, -47.5), (11.5, -43.3)]), .glaze)
             k.dot(P(14.5, -39.2), 0.9); k.dot(P(22.4, -35.6), 1.1)
             k.line([(6, -31.5), (13, -29.5)], 1.7, .red)
             return k.done()
@@ -24,7 +26,7 @@ enum Things {
         k.group([ell(0, -22, 17, 8), cap(12, -25, 19, -36, 6.2, 5.2), ell(22, -39.5, 6.4, 5.6), cap(25, -38.5, 31.5, -36.7, 3.4, 2.6),
                  poly([(17.5, -43.5), (19.5, -50.5), (23, -44.5)]),
                  cap(12, -18, s ? 19.5 : 13, -1.5, 3.2, 2.4), cap(-11, -19, s ? -5.5 : -10.5, -1.5, 3.8, 2.5)], .clay)
-        k.flat(ell(-5, -24.5, 5, 3.4, 12), .glaze); k.flat(ell(7, -19, 3, 2.3), .glaze)
+        if spots { k.flat(ell(-5, -24.5, 5, 3.4, 12), .glaze); k.flat(ell(7, -19, 3, 2.3), .glaze) }
         k.flat(poly([(18.5, -44.5), (19.7, -49), (21.5, -44.8)]), .glaze)
         k.dot(P(24.5, -40.6), 0.9); k.dot(P(32.4, -37), 1.1)
         k.line([(13, -33), (20.5, -30)], 1.7, .red)
@@ -135,12 +137,17 @@ enum Things {
         return k.done()
     }
 
-    static func boat() -> Drawing {
+    /// The peach on the sail is Momotaro's; any other ship goes without.
+    static func boat(crest: Bool = true) -> Drawing {
         var k = Ink()
         k.line([(4, -8), (4, -84)], 2)
         k.group([poly([(-20, -78), (30, -78), (33, -30), (-23, -30)])], .clay)
         for x in [-6.0, 10, 24] { k.line([(x - 1, -78), (x - 2.5, -30)], 1, .slip) }
-        k.flat(ell(5, -55, 8, 7.5), .red); k.flat(poly([(0, -59), (5, -68), (10, -59)]), .red); k.line([(5, -66), (5, -49)], 1, .clay)
+        if crest {
+            k.flat(ell(5, -55, 8, 7.5), .red); k.flat(poly([(0, -59), (5, -68), (10, -59)]), .red); k.line([(5, -66), (5, -49)], 1, .clay)
+        } else {
+            for y in [-66.0, -44] { k.line([(-20, y), (30, y)], 2.4, .red) }
+        }
         k.line([(-23, -30), (-34, -11)], 1); k.line([(33, -30), (40, -13)], 1)
         k.group([poly([(-46, -16), (-36, -1), (34, -1), (52, -20), (40, -13), (-34, -11)])], .slip)
         k.line([(-36, -6), (38, -7)], 1)
