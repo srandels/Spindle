@@ -8,7 +8,7 @@ Runs what a contribution must pass, the same way CI does. It takes one argument:
 
 | | Runs | Needs |
 |---|---|---|
-| `scripts/check content` | the tests of `Packs/`: every story, figure and recording | Swift, on Linux or a Mac |
+| `scripts/check content` | the tests of `Packs/`: every story, figure, hidden detail and recording | Swift, on Linux or a Mac |
 | `scripts/check engine` | the tests of `LoomKit/`, then `content` | the same |
 | `scripts/check app` | `engine`, then the app's build and tests | a Mac with Xcode and xcodegen. On Linux it stops after `engine` and says so |
 | `scripts/check all` | `engine`, the tests of the tools here, then the app | the same |

@@ -46,6 +46,7 @@ enum Fingerprint {
 /// The same story, seed and layout must always give the same cloth. If this
 /// fails and the look was not meant to change, the change that broke it is
 /// wrong. If it was meant to, record again and say so in the pull request.
+/// Hidden details are left out, so adding one never changes a fingerprint.
 /// Something new, such as a story just added, has no recorded fingerprint: it
 /// is printed, not refused, and can be recorded in the same way:
 ///
@@ -61,11 +62,11 @@ final class FingerprintTests: XCTestCase {
             for seed in Self.seeds {
                 for (id, story) in stories {
                     jobs.append(("story/\(id)/\(layout.rawValue)/\(seed)", {
-                        Fingerprint.of(Weaver.weave(story: story, seed: seed, pack: pack, layout: layout))
+                        Fingerprint.of(Weaver.weave(story: story, seed: seed, pack: pack, layout: layout, details: []))
                     }))
                 }
                 jobs.append(("loom/\(layout.rawValue)/\(seed)", {
-                    var loom = Weaver(seed: seed, pack: pack, layout: layout, story: nil)
+                    var loom = Weaver(seed: seed, pack: pack, layout: layout, story: nil, details: [])
                     for _ in 0..<1_200 { loom.tick() }
                     return Fingerprint.of(loom)
                 }))

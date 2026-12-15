@@ -26,7 +26,7 @@ public struct Night: Equatable, Sendable {
     }
 
     /// The name as a number. Not `hashValue`, which differs from run to run.
-    private static func code(_ name: String) -> UInt64 {
+    static func code(_ name: String) -> UInt64 {
         name.utf8.reduce(0xCBF2_9CE4_8422_2325) { ($0 ^ UInt64($1)) &* 0x0000_0100_0000_01B3 }
     }
 }

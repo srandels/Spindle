@@ -54,8 +54,11 @@ public struct Weaver: Sendable {
     /// The endless loom's small scenes still to come, in tonight's order.
     private var vignettes: [[ActorSpec]] = []
     private var vignetteRounds = 0
+    private let details: [Detail]
+    private var hidden: [HiddenDetail]
+    private var patch: BorderPatch?
 
-    public init(seed: UInt64, style: Style, cast: any Cast, calmCast: [String], layout: Layout, story: Story?) {
+    public init(seed: UInt64, style: Style, cast: any Cast, calmCast: [String], layout: Layout, story: Story?, details: [Detail] = []) {
         self.seed = seed
         self.style = style
         self.cast = cast
@@ -67,6 +70,8 @@ public struct Weaver: Sendable {
         threadIn = layout == .hanging ? 16 + 2 * first.int(in: 0...95) : 8 + 2 * first.int(in: 0...53)
         threadCarry = threadIn
         moodRandom = SeededRandom(seed: hash2(0, 0x300D, seed: seed))
+        self.details = details
+        hidden = Detail.tonight(of: details, seed: seed, story: story).map { HiddenDetail($0, seed: seed, scenes: story?.scenes.count ?? 12) }
         night = cast.surroundings.isEmpty ? .plain : Night(seed: seed)
     }
 
@@ -111,7 +116,7 @@ public struct Weaver: Sendable {
     /// woven just as far. A hanging becomes a frieze, or a frieze a hanging.
     public func turned(to other: Layout) -> Weaver {
         guard other != layout else { return self }
-        var turned = Weaver(seed: seed, style: style, cast: cast, calmCast: calmCast, layout: other, story: story)
+        var turned = Weaver(seed: seed, style: style, cast: cast, calmCast: calmCast, layout: other, story: story, details: details)
         turned.maxPicks = maxPicks.map { $0 * other.picksPerScene / layout.picksPerScene }
         turned.endless = endless
         turned.catchUp(with: self)
@@ -136,8 +141,9 @@ public struct Weaver: Sendable {
         return true
     }
 
-    public static func weave(story: Story, seed: UInt64, style: Style, cast: any Cast, calmCast: [String], layout: Layout) -> Weaver {
-        var weaver = Weaver(seed: seed, style: style, cast: cast, calmCast: calmCast, layout: layout, story: story)
+    public static func weave(story: Story, seed: UInt64, style: Style, cast: any Cast, calmCast: [String], layout: Layout,
+                             details: [Detail] = []) -> Weaver {
+        var weaver = Weaver(seed: seed, style: style, cast: cast, calmCast: calmCast, layout: layout, story: story, details: details)
         weaver.advance(throughWord: story.words.count - 1)
         return weaver
     }
@@ -193,11 +199,12 @@ public struct Weaver: Sendable {
             moodHolds -= 1
         }
         threadIn = threadCarry
-        let visit = cast.surroundings.callers(at: spec, index: k, mood: mood, story: story?.id, night: night)
+        let visit = cast.surroundings.callers(at: spec, index: k, mood: mood, without: story?.without ?? [], night: night)
         var composed = Composer.compose(spec, mood: mood, ornaments: style.ornaments, cast: cast, flow: layout.flow,
                                         threadIn: threadIn, seed: hash2(k, 0x5CE0, seed: seed), mistake: k == mistakeScene,
                                         marks: style.scattersVaseMarks, night: night, callers: visit.callers, mostGuests: visit.most)
         threadCarry = composed.threadOut
+        hide(in: &composed, scene: k, place: cast.surroundings.place(of: spec))
         stretch = nil
         crossing = nil
         if let dressing = style.dressing {
@@ -227,6 +234,27 @@ public struct Weaver: Sendable {
             }
         }
         scenes.append(WovenScene(index: k, picks: start..<(start + per), firstWord: spec.firstWord, wordCount: spec.wordCount, regions: regions))
+    }
+
+    /// Slips in whatever comes tonight, once the scene is otherwise done.
+    private mutating func hide(in composed: inout ComposedScene, scene k: Int, place: Place) {
+        patch = nil
+        guard !hidden.isEmpty else { return }
+        var panel = composed.panel
+        let overhang = composed.overhang, threadIn = threadIn, threadOut = composed.threadOut, border = borderPicks
+        let size = Stretch.crossingSize(layout), hanging = layout == .hanging
+        for i in hidden.indices {
+            hidden[i].join(&panel, scene: k, place: place, mood: mood)
+            guard patch == nil else { continue }
+            patch = hidden[i].border(width: size.width, height: size.height, scene: k, place: place, mood: mood) { xs, ys in
+                guard hanging else { return !ys.contains(threadOut) }
+                guard !xs.contains(threadIn) else { return false }
+                // Clear of any head or spear that stands up into the border.
+                let rows = (ys.lowerBound - border + Composer.overhangRows)..<(ys.upperBound - border + Composer.overhangRows)
+                return !rows.contains { y in y >= 0 && xs.contains { overhang[$0, y] != .clay } }
+            }
+        }
+        composed = ComposedScene(panel: panel, overhang: overhang, regions: composed.regions, threadOut: threadOut)
     }
 
     private var borderPicks: Int { style.registerBorder.reduce(0) { $0 + $1.count } }
@@ -275,6 +303,7 @@ public struct Weaver: Sendable {
                 }
                 at += band.count
             }
+            if let patch { for x in 0..<W { if let thread = patch[x, j] { field[x] = thread } } }
             // The thread runs on through the border.
             if threadIn >= 0, threadIn < W { field[threadIn] = .slip }
             // A head or spear that stands too tall breaks into the border.
@@ -321,13 +350,11 @@ public struct Weaver: Sendable {
                 pastField = true
                 if j < Composer.width {
                     for y in 0..<band.count { pick.append(scene.panel[j, y]) }
-                } else if let crossing {
-                    var gap = (0..<band.count).map { crossing[j - Composer.width, $0] }
-                    if scene.threadOut >= 0, scene.threadOut < band.count { gap[scene.threadOut] = .slip }
-                    pick += gap
                 } else {
-                    // The gap between scenes: plain ground, the thread running on.
-                    var gap = [ThreadColor](repeating: .clay, count: band.count)
+                    // The gap between scenes, plain ground unless the style
+                    // draws something there, with the thread running on.
+                    let x = j - Composer.width
+                    var gap = (0..<band.count).map { patch?[x, $0] ?? crossing?[x, $0] ?? .clay }
                     if scene.threadOut >= 0, scene.threadOut < band.count { gap[scene.threadOut] = .slip }
                     pick += gap
                 }
