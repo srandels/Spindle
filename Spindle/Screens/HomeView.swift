@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import LoomKit
 
-/// The first screen: tonight's myth, all the others and the looms by
+/// The first screen: tonight's story, all the others and the looms by
 /// tradition, the sleep timer and the Gallery.
 struct HomeView: View {
     let entries: [HomeEntry]
@@ -32,7 +32,7 @@ struct HomeView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 22) {
                         HStack(spacing: 6) {
-                            Text("Tonight's myth")
+                            Text("Tonight's story")
                                 .font(.fell(FellSize.screenTitle, relativeTo: .largeTitle))
                                 .foregroundStyle(Theme.slip)
                                 .accessibilityAddTraits(.isHeader)

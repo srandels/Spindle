@@ -75,7 +75,7 @@ enum HomeModel {
         return packName
     }
 
-    /// For tonight's myth, which stands apart from its tradition's group. The
+    /// For tonight's story, which stands apart from its tradition's group. The
     /// tradition is named only when there is more than one to tell apart.
     static func sourceLine(packName: String, source: String, packCount: Int) -> String {
         guard packCount > 1 else { return source }

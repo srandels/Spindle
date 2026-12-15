@@ -81,7 +81,7 @@ final class HomeModelTests: XCTestCase {
         XCTAssertEqual(HomeModel.entries(packs: []).count, 0)
     }
 
-    /// Only tonight's myth says its tradition: the rest stand under its name.
+    /// Only tonight's story says its tradition: the rest stand under its name.
     func testSourceLine() throws {
         XCTAssertEqual(HomeModel.sourceLine(packName: "Greek myths", source: "After Ovid", packCount: 1), "After Ovid")
         XCTAssertEqual(HomeModel.sourceLine(packName: "Greek myths", source: "After Ovid", packCount: 2), "Greek myths · After Ovid")
@@ -148,14 +148,14 @@ final class HomeModelTests: XCTestCase {
         XCTAssertEqual(HomeModel.filterName("Tales of the Dreaming"), "Tales of the Dreaming")
     }
 
-    // MARK: Tonight's myth
+    // MARK: Tonight's story
 
     func testTonightPutsOneStoryForwardAndLosesNone() throws {
         let entries = HomeModel.entries(packs: [try pack("one", stories: ["a": script("A"), "b": script("B"), "c": script("C")])])
         for day in 20_000..<20_006 {
             let (tonight, others) = HomeModel.tonight(from: entries, day: day)
             let chosen = try XCTUnwrap(tonight)
-            XCTAssertNotNil(chosen.storyID, "the loom is never tonight's myth")
+            XCTAssertNotNil(chosen.storyID, "the loom is never tonight's story")
             XCTAssertEqual(others.map(\.id), entries.map(\.id).filter { $0 != chosen.id }, "the others keep their order")
         }
     }

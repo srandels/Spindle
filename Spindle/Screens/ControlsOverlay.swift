@@ -97,14 +97,16 @@ struct ControlsOverlay: View {
 }
 
 /// How far the story has come, as a thread with a bead on it.
-private struct ProgressThread: View {
+struct ProgressThread: View {
     let progress: Double
     let remaining: TimeInterval?
     let ink: Color
 
-    private var told: TimeInterval? {
-        guard let remaining, progress > 0.001, progress < 0.999 else { return nil }
-        return remaining * progress / (1 - progress)
+    /// How much has been told, once that comes to a minute: nobody says "no minutes told".
+    static func told(progress: Double, remaining: TimeInterval) -> String? {
+        guard progress > 0, progress < 0.999 else { return nil }
+        let minutes = Int((remaining * progress / (1 - progress) / 60).rounded())
+        return minutes > 0 ? "\(Spoken.minutes(minutes)) told" : nil
     }
 
     var body: some View {
@@ -127,7 +129,7 @@ private struct ProgressThread: View {
 
             if let remaining {
                 HStack {
-                    if let told { Text("\(Spoken.minutes(Int((told / 60).rounded()))) told") }
+                    if let told = ProgressThread.told(progress: progress, remaining: remaining) { Text(told) }
                     Spacer()
                     Text("\(Spoken.minutes(max(Int((remaining / 60).rounded()), 1))) left")
                 }
