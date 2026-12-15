@@ -1,6 +1,8 @@
-# Adding a tradition
+# Adding a tradition, or art to one
 
 A tradition is one folder under `Packs/`: its stories, its colours and borders, and the Swift that draws its cast. In code it is called a pack. It needs some Swift, but no Mac: it builds and is tested on Linux.
+
+To add to a tradition that is already here, go to [Adding art](#adding-art-to-a-tradition-that-is-already-here) at the end.
 
 Run every command from the top of the repository. This guide makes a tradition called Norse. Put your own name in its place everywhere.
 
@@ -22,7 +24,7 @@ Open an issue with the "Propose a tradition" form, and wait for a yes before sta
 Set up and start a branch, as [CONTRIBUTING.md](../../CONTRIBUTING.md#setting-up) says. Then:
 
 ```sh
-mkdir -p Packs/Norse/Stories Packs/Norse/Narration Packs/Norse/Motifs Packs/Norse/Sources Packs/Norse/Tests
+mkdir -p Packs/Norse/Stories Packs/Norse/Narration Packs/Norse/Motifs Packs/Norse/Details Packs/Norse/Sources Packs/Norse/Tests
 ```
 
 | Folder | What goes in it |
@@ -30,12 +32,13 @@ mkdir -p Packs/Norse/Stories Packs/Norse/Narration Packs/Norse/Motifs Packs/Nors
 | `Stories/` | At least two `.story` files |
 | `Narration/` | Recordings, if any, and a `README.md` |
 | `Motifs/` | At least one ornament chart, `<name>.motif` |
+| `Details/` | Hidden details, if any, by [detail.md](detail.md), and a `README.md` |
 | `Sources/` | `NorsePack.swift`, `NorseStyle.swift`, `NorseCast.swift` |
 | `Tests/` | Tests of what is particular to your tradition |
 | `README.md` | What the tradition is, its visual sources, where its stories come from, and who made it |
 
 - Use only letters and digits in the folder's name. The pack's id is the same name in lowercase, `norse`. The tools find the folder that way.
-- `Narration/` must hold a file from the start, because git does not keep an empty folder and the build expects this one. Write a `Narration/README.md` that says: "Recordings of these stories go here. They are under CC BY 4.0, as each credits file says."
+- `Narration/` and `Details/` must each hold a file from the start, because git does not keep an empty folder and the build expects these two. Copy `Packs/Greek/Details/README.md`. Write a `Narration/README.md` that says: "Recordings of these stories go here. They are under CC BY 4.0, as each credits file says."
 - `Packs/Greek/README.md` is the README to copy from.
 
 ## 3. Register it
@@ -44,7 +47,7 @@ In `Packs/Package.swift`, add a target and its tests after the Greek ones:
 
 ```swift
         .target(name: "NorsePack", dependencies: ["LoomKit"], path: "Norse", exclude: ["README.md", "Tests"], sources: ["Sources"],
-                resources: [.copy("Stories"), .copy("Motifs"), .copy("Narration")]),
+                resources: [.copy("Stories"), .copy("Motifs"), .copy("Details"), .copy("Narration")]),
         .testTarget(name: "NorsePackTests", dependencies: ["NorsePack", "LoomKit"], path: "Norse/Tests"),
 ```
 
@@ -252,7 +255,7 @@ struct NorseCast: Cast {
 | `forms(of:)` | Several ways to stand in one pose. `Pose.forms(of:)` has some ready for the engine's eight. The first must be the pose itself. |
 | `drawFigure(_:pose:holds:look:rng:)` | The figure as it is dressed tonight. Ask the look: `look.choice(0, of: 3)` is the same answer in every scene of the night. Give each question its own number. Choice 0 must draw what the plain version draws. |
 | `drawThing(_:variant:look:rng:)` | The same for creatures and things: a temple with four columns or six. |
-| `surroundings` | The world around your stories: `guests` that may join a scene where there is room, `companions` of which a night takes one, `vignettes` for the endless loom, `signs` that tell where a scene is, and `keptOut` for what would be wrong in a certain story. |
+| `surroundings` | The world around your stories: `guests` that may join a scene where there is room, `companions` of which a night takes one, `vignettes` for the endless loom, and `signs` that tell where a scene is. A story keeps out what would be wrong in it by naming it in its own `without:` line. |
 
 Whoever the story names must still be known at a glance: change the hem, the hat or the pattern, and never the beard that says who it is. A guest must not say anything the story does not: no stranger at a deathbed. It never makes anyone smaller, and it stays out of a dark scene unless you set `inTheDark`.
 
@@ -312,3 +315,23 @@ final class NorsePackTests: XCTestCase {
 ## 10. Open the pull request
 
 Commit your folder and the two shared files, and nothing else. Choose the lane "tradition", link the issue, and name your visual sources. A person has looked at the pictures and read the stories first.
+
+# Adding art to a tradition that is already here
+
+The more there is in a tradition's world, the less any two nights are alike. What you add may turn up in every story without one of them being rewritten. It touches only the tradition's own folder and needs no issue. For something small and seldom seen, a [hidden detail](detail.md) is easier: it is one text file, and no Swift.
+
+| To add | Where, in the tradition's `Sources/` |
+|---|---|
+| A creature, a thing or a person | An entry in its cast and a drawing, as in [The cast](#6-the-cast). Give it a name no one has. |
+| Something that wanders into scenes | A `Guest` in its `surroundings`, with the `places` it belongs in. `weight` is how often it comes against the others: 10 is usual and 1 is rare. |
+| A companion for the night | The same, in `companions`. A creature or a thing, never a person. |
+| A small scene for the endless loom | A list of two to four names in `vignettes`. People may be in one. |
+| Another hat, hem or sail | A further choice where the drawing asks its `look`. Add it after the others: choice 0 stays what it was. |
+| An ornament | A `.motif` file in `Motifs/`, as in [The style](#5-the-style). |
+
+1. Never change how something already there is drawn, unless that is what the pull request is about.
+2. Look at it alone (`loom-preview cast`, or `looks <name>` for a wardrobe), and then in company: `loom-preview nights <story>` for at least three stories, and `nights loom`.
+3. Read the stories it could wander into. If it would say something wrong in one, add its name to that story's `without:` line. This is the one case where an art pull request edits a story, and it changes none of the words.
+4. Run `scripts/check content` and `scripts/coverage --check`.
+5. A new guest changes which guests come on other nights too. That is expected. For Greek it also changes recorded fingerprints: say so in the pull request, show six nights before and after, and record them again, as [app.md](app.md#fingerprints) says.
+6. Open the pull request with the lane "tradition", and name your visual sources. A person has looked at the pictures first.

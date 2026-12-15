@@ -44,7 +44,17 @@ The endless loom gets small scenes of its own, in place of one or two lone thing
 
 ## Also
 
-- The endless loom is kept in the Gallery when it is left, once a scene is woven, up to its last hour.
+- The endless loom is kept in the Gallery when it is left, once a scene is woven. Its first hour is kept, from the border with the weaver's mark on.
+
+## Hidden details
+
+Asked for later the same day: "a variety of background Easter eggs for each tradition (almost the way the single red thread works) ranging from uncommon to outright rare... a moment where someone shares their tapestry and someone else notices a little detail they've never seen before". And: people should be able to contribute, so building and guides keep that in mind.
+
+- Each is one text file in a pack's `Details/`: a chart in the cloth's own threads, how rare it is, and where it can be. On the ground, in the air, sitting on the wandering thread, hanging from it, or in the border. Several charts make a tale told across the scenes.
+- Rarity is one night in 15, 100 or 1,000. With about a dozen in a tradition, something is hidden on roughly one night in three.
+- Each has its own chance, from its id and the seed. Adding one changes only the cloths it is on, and no fingerprint, so anybody can add one alone.
+- It goes in last, covers nothing, and is not among the scene's regions: the app never names it, counts it or hints at it.
+- What a story must not have in it is now the story's own business, in a `without:` line, so a writer edits one file and no Swift.
 
 ## Not now
 

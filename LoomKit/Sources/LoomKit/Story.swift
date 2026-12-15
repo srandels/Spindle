@@ -17,7 +17,7 @@ public enum Tone: String, CaseIterable, Sendable {
 /// A retelling: the words to be spoken, and the scenes to weave as they are.
 ///
 /// A script starts with `title:` and optional `source:`, `narrator:`,
-/// `tones:`, `characters:` and `order:` lines, a blank line, then prose. Marks in
+/// `tones:`, `characters:`, `order:` and `without:` lines, a blank line, then prose. Marks in
 /// double square brackets shape the weaving and are never spoken:
 /// `[[scene: theseus stride sword | labyrinth]]` and `[[mood:storm]]`.
 public struct Story: Equatable, Sendable {
@@ -46,6 +46,10 @@ public struct Story: Equatable, Sendable {
     /// Where the story comes among its tradition's, from the header's
     /// `order: 3`. Those without one come last.
     public let order: Int?
+    /// What must never wander into this story, from the header's
+    /// `without: owl, piper`: guests, companions and hidden details that would
+    /// say something nobody meant.
+    public let without: [String]
 
     /// Whether the story is tagged with this character, whatever the letters' case.
     public func features(_ name: String) -> Bool {
@@ -89,6 +93,7 @@ public struct Story: Equatable, Sendable {
         var tones: [Tone] = []
         var characters: [String] = []
         var order: Int?
+        var without: [String] = []
         var headerWarnings: [String] = []
         func list(_ text: Substring) -> [String] {
             text.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
@@ -113,6 +118,8 @@ public struct Story: Equatable, Sendable {
                 }
             } else if trimmed.hasPrefix("characters:") {
                 for name in list(trimmed.dropFirst(11)) where !characters.contains(name) { characters.append(name) }
+            } else if trimmed.hasPrefix("without:") {
+                for name in list(trimmed.dropFirst(8)) where !without.contains(name) { without.append(name) }
             } else if trimmed.hasPrefix("order:") {
                 let value = trimmed.dropFirst(6).trimmingCharacters(in: .whitespaces)
                 order = Int(value)
@@ -246,6 +253,7 @@ public struct Story: Equatable, Sendable {
         self.tones = tones
         self.characters = characters
         self.order = order
+        self.without = without
         self.warnings = warnings
     }
 }

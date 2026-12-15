@@ -41,17 +41,13 @@ public struct Surroundings: Sendable {
     public let companions: [Guest]
     /// Small scenes with no story, for the endless loom.
     public let vignettes: [[ActorSpec]]
-    /// What must stay out of a story, by the story's id: an owl would say
-    /// something in a tale about Athena that nobody meant.
-    public let keptOut: [String: Set<String>]
 
     public init(signs: [(place: Place, names: Set<String>)] = [], guests: [Guest] = [], companions: [Guest] = [],
-                vignettes: [[ActorSpec]] = [], keptOut: [String: Set<String>] = [:]) {
+                vignettes: [[ActorSpec]] = []) {
         self.signs = signs
         self.guests = guests
         self.companions = companions
         self.vignettes = vignettes
-        self.keptOut = keptOut
     }
 
     public static let none = Surroundings()
@@ -79,9 +75,8 @@ public struct Surroundings: Sendable {
         return places.isEmpty ? nil : places
     }
 
-    /// The creature that keeps this night company.
-    public func companion(on night: Night, story: String?) -> Guest? {
-        let away = story.flatMap { keptOut[$0] } ?? []
+    /// The creature that keeps this night company, of those not kept away.
+    public func companion(on night: Night, without away: [String] = []) -> Guest? {
         let able = companions.filter { !away.contains($0.actor.name) }
         let total = able.reduce(0) { $0 + $1.weight }
         guard total > 0 else { return nil }
@@ -95,16 +90,16 @@ public struct Surroundings: Sendable {
 
     /// Who may join scene `k`, in the order they should be tried, and how many
     /// at most. The composer lets in only those there is room for.
-    func callers(at scene: SceneSpec, index k: Int, mood: Mood, story: String?, night: Night) -> (callers: [ActorSpec], most: Int) {
+    func callers(at scene: SceneSpec, index k: Int, mood: Mood, without keptOut: [String], night: Night) -> (callers: [ActorSpec], most: Int) {
         guard let seed = night.seed, !scene.actors.isEmpty, !(guests.isEmpty && companions.isEmpty) else { return ([], 0) }
         var rng = SeededRandom(seed: hash2(k, 0x6E57, seed: seed))
         let place = place(of: scene)
-        var away = story.flatMap { keptOut[$0] } ?? []
+        var away = Set(keptOut)
         away.formUnion(scene.actors.map(\.name))
 
         var callers: [ActorSpec] = []
         let comes = rng.int(in: 0...4) < 2
-        if comes, let friend = companion(on: night, story: story), friend.belongs(in: place, mood: mood), !away.contains(friend.actor.name) {
+        if comes, let friend = companion(on: night, without: keptOut), friend.belongs(in: place, mood: mood), !away.contains(friend.actor.name) {
             callers.append(friend.actor)
             away.insert(friend.actor.name)
         }

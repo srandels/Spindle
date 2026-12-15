@@ -6,7 +6,7 @@ title: "Story: "
 
 **Title:**
 
-**Tradition:** <!-- Greek is the only one so far. -->
+**Tradition:** <!-- Greek, Japanese or Norse. For another, propose the tradition first. -->
 
 **Source:** <!-- In the public domain, or a tale you are retelling in your own words. -->
 
