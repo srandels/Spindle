@@ -11,7 +11,7 @@ The owner records results on a page that can be ticked: https://claude.ai/artifa
 
 Looked at in the simulator only; nothing here has been tried on a device.
 
-- [ ] Open Home and tap Greek, Japanese, Norse and All. Only that tradition's stories show under tonight's, and the choice is still there after closing the app.
+- [ ] Open Home and tap Greek, Japanese, Norse and All. Only that tradition's stories show under tonight's, with tonight's in its own list as well, and the choice is still there after closing the app.
 - [ ] Scroll Home quickly from top to bottom with All chosen. It is smooth, and the small pictures come in without anything jumping.
 - [ ] Watch a story in a dark room, by daylight and by firelight. There is a soft, uneven light behind the cloth. It is there if you look for it, and does not draw the eye.
 - [ ] Watch the same cloth for a minute. It swells and settles very slowly, like breathing. It never looks like a wobble or a fault in the screen.
