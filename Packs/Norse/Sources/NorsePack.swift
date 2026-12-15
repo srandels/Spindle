@@ -12,7 +12,9 @@ public enum Norse {
             style: try Style.norseSerpent(),
             cast: NorseCast(),
             calmCast: NorseCast.calm,
-            resources: folder
+            resources: folder,
+            // Five notes close together, low and dark, over a fuller drone.
+            tuning: Tuning(tonic: 130.81, ratios: [1, 9.0 / 8, 6.0 / 5, 4.0 / 3, 3.0 / 2], pace: 1.1, ring: 1, brightness: 0.28, drone: 1.15)
         )
     }
 

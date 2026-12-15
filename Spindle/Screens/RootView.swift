@@ -31,6 +31,7 @@ struct RootView: View {
     @State private var entries: [HomeEntry] = []
     /// Empty only if the app's own files cannot be read.
     @State private var packs = (try? Packs.all()) ?? []
+    @State private var previews = HomePreviews()
     @State private var loadFailed = false
     @State private var sleep = SleepSetting.off
 
@@ -39,7 +40,7 @@ struct RootView: View {
             ClayGrain().ignoresSafeArea()
             switch screen {
             case .home:
-                HomeView(entries: entries, message: loadFailed ? HomeModel.loadFailureMessage : nil, sleep: $sleep,
+                HomeView(entries: entries, packs: packs, previews: previews, message: loadFailed ? HomeModel.loadFailureMessage : nil, sleep: $sleep,
                          onPick: { entry, layout in go(.session(entry, layout, nil, back: .home)) },
                          onCarryOn: { entry, saved in go(.session(entry, saved.clothLayout, saved, back: .home)) },
                          onGallery: { go(.gallery) },
@@ -58,6 +59,7 @@ struct RootView: View {
                     .transition(.cloth(reduceMotion: reduceMotion))
             case .detail(let item):
                 GalleryDetailView(item: item, palette: GalleryPalette.palette(forStyleID: item.saved.styleID, packs: packs),
+                                  tuning: GalleryTuning.tuning(forStyleID: item.saved.styleID, packs: packs),
                                   onClose: { go(.gallery) }, onCarryOn: entry(for: item).map { entry in
                     { go(.session(entry, item.layout, item.saved, back: .gallery)) }
                 })

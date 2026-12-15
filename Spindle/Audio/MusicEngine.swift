@@ -3,8 +3,9 @@ import LoomKit
 import os
 
 /// Everything the audio thread touches. All of its memory is taken up front,
-/// so making sound never allocates.
-private final class Synth {
+/// so making sound never allocates. Not private, so that tests can render it
+/// without a device.
+final class Synth {
     static let voiceCount = 8
     static let maxPeriod = 2048
     static let queueSize = 16
@@ -43,11 +44,24 @@ private final class Synth {
     private var swellPhase: Float = 0
     private var lowpassL: Float = 0
     private var lowpassR: Float = 0
-    private let tonic: Float
 
-    init(sampleRate: Double, tonic: Double, seed: UInt64) {
+    // The tuning, worked out once. Nothing changes it, so both threads may read it.
+    private let tonic: Float
+    private let fresh: Float
+    private let kept: Float
+    private let droneRoot: Float
+    private let droneFifth: Float
+    /// In samples. A string is silent by then, and gives up its voice.
+    private let longestRing: Int
+
+    init(sampleRate: Double, tuning: Tuning, seed: UInt64) {
         self.sampleRate = Float(sampleRate)
-        self.tonic = Float(tonic)
+        tonic = Float(tuning.tonic)
+        fresh = Float(tuning.brightness)
+        kept = Float(1 - tuning.brightness)
+        droneRoot = Float(0.035 * tuning.drone)
+        droneFifth = Float(0.02 * tuning.drone)
+        longestRing = Int(sampleRate * 8 * max(tuning.ring, 1))
         voices = .allocate(capacity: Synth.voiceCount)
         voices.initialize(repeating: Voice(), count: Synth.voiceCount)
         strings = .allocate(capacity: Synth.voiceCount * Synth.maxPeriod)
@@ -105,7 +119,7 @@ private final class Synth {
         var previous: Float = 0
         for i in 0..<period {
             let raw = nextNoise()
-            previous = previous * 0.6 + raw * 0.4
+            previous = previous * kept + raw * fresh
             string[i] = previous
         }
         var wrap = string[period - 1]
@@ -149,7 +163,7 @@ private final class Synth {
                 voices[v].index = next
                 if voices[v].gain < 1 { voices[v].gain = min(voices[v].gain + voices[v].attack, 1) }
                 voices[v].age += 1
-                if voices[v].age > Int(sampleRate) * 8 { voices[v].active = false }
+                if voices[v].age > longestRing { voices[v].active = false }
                 let sample = out * voices[v].gain
                 // Voices sit a little left or right of centre, by turns.
                 let pan: Float = 0.5 + (Float(v % 4) - 1.5) * 0.12
@@ -164,7 +178,7 @@ private final class Synth {
             swellPhase += swellStep
             if swellPhase > twoPi { swellPhase -= twoPi }
             let swell = 0.75 + 0.25 * sinf(swellPhase)
-            let drone = (sinf(dronePhaseA) * 0.035 + sinf(dronePhaseB) * 0.02) * swell
+            let drone = (sinf(dronePhaseA) * droneRoot + sinf(dronePhaseB) * droneFifth) * swell
             l += drone
             r += drone
 
@@ -180,8 +194,9 @@ private final class Synth {
     }
 }
 
-/// The music under the story: a plucked string wandering through one old
-/// mode over a low drone. It is made as it plays and never repeats.
+/// The music under the story: a plucked string wandering through a few
+/// old notes over a low drone, in its tradition's tuning. It is made as it
+/// plays and never repeats.
 final class MusicEngine {
     var mood: Mood = .calm {
         didSet {
@@ -205,6 +220,7 @@ final class MusicEngine {
     private var source: AVAudioSourceNode?
     private var generator: MelodyGenerator
     private let seed: UInt64
+    private let tuning: Tuning
     private let scheduler = DispatchQueue(label: "spindle.music")
     private var timer: DispatchSourceTimer?
     private var running = false
@@ -212,9 +228,10 @@ final class MusicEngine {
     private var upcoming: Note?
     private var changeObserver: NSObjectProtocol?
 
-    init(seed: UInt64) {
+    init(seed: UInt64, tuning: Tuning = .dorian) {
         self.seed = seed
-        generator = MelodyGenerator(seed: seed)
+        self.tuning = tuning
+        generator = MelodyGenerator(seed: seed, tuning: tuning)
     }
 
     private func applyLevel(over seconds: Double) {
@@ -229,7 +246,7 @@ final class MusicEngine {
             let hardware = engine.outputNode.outputFormat(forBus: 0).sampleRate
             let sampleRate = hardware > 0 ? hardware : 44_100
             guard let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 2) else { return }
-            let synth = Synth(sampleRate: sampleRate, tonic: MelodyGenerator.tonic, seed: seed)
+            let synth = Synth(sampleRate: sampleRate, tuning: tuning, seed: seed)
             let node = AVAudioSourceNode(format: format) { _, _, frameCount, audioBufferList in
                 synth.render(frames: Int(frameCount), buffers: UnsafeMutableAudioBufferListPointer(audioBufferList))
                 return noErr

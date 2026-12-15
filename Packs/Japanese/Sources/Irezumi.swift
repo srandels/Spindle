@@ -10,7 +10,7 @@ struct Irezumi: Dressing {
     /// The season each story is told in, by the story's id.
     var seasons: [String: Season] = [:]
     /// Scene things that mean there is water underfoot.
-    var wet: Set<String> = ["river", "sea", "boat", "island", "star-river"]
+    var wet: Set<String> = ["river", "sea", "boat", "island", "star-river", "ship", "fishing-boat", "basket-boat", "sea-palace", "seabed", "coral", "wani"]
 
     private func season(_ s: Stretch) -> Season {
         if let id = s.story, let known = seasons[id] { return known }

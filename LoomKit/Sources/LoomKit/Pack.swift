@@ -1,7 +1,7 @@
 import Foundation
 
-/// One storytelling tradition: its look, its cast, its stories and their
-/// recordings. LoomKit knows what a pack is, and no pack by name.
+/// One storytelling tradition: its look, its music, its cast, its stories and
+/// their recordings. LoomKit knows what a pack is, and no pack by name.
 public struct Pack: Sendable {
     /// Lowercase letters, digits and hyphens: `greek`.
     public let id: String
@@ -14,8 +14,11 @@ public struct Pack: Sendable {
     public let calmCast: [String]
     /// The folder that holds `Stories/` and, if any, `Narration/`.
     public let resources: URL
+    /// How the music under its stories sounds.
+    public let tuning: Tuning
 
-    public init(id: String, name: String, summary: String, style: Style, cast: any Cast, calmCast: [String], resources: URL) {
+    public init(id: String, name: String, summary: String, style: Style, cast: any Cast, calmCast: [String], resources: URL,
+                tuning: Tuning = .dorian) {
         self.id = id
         self.name = name
         self.summary = summary
@@ -23,6 +26,7 @@ public struct Pack: Sendable {
         self.cast = cast
         self.calmCast = calmCast
         self.resources = resources
+        self.tuning = tuning
     }
 
     private var storiesFolder: URL { resources.appendingPathComponent("Stories", isDirectory: true) }
