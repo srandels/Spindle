@@ -4,6 +4,7 @@ narrator: man
 tones: tender, fun, bittersweet
 characters: Shiro
 order: 7
+without: plum, wisteria, cherry-tree, fallen-petals, irises, lotus, fox, white-fox, tanuki, hare, frog, crow, moon-hare, shrine, stone-lantern, sheaves
 
 [[scene: white-dog sit | old-man sit | old-woman stand | farmhouse]]
 [[mood:calm]]

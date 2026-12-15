@@ -1,0 +1,15 @@
+rarity: uncommon
+where: thread
+places: town, field, wild, shore, heights, open
+not-in: sparrow, tanabata
+about: Sparrows puffed up round against the cold, a lucky pattern on cloth. One of them is asleep.
+by: Spindle
+
+..#####...........
+.#ooooo#...#####..
+#oo#o#oo#.#ooooo#.
+#oo.+.oo##ooooooo#
+#.......##.##.##.#
+#o.....o##...+...#
+.#o...o#.#o.....o#
+..#####...#######.
