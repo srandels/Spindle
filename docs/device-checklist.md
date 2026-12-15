@@ -2,10 +2,15 @@
 
 The owner records results on a page that can be ticked: https://claude.ai/artifact/7vgRcBCfLqi6ogFCFEeaJ9. Results, notes and replies live there, not in this file. When a check is added or changed here, change the page too (`checklist/index.html`; how is in `docs/workflow.md`), and keep the ids of the checks already on it.
 
-## Eighth round: the endless loom is kept
+## Eighth round: every night its own cloth
 
 - [ ] Play an endless loom for a few minutes and leave it. It is in the Gallery as "The endless loom", with today's date, and opening it shows the cloth you watched.
 - [ ] Fall asleep to an endless loom, with the sleep timer on and the phone locked. In the morning its first hour is in the Gallery, once.
+- [ ] Two nights of one story are two cloths. Play the same story on two nights, or twice in one evening, and compare them in the Gallery. Clothes, borders and visitors differ, and you can still tell who is who and what happens.
+- [ ] Whoever wanders in belongs there. A visitor never looks like a part of the tale, nor stands in front of anybody. If something seems out of place, write its name, the story and the scene in the note.
+- [ ] Each cloth has a weaver's mark. A small patterned mark near the very top, different on every cloth. It looks woven in, and not like a logo.
+- [ ] There are small things to find. Some cloths hide one, and many have none. Nothing in the app says so. If you find one: did it feel like a gift, or like a mistake in the weaving? Tell me if you would like to see them all.
+- [ ] It is as smooth as before. Weaving, scrolling Home and opening the Gallery, with the fuller cloths.
 
 ## Seventh round: ten stories each, Home by tradition, and a living cloth
 
