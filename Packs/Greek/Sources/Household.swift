@@ -13,7 +13,7 @@ enum Household {
         switch look.choice(0, of: 3) {
         case 1: for x in stride(from: -12.0, through: 12.0, by: 6) { d.path([(x - 2.4, -16), (x, -24), (x + 2.4, -16)], 1, .slip) }
         case 2: for x in [-10.0, 0, 10] { d.path(arc(x, -20, 3.6, from: 0, to: 360, steps: 12), 1, .slip) }
-        default: d.path((0...12).map { (-14 + Double($0) * 2.34, $0 % 2 == 0 ? -17.0 : -22.0) }, 1, .slip)
+        default: d.path((0...12).map { (i: Int) -> (Double, Double) in let x: Double = -14 + Double(i) * 2.34, y: Double = i % 2 == 0 ? -17 : -22; return (x, y) }, 1, .slip)
         }
         d.ground()
         return d
@@ -54,7 +54,7 @@ enum Household {
             d.path([(x - 3, y + 1), (x + 3, y - 2)], 1)
         }
         d.poly([(-8, 0), (8, 0), (14, -21), (-14, -21)])
-        for (y, w) in [(-5.0, 8.6), (-10.5, 10.2), (-16, 11.8)] { d.path((0...8).map { (-w + Double($0) * w / 4, y + ($0 % 2 == 0 ? 1.2 : -1.2)) }, 1, .slip) }
+        for (y, w) in [(-5.0, 8.6), (-10.5, 10.2), (-16, 11.8)] { d.path((0...8).map { (i: Int) -> (Double, Double) in let x: Double = -w + Double(i) * w / 4, up: Double = i % 2 == 0 ? 1.2 : -1.2; return (x, y + up) }, 1, .slip) }
         d.path([(-14, -21), (14, -21)], 2, .red)
         d.ground()
         return d
@@ -98,7 +98,7 @@ enum Household {
         d.poly([(-16, -32), (22, -32), (22, drop), (-16, drop)])
         switch look.choice(0, of: 3) {
         case 1: for x in stride(from: -12.0, through: 18, by: 6) { d.path([(x, -30), (x, drop + 2)], 1, .slip) }
-        case 2: for y in [-27.0, -21, -15] { d.path((0...9).map { (-14 + Double($0) * 3.8, y + ($0 % 2 == 0 ? 1.4 : -1.4)) }, 1, .slip) }
+        case 2: for y in [-27.0, -21, -15] { d.path((0...9).map { (i: Int) -> (Double, Double) in let x: Double = -14 + Double(i) * 3.8, up: Double = i % 2 == 0 ? 1.4 : -1.4; return (x, y + up) }, 1, .slip) }
         default: for y in [-28.0, -21, -14] { for x in stride(from: -11.0, through: 18, by: 7) { d.ell(x, y, 1.1, 1.1, .slip) } }
         }
         d.path([(-16, drop), (22, drop)], 1.8, .red)

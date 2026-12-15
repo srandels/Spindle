@@ -139,7 +139,7 @@ enum SetPieces {
         switch look.choice(0, of: 3) {
         case 1:  // two snakes, tail to tail
             for s in [-1.0, 1.0] {
-                d.path((0...14).map { (s * (4 + Double($0) * 2), -109.4 + 1.5 * sin(Double($0) * 0.9)) }, 1.7)
+                d.path((0...14).map { (i: Int) -> (Double, Double) in let x: Double = s * (4 + Double(i) * 2), y: Double = -109.4 + 1.5 * sin(Double(i) * 0.9); return (x, y) }, 1.7)
                 d.ell(s * 4, -112, 2, 2)
             }
             d.ell(0, -114, 2, 2, .red)
