@@ -6,6 +6,7 @@ The owner records results on a page that can be ticked: https://claude.ai/artifa
 
 Asked once, not for each device. The pictures are at https://claude.ai/artifact/6s9aTYdosqRx1yNZBQY4LP.
 
+- [ ] Listen to Sif's golden hair and Idun's apples as Hansi tells them, on the pictures page. Say if a name is said wrongly, a word is slurred or missing, or the voice changes between parts.
 - [ ] Look over Sif's golden hair and Idun's apples as woven, by day and by firelight. Is this the cloth for the Norse myths?
 - [ ] Where a story ends, should the serpent take its own tail in its mouth, or tie a knot as on the rune stones?
 - [ ] Are the words of Sif's golden hair and Idun's apples final, so Hansi can record them? About 5,000 ElevenLabs credits, one take each.
