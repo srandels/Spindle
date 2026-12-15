@@ -11,6 +11,11 @@ final class FrameDriver: NSObject {
         didSet { if quick != oldValue { setRate() } }
     }
 
+    /// At most 30 frames a second, for what moves so slowly that more would not be seen.
+    var calm = false {
+        didSet { if calm != oldValue { setRate() } }
+    }
+
     var isRunning: Bool { link != nil }
 
     func start(_ onFrame: @escaping (TimeInterval) -> Void) {
@@ -30,7 +35,8 @@ final class FrameDriver: NSObject {
 
     private func setRate() {
         link?.preferredFrameRateRange = quick ? CAFrameRateRange(minimum: 80, maximum: 120, preferred: 120)
-                                              : CAFrameRateRange(minimum: 30, maximum: 60, preferred: 60)
+            : calm ? CAFrameRateRange(minimum: 15, maximum: 30, preferred: 30)
+            : CAFrameRateRange(minimum: 30, maximum: 60, preferred: 60)
     }
 
     @objc private func frame() {
