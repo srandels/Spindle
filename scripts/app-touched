@@ -1,0 +1,23 @@
+#!/bin/sh
+# Reads the names of changed files, one to a line. Prints "true" if the app must
+# be built and tested on a Mac because of one of them, and "false" if not.
+#
+# GitHub's Macs are scarce, and Linux already tests the loom, every tradition
+# and the developer tools. So a Mac is for the app and what it is built on.
+# Whatever is not named here needs one. docs/workflow.md says why this is enough.
+set -eu
+app=false
+while IFS= read -r name; do
+  case $name in
+    '') ;;
+    scripts/app-touched) app=true ;;                     # this rule itself
+    .github/workflows/ci.yml) app=true ;;                # how the app is tested
+    *.md | LICENSE | LICENSE-CONTENT | .gitignore) ;;    # documents
+    docs/* | checklist/* | research_notes/* | .claude/* | .githooks/* | .github/* | scripts/*) ;;
+    LoomKit/Tests/*) ;;
+    Packs/Package.swift | Packs/Registry/*) app=true ;;  # which traditions the app holds
+    Packs/*) ;;                                          # traditions, and the rules for them
+    *) app=true ;;
+  esac
+done
+echo "$app"
