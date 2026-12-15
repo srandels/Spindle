@@ -177,7 +177,7 @@ public enum Composer {
                     usualScale = nil
                     continue
                 }
-                if s >= 0.55 { shared = s; break }
+                if s >= 0.5 { shared = s; break }
             }
             if let drop = row.lastIndex(where: { $0.category == .setPiece }) {
                 row.remove(at: drop)
