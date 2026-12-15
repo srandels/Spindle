@@ -98,20 +98,24 @@ enum SeasonMarks {
         }
     }
 
-    /// Small maple leaves, and the fan of the ginkgo.
+    /// Small maple leaves, with other leaves among them.
     private static let smallLeaves: [Stamp] = [
         Stamp(4) { x, y in
             let rows = ["...#...", ".#.#.#.", "..###..", "#######", "..###..", ".#.#.#.", "...#..."]
             guard abs(x) <= 3, abs(y) <= 3 else { return nil }
             return Array(rows[Int(y) + 3])[Int(x) + 3] == "#" ? .red : nil
         },
-        Stamp(5) { x, y in
-            let d = (x * x + (y - 3) * (y - 3)).squareRoot()
-            if abs(x) < 0.6, y >= 2 { return .glaze }
-            guard y < 2.6, abs(x) < (3 - y) * 1.1, d < 7 else { return nil }
-            return d > 5.8 || (abs(x) < 0.6 && y < -1) ? .glaze : .clay
-        },
+        fallen(30), fallen(-50),
     ]
+
+    /// A plain long leaf, blue-grey, with its rib.
+    private static func fallen(_ turn: Double) -> Stamp {
+        Stamp(5) { x, y in
+            let t = turn * .pi / 180, u = x * cos(t) + y * sin(t), v = -x * sin(t) + y * cos(t)
+            let d = u * u / 19 + v * v / 4.4
+            return d < 1 ? (abs(v) < 0.5 && u < 2 ? .clay : .slip) : nil
+        }
+    }
 
     // MARK: Winter
 
@@ -119,15 +123,16 @@ enum SeasonMarks {
     private static let crystals: [Stamp] = [0, 1].map { kind in
         Stamp(9) { x, y in
             let d = (x * x + y * y).squareRoot()
-            if d > 9.2 { return nil }
-            // A round of black, for the flake to lie on.
-            if d > 8.2 { return .clay }
+            if d > 8.6 { return nil }
+            var near = d - 1.8
             for i in 0..<3 {
-                let t = Double(i) * .pi / 3, u = x * sin(t) - y * cos(t), v = abs(x * cos(t) + y * sin(t))
-                if v < 0.62, abs(u) < 7 { return .clay }
-                if kind == 0 { if abs(abs(u) - 4 - v) < 0.6, v < 2.4 { return .clay } } else if abs(u) > 4.6, abs(u) < 6.8, v < 1.5 { return .clay }
+                let t = Double(i) * .pi / 3, u = abs(x * sin(t) - y * cos(t)), v = abs(x * cos(t) + y * sin(t))
+                near = min(near, max(v - 0.62, u - 7.4))
+                // Barbs, or a bar across each arm.
+                if kind == 0 { near = min(near, max(abs(u - 4 - v) - 0.6, v - 2.4)) } else { near = min(near, max(abs(u - 5) - 0.7, v - 1.8)) }
             }
-            return d < 1.8 ? .clay : .glaze
+            // Black close about it, so that it stands out on bare ground too.
+            return near <= 0 ? .clay : near < 1.5 ? .glaze : nil
         }
     }
 

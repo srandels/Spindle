@@ -272,7 +272,7 @@ struct Irezumi: Dressing {
             }
         }
         // Between them the black thins a little, as ink does.
-        return bayer(sx, sy) < 0.34 + 0.22 * sin(Double(sy) / 9 + Double(sx) / 61) ? .slip : .glaze
+        return bayer(sx, sy) < 0.16 + 0.2 * sin(Double(sy) / 9 + Double(sx) / 61) ? .slip : .glaze
     }
 
     /// How far inside a cloud (positive) or outside it (negative) a thread is, and whether it is on a curl.
@@ -424,9 +424,18 @@ struct Irezumi: Dressing {
     }
 
     private func heavy(_ sx: Int, _ sy: Int, _ seed: UInt64, _ w: Weather) -> ThreadColor {
-        if w.wind == 3 { return curled(sx, sy, seed, pitch: 24, weight: 2) }
+        if w.wind == 3 {
+            // Only the curls of the wind are left bare, and the rest is dark.
+            let cx = floorDiv(sx, 58), cy = floorDiv(sy, 40), c = hash2(cx, cy, seed: seed ^ 0xC0A2)
+            let dx = Double(sx - cx * 58 - 12 - Int(c % 34)), dy = Double(sy - cy * 40 - 12 - Int((c >> 8) % 16)), d = (dx * dx + dy * dy).squareRoot()
+            if c % 3 != 0, d < 9 {
+                let turn = (atan2(dy, dx) / (2 * .pi) + 1).truncatingRemainder(dividingBy: 1)
+                return (d / 4.4 - turn + 2).truncatingRemainder(dividingBy: 1) < 0.36 ? .clay : .glaze
+            }
+            if c % 3 != 0, dy > 7, dy < 9, dx > 0, dx < 26 { return .clay }
+        }
         if w.wind == 4 { return mist(sx, sy, seed, pitch: 34, weight: 2.4) }
-        let pitch = [23, 31, 17][w.wind]
+        let pitch = [23, 31, 17, 27][min(w.wind, 3)]
         let wave = Int((2.5 * sin(Double(sx) / 27)).rounded())
         let y = sy + wave
         let r = floorDiv(y, pitch), ly = y - r * pitch

@@ -296,6 +296,20 @@ extension Things {
         return k.done()
     }
 
+    /// Little fish, all turning the same way.
+    static func smallFry(_ look: Look = .plain) -> Drawing {
+        var k = Ink()
+        let school: [[(Double, Double)]] = [[(-18, -3), (2, -14), (17, -1)], [(-20, -14), (-4, -2), (12, -16), (24, -5)], [(-12, -13), (10, -4)]]
+        let c = look.choice(1, of: 3)
+        for (i, (x, y)) in school[look.choice(0, of: 3)].enumerated() {
+            let fill: ThreadColor = [i % 2 == 0 ? .slip : .clay, i % 2 == 0 ? .red : .clay, .slip][c]
+            k.group([poly([(x - 6, y), (x - 13, y - 4.6), (x - 13, y + 4.6)]), ell(x, y, 8.4, 4)], fill)
+            k.line(arcPts(x + 3, y, 2.4, 3.4, from: 200, to: 340, steps: 5), 1, fill == .clay ? .slip : .clay)
+            k.dot(P(x + 5, y - 0.8), 1)
+        }
+        return k.done()
+    }
+
     static func seahorse(_ look: Look = .plain) -> Drawing {
         let fill: ThreadColor = look.choice(0, of: 2) == 1 ? .slip : .clay
         var k = Ink()

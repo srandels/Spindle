@@ -40,7 +40,7 @@ final class JapaneseWorldTests: XCTestCase {
         for scene in scenes {
             for actor in scene { if let seasons = JapaneseCast.seasonal[actor.name] { XCTAssertTrue(seasons.contains(.blossom), actor.name) } }
             let place = world.place(of: SceneSpec(actors: scene, firstWord: 0, wordCount: 1))
-            for guest in callers where guest.places.isEmpty || place.map(guest.places.contains) ?? false {
+            for guest in callers where guest.places.isEmpty || guest.places.contains(place) {
                 if let seasons = JapaneseCast.seasonal[guest.actor.name] {
                     XCTAssertTrue(seasons.contains(.blossom), "\(guest.actor.name) could come to \(scene.map(\.name))")
                 }
@@ -64,7 +64,7 @@ final class JapaneseWorldTests: XCTestCase {
     /// Wherever the stories go, someone or something may come by.
     func testMostScenesAreSomewhere() throws {
         for story in try Japanese.pack().stories() {
-            let known = story.scenes.filter { world.place(of: $0) != nil }.count
+            let known = story.scenes.filter { world.place(of: $0) != .open }.count
             XCTAssertGreaterThanOrEqual(Double(known), Double(story.scenes.count) * 0.7, story.id)
         }
     }

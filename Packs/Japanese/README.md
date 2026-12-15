@@ -10,11 +10,21 @@ Irezumi took its pictures from the woodblock prints of the nineteenth century, a
 - **One season to a story.** Whatever drifts through the piece (blossom, stars, maple or snow) is set once for a story and never changes inside it. Momotaro is told in spring, Tanabata on its summer night. A story's season is named in `Irezumi.storySeasons` in `Sources/JapaneseStyle.swift`; a story not named there is told in spring.
 - **Mood changes the weather, never the season.** Calm: long level wind bars. Wonder: cloud that opens. Storm: cloud driven close and a crack of lightning. Dark: heavy black.
 - **The order of the world.** Water underfoot only where the scene has water in it (a river, the sea, a boat, an island, the sea bed and what stands on it, the river of stars); stone underfoot on dry land; wind and cloud above.
-- **One edge.** The background stops short of the cloth's edge in a row of round lobes, and after the last scene it closes to a clean band of bare ground.
+- **One edge.** The background stops short of the cloth's edge, on most nights in a row of round lobes, and after the last scene it closes to a clean band of bare ground.
 - **The endless loom is a cherry blossom storm** (*sakura fubuki*).
 - Shading (*bokashi*) is woven as a dither of black and grey threads thinning into bare ground. By firelight the ground goes dark and the line glows grey.
 
 The style id is `japanese-irezumi`, drawn by the dressing in `Sources/Irezumi.swift`. Figures are drawn as tattoo flash (`Sources/Ink.swift`): a black line round bare ground or a flat fill.
+
+### What a night decides
+
+Two people who hear the same tale get two cloths. A night makes these choices once, from its seed, and keeps them from the first scene to the last (`Weather` in `Sources/Irezumi.swift`, `Dress` in `Sources/Wardrobe.swift`):
+
+- **The weather:** five winds (drifting, broad and fine bars, bars that curl at the end, and the stacked mist bands of old picture scrolls), four clouds, four waters, three kinds of ground, five edges, three weights of black, and four ways of drawing the season. The season itself is the story's and never changes.
+- **Dress:** the colour of cloth, its pattern (stripes, checks, waves, hemp leaf, crests, scattered leaves, arrow feathers, dots, lattice, scales), hems, sashes, hair and hats, and small differences of build. What tells who someone is stays: Momotaro's red jacket and peach, Kaguya's hair, Kintaro's bib.
+- **Places and animals:** the shape of a pine, the roof of a farmhouse, the painting on a screen, the cloth on a loom, the spots on a dog. Shiro never has any.
+- **Who comes by:** guests where there is room, and one companion for the night. `Sources/World.swift` says who belongs where, what belongs to which season, and what is kept out of which story and why. No person is ever a guest.
+- **The weaver's mark:** a small vermilion figure in a round crest at the head of the cloth, where a painter would set his seal.
 
 ### With respect
 
@@ -26,10 +36,15 @@ Irezumi is a living art with living masters, and has long been looked down on in
 
 - **People:** Kaguya (hair to her hem), the emperor (upright tail to his cap), a samurai (two swords, wide shoulders), a fisherman in a straw skirt and the same man old, the sea princess (a red scarf that floats), the sea king (a dragon on his head), Kintaro (a red bib and nothing on it), a mother, a daughter, a little girl, a villager (red headcloth), the bad neighbour, a sparrow in kimono, and the two brothers, hunter and fisher, with their knees tied in the old way.
 - **Held:** axe, bow, bowl, box, branch, hoe, hook, jewel, letter, mallet, mirror, rod.
+- **People no story names:** a farmer in a sedge hat, a woman with a basket of firewood on her back, a traveller in a straw cape. They are for the endless loom.
+- **Held, beyond the stories:** pinwheel, umbrella, lantern, broom, sheaf, fish.
+- **About the place:** crane and cranes, heron, crow, ducks, geese, plovers, cat (`sit`, `walk`, `sleep`), fox and white fox, tanuki, frog, crab, shrimp, seahorse, little fish, butterflies, dragonflies, fireflies, the hare in the moon, a paper crane.
+- **Gardens and paths:** plum, wisteria, willow, camellia, chrysanthemums, pampas, irises, lotus, koi pond, stone lantern, torii, small shrine, kite; underfoot, stepping stones, fallen petals, fallen leaves, young rice, mats.
+- **House, yard and shore:** hearth, lamp, flower vase, koto, water jar, spinning wheel, well, persimmons, rice sheaves, waterwheel, a kimono length on a rack, an umbrella set out to dry, a snowman, a man mending a net, a drying rack, far sails, shells, kelp.
 - **Animals:** a white dog, bear, hare, deer, sparrow, swallow, turtle, jellyfish (`walk`, with his shell; `soft`, without), octopus, bream, wani, and a school of fishes.
 - **One drawing for two.** The loom sets things side by side and never one on top of another, so anyone riding or climbing is drawn together with what carries them: `bear ridden`, `turtle ridden`, `jellyfish ridden`, `wani ridden`, `well-tree climbed`, `cherry-tree climbed`, `fallen-pine crossed`, `fishing-boat`, `basket-boat`. These count as animals or things, so a scene made only of them has no figure in it.
 - **More than one state:** `cherry-tree` is `bare`, `bloom` or `climbed`; `small-box` and `big-box` are `shut` or `open`.
-- **Out of season:** `cherry-tree` belongs to spring, `maple` to autumn and `snowfield` to winter. A test holds every story to its own season.
+- **Out of season:** `cherry-tree` belongs to spring, `maple` to autumn and `snowfield` to winter. What else belongs to a season is listed in `JapaneseCast.seasonal`. Tests hold every story, and every guest, to the season.
 
 ## Where the stories come from
 
@@ -53,7 +68,7 @@ Each is retold in new words, named in the `source:` line of its script. The sour
 | `Stories/` | The scripts, `<id>.story`. |
 | `Narration/` | Recordings, `<id>.m4a`, with the time of each word in `<id>.timings.json` and who speaks in `<id>.credits.json`. |
 | `Motifs/` | Ornament charts. |
-| `Sources/` | The pack, its style and dressing, and the cast: people and what they hold (`People.swift`), and animals, places and things (`Things.swift`, `Beasts.swift`, `Places.swift`). |
+| `Sources/` | The pack, its style and dressing, and the cast: people and what they hold (`People.swift`), how they are dressed (`Wardrobe.swift`), animals, places and things (`Things.swift`, `Beasts.swift`, `Places.swift`, `Visitors.swift`, `Garden.swift`, `Village.swift`), and what may turn up where (`World.swift`). |
 | `Tests/` | What is particular to this tradition. |
 
 ## Who made it, and what you may do with it

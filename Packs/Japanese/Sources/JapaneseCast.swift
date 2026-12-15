@@ -15,8 +15,8 @@ struct JapaneseCast: Cast {
                                                   ("crane", []), ("heron", []), ("crow", []), ("ducks", []), ("cat", ["sit", "walk", "sleep"]),
                                                   ("fox", ["stride", "sit"]), ("white-fox", ["stride", "sit"]), ("tanuki", []), ("frog", []), ("crab", []),
                                                   ("shrimp", []), ("seahorse", []), ("moon-hare", []), ("paper-crane", []),
-                                                  ("cranes", []), ("geese", []), ("plovers", []), ("butterflies", []), ("dragonflies", []), ("fireflies", [])]
-    static let birds: Set<String> = ["pheasant", "magpie", "fishes", "cranes", "geese", "plovers", "butterflies", "dragonflies", "fireflies"]
+                                                  ("cranes", []), ("geese", []), ("plovers", []), ("butterflies", []), ("dragonflies", []), ("fireflies", []), ("small-fry", [])]
+    static let birds: Set<String> = ["pheasant", "magpie", "fishes", "cranes", "geese", "plovers", "butterflies", "dragonflies", "fireflies", "small-fry"]
     static let setPieces = ["peach", "pine", "farmhouse", "washing-rock", "boat", "gate", "far-mountain", "loom", "bridge", "bamboo",
                             "bamboo-grove", "shining-bamboo", "tiny-girl", "hall", "screen", "fire", "ship", "fishing-boat", "basket-boat",
                             "sea-palace", "coral", "well-tree", "smoke-box", "mirror-stand", "gold", "mortar", "small-box", "big-box",
@@ -136,6 +136,7 @@ struct JapaneseCast: Cast {
         case "tanuki": return Things.tanuki(look)
         case "frog": return Things.frog(look)
         case "crab": return Things.crab(look)
+        case "small-fry": return Things.smallFry(look)
         case "shrimp": return Things.shrimp()
         case "seahorse": return Things.seahorse(look)
         case "moon-hare": return Things.moonHare()

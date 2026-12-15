@@ -268,8 +268,10 @@ extension Things {
             k.line([(x, -11 - 23 * s), (x + 0.6 * s, -14)], 1.2, .red)
             k.group([poly([(x - 12 * s, -8), (x - 4 * s, -6), (x + 8 * s, -6), (x + 16 * s, -10), (x + 9 * s, -2), (x - 9 * s, -2)])], .slip)
         }
+        // Far out, so they ride above the near waves.
         k.line([(-46, -1), (46, -1)], 1.6); k.line([(-40, -4), (-30, -4)], 1, .slip); k.line([(20, -4), (28, -4)], 1, .slip)
-        return k.done()
+        var d = k.d.transformed(scale: 1, mirrored: false, dx: 0, dy: -13); d.anchors = ["feet": P(0, 0)]
+        return d
     }
 
     static func shells(_ look: Look = .plain) -> Drawing {
