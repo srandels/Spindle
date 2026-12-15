@@ -171,6 +171,80 @@ extension Things {
         return k.done()
     }
 
+    /// A dish of oil with a flame in it, on an iron spike.
+    static func lamp(_ look: Look) -> Drawing {
+        var k = Wool()
+        let dish: ThreadColor = [.red, .glaze][look.choice(0, of: 2)], tall = [36.0, 46][look.choice(1, of: 2)]
+        k.line([(0, 0), (0, -tall)], 2.4, .glaze)
+        for side in [-1.0, 1] { k.line([(0, -7), (6 * side, -3), (7 * side, 0)], 1.8, .glaze) }
+        switch look.choice(2, of: 3) {
+        case 0: k.cut([ell(0, -tall / 2, 3, 3)], .glaze)
+        case 1: for n in 0..<3 { k.cut([ell(0, -tall / 2 + Double(n - 1) * 5, 2.4, 1.6)], .glaze) }
+        default: for side in [-1.0, 1] { k.line([(0, -tall / 2 + 5), (4 * side, -tall / 2), (0, -tall / 2 - 5)], 1.5, .glaze) }
+        }
+        k.cut([poly([(-9, -tall - 5), (9, -tall - 5), (5, -tall + 1), (-5, -tall + 1)])], dish)
+        k.cut([poly([(-3.6, -tall - 6), (-3, -tall - 11), (0.6, -tall - 18), (3.4, -tall - 11), (3.2, -tall - 6)])], .slip, edge: .red)
+        return k.done()
+    }
+
+    /// Bars of metal waiting for the fire.
+    static func ingots(_ look: Look) -> Drawing {
+        var k = Wool()
+        let wools: [ThreadColor] = [[.slip, .glaze], [.glaze, .slip], [.slip, .slip]][look.choice(0, of: 3)]
+        for (row, xs) in [[-10.0, 10], [0.0]].enumerated() {
+            for x in xs {
+                let y = -Double(row) * 9.4
+                k.cut([poly([(x - 9, y), (x + 9, y), (x + 6, y - 8), (x - 6, y - 8)])], wools[row], edge: rim(wools[row]))
+                k.line([(x - 3, y - 4.2), (x + 3, y - 4.2)], 1.3, .red)
+            }
+        }
+        return k.done()
+    }
+
+    // MARK: Overhead, under a roof
+
+    /// What flies up from a forge.
+    static func sparks(_ look: Look) -> Drawing {
+        var k = Wool()
+        let shapes: [[(Double, Double)]] = [
+            [(-26, -4), (-19, -17), (-9, -8), (-3, -22), (6, -12), (13, -26), (20, -6), (27, -17)],
+            [(-20, -3), (-13, -13), (-22, -22), (-4, -8), (0, -20), (10, -28), (14, -11), (23, -20)],
+            [(-28, -14), (-17, -6), (-12, -21), (-1, -14), (7, -4), (11, -19), (21, -12), (24, -25)],
+        ]
+        for (n, at) in shapes[look.choice(0, of: 3)].enumerated() {
+            let (x, y) = at
+            if n % 3 == 2 { k.cut([poly([(x, y - 4), (x + 2.6, y), (x, y + 4), (x - 2.6, y)])], .slip, edge: .red) }
+            else { k.line([(x - 1.2, y + 2.4), (x + 1.2, y - 2.4)], 1.6, n % 2 == 0 ? .red : .slip) }
+        }
+        return k.done()
+    }
+
+    /// A lamp on three chains.
+    static func hangingLamp(_ look: Look) -> Drawing {
+        var k = Wool()
+        let bowl: ThreadColor = [.red, .glaze][look.choice(0, of: 2)], drop = [34.0, 42][look.choice(1, of: 2)]
+        for x in [-10.0, 10] { k.line([(0, -drop), (x, -6)], 1.2, .glaze) }
+        k.line([(0, -drop), (0, -drop - 4)], 2, .glaze)
+        k.cut([.polygon(arcPts(0, -6, 12, 9, from: 90, to: 270, steps: 12))], bowl)
+        k.cut([poly([(-13, -8), (13, -8), (13, -5), (-13, -5)])], .slip, edge: .glaze)
+        k.cut([poly([(-3.4, -9), (-2.8, -14), (0.6, -21), (3.2, -14), (3, -9)])], .slip, edge: .red)
+        return k.done()
+    }
+
+    /// Bunches tied to a beam to dry.
+    static func herbs(_ look: Look) -> Drawing {
+        var k = Wool()
+        let count = 3 + look.choice(0, of: 3), step = 15.0, half = Double(count - 1) * step / 2
+        for n in 0..<count {
+            let x = Double(n) * step - half, c: ThreadColor = [[.glaze, .red], [.red, .slip], [.slip, .glaze]][look.choice(1, of: 3)][n % 2]
+            k.line([(x, -24), (x, -18)], 1.2, .glaze)
+            for side in [-5.0, -2.6, 0, 2.6, 5] { k.line([(x, -18), (x + side, -4 + abs(side) * 0.5)], 1.2, .glaze) }
+            for (dx, y) in [(-5.0, -2.0), (0, -3), (5, -2), (-2.6, -8), (2.6, -8)] { k.dot(x + dx, y, 1.6, c) }
+        }
+        k.cut([poly([(-half - 9, -28), (half + 9, -28), (half + 9, -24), (-half - 9, -24)])], .red)
+        return k.done()
+    }
+
     static func woodpile(_ look: Look) -> Drawing {
         var k = Wool()
         let rows = [5, 4, 3 - look.choice(0, of: 2)]

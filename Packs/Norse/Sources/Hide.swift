@@ -21,7 +21,7 @@ struct Hide: Equatable {
     /// What lies between the two halves where they run side by side.
     enum Between: Int, CaseIterable { case bare, dots, lozenges, zigzag, bars }
     enum Head: Int, CaseIterable { case turnedUp, fromAbove, slender, open }
-    enum Marks: Int, CaseIterable { case mixed, lozenges, sprigs, dots, firs, rings, flock, chevrons }
+    enum Marks: Int, CaseIterable { case mixed, lozenges, sprigs, dots, firs, rings, herd, chevrons }
     /// The band woven under their feet.
     enum Ground: Int, CaseIterable { case bare, teeth, stripes, lozenges, blocks, pellets, waves }
     enum Cord: Int, CaseIterable { case twist, blocks, pales }
@@ -110,15 +110,18 @@ struct Hide: Equatable {
         .dots: ["..o..|.....|#...#", "#...#|.....|..o..", "#..o..#"],
         .firs: ["..#..|.###.|..#..|.###.|#####|..#..", "..#..|.###.|#####|..#..", "...#...|..###..|.#####.|...#...|..###..|.#####.|#######|...#..."],
         .rings: [".###.|#...#|#.o.#|#...#|.###.", ".#.|#.#|.#.", ".#...#.|#.#.#.#|.#...#."],
-        .flock: ["....##.|#..##o#|#####..|.####..|..#.#..", "......##.|#...####.|.######..|.######..|.#....#..|.#....#..", "...#...|..###..|..###..|#..#..#|#######|.#####."],
+        .herd: ["......##.|#...####.|.######..|.######..|.#....#..|.#....#..", ".##......|.####...#|..######.|..######.|..#....#.|..#....#.", "....##.|#..####|.#####.|.#...#.|.#...#."],
         .chevrons: ["...#...|..#.#..|.#...#.", "#...#...#|.#.#.#.#.|..#...#..", "..#..|.#.#.|#...#|..#..|.#.#.|#...#"],
     ].mapValues { $0.map { $0.split(separator: "|").map(Array.init) } }
 
     /// The mark at (x, y) of a scene's open ground, if one falls there.
     func mark(_ x: Int, _ y: Int, _ s: Stretch) -> ThreadColor? {
+        // The small horses are only a pattern, as in the old weavings, but not
+        // in the story that is about a horse.
+        let marks = self.marks == .herd && s.story == "wall" ? .sprigs : self.marks
         guard let charts = Self.charts[marks] else { return SerpentDrawing.mark(x, y, s) }
         let (cw, ch) = [(30, 25), (38, 21), (25, 32)][spacing]
-        let down = y + s.scene * 128, cy = floorDiv(down, ch), stagger = marks == .flock ? 0 : mod(cy, 2) * cw / 2
+        let down = y + s.scene * 128, cy = floorDiv(down, ch), stagger = marks == .herd ? 0 : mod(cy, 2) * cw / 2
         let cx = floorDiv(x + stagger, cw), h = hash2(cx, cy, seed: s.seed ^ 0x10E)
         let share: [Mood: UInt64] = [.calm: 34, .wonder: 52, .storm: 62, .dark: 70]
         guard h % 100 < share[s.mood] ?? 34 else { return nil }

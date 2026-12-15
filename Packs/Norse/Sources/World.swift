@@ -35,8 +35,12 @@ extension NorseCast {
             Guest("churn", in: [.field], weight: 6), Guest("sledge", in: [.field, .heights], weight: 6), Guest("rowan", in: [.field, .wild, .open], weight: 8),
             Guest("dog", in: [.field, .hall, .town, .open], weight: 8),
             // Indoors.
-            Guest("chest", in: [.hall], weight: 12, inTheDark: true), Guest("loom", in: [.hall], weight: 10), Guest("cauldron", in: [.hall, .town], weight: 10),
+            Guest("chest", in: [.hall, .underworld], weight: 12, inTheDark: true), Guest("loom", in: [.hall], weight: 10), Guest("cauldron", in: [.hall, .town, .underworld], weight: 10),
             Guest("barrels", in: [.hall, .town, .underworld], weight: 9, inTheDark: true),
+            Guest("mouse", in: [.hall, .town, .underworld, .field], weight: 11, inTheDark: true),
+            Guest("lamp", in: [.hall, .town, .underworld], weight: 12, inTheDark: true), Guest("ingots", in: [.underworld], weight: 12, inTheDark: true),
+            Guest("sparks", in: [.underworld], weight: 14, inTheDark: true), Guest("hanging-lamp", in: [.hall, .town, .underworld], weight: 12, inTheDark: true),
+            Guest("herbs", in: [.hall, .town], weight: 12, inTheDark: true),
             // A feast is open to everyone, and has music.
             Guest("harper", "sit", holds: "lyre", in: [.town], weight: 24), Guest("old-man", "stand", holds: "staff", in: [.town], weight: 8),
             // The wood.
@@ -53,7 +57,7 @@ extension NorseCast {
             Guest("northern-lights", in: [.heights, .heavens, .open], weight: 2),
         ],
         companions: [
-            Guest("hare", in: land), Guest("hedgehog", in: land), Guest("hen", in: land), Guest("dog", in: land.union([.shore, .hall, .town, .underworld])),
+            Guest("hare", in: land), Guest("hedgehog", in: land), Guest("mouse", in: land.union([.hall, .town, .underworld])), Guest("hen", in: land), Guest("dog", in: land.union([.shore, .hall, .town, .underworld])),
             Guest("otter", in: land.union([.shore])), Guest("squirrel", in: land), Guest("ptarmigan", in: land), Guest("fox", in: land),
             // Seldom seen.
             Guest("owl", in: land, weight: 1), Guest("white-reindeer", in: land, weight: 1), Guest("crane", in: land.union([.shore]), weight: 1),
@@ -75,6 +79,7 @@ extension NorseCast {
             [a("turf-house"), a("hen"), a("moon")],
             [a("storehouse"), a("hen"), a("fence")],
             [a("cauldron"), a("barrels"), a("dog")],
+            [a("chest"), a("mouse"), a("herbs")],
             [a("elk"), a("birch")],
             [a("whale"), a("sea"), a("moon")],
             [a("reindeer"), a("snow"), a("northern-lights")],
@@ -92,7 +97,7 @@ extension NorseCast {
         keptOut: [
             // The wolf is the story, and no beast is his kin or his prey. A bear's
             // sinews went into the ribbon. The water is a lake.
-            "fenrir": ["fox", "dog", "bear", "hare", "hen", "sheep", "cow", "elk", "reindeer", "white-reindeer", "whale", "seal", "puffin", "gull", "fish-rack"],
+            "fenrir": ["fox", "dog", "bear", "hare", "mouse", "hen", "sheep", "cow", "elk", "reindeer", "white-reindeer", "whale", "seal", "puffin", "gull", "fish-rack"],
             // Whatever is in that sea is the Serpent; nobody else is out on it, and
             // Hymir pulls up nothing before Thor does. The ox is the only beast.
             "fishing": ["whale", "salmon", "fish-rack", "otter", "reeds", "cow"],
@@ -102,7 +107,7 @@ extension NorseCast {
             // bird, no nut in a squirrel's paws, no other red fruit.
             "idun": ["geese", "gull", "crane", "owl", "swallow", "ptarmigan", "hen", "puffin", "squirrel", "rowan", "salmon", "seal"],
             // Three vessels hold the mead and no others. Odin is a snake, then an eagle.
-            "mead": ["barrels", "cauldron", "churn", "geese", "gull", "owl", "crane", "swallow", "ptarmigan", "beehive"],
+            "mead": ["barrels", "ingots", "sparks", "cauldron", "churn", "geese", "gull", "owl", "crane", "swallow", "ptarmigan", "beehive"],
             // The Ash has its own squirrel, stags and birds, and no tree stands by it.
             // Nothing with two round eyes may watch Odin give one.
             "mimir": ["squirrel", "elk", "reindeer", "white-reindeer", "owl", "birch", "rowan", "salmon", "otter", "crane", "hen"],
@@ -112,8 +117,8 @@ extension NorseCast {
             // Goat, wolf, gull and swan each have their own line to say.
             "skadi": ["sheep", "dog", "fox", "gull", "owl", "geese", "puffin", "crane", "skis", "white-reindeer"],
             // The cat is the Serpent, the race is Thjalfi's, old age wears a woman's
-            // shape, and a bag tied shut is the only baggage.
-            "utgard": ["whale", "hare", "chest", "loom", "churn", "old-man", "cow"],
+            // shape, and a bag tied shut is the only baggage. A mouse would set the cat to work.
+            "utgard": ["mouse", "whale", "hare", "chest", "loom", "churn", "old-man", "cow"],
             // A hoofed stranger would be Loki. Only the horse hauls, only one wall
             // goes up, and the swallows come with the summer that ends the bargain.
             "wall": ["elk", "reindeer", "white-reindeer", "cow", "sledge", "fence", "swallow"],

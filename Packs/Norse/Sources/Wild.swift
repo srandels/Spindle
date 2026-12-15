@@ -57,6 +57,22 @@ extension Things {
         return k.done()
     }
 
+    /// Up on its hind legs, with a grain of barley.
+    static func mouse(_ look: Look) -> Drawing {
+        var k = Wool()
+        let c = tint(look, [.glaze, .red])
+        k.line([(-5, -2), (-12, -1.4), (-17, -5), (-14, -10)], 1.5, c)
+        // One body, and a big round ear.
+        for s in [ell(-1, -6.6, 6.6, 6.6), cap(-1, -9, 4, -15, 5, 4.4), poly([(1, -18.6), (6, -18.4), (13, -13), (6, -11), (1, -11)]), cap(-4, -1, 6, -1, 1.4, 1.2)] { k.flat(s, c) }
+        k.cut([ell(0, -20, 4.4, 4.4)], c)
+        k.dot(0, -20, 1.8, c == .red ? .slip : .red)
+        k.dot(6, -15.4, 1, .clay)
+        k.dot(13, -13, 1.3, c == .red ? .glaze : .red)
+        k.cut([ell(8.6, -7, 2, 3.2)], .slip, edge: .glaze)
+        k.flat(cap(2, -8.4, 7, -7.6, 1.2, 1), c)
+        return k.done()
+    }
+
     static func squirrel(_ look: Look) -> Drawing {
         var k = Wool()
         let c = tint(look, [.red, .glaze])

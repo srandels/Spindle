@@ -9,16 +9,16 @@ struct NorseCast: Cast {
     static let creatures = ["boar", "horse", "mare", "sleipnir", "foal", "goat", "goat-cart", "ox", "wolf-cub", "wolf", "wolf-bound", "cat",
                             "midgard-serpent", "snake", "swan", "sleeping-giant", "fishing-boat"] + neighbours
     /// The wild and the tame that no story names.
-    static let neighbours = ["hare", "hedgehog", "squirrel", "otter", "fox", "bear", "elk", "reindeer", "white-reindeer", "owl", "ptarmigan", "crane",
+    static let neighbours = ["hare", "hedgehog", "mouse", "squirrel", "otter", "fox", "bear", "elk", "reindeer", "white-reindeer", "owl", "ptarmigan", "crane",
                              "sheep", "cow", "hen", "dog", "seal", "salmon", "whale", "puffin"]
     static let birds = ["raven", "eagle", "falcon", "gull", "swallow", "geese"]
     static let setPieces = ["hall", "forge", "apple-tree", "ash-tree", "longship", "mountain", "rock", "rainbow-bridge", "wall", "fire",
                             "half-wall", "castle", "glove", "oak", "pine", "trough", "feast-table", "well", "vats", "cliff", "curtain", "stone-sledge"] + yard
     /// What stands about a farm, a shore and a wood.
-    static let yard = ["turf-house", "storehouse", "fish-rack", "beehive", "loom", "cauldron", "barrels", "churn", "chest", "woodpile", "fence", "sledge", "skis",
+    static let yard = ["turf-house", "storehouse", "fish-rack", "beehive", "loom", "cauldron", "barrels", "churn", "chest", "lamp", "ingots", "woodpile", "fence", "sledge", "skis",
                        "picture-stone", "birch", "rowan", "ferns", "mushrooms", "reeds"]
     static let grounds = ["sea", "grass", "snow", "hay"]
-    static let skies = ["sun", "moon", "stars", "cloud", "northern-lights"]
+    static let skies = ["sun", "moon", "stars", "cloud", "northern-lights", "sparks", "hanging-lamp", "herbs"]
     /// Things drawn more than one way, and the words a story uses for each.
     static let variants = ["goat-cart": ["driven", "bridal"], "cat": ["lifted"], "fishing-boat": ["rowed", "hauling"], "midgard-serpent": ["asleep"], "well": ["eye"]]
     static let behind: Set<String> = ["mountain", "rainbow-bridge"]
@@ -59,8 +59,8 @@ struct NorseCast: Cast {
         case "boar": return Things.boar()
         case "horse": return Things.horse(look)
         case "hall": return Things.hall(look)
-        case "forge": return Things.forge()
-        case "apple-tree": return Things.tree(apples: true, rng: &rng)
+        case "forge": return Things.forge(look)
+        case "apple-tree": return Things.tree(apples: true, look, rng: &rng)
         case "ash-tree": return Things.tree(apples: false, rng: &rng)
         case "longship": return Things.longship(look)
         case "mountain": return Things.mountain(look)
@@ -105,6 +105,7 @@ struct NorseCast: Cast {
         case "hay": return Things.hay(rng: &rng)
         case "white-reindeer": return Things.reindeer(look, white: true)
         case "hare": return Things.hare(look)
+        case "mouse": return Things.mouse(look)
         case "hedgehog": return Things.hedgehog(look)
         case "squirrel": return Things.squirrel(look)
         case "otter": return Things.otter(look)
@@ -135,6 +136,11 @@ struct NorseCast: Cast {
         case "cauldron": return Things.cauldron(look)
         case "barrels": return Things.barrels(look)
         case "churn": return Things.churn(look)
+        case "sparks": return Things.sparks(look)
+        case "hanging-lamp": return Things.hangingLamp(look)
+        case "herbs": return Things.herbs(look)
+        case "lamp": return Things.lamp(look)
+        case "ingots": return Things.ingots(look)
         case "chest": return Things.chest(look)
         case "woodpile": return Things.woodpile(look)
         case "fence": return Things.fence(look)

@@ -93,6 +93,12 @@ final class NightTests: XCTestCase {
         }
     }
 
+    /// The loom sets these charts into any story's open ground, where nothing
+    /// can be kept out, so they are patterns and never pictures of a thing.
+    func testOrnamentsAreOnlyPatterns() throws {
+        XCTAssertEqual(Set(try Norse.pack().style.ornaments.names), ["lozenge", "lozenges", "lozenge-field", "lozenge-row", "chevrons", "twig", "teeth"])
+    }
+
     /// Nobody walks into a scene but at a feast.
     func testPeopleComeOnlyToAFeast() {
         for guest in cast.surroundings.guests where cast.isFigure(guest.actor.name) { XCTAssertEqual(guest.places, [.town]) }

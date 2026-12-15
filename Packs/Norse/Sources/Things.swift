@@ -162,8 +162,10 @@ enum Things {
     }
 
     /// A forge: the hearth with its fire, the bellows, and an anvil on a stump.
-    static func forge() -> Drawing {
+    static func forge(_ look: Look = .plain) -> Drawing {
         var k = Wool()
+        let build = look.choice(0, of: 4)
+        if build > 0 { return smithy(build, look) }
         // The bellows, a pair, with their nozzle to the fire.
         k.form([poly([(-44, -2), (-22, -9), (-22, -14), (-44, -22)])], .red)
         k.line([(-42, -12), (-23, -11.5)], 1, .clay)
@@ -185,13 +187,47 @@ enum Things {
         return k.done().transformed(scale: 1.4, mirrored: false, dx: 0, dy: 0)
     }
 
+    /// Other smiths build closer: the bellows small, the anvil by the fire.
+    private static func smithy(_ build: Int, _ look: Look) -> Drawing {
+        var k = Wool()
+        let leather: ThreadColor = [.red, .slip][look.choice(1, of: 2)], block: ThreadColor = [.red, .slip][look.choice(2, of: 2)]
+        k.cut([poly([(-33, -3), (-17, -9), (-17, -13), (-33, -20)])], leather, edge: rim(leather))
+        for x in [-28.0, -23] { k.line([(x, -7), (x, -15)], 1, rim(leather)) }
+        k.form([cap(-33, -20, -36, -27, 1.4, 1.4)], .glaze)
+        k.form([cap(-17, -11, -12, -11, 1.6, 1.2)], .glaze)
+        switch build {
+        case 1:
+            // An oven with a round mouth.
+            k.form([.polygon([P(-13, 0)] + arcPts(0, -16, 13, 18, from: -90, to: 90, steps: 12) + [P(13, 0)])], .glaze)
+            k.cut([.polygon([P(-7.6, -3)] + arcPts(0, -13, 7.6, 10, from: -90, to: 90, steps: 10) + [P(7.6, -3)])], .clay)
+            k.flat(poly([(-6, -4), (-4, -15), (-1.6, -10), (0.6, -20), (3, -10), (5, -14), (6, -4)]), .red)
+            k.flat(poly([(-3, -4), (0.4, -13), (3.4, -4)]), .slip)
+        case 2:
+            // Field stones in a ring, and a high fire.
+            k.form([poly([(-11, -8), (-9, -26), (-5, -17), (-1, -40), (4, -20), (7, -29), (11, -8)])], .red)
+            k.pale([poly([(-5, -9), (-3, -20), (-0.6, -28), (2.6, -18), (5, -9)])])
+            for (x, r) in [(-10.0, 5.4), (0, 6), (10.4, 5.2)] { k.form([ell(x, -r + 0.6, r, r)], .glaze) }
+        default:
+            // A tall hearth of brick, with a chimney hood's two arms.
+            k.form([poly([(-9, -20), (-7, -34), (-3, -26), (0, -42), (4, -27), (7, -33), (9, -20)])], .red)
+            k.pale([poly([(-4, -20), (-1, -32), (4, -20)])])
+            k.form([poly([(-12, 0), (12, 0), (12, -20), (-12, -20)])], .glaze)
+            for y in [-6.6, -13.2] { k.line([(-12, y), (12, y)], 1, .clay) }
+            for (x, y) in [(-4.0, -20.0), (5, -20), (0, -13), (-5, -6.6), (5, -6.6)] { k.line([(x, y), (x, y + 6.6)], 1, .clay) }
+        }
+        k.cut([poly([(18, 0), (28, 0), (27, -11), (19, -11)])], block, edge: rim(block))
+        k.form([poly([(15, -11), (31, -11), (35, -14.5), (31, -18), (15, -18)])], .glaze)
+        return k.done().transformed(scale: 1.12, mirrored: false, dx: 0, dy: 0)
+    }
+
     /// A tree with its limbs in pairs, as the great tree of the Överhogdal
     /// weaving stands. With fruit it is Idun's; without, and taller, the ash.
-    static func tree(apples: Bool, rng: inout SeededRandom) -> Drawing {
+    static func tree(apples: Bool, _ look: Look = .plain, rng: inout SeededRandom) -> Drawing {
         var k = Wool()
         let height = apples ? 84.0 : 108.0, tiers = apples ? 4 : 6
         k.form([poly([(-3.2, 0), (3.2, 0), (1.8, -height), (-1.8, -height)]), poly([(-9, 0), (9, 0), (3, -7), (-3, -7)])], .glaze)
         var fruit: [Point] = []
+        let fruitWool: ThreadColor = [.red, .slip][look.choice(0, of: 2)]
         for i in 0..<tiers {
             let t = Double(i) / Double(tiers - 1)
             let y = -(apples ? 26.0 : 22.0) - t * (height - (apples ? 40 : 34))
@@ -206,7 +242,7 @@ enum Things {
             }
         }
         k.form([ell(0, -height - 3, 4.5, 5.5)], apples ? .glaze : .slip, edge: apples ? .clay : .glaze)
-        if apples { for p in fruit { k.form([.ellipse(center: p, rx: 3.3, ry: 3.3, rotation: 0)], .red) } }
+        if apples { for p in fruit { k.form([.ellipse(center: p, rx: 3.3, ry: 3.3, rotation: 0)], fruitWool, edge: rim(fruitWool)) } }
         return k.done()
     }
 
@@ -390,13 +426,13 @@ enum Things {
         case 1:
             // Long swells, one line under another.
             for (n, y) in [-4.0, 0.4, 4.6].enumerated() {
-                k.line((0...54).map { P(-108 + Double($0) * 4, y + 2 * sin(Double($0) * 0.58 + Double(n) * 2)) }, 1.6, n == 1 ? .red : .glaze)
+                k.line((0...53).map { P(-106 + Double($0) * 4, y + 2 * sin(Double($0) * 0.58 + Double(n) * 2)) }, 1.6, n == 1 ? .red : .glaze)
             }
             return k.done()
         case 2:
             // Scales, as a fish has them.
-            for row in 0..<2 { for i in -7...7 {
-                k.line(arcPts(Double(i) * 15 + (row == 0 ? 0 : 7.5), 1 + Double(row) * 5, 7.4, 6.6, from: -90, to: 90, steps: 8), 1.5, row == 0 ? .glaze : .red)
+            for row in 0..<2 { for i in -7...(7 - row) {
+                k.line(arcPts(Double(i) * 14.6 + (row == 0 ? 0 : 7.3), 1 + Double(row) * 5, 7.4, 6.6, from: -90, to: 90, steps: 8), 1.5, row == 0 ? .glaze : .red)
             } }
             return k.done()
         case 3:
