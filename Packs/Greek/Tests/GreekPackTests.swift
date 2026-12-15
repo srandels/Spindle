@@ -10,6 +10,7 @@ final class GreekPackTests: XCTestCase {
         XCTAssertEqual(pack.name, "Greek myths")
         XCTAssertEqual(pack.style.id, "greek-black-figure")
         XCTAssertEqual(pack.calmCast, ["dolphin", "bird", "owl", "deer", "ship", "tree", "olive", "waves", "stars", "moon"])
+        XCTAssertEqual(pack.tuning, .dorian, "the music it has always had")
     }
 
     /// The stories Spindle began with, in the order Home has always shown

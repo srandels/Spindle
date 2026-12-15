@@ -1,6 +1,7 @@
 import XCTest
 import SwiftData
 import LoomKit
+import Packs
 @testable import Spindle
 
 final class SavedTapestryTests: XCTestCase {
@@ -122,6 +123,13 @@ final class SavedTapestryTests: XCTestCase {
         let packs = [greek, try pack("two", palette: .odd, stories: [:])]
         XCTAssertEqual(GalleryPalette.palette(forStyleID: "two-cloth", packs: packs), .odd)
         XCTAssertEqual(GalleryPalette.palette(forStyleID: "greek-black-figure", packs: packs), greek.style.palette)
+    }
+
+    func testAKeptClothPlaysItsOwnTraditionsMusic() throws {
+        let packs = try Packs.all()
+        for pack in packs { XCTAssertEqual(GalleryTuning.tuning(forStyleID: pack.style.id, packs: packs), pack.tuning, pack.id) }
+        XCTAssertEqual(GalleryTuning.tuning(forStyleID: "gone", packs: packs.reversed()), packs.last?.tuning, "the first pack's")
+        XCTAssertEqual(GalleryTuning.tuning(forStyleID: "gone", packs: []), .dorian)
     }
 
     /// A tradition can leave the app; a cloth woven in it still opens, in the first pack's colours.

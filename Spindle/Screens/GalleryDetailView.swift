@@ -7,6 +7,7 @@ struct GalleryDetailView: View {
     let item: GalleryItem
     /// Nil only if the app's own files cannot be read.
     let palette: Palette?
+    let tuning: Tuning
     let onClose: () -> Void
     /// Takes up the story where it was left; nil when it has been told to the end.
     var onCarryOn: (() -> Void)?
@@ -60,7 +61,7 @@ struct GalleryDetailView: View {
         .background(Theme.kiln.ignoresSafeArea())
         .onAppear {
             guard music == nil else { return }
-            let made = GalleryMusic(music: MusicEngine(seed: item.saved.clothSeed))
+            let made = GalleryMusic(music: MusicEngine(seed: item.saved.clothSeed, tuning: tuning))
             made.begin(title: item.saved.title)
             music = made
         }

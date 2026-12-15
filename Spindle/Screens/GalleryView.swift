@@ -54,6 +54,13 @@ enum GalleryPalette {
     }
 }
 
+enum GalleryTuning {
+    /// The music of the tradition a kept cloth was woven in, or the first one's if it has left the app.
+    static func tuning(forStyleID id: String, packs: [Pack]) -> Tuning {
+        (packs.first { $0.style.id == id } ?? packs.first)?.tuning ?? .dorian
+    }
+}
+
 /// Every cloth kept from the loom, finished or not.
 struct GalleryView: View {
     let onBack: () -> Void

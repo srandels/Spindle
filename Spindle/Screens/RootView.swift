@@ -58,6 +58,7 @@ struct RootView: View {
                     .transition(.cloth(reduceMotion: reduceMotion))
             case .detail(let item):
                 GalleryDetailView(item: item, palette: GalleryPalette.palette(forStyleID: item.saved.styleID, packs: packs),
+                                  tuning: GalleryTuning.tuning(forStyleID: item.saved.styleID, packs: packs),
                                   onClose: { go(.gallery) }, onCarryOn: entry(for: item).map { entry in
                     { go(.session(entry, item.layout, item.saved, back: .gallery)) }
                 })
