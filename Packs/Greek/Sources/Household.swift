@@ -214,7 +214,9 @@ enum Household {
         d.path([(-9, -44), (9, -44)], 1.4, .red)
         for a in stride(from: -75.0, through: 75, by: 25) { let r = a * .pi / 180; d.ell(sin(r) * 7, -53 - cos(r) * 8, 1.7, 4.6, rot: a) }
         d.ell(0, -54, 2.8, 2.8, .red)
-        d.ell(-3.4, -32, 2, 2, .slip); d.ell(3.4, -32, 2, 2, .slip)
+        // A palm branch cut into the stone.
+        d.path([(0, -27), (0, -40)], 1, .slip)
+        for y in [-30.0, -33.5, -37] { d.path([(-3.6, y - 2.6), (0, y), (3.6, y - 2.6)], 1, .slip) }
         // A ribbon someone has tied.
         d.path([(-9.6, -22), (9.6, -20)], 2, .slip)
         d.path([(4, -20), (7, -12)], 1.4, .slip)

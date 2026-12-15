@@ -109,8 +109,9 @@ enum SmallLives {
         var d = Drawing()
         d.path([(-2, -10), (-3, 0), (3, 0)], 1.6, .red)
         d.path([(4, -10), (4, 0), (10, 0)], 1.6, .red)
-        for (x, y, c) in [(-28.0, -30.0, ThreadColor.glaze), (-25, -37, .red), (-19, -41, .glaze), (-30, -22, .red)] {
-            d.path([(-8, -18), (x * 0.62, y * 1.02), (x, y), (x - 2, y + 9)], 3, c)
+        // Sickle feathers: each rises, arches over and hangs, the longest behind.
+        for (reach, top, c) in [(27.0, -40.0, ThreadColor.glaze), (21.0, -38.0, .red), (16.0, -33.0, .glaze)] {
+            d.limb([(-7, -19), (-reach * 0.48, top + 4), (-reach * 0.78, top + 2), (-reach, top + 11), (-reach - 1, top + 19)], [4, 3.2, 2.8, 2, 0.7], c)
         }
         d.ell(0, -18, 13, 9, rot: -14)
         d.limb([(8, -22), (13, -32), (13, -38)], [7, 4.4, 3.2])

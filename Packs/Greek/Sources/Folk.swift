@@ -42,7 +42,9 @@ enum Folk {
         pose.backArm = 12; pose.backElbow = 20; pose.frontArm = 10; pose.frontElbow = 18
         var d = person(.weaver, pose, look: look, scale: 0.84, rng: &rng)
         let head = d.anchors["head"]!
-        d.append(Household.waterJar(look).transformed(scale: 0.62, mirrored: false, dx: head.x, dy: head.y - 6.5))
+        // A ring of cloth between the jar and the hair.
+        d.ell(head.x, head.y - 6.5, 5.4, 1.8, .red)
+        d.append(Household.waterJar(look).transformed(scale: 0.6, mirrored: false, dx: head.x, dy: head.y - 5))
         d.ground()
         return d
     }
