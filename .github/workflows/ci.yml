@@ -60,8 +60,8 @@ jobs:
           DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends python3 python3-numpy python3-scipy ffmpeg > /dev/null
       - name: Test both packages, and how much the tests reach
         run: scripts/coverage --check
-      - name: Test the narration tools
-        run: python3 -m unittest scripts/test_narration.py
+      - name: Test the developer tools
+        run: python3 -m unittest scripts/test_narration.py scripts/test_guard_main.py
       - name: Draw what changed
         id: pictures
         run: |

@@ -21,6 +21,10 @@ It ends with the commit it checked and `OK:`, to paste into the pull request.
 
 `scripts/coverage` runs the tests of both packages and prints how much of `LoomKit/Sources/LoomKit` and `Packs/*/Sources` they reach, in percent of lines. The files that fall short are listed on standard error. With `--check` it also fails if the number is more than 0.2 below `Packs/coverage-floor.txt`. CI runs it that way.
 
+## guard-main
+
+`scripts/guard-main` makes GitHub guard `main` the way `.github/ruleset-main.json` says. It needs `gh`, signed in as someone who administers the repository. When it runs, and by whom, is in `docs/workflow.md`.
+
 ## render-changed
 
 `scripts/render-changed origin/main pictures` draws each story changed since `origin/main`, hanging and as a frieze, and the whole cast of any tradition whose figures or charts changed. CI attaches the same pictures to every pull request that has any.
@@ -105,6 +109,13 @@ Two narrators, model `eleven_v4`, chosen by the owner from samples:
 |---|---|---|---|
 | `man` | Theo Silk, British, deep and slow | `UmQN7jS1Ee8B1czsUtQh` | Theseus; half of Baucis and Philemon and of Echo and Narcissus |
 | `woman` | Emily, British, calm and soft | `Pq1mYZe3vRvysasMNyaJ` | Persephone, Arachne; the other half of the two-voice stories |
+
+Each tradition has narrators of its own, chosen by the owner from samples. A narrator's word (`man`, `woman`) belongs to its pack, so the same word names a different voice in each.
+
+| Pack | Narrator | Library voice | Id | Tells |
+|---|---|---|---|---|
+| `japanese` | `woman` | Satsuki, a Japanese speaker, warm and clear | `PMywtDIkmVxlM8xUM9s8` | Momotaro, Tanabata (4,867 credits for both) |
+| `norse` | `man` | Hansi, a Swedish speaker, kind and old | `RcEmXcISaHUgHOU4uNTz` | Sif, Idun (4,868 credits for both) |
 
 A story says who begins with `narrator: man` in its header and marks each change with `[[narrator: woman]]`. A direction for the voice does not carry across a change, so each stretch begins with its own. When the voice changes inside a scene the join gets a shorter silence (0.3 s) than between scenes (0.6 s).
 

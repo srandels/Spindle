@@ -1,0 +1,21 @@
+#!/bin/sh
+# Makes GitHub guard main the way .github/ruleset-main.json says: add the
+# rules if the repository has none by that name, replace them if it has.
+# Safe to run again. Needs gh, signed in as someone who administers the
+# repository. GitHub offers rulesets only on a public repository, or a paid plan.
+# Usage: scripts/guard-main
+set -eu
+cd "$(dirname "$0")/.."
+rules=.github/ruleset-main.json
+repo=${GITHUB_REPOSITORY:-$(gh repo view --json nameWithOwner --jq .nameWithOwner)}
+id=$(gh api "repos/$repo/rulesets?per_page=100" | python3 -c '
+import json, sys
+name = json.load(open(sys.argv[1]))["name"]
+print(next((r["id"] for r in json.load(sys.stdin) if r["name"] == name), ""))' "$rules")
+if [ -n "$id" ]; then
+  gh api -X PUT "repos/$repo/rulesets/$id" --input "$rules" > /dev/null
+  echo "OK: replaced the rules guarding main in $repo."
+else
+  gh api -X POST "repos/$repo/rulesets" --input "$rules" > /dev/null
+  echo "OK: main in $repo is now guarded."
+fi

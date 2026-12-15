@@ -2,6 +2,16 @@
 
 The owner records results on a page that can be ticked: https://claude.ai/artifact/7vgRcBCfLqi6ogFCFEeaJ9. Results, notes and replies live there, not in this file. When a check is added or changed here, change the page too (`checklist/index.html`; how is in `docs/workflow.md`), and keep the ids of the checks already on it.
 
+## Norse myths, first weaving
+
+Asked once, not for each device. The pictures are at https://claude.ai/artifact/6s9aTYdosqRx1yNZBQY4LP.
+
+- [ ] Listen to Sif's golden hair and Idun's apples as Hansi tells them, on the pictures page. Say if a name is said wrongly, a word is slurred or missing, or the voice changes between parts.
+- [ ] Look over Sif's golden hair and Idun's apples as woven, by day and by firelight. Is this the cloth for the Norse myths?
+- [ ] Where a story ends, should the serpent take its own tail in its mouth, or tie a knot as on the rune stones?
+- [ ] Are the words of Sif's golden hair and Idun's apples final, so Hansi can record them? About 5,000 ElevenLabs credits, one take each.
+- [ ] Read what is kept off the cloth (no runes, no signs now used as hate signs). Is that the right line to hold?
+
 ## Sixth round: settings
 
 - [ ] Tap the three threads at the top right of Home. Settings opens, with Help, Privacy and the version. Each page opens in the browser, and coming back finds Settings as you left it.
