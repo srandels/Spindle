@@ -44,7 +44,7 @@ The endless loom gets small scenes of its own, in place of one or two lone thing
 
 ## Also
 
-- The endless loom is kept in the Gallery when it is left, once a scene is woven, up to its last hour.
+- The endless loom is kept in the Gallery when it is left, once a scene is woven. Its first hour is kept, from the border with the weaver's mark on.
 
 ## Not now
 
