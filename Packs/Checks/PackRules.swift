@@ -250,6 +250,24 @@ final class PackRules: XCTestCase {
         }
     }
 
+    /// On no night does a story lose someone or something it names.
+    func testWhatAStoryNamesIsOnItsCloth() throws {
+        for pack in try Packs.all() where !pack.cast.surroundings.isEmpty {
+            let scenes = try pack.stories().flatMap { story in story.scenes.enumerated().map { (story.id, $0.offset, $0.element) } }
+            let nights: [UInt64] = [1, 7, 42, 2026]
+            let lost = sideBySide(scenes.count * nights.count) { n -> String? in
+                let (id, index, scene) = scenes[n / nights.count], seed = nights[n % nights.count]
+                var missing = scene.actors.map(\.name)
+                for region in Composer.compose(scene, mood: .calm, ornaments: pack.style.ornaments, cast: pack.cast, flow: .down, threadIn: 40,
+                                               seed: seed &* 31 &+ UInt64(index), mistake: false, night: Night(seed: seed)).regions {
+                    if let found = missing.firstIndex(of: region.name) { missing.remove(at: found) }
+                }
+                return missing.isEmpty ? nil : "\(pack.id), \(id), scene \(index), night \(seed): \(missing.joined(separator: ", "))"
+            }
+            XCTAssertEqual(lost.compactMap { $0 }, [], pack.id)
+        }
+    }
+
     func testWeavingIsRepeatable() throws {
         for pack in try Packs.all() {
             let story = try XCTUnwrap(pack.stories().first, pack.id)

@@ -104,10 +104,14 @@ public enum Composer {
         // register and breaks into the border above.
         let wantsBreak = rng.int(in: 0...2) == 0
         let breakBy = Double(rng.int(in: 3...6))
+        var usualScale: (index: Int, scale: Double)?
         if wantsBreak, flow == .down,
            let tallest = items.indices.filter({ items[$0].category == .figure }).max(by: { items[$0].h0 * items[$0].scale < items[$1].h0 * items[$1].scale }) {
             let wanted = (Double(groundY) + breakBy) / items[tallest].h0
-            if wanted <= items[tallest].scale * 1.3 { items[tallest].scale = wanted }
+            if wanted <= items[tallest].scale * 1.3 {
+                usualScale = (items[tallest].index, items[tallest].scale)
+                items[tallest].scale = wanted
+            }
         }
 
         // Everything stands side by side if it can. If the scene is too full
@@ -123,7 +127,9 @@ public enum Composer {
         while true {
             let standing = items.filter { standsInRow($0) && !behind.contains($0.index) }
             let total = standing.reduce(0.0) { $0 + $1.w0 * $1.scale } + Double(max(standing.count - 1, 0)) * minGap
-            if total * 0.8 <= avail { break }
+            // On a night, drawing everyone a little smaller comes before
+            // standing them in front of a ship.
+            if total * (night == .plain ? 0.8 : 0.71) <= avail { break }
             guard let widest = standing.filter({ $0.category == .setPiece && $0.w0 > 120 }).max(by: { $0.w0 < $1.w0 }) else { break }
             behind.insert(widest.index)
         }
@@ -163,6 +169,16 @@ public enum Composer {
             let s = (avail - gaps) / widths
             if s >= 1 { shared = 1; break }
             if s >= 0.7 { shared = s; break }
+            if night != .plain {
+                // Whatever the story names is on the cloth: before anything
+                // is left out, the tall one stoops, and everyone is smaller.
+                if let usual = usualScale, let tall = row.firstIndex(where: { $0.index == usual.index }) {
+                    row[tall].scale = usual.scale
+                    usualScale = nil
+                    continue
+                }
+                if s >= 0.5 { shared = s; break }
+            }
             if let drop = row.lastIndex(where: { $0.category == .setPiece }) {
                 row.remove(at: drop)
                 continue
@@ -209,6 +225,8 @@ public enum Composer {
                     groundGuests.append(guest)
                 case .figure, .creature, .setPiece:
                     guard guest.w0 * guest.scale + minGap + 10 <= rowRoom() else { continue }
+                    // Standing wheat would swallow it.
+                    guard !grounds.contains(where: { $0.h0 > 24 }) else { continue }
                     // Anywhere but between two who have hold of each other.
                     let slots = (0...row.count).filter { $0 == 0 || !paired.indices.contains($0 - 1) || !paired[$0 - 1] }
                     row.insert(guest, at: slots[guestRandom.int(in: 0...(slots.count - 1))])
@@ -301,22 +319,45 @@ public enum Composer {
                 centre = best + jitter
             }
             let top = Double(O) + 3 + (item.flits ? birdDrop : drop)
-            skyDrawings.append(place(item, scale: 1, mirrored: item.flits && flip, centre: centre, top: top))
+            var d = place(item, scale: 1, mirrored: item.flits && flip, centre: centre, top: top)
+            if night != .plain, w <= 100 {
+                // Look for open sky: a bird behind a black head is lost.
+                func hidden(_ d: Drawing) -> Double {
+                    guard let b = d.bounds else { return 0 }
+                    return (rowDrawings + skyDrawings).compactMap(\.bounds).reduce(0) {
+                        $0 + max(0, min($1.maxX, b.maxX + 2) - max($1.minX, b.minX - 2)) * max(0, min($1.maxY, b.maxY + 2) - max($1.minY, b.minY - 2))
+                    }
+                }
+                var least = hidden(d)
+                for height in item.flits ? [top, Double(O) + 3] : [top] {
+                    for c in stride(from: 24.0, through: 200, by: 11) where least > 0 {
+                        let other = place(item, scale: 1, mirrored: item.flits && flip, centre: c, top: height)
+                        if hidden(other) < least { (d, least) = (other, hidden(other)) }
+                    }
+                }
+            }
+            skyDrawings.append(d)
         }
 
         var guestsAloft: [(Item, Drawing)] = []
         for item in skyGuests {
-            // Over open ground, or not at all.
-            let clear = [40.0, 112.0, 184.0].filter { c in
-                !usedSlots.contains(c) && !tallSpans.contains { $0.0 < c + item.w0 / 2 && $0.1 > c - item.w0 / 2 }
+            // Over open ground, or not at all: clear of everyone's head and of
+            // whatever else is in the sky.
+            var slots = [40.0, 112.0, 184.0].filter { !usedSlots.contains($0) }
+            while !slots.isEmpty {
+                let slot = slots.remove(at: guestRandom.int(in: 0...(slots.count - 1)))
+                let top = Double(O) + 3 + (item.flits ? guestRandom.double(in: 8...34) : guestRandom.double(in: 0...4))
+                let flip = guestRandom.int(in: 0...1) == 1
+                let d = place(item, scale: 1, mirrored: item.flits && flip, centre: slot + guestRandom.double(in: -10...10), top: top)
+                guard let b = d.bounds else { break }
+                let clear = !(rowDrawings + skyDrawings + guestsAloft.map(\.1)).compactMap(\.bounds).contains {
+                    $0.minX < b.maxX + 3 && $0.maxX > b.minX - 3 && $0.minY < b.maxY + 3 && $0.maxY > b.minY - 3
+                }
+                guard clear else { continue }
+                usedSlots.append(slot)
+                guestsAloft.append((item, d))
+                break
             }
-            let wide = skies.contains { $0.w0 > 100 }
-            guard !clear.isEmpty, !wide else { continue }
-            let slot = clear[guestRandom.int(in: 0...(clear.count - 1))]
-            usedSlots.append(slot)
-            let top = Double(O) + 3 + (item.flits ? guestRandom.double(in: 8...34) : guestRandom.double(in: 0...4))
-            let flip = guestRandom.int(in: 0...1) == 1
-            guestsAloft.append((item, place(item, scale: 1, mirrored: item.flits && flip, centre: slot + guestRandom.double(in: -10...10), top: top)))
         }
 
         var groundDrawings: [Drawing] = []
