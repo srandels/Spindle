@@ -104,10 +104,14 @@ public enum Composer {
         // register and breaks into the border above.
         let wantsBreak = rng.int(in: 0...2) == 0
         let breakBy = Double(rng.int(in: 3...6))
+        var usualScale: (index: Int, scale: Double)?
         if wantsBreak, flow == .down,
            let tallest = items.indices.filter({ items[$0].category == .figure }).max(by: { items[$0].h0 * items[$0].scale < items[$1].h0 * items[$1].scale }) {
             let wanted = (Double(groundY) + breakBy) / items[tallest].h0
-            if wanted <= items[tallest].scale * 1.3 { items[tallest].scale = wanted }
+            if wanted <= items[tallest].scale * 1.3 {
+                usualScale = (items[tallest].index, items[tallest].scale)
+                items[tallest].scale = wanted
+            }
         }
 
         // Everything stands side by side if it can. If the scene is too full
@@ -165,6 +169,16 @@ public enum Composer {
             let s = (avail - gaps) / widths
             if s >= 1 { shared = 1; break }
             if s >= 0.7 { shared = s; break }
+            if night != .plain {
+                // Whatever the story names is on the cloth: before anything
+                // is left out, the tall one stoops, and everyone is smaller.
+                if let usual = usualScale, let tall = row.firstIndex(where: { $0.index == usual.index }) {
+                    row[tall].scale = usual.scale
+                    usualScale = nil
+                    continue
+                }
+                if s >= 0.55 { shared = s; break }
+            }
             if let drop = row.lastIndex(where: { $0.category == .setPiece }) {
                 row.remove(at: drop)
                 continue

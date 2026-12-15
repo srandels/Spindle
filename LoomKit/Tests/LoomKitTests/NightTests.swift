@@ -102,6 +102,15 @@ final class NightTests: XCTestCase {
         }
     }
 
+    func testACrowdShrinksBeforeAnythingIsLeftOut() {
+        let scene = story(["walker stride | shepherd stride | walker reach | shepherd stand | wall"]).scenes[0]
+        for seed in 0..<20 as Range<UInt64> {
+            let names = Composer.compose(scene, mood: .calm, ornaments: Style.test.ornaments, cast: cast, flow: .down, threadIn: 40, seed: seed,
+                                         mistake: false, night: Night(seed: seed)).regions.map(\.name)
+            XCTAssertTrue(names.contains("wall"), "seed \(seed)")
+        }
+    }
+
     /// A lark the story names flies where it can be seen, if there is anywhere.
     func testWhatTheStoryPutsInTheSkyIsNotHidden() {
         let scene = story(["walker stand | lark | wall"]).scenes[0]
