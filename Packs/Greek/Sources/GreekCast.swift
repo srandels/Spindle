@@ -19,11 +19,20 @@ struct GreekCast: Cast {
         ("orpheus", .youth), ("eurydice", .maiden), ("charon", .elder), ("jason", .hero)
     ]
 
-    private static let creatures = ["bull", "horse", "chariot", "owl", "spider", "dolphin", "bird", "snake", "cerberus", "deer", "fish", "goose"]
+    private static let creatures = ["bull", "horse", "chariot", "owl", "spider", "dolphin", "bird", "snake", "cerberus", "deer", "fish", "goose",
+                                    "hare", "fox", "hound", "goat", "sheep", "rooster", "crane", "tortoise", "frog", "lizard", "lion", "boar",
+                                    "octopus", "crab", "swallow", "dove", "bats", "butterfly", "bees", "pegasus", "hippocamp"]
+    /// Creatures of the air, staged in the sky.
+    private static let aloft: Set<String> = ["bird", "swallow", "dove", "bats", "butterfly", "bees"]
+    /// People with no part in any story.
+    private static let folk = ["shepherd", "fisher", "water-carrier", "piper", "spinner", "potter", "child", "olive-picker"]
     private static let setPieces = ["ship", "labyrinth", "loom", "tapestry", "tree", "olive", "pomegranate-tree", "column",
                                     "temple", "throne", "gate", "rock", "mountain", "cave", "amphora", "altar", "tripod",
-                                    "hut", "pool", "table", "twin-trees", "narcissus-flower"]
-    private static let grounds = ["waves", "wheat-field", "flowers", "reeds"]
+                                    "hut", "pool", "table", "twin-trees", "narcissus-flower",
+                                    "krater", "water-jar", "storage-jars", "wool-basket", "brazier", "lampstand", "couch", "chest", "fountain", "well",
+                                    "beehives", "plough", "fishing-net", "rowing-boat", "stele", "lyre-stand", "olive-basket", "sphinx",
+                                    "cypress", "palm", "vine", "fig-tree", "oak", "lily"]
+    private static let grounds = ["waves", "wheat-field", "flowers", "reeds", "asphodel", "shells", "grass"]
     private static let skies = ["sun", "moon", "stars", "clouds"]
 
     private static let all: [CastEntry] = {
@@ -37,8 +46,9 @@ struct GreekCast: Cast {
         for name in creatures {
             // A bird is a creature, but it is staged in the sky.
             all.append(CastEntry(name: name, category: .creature, poses: name == "chariot" ? ["driven"] : [],
-                                 stagedAs: name == "bird" ? .sky : nil, flits: name == "bird"))
+                                 stagedAs: aloft.contains(name) ? .sky : nil, flits: aloft.contains(name)))
         }
+        for name in folk { all.append(CastEntry(name: name, category: .creature)) }
         for name in setPieces { all.append(CastEntry(name: name, category: .setPiece, alwaysBehind: name == "mountain")) }
         for name in grounds { all.append(CastEntry(name: name, category: .ground)) }
         for name in skies { all.append(CastEntry(name: name, category: .sky)) }
@@ -56,13 +66,80 @@ struct GreekCast: Cast {
 
     /// An unknown held thing gives an empty hand.
     func drawFigure(_ name: String, pose: Pose, holds: String?, rng: inout SeededRandom) -> Drawing? {
+        drawFigure(name, pose: pose, holds: holds, look: .plain, rng: &rng)
+    }
+
+    /// Dressed for the night. See `Wardrobe`.
+    func drawFigure(_ name: String, pose: Pose, holds: String?, look: Look, rng: inout SeededRandom) -> Drawing? {
         guard let role = GreekCast.role(name) else { return nil }
-        return Human.draw(role: role, pose: pose, holds: holds.flatMap(Held.init(rawValue:)), rng: &rng)
+        return Human.draw(role: role, pose: pose, holds: holds.flatMap(Held.init(rawValue:)), look: look, rng: &rng)
+    }
+
+    func forms(of pose: String) -> [Pose] { Pose.forms(of: pose) }
+
+    func drawThing(_ name: String, variant: String?, rng: inout SeededRandom) -> Drawing? {
+        drawThing(name, variant: variant, look: .plain, rng: &rng)
     }
 
     /// Faces right with its `feet` anchor on its ground line.
-    func drawThing(_ name: String, variant: String?, rng: inout SeededRandom) -> Drawing? {
+    func drawThing(_ name: String, variant: String?, look: Look, rng: inout SeededRandom) -> Drawing? {
         switch name {
+        case "hare": return SmallLives.hare()
+        case "fox": return SmallLives.fox()
+        case "hound": return SmallLives.hound(look)
+        case "goat": return SmallLives.goat(look)
+        case "sheep": return SmallLives.sheep(look)
+        case "rooster": return SmallLives.rooster()
+        case "crane": return SmallLives.crane()
+        case "tortoise": return SmallLives.tortoise()
+        case "frog": return SmallLives.frog()
+        case "lizard": return SmallLives.lizard()
+        case "lion": return SmallLives.lion()
+        case "boar": return SmallLives.boar()
+        case "octopus": return SmallLives.octopus()
+        case "crab": return SmallLives.crab()
+        case "swallow": return SmallLives.swallow()
+        case "dove": return SmallLives.dove()
+        case "bats": return SmallLives.bats()
+        case "butterfly": return SmallLives.butterfly(look)
+        case "bees": return SmallLives.bees()
+        case "pegasus": return SmallLives.pegasus()
+        case "hippocamp": return SmallLives.hippocamp()
+        case "sphinx": return SmallLives.sphinx()
+        case "shepherd": return Folk.shepherd(look, rng: &rng)
+        case "fisher": return Folk.fisher(look, rng: &rng)
+        case "water-carrier": return Folk.waterCarrier(look, rng: &rng)
+        case "piper": return Folk.piper(look, rng: &rng)
+        case "spinner": return Folk.spinner(look, rng: &rng)
+        case "potter": return Folk.potter(look, rng: &rng)
+        case "child": return Folk.child(look, rng: &rng)
+        case "olive-picker": return Folk.olivePicker(look, rng: &rng)
+        case "krater": return Household.krater(look)
+        case "water-jar": return Household.waterJar(look)
+        case "storage-jars": return Household.storageJars()
+        case "wool-basket": return Household.woolBasket()
+        case "brazier": return Household.brazier()
+        case "lampstand": return Household.lampstand()
+        case "couch": return Household.couch(look)
+        case "chest": return Household.chest(look)
+        case "fountain": return Household.fountain()
+        case "well": return Household.wellHead()
+        case "beehives": return Household.beehives()
+        case "plough": return Household.plough()
+        case "fishing-net": return Household.fishingNet()
+        case "rowing-boat": return Household.rowingBoat()
+        case "stele": return Household.stele()
+        case "lyre-stand": return Household.lyreOnPeg()
+        case "olive-basket": return Household.oliveBasket()
+        case "cypress": return Household.cypress(look)
+        case "palm": return Household.palm()
+        case "vine": return Household.vine(look)
+        case "fig-tree": return Household.fig(rng: &rng)
+        case "oak": return Household.oak(rng: &rng)
+        case "lily": return Household.lily()
+        case "asphodel": return Household.asphodel(rng: &rng)
+        case "shells": return Household.shells(rng: &rng)
+        case "grass": return Household.grass(rng: &rng)
         case "bull": return Creatures.bull()
         case "horse": return Creatures.horse()
         case "chariot": return Creatures.chariot(driven: variant == "driven", rng: &rng)

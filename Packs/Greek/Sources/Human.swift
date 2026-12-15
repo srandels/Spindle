@@ -40,7 +40,7 @@ enum Human {
         }
     }
 
-    static func draw(role: Role, pose requested: Pose, holds: Held?, rng: inout SeededRandom) -> Drawing {
+    static func draw(role: Role, pose requested: Pose, holds: Held?, look: Look = .plain, rng: inout SeededRandom) -> Drawing {
         var pose = requested
         if role == .crone { pose.lean += 14; pose.headTilt += 6 }
         if role == .elder { pose.lean += 9; pose.headTilt += 4 }
@@ -50,9 +50,12 @@ enum Human {
         let skin: ThreadColor = woman ? .slip : .glaze
         let incise: ThreadColor = .slip
         let dress = dress(role)
+        let wear = Wardrobe(look, role: role)
+        let cloth: ThreadColor = wear.cloth == .red ? .red : .glaze
+        let trim: ThreadColor = wear.cloth == .red ? .glaze : .red
 
         // Small differences of build, so the same role is never cut from one stencil.
-        let build = rng.double(in: -0.5...0.5)
+        let build = rng.double(in: -0.5...0.5) + wear.build
         let shoulderHalf = (beast ? 11.5 : woman ? 7.5 : 9.5) + build * 0.6
         let limb = beast ? 1.18 : woman ? 0.86 : 1.0
         let body = Skeleton(pose: pose, build: Build(torso: (beast ? 33.0 : 31.0) + build * 0.8, shoulderHalf: shoulderHalf, limb: limb))
@@ -114,12 +117,14 @@ enum Human {
             }
         }
 
+        wear.cloak(body, half: shoulderHalf, into: &d)
+
         // Far side first.
         body.arm(front: false, into: &d, skin)
         leg(front: false)
 
         // Trunk: broad at the shoulders, narrow at the waist.
-        let trunk: ThreadColor = .glaze
+        let trunk: ThreadColor = dress == .none ? .glaze : cloth
         d.add(.ellipse(center: hip, rx: 6.8 * (beast ? 1.15 : 1), ry: 6.2, rotation: 0), dress == .none ? skin : trunk)
         d.add(.polygon([shoulder + fwd * -shoulderHalf, shoulder + fwd * shoulderHalf + up * -1,
                         waist + fwd * 5.2, hip + fwd * 6.2, hip + fwd * -6.2, waist + fwd * -5.2]), trunk)
@@ -132,10 +137,14 @@ enum Human {
         case .tunic:
             let fMid = hip.lerp(fKnee, 0.62), bMid = hip.lerp(bKnee, 0.62)
             let hemF = fMid + Point(6.5, 1), hemB = bMid + Point(-6.5, 1)
-            d.add(.polygon(hull([waist + fwd * 5.4, waist + fwd * -5.4, hemF, hemB, fMid + Point(-5, 2), bMid + Point(5, 2)])), .glaze)
-            d.add(.line([hemB, hemF], width: 2.2), .red)
+            let skirt = hull([waist + fwd * 5.4, waist + fwd * -5.4, hemF, hemB, fMid + Point(-5, 2), bMid + Point(5, 2)])
+            d.add(.polygon(skirt), cloth)
+            wear.weave(on: skirt, from: waist.y + 2, to: max(hemF.y, hemB.y) - 3, into: &d)
+            wear.border(hemB, hemF, width: 2.2, into: &d)
+            if wear.pattern == .folds {
             d.add(.line([waist.lerp(hemB, 0.15) + Point(2.5, 0), hemB.lerp(hemF, 0.3) + Point(0, -2)], width: 1), incise)
             d.add(.line([waist.lerp(hemF, 0.15) + Point(-1, 0), hemB.lerp(hemF, 0.68) + Point(0, -2)], width: 1), incise)
+            }
         case .robe, .peplos:
             let hemF = Point(max(fAnkle.x, bAnkle.x) + 5, max(fAnkle.y, bAnkle.y) - 2.5)
             let hemB = Point(min(fAnkle.x, bAnkle.x) - 5, max(fAnkle.y, bAnkle.y) - 2.5)
@@ -147,22 +156,23 @@ enum Human {
                 pts += [ankle + Point(5, -2.5), ankle + Point(-5, -2.5)]
             }
             let skirt = hull(pts)
-            d.add(.polygon(skirt), .glaze)
+            d.add(.polygon(skirt), cloth)
             // Hem along the lowest edge, and folds falling to it.
             let lowF = Point(max(fAnkle.x, bAnkle.x) + 4.2, (fAnkle.x > bAnkle.x ? fAnkle.y : bAnkle.y) - 3.2)
             let lowB = Point(min(fAnkle.x, bAnkle.x) - 4.2, (fAnkle.x > bAnkle.x ? bAnkle.y : fAnkle.y) - 3.2)
-            d.add(.line([lowB, lowF], width: 2.4), .red)
+            wear.weave(on: skirt, from: hip.y + 4, to: max(lowB.y, lowF.y) - 4, into: &d)
+            wear.border(lowB, lowF, width: 2.4, into: &d)
             _ = (hemF, hemB)
             let top = [hip + Point(-3.5, 2), hip + Point(0.5, 2), hip + Point(4, 2)]
             let ts = [0.2, 0.5, 0.8]
-            for i in 0..<3 {
+            for i in 0..<3 where wear.pattern == .folds {
                 let end = lowB.lerp(lowF, ts[i]) + Point(0, -2.5)
                 let mid = top[i].lerp(end, 0.5) + Point((fKnee.x + bKnee.x) / 2 - hip.x, 0) * 0.5
                 d.add(.line([top[i], mid, end], width: 1), incise)
             }
             if dress == .robe {
                 // A red panel down the front, as on a king's himation.
-                d.add(.line([shoulder + fwd * (shoulderHalf - 4) + up * -3, waist + fwd * 2.5], width: 2.6), .red)
+                d.add(.line([shoulder + fwd * (shoulderHalf - 4) + up * -3, waist + fwd * 2.5], width: 2.6), trim)
             } else {
                 // The peplos overfold.
                 d.add(.line([hip + Point(-6.5, 3), hip + Point(6.5, 3)], width: 1), incise)
@@ -171,8 +181,9 @@ enum Human {
             break
         }
         if dress != .none {
-            d.add(.line([waist + fwd * -5, waist + fwd * 5], width: role == .hero ? 2 : 1.2), role == .hero || woman ? .red : incise)
+            d.add(.line([waist + fwd * -5, waist + fwd * 5], width: role == .hero ? 2 : 1.2), role == .hero || woman ? trim : incise)
         }
+        if dress != .none { wear.shawl(body, half: shoulderHalf, into: &d) }
         if role == .hero {
             d.add(.line([shoulder + fwd * (shoulderHalf - 2) + up * -1, waist + fwd * -4.5], width: 1), incise)
         }
@@ -269,6 +280,8 @@ enum Human {
                 break
             }
         }
+
+        if !beast { wear.headwear(woman: woman, at: head, angle: headAngle, into: &d) }
 
         // Near arm over everything, then whatever it holds.
         body.arm(front: true, into: &d, skin)
