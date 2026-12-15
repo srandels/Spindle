@@ -113,7 +113,7 @@ struct GalleryView: View {
                     .padding(.top, 14)
                     .padding(.leading, -14)
 
-                    Text(shown.isEmpty ? "Nothing woven yet. The stories you hear are kept here."
+                    Text(shown.isEmpty ? "Nothing woven yet. What the loom weaves for you is kept here."
                                        : "Every tapestry from the loom. No two are woven the same, and an unfinished one can be taken up again.")
                         .font(.fell(FellSize.caption, italic: true, relativeTo: .subheadline))
                         .foregroundStyle(Theme.parchment)
