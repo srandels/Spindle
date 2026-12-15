@@ -117,9 +117,11 @@ Each tradition has narrators of its own, chosen by the owner from samples. A nar
 | `japanese` | `woman` | Satsuki, a Japanese speaker, warm and clear | `PMywtDIkmVxlM8xUM9s8` | Momotaro, Tanabata (4,867 credits for both); Kaguya, Urashima Taro, the sparrow, the mirror (16,626) |
 | `japanese` | `man` | Kei, "Calm, Raspy and Youthful", a Japanese speaker | `qjx83Y0UcERgVPICvVpl` | Kintaro, the withered trees, the fish hook, the jellyfish (15,152; he costs about 0.57 credits a character, the others 0.5) |
 | `norse` | `man` | Hansi, a Swedish speaker, kind and old | `RcEmXcISaHUgHOU4uNTz` | Sif, Idun (4,868 credits for both); the wall, Utgard, Fenrir, Mimir's well (15,835) |
-| `norse` | `woman` | Carin, a Swedish speaker, warm and calm | `xnnGq1Fv5g07CTeUvRNQ` | Thor's fishing, the stolen hammer, Skadi, the mead (12,470) |
+| `norse` | `woman` | Carin, a Swedish speaker, warm and calm | `xnnGq1Fv5g07CTeUvRNQ` | Thor's fishing, the stolen hammer, Skadi, the mead (12,470, and 1,027 to record the last part of the mead again) |
 
 A story says who begins with `narrator: man` in its header and marks each change with `[[narrator: woman]]`. A direction for the voice does not carry across a change, so each stretch begins with its own. When the voice changes inside a scene the join gets a shorter silence (0.3 s) than between scenes (0.6 s).
+
+Carin's takes carry a low rumble, about 45 to 75 Hz, that the owner heard as a hum. Cut everything below 100 Hz before building: a sixth-order Butterworth high-pass run forwards and then backwards (`scipy.signal.sosfiltfilt`), so no word moves in time. Save the result beside each part as `part-NN.wav`, which `build` takes before the `.mp3`.
 
 The app does not name its narrators. If it ever does, they get names of our own, not the library's.
 

@@ -19,7 +19,8 @@ Looked at in the simulator only; nothing here has been tried on a device.
 
 Asked once, not for each device:
 
-- [ ] Listen to the sixteen new recordings, on the checklist page. They go into the app once you have.
+- [x] Listen to the sixteen new recordings, on the checklist page. Fifteen are right; the mead was recorded again from 5:08.
+- [ ] Listen to the mead at 6:12, and to Carin's voice in a quiet room for the hum that was there. Both are on the checklist page.
 
 ## Norse myths, first weaving
 
