@@ -34,20 +34,16 @@ enum ClothImage {
                        provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent)
     }
 
-    /// A small PNG of the whole cloth by daylight, at one pixel for every
-    /// `threadsPerPixel` threads, to be kept beside a saved cloth.
-    static func thumbnail(cloth: Cloth, layout: Layout, palette: Palette, threadsPerPixel: Int = 2) -> Data? {
+    /// A PNG of the cloth's first `picks` picks by daylight, a pixel a thread,
+    /// to be kept beside a saved cloth.
+    static func thumbnail(cloth: Cloth, layout: Layout, palette: Palette, picks: Int) -> Data? {
         guard let full = make(cloth: cloth, layout: layout, palette: palette) else { return nil }
-        let width = max(full.width / max(threadsPerPixel, 1), 1), height = max(full.height / max(threadsPerPixel, 1), 1)
-        guard let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
-                                      space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
-                                      bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return nil }
-        context.interpolationQuality = .high
-        context.draw(full, in: CGRect(x: 0, y: 0, width: width, height: height))
-        guard let small = context.makeImage() else { return nil }
+        let part = layout == .hanging ? CGRect(x: 0, y: 0, width: full.width, height: min(picks, full.height))
+                                      : CGRect(x: 0, y: 0, width: min(picks, full.width), height: full.height)
+        guard let beginning = full.cropping(to: part) else { return nil }
         let data = NSMutableData()
         guard let destination = CGImageDestinationCreateWithData(data, UTType.png.identifier as CFString, 1, nil) else { return nil }
-        CGImageDestinationAddImage(destination, small, nil)
+        CGImageDestinationAddImage(destination, beginning, nil)
         guard CGImageDestinationFinalize(destination) else { return nil }
         return data as Data
     }
