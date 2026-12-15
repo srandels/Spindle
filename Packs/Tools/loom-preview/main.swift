@@ -119,21 +119,28 @@ func looks(_ name: String, pose: String, holds: String?, pack: Pack, seed: UInt6
 }
 
 /// Hidden details as they come out in the cloth: one of them on six nights, or
-/// each of them on one. Only the scene it is in is shown.
+/// each of them on one. Only the scenes it is in are shown.
 func hidden(_ id: String, pack: Pack, layout: Layout, seed: UInt64) throws -> Panel? {
     let all = try pack.detailIDs().map { try pack.detail(id: $0) }
     let jobs = id == "all" ? all.map { ($0, seed) } : all.filter { $0.id == id }.flatMap { d in (0..<6 as Range<UInt64>).map { (d, seed &+ $0) } }
     guard !jobs.isEmpty else { return nil }
-    var found = [Panel?](repeating: nil, count: jobs.count)
+    var found = [Hiding.Found?](repeating: nil, count: jobs.count)
     found.withUnsafeMutableBufferPointer { slots in
         let slots = slots
-        DispatchQueue.concurrentPerform(iterations: jobs.count) { slots[$0] = Hiding.find(jobs[$0].0, in: pack, layout: layout, seed: jobs[$0].1)?.picture }
+        DispatchQueue.concurrentPerform(iterations: jobs.count) { slots[$0] = Hiding.find(jobs[$0].0, in: pack, layout: layout, seed: jobs[$0].1) }
+    }
+    var pictures: [Panel] = []
+    for (i, found) in found.enumerated() {
+        // A tale has a picture for each of its charts.
+        for (n, picture) in (found?.pictures ?? []).enumerated() {
+            pictures.append(picture)
+            print("\(pictures.count). \(jobs[i].0.id)\(jobs[i].0.charts.count > 1 ? ", \(n + 1)" : "")")
+        }
+        if found == nil { print("-. \(jobs[i].0.id) found no room for itself") }
     }
     let columns = 3, gap = 10, w = layout == .hanging ? layout.across : layout.picksPerScene, h = layout == .hanging ? layout.picksPerScene : layout.across
-    var sheet = Panel(width: columns * (w + gap) + gap, height: ((jobs.count + columns - 1) / columns) * (h + gap) + gap, fill: .glaze)
-    for (i, picture) in found.enumerated() {
-        print("\(i + 1). \(jobs[i].0.id)\(picture == nil ? ": found no room for itself" : "")")
-        guard let picture else { continue }
+    var sheet = Panel(width: columns * (w + gap) + gap, height: ((pictures.count + columns - 1) / columns) * (h + gap) + gap, fill: .glaze)
+    for (i, picture) in pictures.enumerated() {
         for y in 0..<h { for x in 0..<w { sheet[gap + (i % columns) * (w + gap) + x, gap + (i / columns) * (h + gap) + y] = picture[x, y] } }
     }
     return sheet
@@ -179,8 +186,8 @@ if let s = take("--flow"), let v = Flow(rawValue: s) { flow = v }
 if let s = take("--mood"), let v = Mood(rawValue: s) { mood = v }
 if let i = args.firstIndex(of: "--firelight") { firelight = true; args.remove(at: i) }
 
-guard args.count >= 2 else {
-    FileHandle.standardError.write(Data("usage: loom-preview [--pack <id>] figures|cast|story <id> [hanging|frieze]|nights <id> [--from N] [--scenes N]|looks <name> [--pose P] [--holds H]|hidden <id|all> [hanging|frieze]|scene \"<spec>\" <out.png|out.ppm> (or: words <id> <out.json>) [--flow down|right] [--mood calm|wonder|storm|dark] [--seed N] [--firelight] [--scale N]\n".utf8))
+guard args.count >= 2 || args == ["names"] else {
+    FileHandle.standardError.write(Data("usage: loom-preview [--pack <id>] names (or) figures|cast|story <id> [hanging|frieze]|nights <id> [--from N] [--scenes N]|looks <name> [--pose P] [--holds H]|hidden <id|all> [hanging|frieze]|scene \"<spec>\" <out.png|out.ppm> (or: words <id> <out.json>) [--flow down|right] [--mood calm|wonder|storm|dark] [--seed N] [--firelight] [--scale N]\n".utf8))
     exit(2)
 }
 let pack: Pack
@@ -194,6 +201,21 @@ do {
 } catch {
     FileHandle.standardError.write(Data("the packs could not be opened: \(error)\n".utf8))
     exit(1)
+}
+// `names`: everything a story of this tradition may name.
+if args[0] == "names" {
+    let entries = pack.cast.entries
+    func list(_ title: String, _ names: [String]) { print("\(title):\n  \(names.joined(separator: " "))\n") }
+    list("People", entries.filter { $0.category == .figure }.map(\.name))
+    list("Poses, for people", pack.cast.entries.filter { $0.category == .figure }.flatMap(\.poses).reduce(into: []) { if !$0.contains($1) { $0.append($1) } })
+    list("Things to hold, for people", pack.cast.heldNames.sorted())
+    list("Creatures", entries.filter { $0.category == .creature }.map(\.name))
+    list("Things that stand", entries.filter { $0.category == .setPiece }.map(\.name))
+    list("Ground", entries.filter { $0.category == .ground }.map(\.name))
+    list("Sky", entries.filter { $0.category == .sky }.map(\.name))
+    let posed = entries.filter { $0.category != .figure && !$0.poses.isEmpty }
+    if !posed.isEmpty { list("Creatures and things with poses of their own", posed.map { "\($0.name) (\($0.poses.joined(separator: ", ")))" }) }
+    exit(0)
 }
 // `words <id> <out.json>`: what a narrator reads, for the narration tools.
 if args[0] == "words" {
