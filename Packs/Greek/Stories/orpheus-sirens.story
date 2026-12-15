@@ -4,6 +4,7 @@ narrator: woman
 tones: wondrous, dramatic
 characters: Orpheus, Jason
 order: 10
+without: hippocamp, rowing-boat
 
 [[scene: jason stand spear | ship | orpheus stand lyre | waves]]
 [[mood:calm]]

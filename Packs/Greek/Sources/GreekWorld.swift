@@ -79,28 +79,5 @@ extension GreekCast {
             [ActorSpec(name: "goose"), ActorSpec(name: "goose"), ActorSpec(name: "well")],
             [ActorSpec(name: "lion"), ActorSpec(name: "palm"), ActorSpec(name: "moon")],
             [ActorSpec(name: "couch"), ActorSpec(name: "lampstand"), ActorSpec(name: "hound")],
-        ],
-        keptOut: [
-            // The owl is Athena, and comes when she does.
-            "arachne": ["owl", "hippocamp"],
-            // A singer thrown into the sea, with no boat to help him and one lyre.
-            "arion": ["rowing-boat", "lyre-stand", "hippocamp", "pegasus"],
-            // They are poor, they have one goose, and nobody else lives on that hill.
-            "baucis": ["krater", "couch", "lampstand", "chest", "lyre-stand", "storage-jars", "goose", "rooster", "goat", "sheep", "hound",
-                       "child", "water-carrier", "piper", "fountain", "sphinx"],
-            // Nobody answers Echo.
-            "echo": ["child", "water-carrier", "piper"],
-            // The beasts come to hear him; none of them is the snake, and no pipes but his strings.
-            "orpheus": ["lizard", "piper", "child", "water-carrier", "lyre-stand"],
-            "orpheus-sirens": ["hippocamp", "rowing-boat"],
-            // While Demeter grieves nothing grows and nothing hums.
-            "persephone": ["flowers", "grass", "lily", "vine", "fig-tree", "bees", "beehives", "butterfly", "olive-basket", "plough", "sheep", "bats",
-                           "child", "piper", "owl"],
-            // Her house is empty of people, the light she brings is the only one,
-            // and the sheep with golden fleeces are a task.
-            "psyche": ["lampstand", "brazier", "sheep", "child", "water-carrier", "piper", "couch"],
-            "theseus": ["asphodel", "rowing-boat"],
-            // The sword and sandals are under the rock, and nothing else is hidden.
-            "theseus-stone": ["chest", "sphinx"],
         ])
 }

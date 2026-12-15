@@ -4,6 +4,7 @@ narrator: man
 tones: calm, tender
 characters: Theseus, Aethra, Aegeus
 order: 6
+without: chest, sphinx
 
 [[scene: aethra stand | theseus stand | olive]]
 [[mood:calm]]

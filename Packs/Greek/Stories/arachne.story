@@ -4,6 +4,7 @@ narrator: woman
 tones: dramatic, wondrous
 characters: Arachne, Athena
 order: 3
+without: owl, hippocamp
 
 [[scene: weaver stand basket | arachne sit spindle | loom]]
 [[mood:calm]]
