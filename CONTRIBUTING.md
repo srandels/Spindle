@@ -1,19 +1,24 @@
 # Contributing to Spindle
 
-Spindle is meant to be built on, not sold. It tells a myth aloud while a tapestry weaves itself on screen in step with the words: something calm to look at while you listen. The weaving engine is the gift, and the Greek, Norse and Japanese stories are the first things made with it. You can add a story, a recording, a whole new tradition with its own look, or improve the app. You can also [make your own fork](docs/contributing/forking.md) and owe nothing beyond the licences.
+Spindle is meant to be built on, not sold. It tells a myth aloud while a tapestry weaves itself on screen in step with the words: something calm to look at while you listen. The weaving engine is the gift, and the Greek, Norse and Japanese stories are the first things made with it. You can add a story, a recording, a small hidden detail, new art, or a whole new tradition with its own look, or improve the app. You can also [make your own fork](docs/contributing/forking.md) and owe nothing beyond the licences.
 
-## The four lanes
+## The five lanes
 
 | Lane | What you add | Guide | Run before you say it is done |
 |---|---|---|---|
 | Story | One `.story` file | [story.md](docs/contributing/story.md) | `scripts/check content` |
 | Recording | Three files for a story that has no recording | [narration.md](docs/contributing/narration.md) | `scripts/check content` |
+| Hidden detail | One small chart that turns up in a few people's cloths | [detail.md](docs/contributing/detail.md) | `scripts/check content` |
 | Tradition | One folder under `Packs/`, and its lines in two shared files | [tradition.md](docs/contributing/tradition.md) | `scripts/check content` |
 | App | Features and fixes to the app, the loom or the tools | [app.md](docs/contributing/app.md) | `scripts/check app`, on a Mac |
 
+New people, creatures, things and small scenes for a tradition that is already here are the tradition lane too: see [Adding art to a tradition](docs/contributing/tradition.md#adding-art-to-a-tradition-that-is-already-here).
+
+Not sure where to begin? A hidden detail is the smallest: one text file, and no code.
+
 `scripts/check content` needs only Swift, and runs on Linux or a Mac. `scripts/check app` needs a Mac with Xcode and `xcodegen`.
 
-A story or a recording needs no issue first. A tradition, or a change to a standing rule, starts as an issue, before any work is done.
+A story, a recording, a hidden detail or new art needs no issue first. A new tradition, or a change to a standing rule, starts as an issue, before any work is done.
 
 ## What is not accepted
 
@@ -38,7 +43,7 @@ The standing rules of the app are in [CLAUDE.md](CLAUDE.md), under "Rules". They
 1. Keep to one lane. A pull request that mixes lanes is sent back to be split.
 2. Fill in the template. It asks for the lane, what you ran, who did the work, and, for content, its source and credits.
 3. Wait for the checks to go green. `LoomKit tests` tests the loom and every tradition, on Linux. `App build and tests` runs on a Mac.
-4. If you changed a story, a figure or a chart, `LoomKit tests` also draws it. The pictures are attached to that run as `woven-pictures`. Look at them.
+4. If you changed a story, a figure, a chart or a hidden detail, `LoomKit tests` also draws it. The pictures are attached to that run as `woven-pictures`. Look at them.
 5. Say plainly what you could not check, such as anything only a real device can show.
 6. The owner reviews and merges. A story is read, a recording is listened to, and code is read.
 

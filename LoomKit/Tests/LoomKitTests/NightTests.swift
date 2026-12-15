@@ -29,14 +29,13 @@ private struct LivedInCast: Cast {
         signs: [(.field, ["wall"]), (.hall, ["hill"])],
         guests: [Guest("hare", in: [.field]), Guest("lark"), Guest("grass", in: [.field]), Guest("shepherd", "sit", in: [.hall])],
         companions: [Guest("cat"), Guest("comet", weight: 1)],
-        vignettes: [[ActorSpec(name: "hare")], [ActorSpec(name: "shepherd", pose: "sit"), ActorSpec(name: "wall")], [ActorSpec(name: "lark"), ActorSpec(name: "hill")]],
-        keptOut: ["t": ["comet"]])
+        vignettes: [[ActorSpec(name: "hare")], [ActorSpec(name: "shepherd", pose: "sit"), ActorSpec(name: "wall")], [ActorSpec(name: "lark"), ActorSpec(name: "hill")]])
 }
 
 final class NightTests: XCTestCase {
     private let cast = LivedInCast()
     private func story(_ scenes: [String], id: String = "t") -> Story {
-        try! Story(id: id, markup: "title: T\n\n" + scenes.map { "[[scene: \($0)]] one two three" }.joined(separator: "\n"), cast: cast)
+        try! Story(id: id, markup: "title: T\nwithout: comet\n\n" + scenes.map { "[[scene: \($0)]] one two three" }.joined(separator: "\n"), cast: cast)
     }
     private func weave(_ story: Story, seed: UInt64, layout: Layout = .hanging) -> Weaver {
         Weaver.weave(story: story, seed: seed, style: .test, cast: cast, calmCast: TestCast.calm, layout: layout)
@@ -146,7 +145,7 @@ final class NightTests: XCTestCase {
     }
 
     func testARareCompanionIsRareButComes() {
-        let kinds = (0..<600 as Range<UInt64>).map { cast.surroundings.companion(on: Night(seed: $0), story: nil)!.actor.name }
+        let kinds = (0..<600 as Range<UInt64>).map { cast.surroundings.companion(on: Night(seed: $0))!.actor.name }
         let rare = kinds.filter { $0 == "comet" }.count
         XCTAssertGreaterThan(rare, 10)
         XCTAssertLessThan(rare, 120)
