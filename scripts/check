@@ -1,7 +1,7 @@
 #!/bin/sh
 # What a contribution must pass, and what CI runs. One argument, the lane:
 #
-#   scripts/check content   a story, a recording or a tradition
+#   scripts/check content   a story, a recording, a hidden detail or a tradition
 #   scripts/check engine    anything the loom weaves with
 #   scripts/check app       the app as well (needs a Mac with Xcode)
 #   scripts/check all       everything, the developer tools included

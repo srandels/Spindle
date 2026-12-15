@@ -20,7 +20,7 @@ Given one task from the plan, read this file, that task, and the Interfaces bloc
 | Path | What lives there |
 |---|---|
 | `LoomKit/Sources/LoomKit/` | Weaving logic: seed + style + story scenes -> cloth. Staging, weaver, and what a pack is. Foundation only, and no tradition by name. |
-| `Packs/Greek/`, `Packs/Norse/`, `Packs/Japanese/` | One tradition each: style, cast and figures (`Sources/`), story scripts (`Stories/*.story`), motif charts (`Motifs/*.motif`), recordings and their credits (`Narration/`). |
+| `Packs/Greek/`, `Packs/Norse/`, `Packs/Japanese/` | One tradition each: style, cast and figures (`Sources/`), story scripts (`Stories/*.story`), motif charts (`Motifs/*.motif`), hidden details (`Details/*.detail`), recordings and their credits (`Narration/`). |
 | `Packs/Registry/` | The list of traditions in the app. |
 | `Packs/Checks/` | Rules every registered pack is tested against. |
 | `Packs/Tools/` | `loom-preview`, a developer tool: renders figures, cast, scenes and whole stories to a picture. |
@@ -42,7 +42,7 @@ Given one task from the plan, read this file, that task, and the Interfaces bloc
 
 - Apple frameworks only at runtime. No third-party Swift packages.
 - `LoomKit` and the app never name a tradition: the app takes its packs from `Packs.all()`. A saved tapestry remembers the story's own id and its style's id, so neither may change.
-- A story or a recording adds its own files and edits no other. A tradition edits nothing outside its folder but `Packs/Package.swift` and `Packs/Registry/Packs.swift`.
+- A story, a recording or a hidden detail adds its own files and edits no other. A tradition edits nothing outside its folder but `Packs/Package.swift` and `Packs/Registry/Packs.swift`.
 - `LoomKit` imports only `Foundation`. It never reads the clock or the system random generator: weaving is a pure function of (seed, style, cues).
 - iOS 18.0 minimum, iPhone and iPad, both orientations, dark only. Swift language mode 5.
 - No network use, accounts, analytics or purchases in the app.
@@ -50,7 +50,7 @@ Given one task from the plan, read this file, that task, and the Interfaces bloc
 - All text is IM Fell DW Pica, sized through Dynamic Type. Small print is `Theme.faint`, never a shade of its own. No text on the tapestry.
 - The app looks the same in every tradition. A tradition shows in its cloth, its music, its voices and a strip of its border on Home.
 - No stock system chrome: no navigation bars, sheets, pill buttons, sliders or SF Symbols. Controls are real SwiftUI controls with custom styles, 44 pt targets and VoiceOver labels.
-- Touch never changes what is woven and never pauses or seeks narration. No rewards, scores or prompts.
+- Touch never changes what is woven and never pauses or seeks narration. No rewards, scores or prompts: the app never mentions a hidden detail.
 - Reduce Motion: no ripple, no breath, a steady light; the weave arrives in whole columns.
 - `ThreadColor` raw values and the `Cloth` encoding are stored on users' devices. Never change them incompatibly.
 - Recorded fingerprints never change, unless the pull request is about how Greek looks and says so. Something new has none yet, and that is no failure.
@@ -62,8 +62,8 @@ Given one task from the plan, read this file, that task, and the Interfaces bloc
 
 ## Verifying
 
-1. `scripts/check content` for a story, a recording or a tradition, and `scripts/check engine` for anything the loom weaves with. They run `swift test --package-path Packs`, and the second also `swift test --package-path LoomKit` (Linux and macOS). The tests of `Packs` hold the fingerprints: if one changes, every cloth would weave differently.
-   To judge drawings by eye: `swift run --package-path Packs loom-preview story theseus hanging out.png --scale 2` (also `story loom` for the endless loom, `figures`, `cast`, `scene "<spec>"`; `--pack <id>`, `--firelight`, `--seed N`).
+1. `scripts/check content` for a story, a recording, a hidden detail or a tradition, and `scripts/check engine` for anything the loom weaves with. They run `swift test --package-path Packs`, and the second also `swift test --package-path LoomKit` (Linux and macOS). The tests of `Packs` hold the fingerprints: if one changes, every cloth would weave differently.
+   To judge drawings by eye: `swift run --package-path Packs loom-preview story theseus hanging out.png --scale 2` (also `story loom` for the endless loom, `figures`, `cast`, `scene "<spec>"`, `nights <story>` for six nights side by side, `hidden <id>`; `--pack <id>`, `--firelight`, `--seed N`).
 2. CI on every pull request: the package tests on Linux, then, if the change can affect the app, its build and tests on a Mac. `scripts/check all` runs the same on the owner's Mac; `content`, `engine` and `app` run less. App code is not done until these are green. Reading results, and what to do when GitHub has no Mac free: `docs/workflow.md`.
 3. Anything only a device can show (look, feel, haptics, locked-screen audio, battery) goes in `docs/device-checklist.md` for the owner to check, and on the checklist page linked at its top. Say plainly that it is unverified.
 4. Whenever the owner has to do, test or confirm something, in development as well as testing, put it on a shared page that both of you can tick and write notes on, not in a list in chat.
@@ -76,5 +76,6 @@ A pull request keeps to one lane, and follows that lane's guide from top to bott
 |---|---|---|---|
 | Story | One file in `Packs/<Folder>/Stories/` | `docs/contributing/story.md` | `scripts/check content` |
 | Recording | Three files in `Packs/<Folder>/Narration/` | `docs/contributing/narration.md` | `scripts/check content` |
+| Hidden detail | One file in `Packs/<Folder>/Details/` | `docs/contributing/detail.md` | `scripts/check content` |
 | Tradition | Its own folder in `Packs/`, and its lines in `Packs/Package.swift` and `Packs/Registry/Packs.swift` | `docs/contributing/tradition.md` | `scripts/check content` |
 | App | Everything else: `LoomKit/`, `Spindle/`, `SpindleTests/`, `Packs/Checks/`, `Packs/Tools/`, `scripts/`, CI | `docs/contributing/app.md` | `scripts/check app` |

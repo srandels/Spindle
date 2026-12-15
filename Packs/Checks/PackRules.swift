@@ -1,9 +1,36 @@
 import LoomKit
 import Packs
+import PreviewKit
 import XCTest
 
 /// What every tradition must supply, and how its drawings must behave.
 final class PackRules: XCTestCase {
+    /// A hidden detail is one file that nobody else's work depends on, so it
+    /// is checked for all that a file alone can get wrong.
+    func testHiddenDetailsCanBeReadAndFound() throws {
+        for pack in try Packs.all() {
+            var details: [Detail] = []
+            for id in pack.detailIDs() {
+                let what = "\(pack.id)/\(id).detail"
+                XCTAssertTrue(Pack.isWellFormedID(id), "\(what): name it with lowercase letters, digits and hyphens")
+                XCTAssertNil(pack.cast.entry(id), "\(what): the cast has something of that name")
+                do { details.append(try pack.detail(id: id)) } catch { XCTFail("\(what): \(error)") }
+            }
+            for detail in details {
+                let what = "\(pack.id)/\(detail.id).detail"
+                let most = detail.spot == .border ? (10, 14) : (48, 40)
+                for chart in detail.charts {
+                    XCTAssertTrue(chart.width <= most.0 && chart.height <= most.1, "\(what): a chart is \(chart.width) by \(chart.height), and at most \(most.0) by \(most.1) fits")
+                }
+                for id in detail.keptOutOf { XCTAssertTrue(pack.storyIDs().contains(id), "\(what): no story \(id)") }
+            }
+            let found = sideBySide(details.count) { Hiding.find(details[$0], in: pack, layout: .hanging, seed: 1) != nil }
+            for (detail, found) in zip(details, found) where !found {
+                XCTFail("\(pack.id)/\(detail.id).detail: no cloth has room for it. Make it smaller, or name more places")
+            }
+        }
+    }
+
     func testPackIdentity() throws {
         let packs = try Packs.all()
         XCTAssertFalse(packs.isEmpty)
@@ -174,6 +201,99 @@ final class PackRules: XCTestCase {
                 XCTAssertNotNil(pack.cast.entry(name), "\(pack.id): \(name) is not in the cast")
                 XCTAssertFalse(pack.cast.isFigure(name), "\(pack.id): \(name) is a figure, and the endless loom has none")
             }
+        }
+    }
+
+    /// A tradition may leave its surroundings empty. What it does name must be
+    /// in its cast, posed as the cast allows, and fit to share a scene.
+    func testSurroundingsAreInTheCast() throws {
+        for pack in try Packs.all() {
+            let world = pack.cast.surroundings
+            func check(_ actor: ActorSpec, _ what: String) {
+                guard let entry = pack.cast.entry(actor.name) else { return XCTFail("\(pack.id): \(what) \(actor.name) is not in the cast") }
+                if let pose = actor.pose { XCTAssertTrue(entry.poses.contains(pose), "\(pack.id): \(what) \(actor.name) has no pose \(pose)") }
+                if let holds = actor.holds { XCTAssertTrue(entry.canHold && pack.cast.heldNames.contains(holds), "\(pack.id): \(what) \(actor.name) cannot hold \(holds)") }
+            }
+            for guest in world.guests + world.companions {
+                check(guest.actor, "guest")
+                XCTAssertFalse(pack.cast.entry(guest.actor.name)?.alwaysBehind ?? false, "\(pack.id): \(guest.actor.name) stands behind everything, so it cannot be a guest")
+            }
+            for companion in world.companions { XCTAssertFalse(pack.cast.isFigure(companion.actor.name), "\(pack.id): a companion is a creature or a thing") }
+            for (_, names) in world.signs { for name in names { XCTAssertNotNil(pack.cast.entry(name), "\(pack.id): sign \(name) is not in the cast") } }
+            let details = Set(pack.detailIDs())
+            for story in pack.stories() {
+                for name in story.without where !details.contains(name) {
+                    XCTAssertNotNil(pack.cast.entry(name), "\(pack.id)/\(story.id): \(name), in `without:`, is neither in the cast nor a hidden detail")
+                }
+            }
+            for scene in world.vignettes {
+                for actor in scene { check(actor, "small scene") }
+                let staged = Composer.compose(SceneSpec(actors: scene, firstWord: 0, wordCount: 1), mood: .calm, ornaments: pack.style.ornaments,
+                                              cast: pack.cast, flow: .down, threadIn: 40, seed: 5, mistake: false)
+                XCTAssertEqual(staged.regions.map(\.name), scene.map(\.name), "\(pack.id): a small scene is too full")
+            }
+        }
+    }
+
+    /// However someone is dressed and however they stand, they fit the panel,
+    /// and the plain look is what the cast has always drawn.
+    func testEveryLookFits() throws {
+        for pack in try Packs.all() {
+            for entry in pack.cast.entries {
+                for (n, pose) in (entry.poses.isEmpty ? [nil] : entry.poses.map(Optional.some)).enumerated() {
+                    func draw(_ look: Look, _ stance: Pose?) -> Drawing? {
+                        var rng = SeededRandom(seed: 5)
+                        if let stance { return pack.cast.drawFigure(entry.name, pose: stance, holds: nil, look: look, rng: &rng) }
+                        return pack.cast.drawThing(entry.name, variant: pose, look: look, rng: &rng)
+                    }
+                    let figure = entry.category == .figure
+                    let forms: [Pose?] = figure ? pack.cast.forms(of: pose ?? "stand") : [nil]
+                    XCTAssertFalse(forms.isEmpty, "\(pack.id): \(entry.name) \(pose ?? "")")
+                    if figure { XCTAssertEqual(forms.first!, pack.cast.pose(named: pose ?? "stand"), "\(pack.id): the first form of \(pose ?? "stand") is the pose itself") }
+                    var rng = SeededRandom(seed: 5)
+                    let before = figure ? pack.cast.drawFigure(entry.name, pose: forms[0]!, holds: nil, rng: &rng) : pack.cast.drawThing(entry.name, variant: pose, rng: &rng)
+                    XCTAssertEqual(draw(.plain, forms[0]), before, "\(pack.id): \(entry.name) looks different on the plain night")
+                    for night in 0..<8 {
+                        guard let b = draw(Night(seed: UInt64(night * 31 + n)).look(for: entry.name), forms[night % forms.count])?.bounds else {
+                            XCTFail("\(pack.id): \(entry.name) is not drawn on night \(night)")
+                            continue
+                        }
+                        let scale = min(1, Double(Composer.groundY - 2) / max(-b.minY, 1))
+                        XCTAssertLessThanOrEqual((b.maxX - b.minX) * scale, Double(Composer.width), "\(pack.id): \(entry.name) \(pose ?? "") is too wide")
+                        if entry.stagedAs != .sky { XCTAssertLessThanOrEqual(b.maxY * scale, 8, "\(pack.id): \(entry.name) \(pose ?? "") sinks off the panel") }
+                    }
+                }
+            }
+        }
+    }
+
+    /// Where a tradition has a world around its stories, two nights of one
+    /// story are not the same company in the same places.
+    func testNightsDiffer() throws {
+        for pack in try Packs.all() where !pack.cast.surroundings.guests.isEmpty {
+            let story = try XCTUnwrap(pack.stories().first, pack.id)
+            let nights = sideBySide(10) { n in
+                Weaver.weave(story: story, seed: UInt64(n + 1), pack: pack, layout: .hanging).scenes.map { $0.regions.map(\.name).sorted() }
+            }
+            for a in 0..<nights.count { for b in 0..<a { XCTAssertNotEqual(nights[a], nights[b], "\(pack.id): nights \(a) and \(b) have the same company") } }
+        }
+    }
+
+    /// On no night does a story lose someone or something it names.
+    func testWhatAStoryNamesIsOnItsCloth() throws {
+        for pack in try Packs.all() where !pack.cast.surroundings.isEmpty {
+            let scenes = try pack.stories().flatMap { story in story.scenes.enumerated().map { (story.id, $0.offset, $0.element) } }
+            let nights: [UInt64] = [1, 7, 42, 2026]
+            let lost = sideBySide(scenes.count * nights.count) { n -> String? in
+                let (id, index, scene) = scenes[n / nights.count], seed = nights[n % nights.count]
+                var missing = scene.actors.map(\.name)
+                for region in Composer.compose(scene, mood: .calm, ornaments: pack.style.ornaments, cast: pack.cast, flow: .down, threadIn: 40,
+                                               seed: seed &* 31 &+ UInt64(index), mistake: false, night: Night(seed: seed)).regions {
+                    if let found = missing.firstIndex(of: region.name) { missing.remove(at: found) }
+                }
+                return missing.isEmpty ? nil : "\(pack.id), \(id), scene \(index), night \(seed): \(missing.joined(separator: ", "))"
+            }
+            XCTAssertEqual(lost.compactMap { $0 }, [], pack.id)
         }
     }
 

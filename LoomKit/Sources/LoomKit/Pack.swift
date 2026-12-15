@@ -12,7 +12,7 @@ public struct Pack: Sendable {
     public let cast: any Cast
     /// The names the endless loom draws from.
     public let calmCast: [String]
-    /// The folder that holds `Stories/` and, if any, `Narration/`.
+    /// The folder that holds `Stories/` and, if any, `Details/` and `Narration/`.
     public let resources: URL
     /// How the music under its stories sounds.
     public let tuning: Tuning
@@ -74,6 +74,22 @@ public struct Pack: Sendable {
         return all
     }
 
+    private var detailsFolder: URL { resources.appendingPathComponent("Details", isDirectory: true) }
+
+    /// The names of the `.detail` files in `Details/`, without the ending, sorted.
+    public func detailIDs() -> [String] {
+        let files = (try? FileManager.default.contentsOfDirectory(atPath: detailsFolder.path)) ?? []
+        return files.filter { $0.hasSuffix(".detail") && !$0.hasPrefix(".") }.map { String($0.dropLast(".detail".count)) }.sorted()
+    }
+
+    /// Throws whatever is wrong with the file.
+    public func detail(id: String) throws -> Detail {
+        try Detail(id: id, text: String(contentsOf: detailsFolder.appendingPathComponent("\(id).detail"), encoding: .utf8))
+    }
+
+    /// Every hidden detail that can be read. A broken one is left out.
+    public func details() -> [Detail] { detailIDs().compactMap { try? detail(id: $0) } }
+
     /// The story's recording, if `Narration/` has both its audio and its timings.
     public func recording(for id: String) -> Recording? {
         let folder = resources.appendingPathComponent("Narration", isDirectory: true)
@@ -103,12 +119,15 @@ public struct Recording: Equatable, Sendable {
 }
 
 public extension Weaver {
-    /// Weaves in the pack's own style, with its own cast.
-    init(seed: UInt64, pack: Pack, layout: Layout, story: Story?) {
-        self.init(seed: seed, style: pack.style, cast: pack.cast, calmCast: pack.calmCast, layout: layout, story: story)
+    /// Weaves in the pack's own style, with its own cast and, unless told of
+    /// others, its own hidden details.
+    init(seed: UInt64, pack: Pack, layout: Layout, story: Story?, details: [Detail]? = nil) {
+        self.init(seed: seed, style: pack.style, cast: pack.cast, calmCast: pack.calmCast, layout: layout, story: story,
+                  details: details ?? pack.details())
     }
 
-    static func weave(story: Story, seed: UInt64, pack: Pack, layout: Layout) -> Weaver {
-        weave(story: story, seed: seed, style: pack.style, cast: pack.cast, calmCast: pack.calmCast, layout: layout)
+    static func weave(story: Story, seed: UInt64, pack: Pack, layout: Layout, details: [Detail]? = nil) -> Weaver {
+        weave(story: story, seed: seed, style: pack.style, cast: pack.cast, calmCast: pack.calmCast, layout: layout,
+              details: details ?? pack.details())
     }
 }

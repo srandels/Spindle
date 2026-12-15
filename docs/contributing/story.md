@@ -57,6 +57,7 @@ Header lines come first, one to a line, and a blank line ends them.
 | `narrator:` | No | Who begins. One word, made only of letters. `man` and `woman` are what the first stories use, but any such word will do. |
 | `tones:` | In a Greek story | One to three of `calm`, `fun`, `dramatic`, `tender`, `bittersweet`, `wondrous`, with commas between. |
 | `characters:` | In a Greek story | At least two people in the story, the most important first, with commas between. Spell each as the prose does: the checks look for the name there. |
+| `without:` | No | What must not wander into this story, with commas between: names from [the cast](#the-cast), or ids of [hidden details](detail.md). See [What joins a story by itself](#what-joins-a-story-by-itself). |
 | `order:` | No | A whole number: the story's place among its tradition's. Leave it out, and the story comes after those that have one, by title. |
 
 Any other line of the form `word:` in the header is reported as a mistake.
@@ -79,26 +80,19 @@ Marks stand in double square brackets. They are never spoken or shown. Everythin
 
 ## The cast
 
-A story may name only what its tradition can draw. See the whole Greek cast with:
+A story may name only what its tradition can draw. There is a lot of it, and more is added, so ask for the list:
+
+```sh
+swift run --package-path Packs loom-preview --pack greek names
+```
+
+It gives the people, the poses they take and what they can hold, then the creatures, the things that stand, the ground and the sky. To see them all, though without labels:
 
 ```sh
 swift run --package-path Packs loom-preview --pack greek cast scratch/cast.png
 ```
 
-The picture has no labels. These are the Greek names, from `Packs/Greek/Sources/GreekCast.swift`. If the list there differs, it is right and this one is old. For another tradition, look in its own `Sources/`.
-
-| Kind | Names |
-|---|---|
-| Roles | `hero` `youth` `sailor` `king` `god` `hermes` `dionysus` `minotaur` `elder` `eros` `maiden` `queen` `goddess` `athena` `weaver` `crone` |
-| People by name | `theseus` `ariadne` `minos` `aegeus` `persephone` `demeter` `hades` `zeus` `arachne` `baucis` `philemon` `echo` `narcissus` `hera` `arion` `periander` `aethra` `pittheus` `psyche` `aphrodite` `orpheus` `eurydice` `charon` `jason` |
-| Creatures | `bull` `horse` `chariot` `owl` `spider` `dolphin` `bird` `snake` `cerberus` `deer` `fish` `goose` |
-| Things that stand | `ship` `labyrinth` `loom` `tapestry` `tree` `olive` `pomegranate-tree` `column` `temple` `throne` `gate` `rock` `mountain` `cave` `amphora` `altar` `tripod` `hut` `pool` `table` `twin-trees` `narcissus-flower` |
-| Ground | `waves` `wheat-field` `flowers` `reeds` |
-| Sky | `sun` `moon` `stars` `clouds` |
-| Poses, for roles and people | `stand` `stride` `reach` `grapple` `kneel` `sit` `carry` `fall` |
-| Things to hold, for roles and people | `sword` `spear` `sceptre` `thread` `torch` `wheat` `pomegranate` `flower` `crown` `spindle` `shuttle` `basket` `staff` `cup` `lyre` `lamp` `box` |
-
-`chariot` has one pose, `driven`, with someone at the reins. Creatures and things take no pose and hold nothing.
+Some names are roles, such as `hero`, `king` or `maiden`, and others are people, such as `theseus`. Creatures and things take no pose, unless the list says so, and hold nothing.
 
 If your hero is not among the people by name, use the role that fits: `king` for Ceyx, `queen` for Alcyone. A story about someone new needs no change to the cast. If it truly needs a new drawing, that is a change to the tradition: make it a pull request of its own, first.
 
@@ -106,6 +100,22 @@ Two to four things make a clear scene. If there is too much to fit, the loom shr
 
 ```sh
 swift run --package-path Packs loom-preview --pack greek scene "theseus stride sword | labyrinth" scratch/scene.png
+```
+
+## What joins a story by itself
+
+Every night weaves the story differently, and that needs no work from you. The loom chooses the borders, what people wear, how they stand and which side they come from. Where a scene has room it may also add something your script does not name: a hare in a field, a lamp in a hall, and one small companion that keeps turning up. These come from the tradition. They never replace what you named or make it smaller, and few of them come into a scene whose mood is `dark`.
+
+So look at six nights side by side, and not at one:
+
+```sh
+swift run --package-path Packs loom-preview --pack greek nights theseus-stone scratch/nights.png --from 0 --scenes 8
+```
+
+Ask of each thing that has wandered in: does it say something the story does not mean? A second goose, when the couple have only one. A flower, while nothing grows. An owl, where Athena is not. If so, name it in the header, and it stays away:
+
+```
+without: goose, flowers, owl
 ```
 
 ## Lengths
@@ -155,6 +165,7 @@ Look through the output for lines with `error:`. The useful part is at the end o
 | `Nobody called "medusa" is in the cast` | Use a name from [The cast](#the-cast). |
 | `theseus has no pose "run"` | Use a pose from the list. |
 | `Unknown header line` | Correct the word before the colon, or put the blank line before the prose. |
+| `in `without:`, is neither in the cast nor a hidden detail` | Correct the name in `without:`. |
 | `must end calm` | Put `[[mood:calm]]` in the last scenes. |
 | `should say how to begin` | Put a voice direction before the first word. |
 | `has characters a voice may stumble on` | Replace the characters listed, which are often curly quotes. |

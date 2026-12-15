@@ -76,6 +76,76 @@ func scene(_ spec: String, pack: Pack, seed: UInt64, flow: Flow, mood: Mood) -> 
     return sheet
 }
 
+/// The first scenes of one story on six nights, side by side: what tells one
+/// person's cloth from another's.
+func nights(_ id: String, pack: Pack, from first: Int, count: Int, seed: UInt64) -> Panel? {
+    let layout = Layout.hanging, per = layout.picksPerScene, gap = 12, nights = 6
+    let story = id == "loom" ? nil : try? pack.story(id: id)
+    guard id == "loom" || story != nil else { return nil }
+    var sheet = Panel(width: nights * (layout.across + gap) + gap, height: count * per + gap * 2, fill: .glaze)
+    for n in 0..<nights {
+        var weaver = Weaver(seed: seed &+ UInt64(n) &* 7919, pack: pack, layout: layout, story: story)
+        while weaver.cloth.endPick < (first + count) * per {
+            let before = weaver.cloth.endPick
+            weaver.tick()
+            if weaver.cloth.endPick == before { break }
+        }
+        for p in 0..<max(0, min(count * per, weaver.cloth.endPick - first * per)) {
+            for a in 0..<layout.across { sheet[gap + n * (layout.across + gap) + a, gap + p] = weaver.cloth.color(pick: first * per + p, at: a) }
+        }
+    }
+    return sheet
+}
+
+/// One member of the cast on the plain night and eleven others, in each form of a pose.
+func looks(_ name: String, pose: String, holds: String?, pack: Pack, seed: UInt64) -> Panel? {
+    guard let entry = pack.cast.entry(name) else { return nil }
+    let figure = entry.category == .figure
+    let cellW = figure ? 110 : 232, cellH = 136, columns = figure ? 12 : 4
+    let forms: [Pose?] = figure ? pack.cast.forms(of: pose) : [nil]
+    guard !forms.isEmpty else { return nil }
+    let rows = figure ? forms.count : 3
+    var panel = Panel(width: cellW * columns, height: cellH * rows, fill: .clay)
+    for i in 0..<(rows * columns) {
+        let n = figure ? i % columns : i
+        let look = n == 0 ? Look.plain : Night(seed: seed &+ UInt64(n)).look(for: name)
+        var rng = SeededRandom(seed: seed)
+        let drawing = forms[figure ? i / columns : 0].map { pack.cast.drawFigure(name, pose: $0, holds: holds, look: look, rng: &rng) }
+            ?? pack.cast.drawThing(name, variant: entry.poses.contains(pose) ? pose : entry.poses.first, look: look, rng: &rng)
+        guard let drawing else { continue }
+        panel.draw(drawing.transformed(scale: 1, mirrored: false, dx: Double((i % columns) * cellW + cellW / 2), dy: Double((i / columns) * cellH + 126)))
+    }
+    return panel
+}
+
+/// Hidden details as they come out in the cloth: one of them on six nights, or
+/// each of them on one. Only the scenes it is in are shown.
+func hidden(_ id: String, pack: Pack, layout: Layout, seed: UInt64) throws -> Panel? {
+    let all = try pack.detailIDs().map { try pack.detail(id: $0) }
+    let jobs = id == "all" ? all.map { ($0, seed) } : all.filter { $0.id == id }.flatMap { d in (0..<6 as Range<UInt64>).map { (d, seed &+ $0) } }
+    guard !jobs.isEmpty else { return nil }
+    var found = [Hiding.Found?](repeating: nil, count: jobs.count)
+    found.withUnsafeMutableBufferPointer { slots in
+        let slots = slots
+        DispatchQueue.concurrentPerform(iterations: jobs.count) { slots[$0] = Hiding.find(jobs[$0].0, in: pack, layout: layout, seed: jobs[$0].1) }
+    }
+    var pictures: [Panel] = []
+    for (i, found) in found.enumerated() {
+        // A tale has a picture for each of its charts.
+        for (n, picture) in (found?.pictures ?? []).enumerated() {
+            pictures.append(picture)
+            print("\(pictures.count). \(jobs[i].0.id)\(jobs[i].0.charts.count > 1 ? ", \(n + 1)" : "")")
+        }
+        if found == nil { print("-. \(jobs[i].0.id) found no room for itself") }
+    }
+    let columns = 3, gap = 10, w = layout == .hanging ? layout.across : layout.picksPerScene, h = layout == .hanging ? layout.picksPerScene : layout.across
+    var sheet = Panel(width: columns * (w + gap) + gap, height: ((pictures.count + columns - 1) / columns) * (h + gap) + gap, fill: .glaze)
+    for (i, picture) in pictures.enumerated() {
+        for y in 0..<h { for x in 0..<w { sheet[gap + (i % columns) * (w + gap) + x, gap + (i / columns) * (h + gap) + y] = picture[x, y] } }
+    }
+    return sheet
+}
+
 func storyCloth(_ id: String, pack: Pack, layout: Layout, seed: UInt64) -> Panel? {
     let woven: Weaver
     if id == "loom" {
@@ -109,13 +179,15 @@ func take(_ flag: String) -> String? {
 if let s = take("--seed"), let v = UInt64(s) { seed = v }
 if let s = take("--scale"), let v = Int(s), v > 0 { scale = v }
 let packID = take("--pack")
+let fromScene = take("--from").flatMap { Int($0) } ?? 0, sceneCount = take("--scenes").flatMap { Int($0) } ?? 6
+let poseName = take("--pose") ?? "stand", heldName = take("--holds")
 var flow = Flow.down, mood = Mood.calm
 if let s = take("--flow"), let v = Flow(rawValue: s) { flow = v }
 if let s = take("--mood"), let v = Mood(rawValue: s) { mood = v }
 if let i = args.firstIndex(of: "--firelight") { firelight = true; args.remove(at: i) }
 
-guard args.count >= 2 else {
-    FileHandle.standardError.write(Data("usage: loom-preview [--pack <id>] figures|cast|story <id> [hanging|frieze]|scene \"<spec>\" <out.png|out.ppm> (or: words <id> <out.json>) [--flow down|right] [--mood calm|wonder|storm|dark] [--seed N] [--firelight] [--scale N]\n".utf8))
+guard args.count >= 2 || args == ["names"] else {
+    FileHandle.standardError.write(Data("usage: loom-preview [--pack <id>] names (or) figures|cast|story <id> [hanging|frieze]|nights <id> [--from N] [--scenes N]|looks <name> [--pose P] [--holds H]|hidden <id|all> [hanging|frieze]|scene \"<spec>\" <out.png|out.ppm> (or: words <id> <out.json>) [--flow down|right] [--mood calm|wonder|storm|dark] [--seed N] [--firelight] [--scale N]\n".utf8))
     exit(2)
 }
 let pack: Pack
@@ -129,6 +201,21 @@ do {
 } catch {
     FileHandle.standardError.write(Data("the packs could not be opened: \(error)\n".utf8))
     exit(1)
+}
+// `names`: everything a story of this tradition may name.
+if args[0] == "names" {
+    let entries = pack.cast.entries
+    func list(_ title: String, _ names: [String]) { print("\(title):\n  \(names.joined(separator: " "))\n") }
+    list("People", entries.filter { $0.category == .figure }.map(\.name))
+    list("Poses, for people", pack.cast.entries.filter { $0.category == .figure }.flatMap(\.poses).reduce(into: []) { if !$0.contains($1) { $0.append($1) } })
+    list("Things to hold, for people", pack.cast.heldNames.sorted())
+    list("Creatures", entries.filter { $0.category == .creature }.map(\.name))
+    list("Things that stand", entries.filter { $0.category == .setPiece }.map(\.name))
+    list("Ground", entries.filter { $0.category == .ground }.map(\.name))
+    list("Sky", entries.filter { $0.category == .sky }.map(\.name))
+    let posed = entries.filter { $0.category != .figure && !$0.poses.isEmpty }
+    if !posed.isEmpty { list("Creatures and things with poses of their own", posed.map { "\($0.name) (\($0.poses.joined(separator: ", ")))" }) }
+    exit(0)
 }
 // `words <id> <out.json>`: what a narrator reads, for the narration tools.
 if args[0] == "words" {
@@ -161,6 +248,32 @@ case "story" where args.count >= 3:
     args.removeSubrange(1..<(args.count - 1))
 case "scene" where args.count >= 3:
     panel = scene(args[1], pack: pack, seed: seed, flow: flow, mood: mood)
+    args.remove(at: 1)
+case "nights" where args.count >= 3:
+    guard let sheet = nights(args[1], pack: pack, from: max(0, fromScene), count: max(1, sceneCount), seed: seed) else {
+        FileHandle.standardError.write(Data("no story called \(args[1])\n".utf8))
+        exit(2)
+    }
+    panel = sheet
+    args.remove(at: 1)
+case "hidden" where args.count >= 3:
+    do {
+        guard let sheet = try hidden(args[1], pack: pack, layout: args.count >= 4 ? (Layout(rawValue: args[2]) ?? .hanging) : .hanging, seed: seed) else {
+            FileHandle.standardError.write(Data("no hidden detail called \(args[1])\n".utf8))
+            exit(2)
+        }
+        panel = sheet
+        args.removeSubrange(1..<(args.count - 1))
+    } catch {
+        FileHandle.standardError.write(Data("a hidden detail cannot be read: \(error)\n".utf8))
+        exit(1)
+    }
+case "looks" where args.count >= 3:
+    guard let sheet = looks(args[1], pose: poseName, holds: heldName, pack: pack, seed: seed) else {
+        FileHandle.standardError.write(Data("nobody called \(args[1]), or no such pose\n".utf8))
+        exit(2)
+    }
+    panel = sheet
     args.remove(at: 1)
 default:
     FileHandle.standardError.write(Data("unknown picture: \(args[0])\n".utf8))
