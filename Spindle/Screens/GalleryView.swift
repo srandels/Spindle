@@ -104,7 +104,7 @@ struct GalleryView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 18) {
                     HStack(spacing: 6) {
-                        IconButton(icon: .back, label: "Back to myths", action: onBack)
+                        IconButton(icon: .back, label: "Back to the stories", action: onBack)
                         Text("Gallery")
                             .font(.fell(FellSize.screenTitle, relativeTo: .largeTitle))
                             .foregroundStyle(Theme.slip)
@@ -116,7 +116,7 @@ struct GalleryView: View {
                     Text(shown.isEmpty ? "Nothing woven yet. The stories you hear are kept here."
                                        : "Every tapestry from the loom. No two are woven the same, and an unfinished one can be taken up again.")
                         .font(.fell(FellSize.caption, italic: true, relativeTo: .subheadline))
-                        .foregroundStyle(Theme.parchment.opacity(0.8))
+                        .foregroundStyle(Theme.parchment)
                         .fixedSize(horizontal: false, vertical: true)
 
                     let rows = GalleryLayout.rows(shown, columns: columns) { $0.layout == .frieze }
@@ -166,7 +166,7 @@ struct GalleryView: View {
                 .frame(maxWidth: .infinity)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(GalleryPress())
+            .buttonStyle(PressFade())
             .accessibilityLabel("\(item.saved.title), \(caption(item))")
             .accessibilityHint("Opens the tapestry")
             .accessibilityAction(named: "Remove") { remove(item) }
@@ -186,7 +186,7 @@ struct GalleryView: View {
             } else {
                 Text(caption(item))
                     .font(.fell(FellSize.caption, italic: true, relativeTo: .subheadline))
-                    .foregroundStyle(Theme.parchment.opacity(0.8))
+                    .foregroundStyle(Theme.parchment)
                     .accessibilityHidden(true)
             }
         }
@@ -202,11 +202,5 @@ struct GalleryView: View {
         modelContext.delete(item.saved)
         try? modelContext.save()
         removing = nil
-    }
-}
-
-private struct GalleryPress: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label.opacity(configuration.isPressed ? 0.7 : 1)
     }
 }

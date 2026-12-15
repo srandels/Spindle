@@ -41,7 +41,7 @@ struct ControlsOverlay: View {
                         .frame(minWidth: 56, minHeight: 56)
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(OverlayPress())
+                    .buttonStyle(PressFade())
                     .accessibilityLabel(model.sleepSetting.buttonLabel)
                     .accessibilityHint("Changes when the story and music fade out")
                 }
@@ -57,10 +57,10 @@ struct ControlsOverlay: View {
                 if model.storyInProgress || model.phase == .paused {
                     HStack(spacing: 28) {
                         if model.storyInProgress {
-                        IconButton(icon: .backThirty, label: "Back thirty seconds", size: 30, firelight: model.firelight) {
-                            model.backThirtySeconds()
-                            onTouched()
-                        }
+                            IconButton(icon: .backThirty, label: "Back thirty seconds", size: 30, firelight: model.firelight) {
+                                model.backThirtySeconds()
+                                onTouched()
+                            }
                         }
                         Button {
                             if model.phase == .paused { model.resume() } else { model.pause() }
@@ -73,7 +73,7 @@ struct ControlsOverlay: View {
                             .frame(width: 76, height: 76)
                             .contentShape(Rectangle())
                         }
-                        .buttonStyle(OverlayPress())
+                        .buttonStyle(PressFade())
                         .accessibilityLabel(model.phase == .paused ? "Play" : "Pause")
                         if model.storyInProgress {
                             // Keeps the pause button in the middle.
@@ -136,11 +136,5 @@ private struct ProgressThread: View {
             }
         }
         .frame(maxWidth: 560)
-    }
-}
-
-private struct OverlayPress: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label.opacity(configuration.isPressed ? 0.6 : 1)
     }
 }

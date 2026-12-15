@@ -57,7 +57,8 @@ struct IconButton: View {
     }
 }
 
-private struct PressFade: ButtonStyle {
+/// How everything that is not a painted button answers a finger.
+struct PressFade: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.opacity(configuration.isPressed ? 0.6 : 1)
     }
