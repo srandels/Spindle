@@ -26,7 +26,7 @@ public struct ComposedScene: Equatable, Sendable {
     /// edge. Its last row touches the panel's first. All clay unless something
     /// breaks through.
     public let overhang: Panel
-    /// One per actor that was drawn, in the order written.
+    /// One per actor that was drawn, in the order written, and after them any guests.
     public let regions: [Region]
     /// Where the wandering thread leaves, along the trailing edge.
     public let threadOut: Int
@@ -48,14 +48,20 @@ public enum Composer {
         let drawing: Drawing
         var scale: Double
         let interacts: Bool
+        /// Not in the script: let in because there was room.
+        var isGuest = false
         var w0: Double { drawing.bounds.map { $0.maxX - $0.minX } ?? 0 }
         var h0: Double { drawing.bounds.map { -$0.minY } ?? 0 }
     }
 
     public static func compose(_ scene: SceneSpec, mood: Mood, ornaments: MotifLibrary, cast: any Cast, flow: Flow,
-                               threadIn: Int, seed: UInt64, mistake: Bool, marks: Bool = true) -> ComposedScene {
+                               threadIn: Int, seed: UInt64, mistake: Bool, marks: Bool = true, night: Night = .plain,
+                               callers: [ActorSpec] = [], mostGuests: Int = 0) -> ComposedScene {
         let W = width, H = height, O = overhangRows
         var rng = SeededRandom(seed: seed)
+        // The night's own choices have their own chance, so that a cloth
+        // without any is woven as it was before there were nights.
+        var guestRandom = SeededRandom(seed: hash2(0, 0x6E57, seed: seed))
         var canvas = Panel(width: W, height: H + O, fill: .clay)
         let ground = Double(groundY + O)
         let heightCap = flow == .down ? Double(groundY + O) : Double(groundY - 2)
@@ -69,11 +75,15 @@ public enum Composer {
             let drawing: Drawing
             var interacts = false
             if entry.category == .figure {
-                let base = actor.pose.flatMap(cast.pose(named:)) ?? cast.pose(named: "stand") ?? Pose.named("stand")!
+                let nth = scene.actors[..<index].filter { $0.name == actor.name }.count
+                var base = actor.pose.flatMap(cast.pose(named:)) ?? cast.pose(named: "stand") ?? Pose.named("stand")!
+                let forms = cast.forms(of: actor.pose ?? "stand")
+                if night != .plain, forms.count > 1 { base = forms[Int(hash2(index, 0xF024, seed: seed) % UInt64(forms.count))] }
                 interacts = actor.pose == "grapple" || actor.pose == "reach"
-                guard let d = cast.drawFigure(actor.name, pose: base.jittered(by: 7, using: &rng), holds: actor.holds, rng: &rng) else { continue }
+                guard let d = cast.drawFigure(actor.name, pose: base.jittered(by: 7, using: &rng), holds: actor.holds,
+                                              look: night.look(for: actor.name, nth: nth), rng: &rng) else { continue }
                 drawing = d
-            } else if let d = cast.drawThing(actor.name, variant: actor.pose, rng: &rng) {
+            } else if let d = cast.drawThing(actor.name, variant: actor.pose, look: night.look(for: actor.name), rng: &rng) {
                 drawing = d
             } else {
                 continue
@@ -134,10 +144,10 @@ public enum Composer {
             var i = 0
             while i + 1 < row.count {
                 let a = row[i], b = row[i + 1]
-                let living = a.category != .setPiece && b.category != .setPiece
+                let living = a.category != .setPiece && b.category != .setPiece && !a.isGuest && !b.isGuest
                 if living && (a.interacts || b.interacts) {
                     paired[i] = true
-                    overlaps[i] = min(overlapWish[i], 0.45 * min(a.w0 * a.scale, b.w0 * b.scale))
+                    overlaps[i] = min(i < overlapWish.count ? overlapWish[i] : 16, 0.45 * min(a.w0 * a.scale, b.w0 * b.scale))
                     i += 2
                 } else {
                     i += 1
@@ -160,6 +170,52 @@ public enum Composer {
             shared = 0.7
             compress = true
             break
+        }
+
+        // MARK: Guests
+
+        // Only now, when everyone the script names has their size, and only
+        // into room that is left over: nobody is made smaller for a guest.
+        var skyGuests: [Item] = [], groundGuests: [Item] = []
+        if shared == 1, !compress {
+            func rowRoom() -> Double {
+                avail - row.reduce(0.0) { $0 + $1.w0 * $1.scale } + overlaps.reduce(0, +)
+                    - Double(max(row.count - 1, 0) - paired.filter { $0 }.count) * minGap
+            }
+            for caller in callers where items.filter(\.isGuest).count < mostGuests {
+                guard let entry = cast.entry(caller.name), !entry.alwaysBehind else { continue }
+                let look = night.look(for: caller.name)
+                let drawing: Drawing?
+                if entry.category == .figure {
+                    let forms = cast.forms(of: caller.pose ?? "stand")
+                    guard !forms.isEmpty else { continue }
+                    let pose = forms[guestRandom.int(in: 0...(forms.count - 1))].jittered(by: 7, using: &guestRandom)
+                    drawing = cast.drawFigure(caller.name, pose: pose, holds: caller.holds, look: look, rng: &guestRandom)
+                } else {
+                    drawing = cast.drawThing(caller.name, variant: caller.pose, look: look, rng: &guestRandom)
+                }
+                guard let drawing else { continue }
+                let stands = entry.stagedAs != .sky && entry.stagedAs != .ground
+                var guest = Item(index: scene.actors.count + items.count, name: caller.name, category: entry.stagedAs, alwaysBehind: false,
+                                 flits: entry.flits, drawing: drawing, scale: stands ? guestRandom.double(in: 0.88...1.0) : 1,
+                                 interacts: false, isGuest: true)
+                if guest.h0 > 0 { guest.scale = min(guest.scale, heightCap / guest.h0) }
+                switch entry.stagedAs {
+                case .sky:
+                    guard skies.count + skyGuests.count < 2, guest.w0 <= 100 else { continue }
+                    skyGuests.append(guest)
+                case .ground:
+                    guard grounds.isEmpty, groundGuests.isEmpty else { continue }
+                    groundGuests.append(guest)
+                case .figure, .creature, .setPiece:
+                    guard guest.w0 * guest.scale + minGap + 10 <= rowRoom() else { continue }
+                    // Anywhere but between two who have hold of each other.
+                    let slots = (0...row.count).filter { $0 == 0 || !paired.indices.contains($0 - 1) || !paired[$0 - 1] }
+                    row.insert(guest, at: slots[guestRandom.int(in: 0...(slots.count - 1))])
+                    pairUp()
+                }
+                items.append(guest)
+            }
         }
 
         var lefts: [Double] = []
@@ -248,6 +304,21 @@ public enum Composer {
             skyDrawings.append(place(item, scale: 1, mirrored: item.flits && flip, centre: centre, top: top))
         }
 
+        var guestsAloft: [(Item, Drawing)] = []
+        for item in skyGuests {
+            // Over open ground, or not at all.
+            let clear = [40.0, 112.0, 184.0].filter { c in
+                !usedSlots.contains(c) && !tallSpans.contains { $0.0 < c + item.w0 / 2 && $0.1 > c - item.w0 / 2 }
+            }
+            let wide = skies.contains { $0.w0 > 100 }
+            guard !clear.isEmpty, !wide else { continue }
+            let slot = clear[guestRandom.int(in: 0...(clear.count - 1))]
+            usedSlots.append(slot)
+            let top = Double(O) + 3 + (item.flits ? guestRandom.double(in: 8...34) : guestRandom.double(in: 0...4))
+            let flip = guestRandom.int(in: 0...1) == 1
+            guestsAloft.append((item, place(item, scale: 1, mirrored: item.flits && flip, centre: slot + guestRandom.double(in: -10...10), top: top)))
+        }
+
         var groundDrawings: [Drawing] = []
         for item in grounds {
             let s = min(1, Double(W) / max(item.w0, 1))
@@ -255,11 +326,16 @@ public enum Composer {
             groundDrawings.append(place(item, scale: s, mirrored: false, centre: Double(W) / 2 + rng.double(in: -1...1) * room))
         }
 
+        for item in groundGuests {
+            groundDrawings.append(place(item, scale: min(1, Double(W) / max(item.w0, 1)), mirrored: false, centre: Double(W) / 2))
+        }
+
         // Paint order: sky, set pieces, ground, creatures, figures.
         for (item, d) in zip(skies, skyDrawings) { canvas.draw(d); placed.append((item, d)) }
+        for (item, d) in guestsAloft { canvas.draw(d); placed.append((item, d)) }
         for (item, d) in zip(backdrops, backdropDrawings) { canvas.draw(d); placed.append((item, d)) }
         for (item, d) in zip(row, rowDrawings) where item.category == .setPiece { canvas.draw(d); placed.append((item, d)) }
-        for (item, d) in zip(grounds, groundDrawings) { canvas.draw(d); placed.append((item, d)) }
+        for (item, d) in zip(grounds + groundGuests, groundDrawings) { canvas.draw(d); placed.append((item, d)) }
         for (item, d) in zip(row, rowDrawings) where item.category == .creature { canvas.draw(d); placed.append((item, d)) }
         for (item, d) in zip(row, rowDrawings) where item.category == .figure { canvas.draw(d); placed.append((item, d)) }
 

@@ -245,6 +245,21 @@ struct NorseCast: Cast {
 
 **A ball of thread.** If a figure can hold thread, set `d.anchors["thread"]` to the point where it is held. The thread that wanders through the cloth will pass through it.
 
+**What makes a night its own.** Everyone who listens should get a cloth nobody else has. `Cast` has four more things you may supply. Each has a default that changes nothing, so start without them.
+
+| What | What it does |
+|---|---|
+| `forms(of:)` | Several ways to stand in one pose. `Pose.forms(of:)` has some ready for the engine's eight. The first must be the pose itself. |
+| `drawFigure(_:pose:holds:look:rng:)` | The figure as it is dressed tonight. Ask the look: `look.choice(0, of: 3)` is the same answer in every scene of the night. Give each question its own number. Choice 0 must draw what the plain version draws. |
+| `drawThing(_:variant:look:rng:)` | The same for creatures and things: a temple with four columns or six. |
+| `surroundings` | The world around your stories: `guests` that may join a scene where there is room, `companions` of which a night takes one, `vignettes` for the endless loom, `signs` that tell where a scene is, and `keptOut` for what would be wrong in a certain story. |
+
+Whoever the story names must still be known at a glance: change the hem, the hat or the pattern, and never the beard that says who it is. A guest must not say anything the story does not: no stranger at a deathbed. It never makes anyone smaller, and it stays out of a dark scene unless you set `inTheDark`.
+
+The borders can differ as well: a `Dressing` is told the seed, and `Night(seed:).choice(_:of:)` gives one answer for the whole cloth. `WeaversMark.motif(seed:)` is a small figure no other cloth is likely to have. Set it in the crossing of scene 0.
+
+Look at six nights side by side with `loom-preview nights <story> out.png --scale 1`, and at one character's wardrobe with `loom-preview looks <name> out.png`.
+
 Every entry must draw something in every pose it lists, and a figure that can hold things must draw while holding each of them. Nothing may be wider than 224 threads, or reach more than 8 below its ground line, unless it is in the sky or in a hand.
 
 ## 7. The stories

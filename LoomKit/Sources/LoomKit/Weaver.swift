@@ -50,6 +50,10 @@ public struct Weaver: Sendable {
     private var moodHolds = 0
     private var endless = false
     private var moodRandom: SeededRandom
+    private let night: Night
+    /// The endless loom's small scenes still to come, in tonight's order.
+    private var vignettes: [[ActorSpec]] = []
+    private var vignetteRounds = 0
 
     public init(seed: UInt64, style: Style, cast: any Cast, calmCast: [String], layout: Layout, story: Story?) {
         self.seed = seed
@@ -63,6 +67,7 @@ public struct Weaver: Sendable {
         threadIn = layout == .hanging ? 16 + 2 * first.int(in: 0...95) : 8 + 2 * first.int(in: 0...53)
         threadCarry = threadIn
         moodRandom = SeededRandom(seed: hash2(0, 0x300D, seed: seed))
+        night = Night(seed: seed)
     }
 
     /// The scene that carries the one kept mistake.
@@ -148,6 +153,17 @@ public struct Weaver: Sendable {
         return best?.1 ?? .calm
     }
 
+    /// Each small scene comes once before any comes again.
+    private mutating func nextVignette() -> [ActorSpec] {
+        if vignettes.isEmpty {
+            vignettes = cast.surroundings.vignettes
+            var r = SeededRandom(seed: hash2(vignetteRounds, 0x716F, seed: seed))
+            for i in stride(from: vignettes.count - 1, to: 0, by: -1) { vignettes.swapAt(i, r.int(in: 0...i)) }
+            vignetteRounds += 1
+        }
+        return vignettes.removeLast()
+    }
+
     private mutating func begin(scene k: Int) {
         let spec: SceneSpec
         if let story, k < story.scenes.count {
@@ -156,7 +172,11 @@ public struct Weaver: Sendable {
         } else {
             var r = SeededRandom(seed: hash2(k, 0xE0D, seed: seed))
             var actors: [ActorSpec] = []
-            if r.int(in: 0...2) == 2, !calmCast.isEmpty {
+            // With small scenes to weave, about half the registers are one.
+            let wantsVignette = !cast.surroundings.vignettes.isEmpty && hash2(k, 0x716E, seed: seed) % 100 < 55
+            if wantsVignette {
+                actors = nextVignette()
+            } else if r.int(in: 0...2) == 2, !calmCast.isEmpty {
                 let count = r.int(in: 1...2)
                 for _ in 0..<count {
                     let name = calmCast[r.int(in: 0...(calmCast.count - 1))]
@@ -172,9 +192,10 @@ public struct Weaver: Sendable {
             moodHolds -= 1
         }
         threadIn = threadCarry
+        let visit = cast.surroundings.callers(at: spec, index: k, mood: mood, story: story?.id, night: night)
         var composed = Composer.compose(spec, mood: mood, ornaments: style.ornaments, cast: cast, flow: layout.flow,
                                         threadIn: threadIn, seed: hash2(k, 0x5CE0, seed: seed), mistake: k == mistakeScene,
-                                        marks: style.scattersVaseMarks)
+                                        marks: style.scattersVaseMarks, night: night, callers: visit.callers, mostGuests: visit.most)
         threadCarry = composed.threadOut
         stretch = nil
         crossing = nil

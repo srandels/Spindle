@@ -40,10 +40,35 @@ public protocol Cast: Sendable {
     func drawFigure(_ name: String, pose: Pose, holds: String?, rng: inout SeededRandom) -> Drawing?
     /// Anything that is not a figure. `variant` is the pose word from the script, if any.
     func drawThing(_ name: String, variant: String?, rng: inout SeededRandom) -> Drawing?
+
+    // What lets one night's cloth differ from another's. Each has a default
+    // that changes nothing, so a cast may take up as many as it likes.
+
+    /// The ways to stand in a named pose. The first is the pose itself.
+    func forms(of pose: String) -> [Pose]
+    /// The figure as it looks tonight. With the plain look it must be what
+    /// `drawFigure` without a look draws.
+    func drawFigure(_ name: String, pose: Pose, holds: String?, look: Look, rng: inout SeededRandom) -> Drawing?
+    /// The thing as it looks tonight.
+    func drawThing(_ name: String, variant: String?, look: Look, rng: inout SeededRandom) -> Drawing?
+    /// What else there is in this tradition's world.
+    var surroundings: Surroundings { get }
 }
 
 public extension Cast {
     func pose(named name: String) -> Pose? { Pose.named(name) }
+
+    func forms(of pose: String) -> [Pose] { self.pose(named: pose).map { [$0] } ?? [] }
+
+    func drawFigure(_ name: String, pose: Pose, holds: String?, look: Look, rng: inout SeededRandom) -> Drawing? {
+        drawFigure(name, pose: pose, holds: holds, rng: &rng)
+    }
+
+    func drawThing(_ name: String, variant: String?, look: Look, rng: inout SeededRandom) -> Drawing? {
+        drawThing(name, variant: variant, rng: &rng)
+    }
+
+    var surroundings: Surroundings { .none }
 
     func entry(_ name: String) -> CastEntry? { entries.first { $0.name == name } }
 

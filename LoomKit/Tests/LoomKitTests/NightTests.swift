@@ -1,0 +1,159 @@
+import XCTest
+@testable import LoomKit
+
+/// The test cast with a world around it: guests, a companion, looks and forms.
+private struct LivedInCast: Cast {
+    let plain = TestCast()
+    var entries: [CastEntry] { plain.entries + [CastEntry(name: "cat", category: .creature)] }
+    var heldNames: Set<String> { plain.heldNames }
+    func pose(named name: String) -> Pose? { plain.pose(named: name) }
+    func forms(of pose: String) -> [Pose] {
+        guard let first = plain.pose(named: pose) else { return [] }
+        var other = first
+        other.headTilt += 15
+        return [first, other]
+    }
+    func drawFigure(_ name: String, pose: Pose, holds: String?, rng: inout SeededRandom) -> Drawing? {
+        plain.drawFigure(name, pose: pose, holds: holds, rng: &rng)
+    }
+    func drawFigure(_ name: String, pose: Pose, holds: String?, look: Look, rng: inout SeededRandom) -> Drawing? {
+        var d = drawFigure(name, pose: pose, holds: holds, rng: &rng)
+        // A belt in one of two colours, where the body already is.
+        if look.choice(0, of: 2) == 1 { d?.add(.ellipse(center: Point(0, -52), rx: 3, ry: 2, rotation: 0), .red) }
+        return d
+    }
+    func drawThing(_ name: String, variant: String?, rng: inout SeededRandom) -> Drawing? {
+        plain.drawThing(name == "cat" ? "hare" : name, variant: variant, rng: &rng)
+    }
+    let surroundings = Surroundings(
+        signs: [(.field, ["wall"]), (.hall, ["hill"])],
+        guests: [Guest("hare", in: [.field]), Guest("lark"), Guest("grass", in: [.field]), Guest("shepherd", "sit", in: [.hall])],
+        companions: [Guest("cat"), Guest("comet", weight: 1)],
+        vignettes: [[ActorSpec(name: "hare")], [ActorSpec(name: "shepherd", pose: "sit"), ActorSpec(name: "wall")], [ActorSpec(name: "lark"), ActorSpec(name: "hill")]],
+        keptOut: ["t": ["comet"]])
+}
+
+final class NightTests: XCTestCase {
+    private let cast = LivedInCast()
+    private func story(_ scenes: [String], id: String = "t") -> Story {
+        try! Story(id: id, markup: "title: T\n\n" + scenes.map { "[[scene: \($0)]] one two three" }.joined(separator: "\n"), cast: cast)
+    }
+    private func weave(_ story: Story, seed: UInt64, layout: Layout = .hanging) -> Weaver {
+        Weaver.weave(story: story, seed: seed, style: .test, cast: cast, calmCast: TestCast.calm, layout: layout)
+    }
+    private func names(_ w: Weaver) -> [[String]] { w.scenes.map { $0.regions.map(\.name) } }
+
+    func testALookIsKeptAllNightAndDiffersBetweenNights() {
+        XCTAssertEqual(Night(seed: 4).look(for: "walker"), Night(seed: 4).look(for: "walker"))
+        XCTAssertNotEqual(Night(seed: 4).look(for: "walker"), Night(seed: 4).look(for: "shepherd"))
+        XCTAssertNotEqual(Night(seed: 4).look(for: "walker"), Night(seed: 4).look(for: "walker", nth: 1))
+        let choices = Set((0..<60).map { Night(seed: UInt64($0)).look(for: "walker").choice(0, of: 4) })
+        XCTAssertEqual(choices, [0, 1, 2, 3])
+    }
+
+    func testThePlainNightTakesEveryFirstChoice() {
+        for slot in 0..<20 {
+            XCTAssertEqual(Night.plain.choice(slot, of: 5), 0)
+            XCTAssertEqual(Night.plain.look(for: "walker").choice(slot, of: 5), 0)
+        }
+    }
+
+    /// The people of the story come first: a guest takes only room left over.
+    func testGuestsNeverShrinkOrCoverAnyone() {
+        let specs = ["walker stand | wall", "walker reach | shepherd reach | wall", "walker sit | shepherd stand | walker stand | wall", "walker stride stick | hill"]
+        var came = 0
+        for spec in specs {
+            let scene = story([spec]).scenes[0]
+            for seed in 0..<40 as Range<UInt64> {
+                func compose(_ callers: [ActorSpec]) -> ComposedScene {
+                    Composer.compose(scene, mood: .calm, ornaments: Style.test.ornaments, cast: cast, flow: .down, threadIn: 40, seed: seed,
+                                     mistake: false, night: Night(seed: seed), callers: callers, mostGuests: 2)
+                }
+                let alone = compose([]).regions
+                let all = compose([ActorSpec(name: "cat"), ActorSpec(name: "hare"), ActorSpec(name: "lark"), ActorSpec(name: "grass")]).regions
+                let named = Array(all.prefix(alone.count)), guests = all.dropFirst(alone.count)
+                came += guests.count
+                XCTAssertLessThanOrEqual(guests.count, 2)
+                XCTAssertEqual(named.map(\.name), alone.map(\.name))
+                for (a, b) in zip(named, alone) {
+                    XCTAssertEqual(Double(a.width), Double(b.width), accuracy: 1.01, "\(spec) seed \(seed)")
+                    XCTAssertEqual(a.height, b.height, "\(spec) seed \(seed)")
+                }
+                for guest in guests where guest.name != "grass" {
+                    for person in named where person.name != "hill" {
+                        let across = min(guest.x + guest.width, person.x + person.width) - max(guest.x, person.x)
+                        let down = min(guest.y + guest.height, person.y + person.height) - max(guest.y, person.y)
+                        XCTAssertFalse(across > 1 && down > 1, "\(guest.name) covers \(person.name): \(spec) seed \(seed)")
+                    }
+                }
+            }
+        }
+        XCTAssertGreaterThan(came, 100)
+    }
+
+    func testGuestsKeepToTheirPlaceAndOutOfStoriesTheyDoNotSuit() {
+        let field = story([String](repeating: "walker stand | wall", count: 8))
+        let hall = story([String](repeating: "walker stand | hill", count: 8))
+        for seed in 1...30 as ClosedRange<UInt64> {
+            let inField = names(weave(field, seed: seed)).flatMap { $0.dropFirst(2) }, inHall = names(weave(hall, seed: seed)).flatMap { $0.dropFirst(2) }
+            XCTAssertFalse(inField.contains("shepherd"))
+            XCTAssertFalse(inHall.contains("hare") || inHall.contains("grass"))
+            XCTAssertFalse((inField + inHall).contains("comet"), "kept out of this story")
+        }
+    }
+
+    func testNobodyComesUnaskedIntoTheDark() {
+        let dark = try! Story(id: "t", markup: "title: T\n\n[[mood:dark]] " + (0..<8).map { _ in "[[scene: walker stand | wall]] one two" }.joined(separator: "\n"), cast: cast)
+        for seed in 1...20 as ClosedRange<UInt64> { for scene in names(weave(dark, seed: seed)) { XCTAssertEqual(scene.count, 2) } }
+    }
+
+    func testTheCompanionIsOneAndKeepsComingBack() {
+        let long = story([String](repeating: "walker stand | wall", count: 14))
+        let visits = (1...20 as ClosedRange<UInt64>).map { seed in names(weave(long, seed: seed)).filter { $0.contains("cat") }.count }
+        XCTAssertGreaterThan(visits.reduce(0, +) / 20, 2)
+        XCTAssertLessThan(visits.max()!, 12)
+    }
+
+    func testARareCompanionIsRareButComes() {
+        let kinds = (0..<600 as Range<UInt64>).map { cast.surroundings.companion(on: Night(seed: $0), story: nil)!.actor.name }
+        let rare = kinds.filter { $0 == "comet" }.count
+        XCTAssertGreaterThan(rare, 10)
+        XCTAssertLessThan(rare, 120)
+    }
+
+    /// A cloth is turned on its side, saved, and taken up again.
+    func testTheSameNightComesOutTheSameEveryTime() {
+        let tale = story(["walker stand | wall", "shepherd reach | walker reach", "walker sit | hill"])
+        for seed in 1...10 as ClosedRange<UInt64> {
+            let hanging = weave(tale, seed: seed), again = weave(tale, seed: seed)
+            XCTAssertEqual(hanging.cloth, again.cloth)
+            XCTAssertEqual(hanging.turned(to: .frieze).cloth, weave(tale, seed: seed, layout: .frieze).cloth)
+        }
+    }
+
+    func testTheLoomShowsEverySmallSceneBeforeAnyComesAgain() {
+        var loom = Weaver(seed: 8, style: .test, cast: cast, calmCast: TestCast.calm, layout: .hanging, story: nil)
+        while loom.scenes.count < 40 { loom.tick() }
+        let tall = names(loom).filter { !$0.isEmpty }
+        for wanted in [["shepherd", "wall"], ["lark", "hill"]] { XCTAssertTrue(tall.contains { Array($0.prefix(2)) == wanted }, "\(wanted)") }
+        XCTAssertTrue(names(loom).contains([]), "registers of ornament still come between")
+    }
+
+    func testTheWeaversMarkIsMirroredEveryWayAndOnesOwn() {
+        var seen: [Motif] = []
+        for seed in 0..<400 as Range<UInt64> {
+            let m = WeaversMark.motif(seed: seed), n = WeaversMark.size
+            XCTAssertEqual(m.width, n)
+            XCTAssertEqual(m.height, n)
+            var lit = 0
+            for y in 0..<n { for x in 0..<n {
+                if m.isSet(x: x, y: y) { lit += 1 }
+                XCTAssertEqual(m.isSet(x: x, y: y), m.isSet(x: n - 1 - x, y: y))
+                XCTAssertEqual(m.isSet(x: x, y: y), m.isSet(x: y, y: x))
+            } }
+            XCTAssertGreaterThan(lit, 20)
+            XCTAssertFalse(seen.contains(m), "seed \(seed) has another's mark")
+            seen.append(m)
+        }
+    }
+}
