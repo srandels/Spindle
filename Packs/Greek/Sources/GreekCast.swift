@@ -21,7 +21,7 @@ struct GreekCast: Cast {
 
     private static let creatures = ["bull", "horse", "chariot", "owl", "spider", "dolphin", "bird", "snake", "cerberus", "deer", "fish", "goose",
                                     "hare", "fox", "hound", "goat", "sheep", "rooster", "crane", "tortoise", "frog", "lizard", "lion", "boar",
-                                    "octopus", "crab", "swallow", "dove", "bats", "butterfly", "bees", "pegasus", "hippocamp"]
+                                    "octopus", "leaping-fish", "crab", "swallow", "dove", "bats", "butterfly", "bees", "pegasus", "hippocamp"]
     /// Creatures of the air, staged in the sky.
     private static let aloft: Set<String> = ["bird", "swallow", "dove", "bats", "butterfly", "bees"]
     /// People with no part in any story.
@@ -97,6 +97,7 @@ struct GreekCast: Cast {
         case "lion": return SmallLives.lion()
         case "boar": return SmallLives.boar()
         case "octopus": return SmallLives.octopus()
+        case "leaping-fish": return SmallLives.leapingFish()
         case "crab": return SmallLives.crab()
         case "swallow": return SmallLives.swallow()
         case "dove": return SmallLives.dove()

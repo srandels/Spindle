@@ -253,7 +253,8 @@ enum Household {
 
     static func palm() -> Drawing {
         var d = Drawing()
-        d.limb([(-2, 0), (2, -30), (-1, -70)], [5, 3.6, 3])
+        d.poly([(-8, 0), (7, 0), (4, -7), (-5, -7)])
+        d.limb([(-1, -5), (2, -30), (-1, -70)], [4.6, 3.6, 3])
         for y in stride(from: -8.0, through: -64, by: -8) { d.path([(-4, y), (0, y + 2.4), (4.4, y)], 1, .slip) }
         for (x, y, b) in [(-40.0, -62.0, -88.0), (-32, -88, -98), (-12, -104, -96), (12, -104, -96), (32, -88, -98), (40, -62, -88)] {
             let mid = (x * 0.55, b), end = (x, y)
@@ -289,7 +290,8 @@ enum Household {
 
     static func fig(rng: inout SeededRandom) -> Drawing {
         var d = Drawing()
-        d.limb([(-2, 0), (2, -14), (-1, -30)], [7, 5, 4])
+        d.poly([(-10, 0), (9, 0), (5, -8), (-6, -8)])
+        d.limb([(-1, -7), (2, -16), (-1, -30)], [6, 5, 4])
         for (x, y) in [(-28.0, -56.0), (-12, -72), (12, -74), (28, -56), (0, -50)] {
             let ex = x + rng.double(in: -2...2), ey = y + rng.double(in: -2...2)
             d.path([(-1, -28), (x * 0.5, y * 0.7), (ex, ey)], 2.4)

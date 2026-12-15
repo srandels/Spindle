@@ -230,6 +230,29 @@ enum SmallLives {
     }
 
     static func octopus() -> Drawing {
+        // Clear of the waves it swims over.
+        var d = octopusBody().transformed(scale: 1.15, mirrored: false, dx: 0, dy: -13)
+        d.ground()
+        return d
+    }
+
+    /// Two fish leaping, for water that has waves drawn on it.
+    static func leapingFish() -> Drawing {
+        var d = Drawing()
+        for (x, y, turn) in [(-15.0, -19.0, -24.0), (17, -25, 20)] {
+            let r = turn * .pi / 180
+            func at(_ a: Double, _ b: Double) -> (Double, Double) { (x + a * cos(r) - b * sin(r), y + a * sin(r) + b * cos(r)) }
+            d.poly([at(-11, 0), at(-19, -6), at(-17, 0), at(-19, 6)])
+            d.ell(x, y, 13, 5.2, rot: turn)
+            d.poly([at(-3, -4.4), at(3, -10), at(6, -4)], .red)
+            let eye = at(8.4, -1); d.ell(eye.0, eye.1, 1.1, 1.1, .slip)
+            for k in [-5.0, -0.5, 4] { let s = at(k, 0.6); d.ell(s.0, s.1, 0.8, 0.8, .slip) }
+        }
+        d.ground()
+        return d
+    }
+
+    private static func octopusBody() -> Drawing {
         var d = Drawing()
         for (i, side) in [(0, -1.0), (1, -1.0), (2, -1.0), (0, 1.0), (1, 1.0), (2, 1.0)] {
             let reach = 10.0 + Double(i) * 8, low = -3.0 - Double(i) * 5
