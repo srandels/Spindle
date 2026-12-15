@@ -2,13 +2,15 @@ import Foundation
 
 /// The kind of place a scene is in, as far as its own people and things tell.
 public enum Place: String, CaseIterable, Sendable {
-    case sea, hall, town, field, wild, heights, heavens, underworld
+    /// `sea` is open water and `shore` its edge. `open` is where nothing in
+    /// the scene says what kind of place it is.
+    case sea, shore, hall, town, field, wild, heights, heavens, underworld, open
 }
 
 /// Something that may turn up in a scene the story did not put it in.
 public struct Guest: Equatable, Sendable {
     public let actor: ActorSpec
-    /// Where it belongs. Empty means anywhere, even where the place is not known.
+    /// Where it belongs. Empty means anywhere at all.
     public let places: Set<Place>
     /// How often it is chosen, against the others. A rare one has 1.
     public let weight: Int
@@ -22,8 +24,8 @@ public struct Guest: Equatable, Sendable {
         self.inTheDark = inTheDark
     }
 
-    func belongs(in place: Place?, mood: Mood) -> Bool {
-        (mood != .dark || inTheDark) && (places.isEmpty || place.map(places.contains) ?? false)
+    func belongs(in place: Place, mood: Mood) -> Bool {
+        (mood != .dark || inTheDark) && (places.isEmpty || places.contains(place))
     }
 }
 
@@ -58,9 +60,9 @@ public struct Surroundings: Sendable {
     /// cloths are woven as they were before there were any.
     public var isEmpty: Bool { guests.isEmpty && companions.isEmpty && vignettes.isEmpty }
 
-    public func place(of scene: SceneSpec) -> Place? {
+    public func place(of scene: SceneSpec) -> Place {
         let names = Set(scene.actors.map(\.name))
-        return signs.first { !$0.names.isDisjoint(with: names) }?.place
+        return signs.first { !$0.names.isDisjoint(with: names) }?.place ?? .open
     }
 
     /// The creature that keeps this night company.
