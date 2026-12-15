@@ -1,5 +1,5 @@
 title: The stolen hammer
-source: After the Lay of Thrym in the Poetic Edda, in the translation of Henry Adams Bellows (1923)
+source: After the Poetic Edda and Bellows
 narrator: woman
 tones: fun
 characters: Thor, Loki, Freyja, Thrym, Heimdall

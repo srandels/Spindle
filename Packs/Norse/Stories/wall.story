@@ -1,5 +1,5 @@
 title: The wall of Asgard
-source: After the Prose Edda of Snorri Sturluson, in the translation of Arthur Gilchrist Brodeur (1916)
+source: After Snorri Sturluson and Brodeur
 narrator: man
 tones: dramatic, fun
 characters: Loki, Freyja, Odin, Thor

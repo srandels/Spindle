@@ -1,5 +1,5 @@
 title: The mead of poetry
-source: After the Prose Edda of Snorri Sturluson, in the translation of Arthur Gilchrist Brodeur (1916)
+source: After Snorri Sturluson and Brodeur
 narrator: woman
 tones: wondrous, fun
 characters: Odin, Gunnlod, Kvasir, Suttung, Baugi
