@@ -161,6 +161,16 @@ final class NightTests: XCTestCase {
         XCTAssertTrue(names(loom).contains([]), "registers of ornament still come between")
     }
 
+    /// What the loom puts side by side could be seen side by side.
+    func testTheLoomKeepsPlacesApart() {
+        for seed in 1...3 as ClosedRange<UInt64> {
+            var loom = Weaver(seed: seed, style: .test, cast: cast, calmCast: ["wall", "hill"], layout: .hanging, story: nil)
+            while loom.scenes.count < 40 { loom.tick() }
+            let mixed = names(loom).filter { $0.contains("wall") && $0.contains("hill") }
+            XCTAssertEqual(mixed, [], "seed \(seed)")
+        }
+    }
+
     func testTheWeaversMarkIsMirroredEveryWayAndOnesOwn() {
         var seen: [Motif] = []
         for seed in 0..<400 as Range<UInt64> {
