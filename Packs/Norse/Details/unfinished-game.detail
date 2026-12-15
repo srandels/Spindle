@@ -1,0 +1,17 @@
+rarity: uncommon
+where: ground
+places: hall, town, field, open
+about: A game of hnefatafl, the board game of the old north, with the king in the middle and one piece lying on its side. Somebody was called away, or is a bad loser.
+by: Spindle
+
+..........+...........
+.........+++..........
+..o..#....+....#......
+.ooo###..+++..###.....
+.ooo###..+++..###.#oo.
+.ooo###..+++..###.#oo.
+######################
+#oo##oo##oo##oo##oo###
+######################
+..##..............##..
+..##..............##..

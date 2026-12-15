@@ -15,6 +15,15 @@ struct Wool {
         for s in shapes { d.add(s, fill) }
     }
 
+    /// The same, with the edge run evenly round every corner, however thin:
+    /// for ears, tails and whatever else has a point.
+    mutating func cut(_ shapes: [Shape], _ fill: ThreadColor, edge: ThreadColor = .clay) {
+        for s in shapes {
+            if case .polygon(let pts) = s, let first = pts.first { d.add(.line(pts + [first], width: 2), edge) } else { d.add(SerpentDrawing.grown(s, by: 1), edge) }
+        }
+        for s in shapes { d.add(s, fill) }
+    }
+
     /// A pale form, edged in woad.
     mutating func pale(_ shapes: [Shape], _ fill: ThreadColor = .slip) { form(shapes, fill, edge: .glaze) }
 

@@ -4,6 +4,7 @@ narrator: woman
 tones: wondrous, fun
 characters: Odin, Gunnlod, Kvasir, Suttung, Baugi
 order: 9
+without: barrels, tool-rack, ingots, sparks, cauldron, churn, geese, gull, owl, crane, swallow, ptarmigan, beehive
 
 [[scene: odin stand | kvasir stand | freyja stand | vats]]
 [[mood:calm]]

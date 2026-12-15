@@ -4,6 +4,7 @@ narrator: woman
 tones: fun
 characters: Thor, Loki, Freyja, Thrym, Heimdall
 order: 6
+without: geese, gull, crane, owl, swallow, ptarmigan, hen, salmon
 
 [[scene: thor kneel | loki stand | hall]]
 [[mood:calm]]

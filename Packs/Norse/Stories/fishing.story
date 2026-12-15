@@ -4,6 +4,7 @@ narrator: woman
 tones: dramatic, fun
 characters: Thor, Hymir
 order: 5
+without: whale, salmon, fish-rack, otter, reeds, cow
 
 [[scene: hymir stand | thor-lad stand | hall | sea]]
 [[mood:calm]]

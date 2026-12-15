@@ -4,6 +4,7 @@ narrator: man
 tones: fun, wondrous
 characters: Thor, Loki, Thjalfi, Roskva, Skrymir, Utgarda-Loki, Elli
 order: 4
+without: mouse, whale, hare, chest, loom, churn, old-man, cow
 
 [[scene: goat-cart driven | loki stride]]
 [[mood:calm]]

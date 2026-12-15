@@ -4,6 +4,7 @@ narrator: man
 tones: fun, wondrous
 characters: Loki, Sif, Thor, Odin
 order: 1
+without: seal, puffin, salmon, fish-rack, whale, reeds, gull, otter, beehive
 
 [[scene: sif stand | hall | thor stand | rainbow-bridge]]
 [[mood:calm]]

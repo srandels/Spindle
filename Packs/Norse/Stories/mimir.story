@@ -4,6 +4,7 @@ narrator: man
 tones: calm, wondrous
 characters: Odin, Mimir
 order: 10
+without: squirrel, elk, reindeer, white-reindeer, owl, birch, rowan, salmon, otter, crane, hen
 
 [[scene: ash-tree | norn stand | well]]
 [[mood:calm]]
