@@ -14,7 +14,10 @@ final class ClothLightTests: XCTestCase {
 
     private let size = CGSize(width: 360, height: 600)
 
-    private func shot<V: View>(_ view: V) throws -> Pixels {
+    private func shot<V: View>(_ view: V) throws -> Pixels { try shots(view, after: [0.15])[0] }
+
+    /// What is on screen after each of these waits, one following another.
+    private func shots<V: View>(_ view: V, after waits: [TimeInterval]) throws -> [Pixels] {
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let window = UIWindow(windowScene: scene)
         window.frame = CGRect(origin: .zero, size: size)
@@ -23,7 +26,13 @@ final class ClothLightTests: XCTestCase {
         window.isHidden = false
         defer { window.isHidden = true }
         window.layoutIfNeeded()
-        RunLoop.main.run(until: Date().addingTimeInterval(0.15))
+        return try waits.map { wait in
+            RunLoop.main.run(until: Date().addingTimeInterval(wait))
+            return try read(window)
+        }
+    }
+
+    private func read(_ window: UIWindow) throws -> Pixels {
         let format = UIGraphicsImageRendererFormat()
         format.preferredRange = .standard
         let image = UIGraphicsImageRenderer(size: size, format: format).image { _ in
@@ -101,6 +110,20 @@ final class ClothLightTests: XCTestCase {
                 + (0..<seen.height).flatMap { [seen.at(0, $0)[0], seen.at(seen.width - 1, $0)[0]] }
             XCTAssertGreaterThan(edge.min()!, 235, "a dark sliver at phase \(step)")
         }
+    }
+
+    func testAFinishedTapestryMovesByItselfOnlyWhileTheAppIsOnScreen() throws {
+        func twoMoments(_ phase: ScenePhase, keepsOwnTime: Bool = true) throws -> [Pixels] {
+            try shots(ClothView(state: state(), keepsOwnTime: keepsOwnTime).environment(\.scenePhase, phase), after: [0.5, 2])
+        }
+        let seen = try twoMoments(.active)
+        XCTAssertNotEqual(seen[0].bytes, seen[1].bytes)
+        for phase in [ScenePhase.inactive, .background] {
+            let away = try twoMoments(phase)
+            XCTAssertEqual(away[0].bytes, away[1].bytes)
+        }
+        let given = try twoMoments(.active, keepsOwnTime: false)
+        XCTAssertEqual(given[0].bytes, given[1].bytes, "elsewhere, time is only what the cloth is given")
     }
 
     func testSwellMovesTheCloth() throws {
