@@ -245,7 +245,7 @@ struct NorseCast: Cast {
 
 **A ball of thread.** If a figure can hold thread, set `d.anchors["thread"]` to the point where it is held. The thread that wanders through the cloth will pass through it.
 
-**What makes a night its own.** Everyone who listens should get a cloth nobody else has. `Cast` has four more things you may supply. Each has a default that changes nothing, so start without them.
+**What makes a night its own.** Everyone who listens should get a cloth nobody else has. `Cast` has four more things you may supply. Each has a default that changes nothing, so start without them. All four wait for `surroundings`: until a tradition has some, every night is the plain one.
 
 | What | What it does |
 |---|---|
