@@ -64,3 +64,4 @@ func hull(_ pts: [Point]) -> [Point] {
     for p in s.reversed() { while upper.count >= 2, cross(upper[upper.count - 2], upper[upper.count - 1], p) <= 0 { upper.removeLast() }; upper.append(p) }
     return Array(lower.dropLast() + upper.dropLast())
 }
+func path2(_ pts: [Point], _ w: Double) -> Shape { .line(pts, width: w) }

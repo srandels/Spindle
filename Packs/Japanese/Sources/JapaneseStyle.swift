@@ -29,5 +29,10 @@ extension Style {
 extension Irezumi {
     /// The season each story is told in. A story not named here is told in
     /// spring, as the endless loom is.
-    static let storySeasons: [String: Season] = ["momotaro": .blossom, "tanabata": .stars]
+    static let storySeasons: [String: Season] = [
+        "momotaro": .blossom, "urashima": .blossom, "withered-trees": .blossom,
+        "tanabata": .stars, "kaguya": .stars, "jellyfish": .stars,
+        "kintaro": .maple, "fish-hook": .maple,
+        "sparrow": .snow, "mirror": .snow,
+    ]
 }
