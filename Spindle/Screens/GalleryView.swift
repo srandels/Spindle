@@ -135,7 +135,7 @@ struct GalleryView: View {
                 }
                 .padding(.horizontal, 26)
                 .padding(.bottom, 30)
-                .frame(maxWidth: 1100, alignment: .leading)
+                .frame(maxWidth: Theme.pageWidth, alignment: .leading)
                 .frame(maxWidth: .infinity)
             }
             .scrollIndicators(.hidden)

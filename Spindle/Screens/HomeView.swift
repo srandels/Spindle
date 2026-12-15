@@ -91,7 +91,7 @@ struct HomeView: View {
                             .padding(.bottom, 16)
                     }
                     .padding(.horizontal, 26)
-                    .frame(maxWidth: 900, alignment: .leading)
+                    .frame(maxWidth: Theme.pageWidth, alignment: .leading)
                     .frame(maxWidth: .infinity)
                 }
                 .scrollIndicators(.hidden)

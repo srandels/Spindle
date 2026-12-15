@@ -53,7 +53,7 @@ struct SettingsView: View {
             }
             .padding(.horizontal, 26)
             .padding(.bottom, 30)
-            .frame(maxWidth: 900, alignment: .leading)
+            .frame(maxWidth: Theme.pageWidth, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
         .scrollIndicators(.hidden)

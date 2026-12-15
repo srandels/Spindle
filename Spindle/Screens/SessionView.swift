@@ -104,7 +104,7 @@ struct SessionView: View {
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 18)
             .padding(.vertical, 10)
-            .background(Theme.kiln.opacity(0.8))
+            .background(Theme.ground)
     }
 
     private func begin() {
