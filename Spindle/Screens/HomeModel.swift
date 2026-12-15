@@ -93,11 +93,10 @@ enum HomeModel {
         entries.first { $0.storyID == storyID && $0.pack.style.id == styleID }
     }
 
-    /// The story put forward on this day (`Tonight.day`), and all the rest with
-    /// the looms, in their usual order.
-    static func tonight(from entries: [HomeEntry], day: Int) -> (tonight: HomeEntry?, others: [HomeEntry]) {
+    /// The story put forward on this day (`Tonight.day`). It keeps its place in the list as well.
+    static func tonight(from entries: [HomeEntry], day: Int) -> HomeEntry? {
         let chosen = Tonight.pick(from: entries.filter { $0.storyID != nil }.map(\.id), day: day)
-        return (entries.first { $0.id == chosen }, entries.filter { $0.id != chosen })
+        return entries.first { $0.id == chosen }
     }
 
     /// The first unfinished cloth whose story is still in the app.

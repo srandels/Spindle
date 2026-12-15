@@ -80,26 +80,19 @@ Marks stand in double square brackets. They are never spoken or shown. Everythin
 
 ## The cast
 
-A story may name only what its tradition can draw. See the whole Greek cast with:
+A story may name only what its tradition can draw. There is a lot of it, and more is added, so ask for the list:
+
+```sh
+swift run --package-path Packs loom-preview --pack greek names
+```
+
+It gives the people, the poses they take and what they can hold, then the creatures, the things that stand, the ground and the sky. To see them all, though without labels:
 
 ```sh
 swift run --package-path Packs loom-preview --pack greek cast scratch/cast.png
 ```
 
-The picture has no labels. These are the Greek names, from `Packs/Greek/Sources/GreekCast.swift`. If the list there differs, it is right and this one is old. For another tradition, look in its own `Sources/`.
-
-| Kind | Names |
-|---|---|
-| Roles | `hero` `youth` `sailor` `king` `god` `hermes` `dionysus` `minotaur` `elder` `eros` `maiden` `queen` `goddess` `athena` `weaver` `crone` |
-| People by name | `theseus` `ariadne` `minos` `aegeus` `persephone` `demeter` `hades` `zeus` `arachne` `baucis` `philemon` `echo` `narcissus` `hera` `arion` `periander` `aethra` `pittheus` `psyche` `aphrodite` `orpheus` `eurydice` `charon` `jason` |
-| Creatures | `bull` `horse` `chariot` `owl` `spider` `dolphin` `bird` `snake` `cerberus` `deer` `fish` `goose` |
-| Things that stand | `ship` `labyrinth` `loom` `tapestry` `tree` `olive` `pomegranate-tree` `column` `temple` `throne` `gate` `rock` `mountain` `cave` `amphora` `altar` `tripod` `hut` `pool` `table` `twin-trees` `narcissus-flower` |
-| Ground | `waves` `wheat-field` `flowers` `reeds` |
-| Sky | `sun` `moon` `stars` `clouds` |
-| Poses, for roles and people | `stand` `stride` `reach` `grapple` `kneel` `sit` `carry` `fall` |
-| Things to hold, for roles and people | `sword` `spear` `sceptre` `thread` `torch` `wheat` `pomegranate` `flower` `crown` `spindle` `shuttle` `basket` `staff` `cup` `lyre` `lamp` `box` |
-
-`chariot` has one pose, `driven`, with someone at the reins. Creatures and things take no pose and hold nothing.
+Some names are roles, such as `hero`, `king` or `maiden`, and others are people, such as `theseus`. Creatures and things take no pose, unless the list says so, and hold nothing.
 
 If your hero is not among the people by name, use the role that fits: `king` for Ceyx, `queen` for Alcyone. A story about someone new needs no change to the cast. If it truly needs a new drawing, that is a change to the tradition: make it a pull request of its own, first.
 

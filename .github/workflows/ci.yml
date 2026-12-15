@@ -43,15 +43,15 @@ jobs:
       - name: Does the app need testing?
         id: changes
         run: |
-          # Mac machines are scarce and cost many times more, so changes that cannot affect the app skip them.
+          # Macs are scarce, so only a change that can affect the app asks for one.
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
             app=true
           elif [ "$GITHUB_EVENT_NAME" = push ]; then
             app=false   # main only ever receives what a pull request already tested
-          elif git diff --name-only origin/main HEAD | grep -qvE '^(docs|checklist|\.claude|\.githooks)/|\.md$'; then
-            app=true
           else
-            app=false
+            # In two steps, so that a list that cannot be made stops the job here.
+            git -c core.quotePath=true diff --name-only origin/main HEAD > /tmp/changed
+            app=$(scripts/app-touched < /tmp/changed)
           fi
           echo "app=$app" | tee -a "$GITHUB_OUTPUT"
       - name: Tools the checks need
@@ -61,7 +61,7 @@ jobs:
       - name: Test both packages, and how much the tests reach
         run: scripts/coverage --check
       - name: Test the developer tools
-        run: python3 -m unittest scripts/test_narration.py scripts/test_guard_main.py
+        run: python3 -m unittest scripts/test_narration.py scripts/test_guard_main.py scripts/test_app_touched.py
       - name: Draw what changed
         id: pictures
         run: |
