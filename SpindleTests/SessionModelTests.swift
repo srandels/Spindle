@@ -1,5 +1,6 @@
 import XCTest
 import LoomKit
+import Packs
 @testable import Spindle
 
 final class FakeNarration: NarrationPlayer {
@@ -240,7 +241,7 @@ final class SessionModelTests: XCTestCase {
         model.start(now: 0)
         XCTAssertEqual(model.phase, .afterStory)
         run(model, from: 0, to: 60, by: 0.1)
-        XCTAssertEqual(finished.count, 0)
+        XCTAssertTrue(saves.isEmpty)
         XCTAssertEqual(Double(model.viewState.cloth.endPick), 120, accuracy: 3)
         XCTAssertEqual(model.viewState.dim, 0)
         XCTAssertFalse(music.ducked)
@@ -327,11 +328,50 @@ final class SessionModelTests: XCTestCase {
         run(model, from: 0, to: 5)
         model.close()
         XCTAssertTrue(saves.isEmpty)
-        let (loom, _, _) = make(loom: true)
-        loom.start(now: 0)
-        run(loom, from: 0, to: 200, by: 1)
-        loom.close()
-        XCTAssertTrue(saves.isEmpty, "the endless loom is not a story")
+    }
+
+    func testTheEndlessLoomIsKeptWhenLeft() throws {
+        let (model, _, _) = make(loom: true)
+        model.start(now: 0)
+        run(model, from: 0, to: 120, by: 0.1)
+        model.close()
+        let kept = try XCTUnwrap(saves.last)
+        XCTAssertEqual(saves.count, 1)
+        XCTAssertEqual(kept.title, "The endless loom")
+        XCTAssertEqual(kept.storyID, WovenTapestry.loomID)
+        XCTAssertTrue(kept.isFinished, "there is no story to carry on with")
+        XCTAssertEqual(kept.cloth.firstPick, 0)
+        XCTAssertEqual(kept.cloth, model.viewState.cloth)
+        XCTAssertFalse(kept.scenes.isEmpty)
+    }
+
+    /// A glance at the loom leaves nothing behind.
+    func testALoomBarelyBegunIsNotKept() {
+        let (model, _, _) = make(loom: true)
+        model.start(now: 0)
+        run(model, from: 0, to: 60, by: 0.1)
+        model.close()
+        XCTAssertTrue(saves.isEmpty)
+    }
+
+    /// The cloth kept is the first hour, from the border with the weaver's
+    /// mark in it; after that the loom weaves on and lets its oldest cloth go.
+    func testALongNightOnTheEndlessLoomKeepsItsFirstHour() throws {
+        let (model, _, _) = make(loom: true)
+        model.start(now: 0)
+        run(model, from: 0, to: 5_000, by: 20)
+        model.close()
+        let kept = try XCTUnwrap(saves.last)
+        XCTAssertEqual(Set(saves.map(\.id)).count, 1)
+        XCTAssertEqual(kept.cloth.firstPick, 0)
+        XCTAssertEqual(kept.cloth.endPick, SessionModel.keptAfterStory)
+        XCTAssertGreaterThan(model.viewState.cloth.endPick, kept.cloth.endPick)
+    }
+
+    /// No story can ever be called this, so the loom's cloth is never taken for one.
+    func testTheLoomsIDIsNoStorysID() throws {
+        for pack in try Packs.all() { XCTAssertFalse(pack.storyIDs().contains(WovenTapestry.loomID)) }
+        XCTAssertTrue(WovenTapestry.loomID.contains(" "))
     }
 
     func testWhatIsWovenAfterTheStoryIsKeptToo() throws {
