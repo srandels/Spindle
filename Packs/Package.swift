@@ -21,8 +21,11 @@ let package = Package(
         .target(name: "JapanesePack", dependencies: ["LoomKit"], path: "Japanese", exclude: ["README.md", "Tests"], sources: ["Sources"],
                 resources: [.copy("Stories"), .copy("Motifs"), .copy("Narration")]),
         .testTarget(name: "JapanesePackTests", dependencies: ["JapanesePack", "LoomKit"], path: "Japanese/Tests"),
+        .target(name: "NorsePack", dependencies: ["LoomKit"], path: "Norse", exclude: ["README.md", "Tests"], sources: ["Sources"],
+                resources: [.copy("Stories"), .copy("Motifs"), .copy("Narration")]),
+        .testTarget(name: "NorsePackTests", dependencies: ["NorsePack", "LoomKit"], path: "Norse/Tests"),
 
-        .target(name: "Packs", dependencies: ["LoomKit", "GreekPack", "JapanesePack"], path: "Registry"),
+        .target(name: "Packs", dependencies: ["LoomKit", "GreekPack", "JapanesePack", "NorsePack"], path: "Registry"),
         // The rules every pack, story and recording must keep.
         .testTarget(name: "PackChecks", dependencies: ["LoomKit", "Packs"], path: "Checks"),
 

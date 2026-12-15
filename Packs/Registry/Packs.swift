@@ -1,6 +1,7 @@
 import GreekPack
 import JapanesePack
 import LoomKit
+import NorsePack
 
 /// The traditions in this build.
 public enum Packs {
@@ -10,6 +11,7 @@ public enum Packs {
         [
             try Greek.pack(),
             try Japanese.pack(),
+            try Norse.pack(),
         ]
     }
 
