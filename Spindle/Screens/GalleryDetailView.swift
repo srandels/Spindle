@@ -93,6 +93,7 @@ struct GalleryDetailView: View {
                     ClothView(state: ClothViewState(cloth: cloth, scenes: scenes, layout: item.layout,
                                                     seed: item.saved.clothSeed, palette: palette, wovenPicks: end, edgePick: end, lookBack: back,
                                                     showsGrowingEdge: false, firelight: firelight),
+                              keepsOwnTime: true,
                               onTouches: { points, geometry in
                                   var now = touch ?? GalleryDetailView.still(at: most)
                                   _ = now.touchesChanged(points, geometry: geometry, scenes: [])

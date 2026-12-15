@@ -1,5 +1,5 @@
 title: The old man who made the trees flower
-source: After Yei Theodora Ozaki, Japanese Fairy Tales (1908)
+source: After Yei Theodora Ozaki
 narrator: man
 tones: tender, fun, bittersweet
 characters: Shiro

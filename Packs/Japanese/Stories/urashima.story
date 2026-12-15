@@ -1,5 +1,5 @@
 title: Urashima Taro
-source: After Yei Theodora Ozaki, Japanese Fairy Tales (1908)
+source: After Yei Theodora Ozaki
 narrator: woman
 tones: wondrous, bittersweet
 characters: Urashima Taro, Otohime

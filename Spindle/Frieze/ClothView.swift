@@ -7,6 +7,9 @@ import Packs
 /// seam a different renderer would replace.
 struct ClothView: View {
     let state: ClothViewState
+    /// True where nothing else moves time on (the Gallery): the cloth then
+    /// keeps a slow clock of its own for its light and breath.
+    var keepsOwnTime = false
     var onTouches: (([CGPoint], ClothGeometry) -> Void)?
     var onDrag: ((Double) -> Void)?
     /// Let go, with the speed along the cloth in picks a second.
@@ -15,15 +18,20 @@ struct ClothView: View {
 
     @Environment(\.displayScale) private var displayScale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
+    @State private var clock = ClothClock()
     @State private var cache = TileCache()
     @State private var tracker = TouchTracker()
 
     init(state: ClothViewState,
+         keepsOwnTime: Bool = false,
          onTouches: (([CGPoint], ClothGeometry) -> Void)? = nil,
          onDrag: ((Double) -> Void)? = nil,
          onRelease: ((Double) -> Void)? = nil,
          onTap: (() -> Void)? = nil) {
         self.state = state
+        self.keepsOwnTime = keepsOwnTime
         self.onTouches = onTouches
         self.onDrag = onDrag
         self.onRelease = onRelease
@@ -34,11 +42,26 @@ struct ClothView: View {
         GeometryReader { proxy in
             let geometry = state.geometry(in: proxy.size).aligned(to: displayScale)
             canvas(geometry)
-                .layerEffect(shader(geometry), maxSampleOffset: CGSize(width: 10, height: 10))
+                .modifier(WeaveEffect(state: state, geometry: geometry, ripples: reduceMotion ? [] : state.ripples,
+                                      still: still, clock: keepsOwnTime ? clock : nil))
                 .contentShape(Rectangle())
                 .gesture(touchGesture(geometry))
         }
         .accessibilityHidden(true)
+        .onReceive(ClothView.powerChanges) { _ in lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled }
+        .onChange(of: scenePhase == .active, initial: true) { runClock() }
+        .onChange(of: still) { runClock() }
+        .onDisappear { clock.stop() }
+    }
+
+    // MARK: Life
+
+    private static let powerChanges = NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange).receive(on: DispatchQueue.main)
+
+    private var still: Bool { ClothLife.isStill(reduceMotion: reduceMotion, lowPower: lowPower) }
+
+    private func runClock() {
+        if keepsOwnTime { clock.run(active: scenePhase == .active, still: still) }
     }
 
     // MARK: Drawing
@@ -212,24 +235,11 @@ struct ClothView: View {
         }
     }
 
+    /// To black itself, not the loom's dark: asleep, the screen gives no light at all.
     private func dim(_ context: inout GraphicsContext, _ size: CGSize) {
         if state.dim > 0 {
-            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Theme.kiln.opacity(min(state.dim, 1))))
+            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(.black.opacity(min(state.dim, 1))))
         }
-    }
-
-    private func shader(_ geometry: ClothGeometry) -> Shader {
-        var fingers = [Shader.Argument](repeating: .float4(0, 0, 0, 0), count: 4)
-        if !reduceMotion {
-            for (i, ripple) in state.ripples.prefix(4).enumerated() {
-                fingers[i] = .float4(ripple.point.x, ripple.point.y, ripple.strength, ripple.reach)
-            }
-        }
-        let start = geometry.position(ofPick: 0)
-        let origin = state.layout == .hanging ? CGPoint(x: geometry.margin, y: start) : CGPoint(x: start, y: geometry.margin)
-        return ShaderLibrary.weave(
-            .float(Float(geometry.threadSize)), .float2(origin), .float(Float(state.time.truncatingRemainder(dividingBy: 600))),
-            fingers[0], fingers[1], fingers[2], fingers[3])
     }
 
     // MARK: Touch

@@ -1,5 +1,5 @@
 title: The jellyfish and the monkey
-source: After Yei Theodora Ozaki, Japanese Fairy Tales (1908)
+source: After Yei Theodora Ozaki
 narrator: man
 tones: fun, calm
 order: 10
