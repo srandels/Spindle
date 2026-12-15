@@ -65,6 +65,20 @@ public struct Surroundings: Sendable {
         return signs.first { !$0.names.isDisjoint(with: names) }?.place ?? .open
     }
 
+    /// Whether two things could be seen side by side: they have a place in
+    /// common, or one of them, such as the moon, goes with everything.
+    func couldMeet(_ a: String, _ b: String) -> Bool {
+        guard let here = homes(of: a), let there = homes(of: b) else { return true }
+        return !here.isDisjoint(with: there)
+    }
+
+    /// The place a thing tells of, or those a guest belongs in. Nil is anywhere.
+    private func homes(of name: String) -> Set<Place>? {
+        if let place = signs.first(where: { $0.names.contains(name) })?.place { return [place] }
+        let places = (guests + companions).first { $0.actor.name == name }?.places ?? []
+        return places.isEmpty ? nil : places
+    }
+
     /// The creature that keeps this night company.
     public func companion(on night: Night, story: String?) -> Guest? {
         let away = story.flatMap { keptOut[$0] } ?? []

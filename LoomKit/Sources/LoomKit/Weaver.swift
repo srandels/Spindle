@@ -180,7 +180,8 @@ public struct Weaver: Sendable {
                 let count = r.int(in: 1...2)
                 for _ in 0..<count {
                     let name = calmCast[r.int(in: 0...(calmCast.count - 1))]
-                    if !actors.contains(where: { $0.name == name }) { actors.append(ActorSpec(name: name)) }
+                    if !actors.contains(where: { $0.name == name }),
+                       actors.allSatisfy({ cast.surroundings.couldMeet($0.name, name) }) { actors.append(ActorSpec(name: name)) }
                 }
             }
             spec = SceneSpec(actors: actors, firstWord: 0, wordCount: 0)
