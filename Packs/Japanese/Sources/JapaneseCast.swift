@@ -10,17 +10,27 @@ struct JapaneseCast: Cast {
                                                   ("white-dog", ["sit", "stride", "stand"]), ("bear", ["stand", "sit", "ridden"]), ("hare", []), ("deer", []),
                                                   ("sparrow", []), ("swallow", []), ("turtle", ["stand", "ridden"]),
                                                   ("jellyfish", ["walk", "ridden", "soft"]), ("octopus", []), ("bream", []),
-                                                  ("wani", ["swim", "ridden"]), ("fishes", [])]
-    static let birds: Set<String> = ["pheasant", "magpie", "fishes"]
+                                                  ("wani", ["swim", "ridden"]), ("fishes", []),
+                                                  // About the place: no story asks for them by name.
+                                                  ("crane", []), ("heron", []), ("crow", []), ("ducks", []), ("cat", ["sit", "walk", "sleep"]),
+                                                  ("fox", ["stride", "sit"]), ("white-fox", ["stride", "sit"]), ("tanuki", []), ("frog", []), ("crab", []),
+                                                  ("shrimp", []), ("seahorse", []), ("moon-hare", []), ("paper-crane", []),
+                                                  ("cranes", []), ("geese", []), ("plovers", []), ("butterflies", []), ("dragonflies", []), ("fireflies", [])]
+    static let birds: Set<String> = ["pheasant", "magpie", "fishes", "cranes", "geese", "plovers", "butterflies", "dragonflies", "fireflies"]
     static let setPieces = ["peach", "pine", "farmhouse", "washing-rock", "boat", "gate", "far-mountain", "loom", "bridge", "bamboo",
                             "bamboo-grove", "shining-bamboo", "tiny-girl", "hall", "screen", "fire", "ship", "fishing-boat", "basket-boat",
                             "sea-palace", "coral", "well-tree", "smoke-box", "mirror-stand", "gold", "mortar", "small-box", "big-box",
-                            "inn", "maple", "cherry-tree", "fallen-pine", "smoking-mountain", "moon-carriage"]
+                            "inn", "maple", "cherry-tree", "fallen-pine", "smoking-mountain", "moon-carriage",
+                            "plum", "wisteria", "willow", "camellia", "chrysanthemums", "pampas", "irises", "lotus", "koi-pond",
+                            "stone-lantern", "torii", "shrine", "hearth", "lamp", "flower-vase", "koto", "water-jar", "spinning-wheel",
+                            "well", "persimmons", "sheaves", "waterwheel", "cloth-rack", "umbrella-drying", "snowman", "net-mender",
+                            "fish-rack", "far-sails", "shells", "kelp"]
     /// Set pieces that come in more than one state.
     static let states: [String: [String]] = ["cherry-tree": ["bare", "bloom", "climbed"], "small-box": ["shut", "open"], "big-box": ["shut", "open"],
                                              "well-tree": ["alone", "climbed"], "fallen-pine": ["alone", "crossed"]]
-    static let grounds = ["road", "river", "sea", "island", "star-river", "grass", "seabed", "snowfield"]
-    static let skies = ["moon", "stars"]
+    static let grounds = ["road", "river", "sea", "island", "star-river", "grass", "seabed", "snowfield",
+                          "mats", "stepping-stones", "fallen-petals", "fallen-leaves", "paddy"]
+    static let skies = ["moon", "stars", "kite"]
 
     let entries: [CastEntry] = {
         var all = Who.allCases.map { CastEntry(name: $0.rawValue, category: .figure, poses: Pose.names, canHold: true) }
@@ -116,6 +126,62 @@ struct JapaneseCast: Cast {
         case "moon-carriage": return Things.moonCarriage()
         case "seabed": return Things.seabed(rng: &rng)
         case "snowfield": return Things.snowfield(rng: &rng)
+        case "crane": return Things.crane(look)
+        case "heron": return Things.heron(look)
+        case "crow": return Things.crow(look)
+        case "ducks": return Things.ducks(look)
+        case "cat": return Things.cat(variant, look)
+        case "fox": return Things.fox(variant, look)
+        case "white-fox": return Things.fox(variant, white: true, look)
+        case "tanuki": return Things.tanuki(look)
+        case "frog": return Things.frog(look)
+        case "crab": return Things.crab(look)
+        case "shrimp": return Things.shrimp()
+        case "seahorse": return Things.seahorse(look)
+        case "moon-hare": return Things.moonHare()
+        case "paper-crane": return Things.paperCrane(look)
+        case "cranes": return Things.cranes(look)
+        case "geese": return Things.geese(look)
+        case "plovers": return Things.plovers(look)
+        case "butterflies": return Things.butterflies(look)
+        case "dragonflies": return Things.dragonflies(look)
+        case "fireflies": return Things.fireflies(look)
+        case "plum": return Things.plum(look)
+        case "wisteria": return Things.wisteria(look)
+        case "willow": return Things.willow(look: look, rng: &rng)
+        case "camellia": return Things.camellia(look)
+        case "chrysanthemums": return Things.chrysanthemums(look)
+        case "pampas": return Things.pampas(look: look, rng: &rng)
+        case "irises": return Things.irises(look)
+        case "lotus": return Things.lotus(look)
+        case "koi-pond": return Things.koiPond(look)
+        case "stone-lantern": return Things.stoneLantern(look)
+        case "torii": return Things.torii(look)
+        case "shrine": return Things.shrine(look)
+        case "hearth": return Things.hearth(look)
+        case "lamp": return Things.lamp(look)
+        case "flower-vase": return Things.flowerVase(look)
+        case "koto": return Things.koto(look)
+        case "water-jar": return Things.waterJar(look)
+        case "spinning-wheel": return Things.spinningWheel(look)
+        case "well": return Things.well(look)
+        case "persimmons": return Things.persimmons(look)
+        case "sheaves": return Things.sheaves(look)
+        case "waterwheel": return Things.waterwheel(look)
+        case "cloth-rack": return Things.clothRack(look)
+        case "umbrella-drying": return Things.umbrella(look)
+        case "snowman": return Things.snowman(look)
+        case "net-mender": return Things.netMender(look)
+        case "fish-rack": return Things.fishRack(look)
+        case "far-sails": return Things.farSails(look)
+        case "shells": return Things.shells(look)
+        case "kelp": return Things.kelp(look: look, rng: &rng)
+        case "mats": return Things.mats()
+        case "stepping-stones": return Things.steppingStones(rng: &rng)
+        case "fallen-petals": return Things.fallen(leaves: false, rng: &rng)
+        case "fallen-leaves": return Things.fallen(leaves: true, rng: &rng)
+        case "paddy": return Things.paddy(rng: &rng)
+        case "kite": return Things.kite(look)
         default: return nil
         }
     }
