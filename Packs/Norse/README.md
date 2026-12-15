@@ -22,10 +22,28 @@ No two cloths are alike, and each keeps its own choices from the first scene to 
 - **The serpent** (`Sources/Hide.swift`): eight patterns of skin, four wools, four ways to coil, four places for the knots, five fillings between its two halves, four heads, eight families of small marks at three spacings, seven bands under the feet, and three cords for after the story.
 - **The weaver's mark.** In the first border the serpent makes one small loop, and in it is a little figure that belongs to this cloth alone.
 - **Clothes** (`Sources/Dress.swift`): the dye, the pattern and its wool, woven bands, hair, beards, cloaks and brooches, beads, leg windings and a little of the build. What someone is known by never changes: Thor keeps his red beard and blue tunic, Odin his hat, Sif her hair. Nor do the clothes of those who are in the cast under two names, such as Tyr before and after the wolf.
-- **Things**: the sail, shields and stem of the ship, the gables, thatch, boards and door of the hall, the coat of the horse, the shape of the mountains, the waves, the flowers in the grass, the sun and the stars, and more.
-- **Who else is there** (`Sources/World.swift`): where there is room, a seal on the shore, a hen in the yard, an elk in the wood. One creature keeps each cloth company and turns up again and again. A few are seldom seen. What would mean something in a story is kept out of it: no whale in the sea where the Serpent lies, no other bird while Loki is a falcon.
+- **Things**: the sail, shields and stem of the ship, the gables, thatch, boards and door of the hall, the coat of the horse, the shape of the mountains, the waves, the flowers in the grass, the sun and the stars, the smithy, and more.
+- **Who else is there** (`Sources/World.swift`): where there is room, a seal on the shore, a hen in the yard, an elk in the wood. One creature keeps each cloth company and turns up again and again. A few are seldom seen.
+- **What is hidden.** On some nights there is also something very small that nobody mentions, from `Details/`. Most cloths have none.
 
 The first choice of everything is how it was first drawn.
+
+### What stays out, and why
+
+Whatever joins a scene must not seem to be part of the story. Each script names what stays out of it, in its `without:` line.
+
+| Story | What stays out | Why |
+|---|---|---|
+| `fenrir` | fox, dog, bear, and whatever a wolf would hunt; whale, seal, sea birds, drying fish | The wolf is the story, and no beast there is his kin or his prey. A bear's sinews went into the ribbon. The water is a lake. |
+| `fishing` | whale, salmon, drying fish, otter, reeds, cow | Whatever is in that sea is the Serpent, and Hymir pulls up nothing before Thor does. The ox is the only beast. |
+| `hammer` | every bird, the salmon | A bird would be Loki in the falcon's feathers, and the eight salmon are eaten at the feast. |
+| `idun` | every bird, squirrel, rowan, salmon, seal | The eagle is the giant, the falcon is Loki and Idun is a nut. No other red fruit, and nobody else in the sea. |
+| `mead` | barrels, cauldron, churn, beehive, the smith's bars, tools and sparks; birds | Three vessels hold the mead and no others, and nothing is forged. Odin is an eagle at the end. |
+| `mimir` | squirrel, elk, reindeer, crane, hen, otter, salmon, owl, birch, rowan | The Ash has creatures of its own, and no tree stands beside it. Nothing with two round eyes may watch Odin give one. |
+| `sif` | seal, puffin, gull, otter, salmon, whale, reeds, drying fish, beehive | The ship is a gift, shown indoors. Loki comes to the forge as a biting fly, so there are no bees. |
+| `skadi` | sheep, dog, fox, birds, skis, the white reindeer | Goat, wolf, gull and swan each have their own part. The skis are hers. |
+| `utgard` | mouse, hare, whale, cow, chest, churn, loom, old man | The cat is the Serpent and the race is Thjalfi's. Old Age has a shape of her own, and a bag tied shut is the only baggage. |
+| `wall` | elk, reindeer, cow, sledge, fence, swallow | A strange beast with hooves would be Loki. Only the horse hauls, only one wall goes up, and swallows come with the summer that ends the bargain. |
 
 ### Who is who
 
@@ -54,7 +72,7 @@ Almost no god has a sure portrait from the Viking Age. Each figure is built from
 | Logi, Hugi, Elli | hair of flame; no colour at all; an old woman bent over | Fire, Thought and Old Age, as Snorri explains them |
 | Thor as a boy, Thjalfi, Roskva, the farmers, a norn | plain clothes | Snorri names them and says little more |
 
-Of beasts there are Sleipnir with his eight legs (and the foal and the mare), Thor's two goats and their cart, Hymir's ox, Fenrir as a cub, grown and bound, the grey cat, the Midgard Serpent awake and asleep, a snake, a swan and a gull. Of places and things: the half-built wall and the sledge of stones, the castle of Utgard, Skrymir asleep and his glove, an oak, a pine, the trough and the feast table, Mimir's well (with the eye in it, or without), the three vessels of mead, a cliff with a bore-hole, the curtain with the gods' feet below it, the fishing boat, snow and a hayfield. Of what no story names there are the hare, hedgehog, mouse, squirrel, otter, fox, bear, elk, reindeer (and a white one), owl, ptarmigan, crane, sheep, cow, hen, dog, seal, salmon, whale, puffin, swallow and wild geese; a turf house, a storehouse on posts, a rack of drying fish, a beehive, a warp-weighted loom, a cauldron over its fire, barrels, a churn, a chest, an oil lamp on a spike, bars of metal, a woodpile, a wattle fence, a sledge, skis and a picture stone; birch, rowan, ferns, mushrooms and reeds; clouds and the northern lights; and under a roof, sparks, a hanging lamp and herbs drying on a beam. And ten people at their own work: a fisher, a spinner, a weaver, a child, a harper, a smith's boy, a shepherd, a milkmaid, a skier and an old man. In the hand: lyre, distaff, fishing rod, fish, basket, bucket, crook, tongs, scythe, whetstone, auger, ribbon, chain, bow, food bag and the long horn.
+Of beasts there are Sleipnir with his eight legs (and the foal and the mare), Thor's two goats and their cart, Hymir's ox, Fenrir as a cub, grown and bound, the grey cat, the Midgard Serpent awake and asleep, a snake, a swan and a gull. Of places and things: the half-built wall and the sledge of stones, the castle of Utgard, Skrymir asleep and his glove, an oak, a pine, the trough and the feast table, Mimir's well (with the eye in it, or without), the three vessels of mead, a cliff with a bore-hole, the curtain with the gods' feet below it, the fishing boat, snow and a hayfield. Of what no story names there are the hare, hedgehog, mouse, squirrel, otter, fox, bear, elk, reindeer (and a white one), owl, ptarmigan, crane, sheep, cow, hen, dog, seal, salmon, whale, puffin, swallow and wild geese; a turf house, a storehouse on posts, a rack of drying fish, a beehive, a warp-weighted loom, a cauldron over its fire, barrels, a churn, a chest, an oil lamp on a spike, bars of metal, a woodpile, a wattle fence, a sledge, skis and a picture stone; birch, rowan, ferns, mushrooms and reeds; clouds and the northern lights; and under a roof, sparks, a hanging lamp, herbs drying on a beam, a rack of smith's tools and the roots of some tree above. And ten people at their own work: a fisher, a spinner, a weaver, a child, a harper, a smith's boy, a shepherd, a milkmaid, a skier and an old man. In the hand: lyre, distaff, fishing rod, fish, basket, bucket, crook, tongs, scythe, whetstone, auger, ribbon, chain, bow, food bag and the long horn.
 
 The sleeping Serpent has its tail in its mouth, as the edge of the cloth has when a story ends.
 
@@ -93,10 +111,11 @@ All but one are retold in new words from Snorri Sturluson's Prose Edda, in the E
 |---|---|
 | `Stories/` | The scripts, `<id>.story`. |
 | `Narration/` | Recordings, `<id>.m4a`, with the time of each word in `<id>.timings.json` and who speaks in `<id>.credits.json`. |
-| `Motifs/` | Ornament charts. |
+| `Motifs/` | Ornament charts. They are patterns only, because they may stand in any story. |
+| `Details/` | Hidden details, `<id>.detail`. Reading them spoils the finding. |
 | `Sources/` | The pack, its style and dressing, and the cast. |
 | `Tests/` | What is particular to this tradition. |
 
 ## Who made it, and what you may do with it
 
-Made by Sam Randels with Claude. The code is under the MIT licence. The stories and charts are under CC BY 4.0 (`LICENSE-CONTENT`). The recordings are not: they are all rights reserved, as `Narration/NOTICE.md` explains.
+Made by Sam Randels with Claude. The code is under the MIT licence. The stories, charts and hidden details are under CC BY 4.0 (`LICENSE-CONTENT`). The recordings are not: they are all rights reserved, as `Narration/NOTICE.md` explains.

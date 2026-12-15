@@ -18,7 +18,7 @@ struct NorseCast: Cast {
     static let yard = ["turf-house", "storehouse", "fish-rack", "beehive", "loom", "cauldron", "barrels", "churn", "chest", "lamp", "ingots", "woodpile", "fence", "sledge", "skis",
                        "picture-stone", "birch", "rowan", "ferns", "mushrooms", "reeds"]
     static let grounds = ["sea", "grass", "snow", "hay"]
-    static let skies = ["sun", "moon", "stars", "cloud", "northern-lights", "sparks", "hanging-lamp", "herbs"]
+    static let skies = ["sun", "moon", "stars", "cloud", "northern-lights", "sparks", "hanging-lamp", "herbs", "roots", "tool-rack"]
     /// Things drawn more than one way, and the words a story uses for each.
     static let variants = ["goat-cart": ["driven", "bridal"], "cat": ["lifted"], "fishing-boat": ["rowed", "hauling"], "midgard-serpent": ["asleep"], "well": ["eye"]]
     static let behind: Set<String> = ["mountain", "rainbow-bridge"]
@@ -138,6 +138,8 @@ struct NorseCast: Cast {
         case "churn": return Things.churn(look)
         case "sparks": return Things.sparks(look)
         case "hanging-lamp": return Things.hangingLamp(look)
+        case "roots": return Things.roots(look)
+        case "tool-rack": return Things.toolRack(look)
         case "herbs": return Things.herbs(look)
         case "lamp": return Things.lamp(look)
         case "ingots": return Things.ingots(look)

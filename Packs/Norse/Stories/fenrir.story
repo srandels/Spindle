@@ -4,6 +4,7 @@ narrator: man
 tones: bittersweet, dramatic
 characters: Tyr, Fenrir, Odin, Loki
 order: 8
+without: fox, dog, bear, hare, mouse, hen, sheep, cow, elk, reindeer, white-reindeer, whale, seal, puffin, gull, fish-rack
 
 [[scene: dwarf stand | galar stand | forge | mountain]]
 [[mood:wonder]]

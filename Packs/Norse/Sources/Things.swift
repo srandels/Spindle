@@ -158,7 +158,9 @@ enum Things {
         case 2: k.line([(9.5, -1), (9.5, -20)], 1, .glaze); for y in [-5.0, -14] { k.line([(4, y), (15, y)], 1.4, leaf == .red ? .slip : .red) }
         default: k.line([(9.5, -1), (9.5, -20)], 1, .glaze)
         }
-        return k.done()
+        // Not every hall is as long as Thor's: beside a shorter one there is
+        // room for somebody's hen.
+        return gable == 0 ? k.done() : k.done().transformed(scale: gable == 1 ? 0.88 : 0.78, mirrored: false, dx: 0, dy: 0)
     }
 
     /// A forge: the hearth with its fire, the bellows, and an anvil on a stump.
@@ -217,7 +219,7 @@ enum Things {
         }
         k.cut([poly([(18, 0), (28, 0), (27, -11), (19, -11)])], block, edge: rim(block))
         k.form([poly([(15, -11), (31, -11), (35, -14.5), (31, -18), (15, -18)])], .glaze)
-        return k.done().transformed(scale: 1.12, mirrored: false, dx: 0, dy: 0)
+        return k.done().transformed(scale: 0.96, mirrored: false, dx: 0, dy: 0)
     }
 
     /// A tree with its limbs in pairs, as the great tree of the Överhogdal

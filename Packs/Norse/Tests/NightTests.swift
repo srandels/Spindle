@@ -79,8 +79,8 @@ final class NightTests: XCTestCase {
     }
 
     /// Creatures that would say something the story does not mean.
-    func testWhatWouldMeanSomethingStaysAway() {
-        let out = cast.surroundings.keptOut
+    func testWhatWouldMeanSomethingStaysAway() throws {
+        let out = Dictionary(uniqueKeysWithValues: try Norse.pack().stories().map { ($0.id, Set($0.without)) })
         XCTAssertTrue(out["fenrir"]!.isSuperset(of: ["fox", "dog"]), "the wolf's kin")
         XCTAssertTrue(out["fishing"]!.contains("whale"), "only the Serpent is in that sea")
         XCTAssertTrue(out["idun"]!.isSuperset(of: ["geese", "gull", "squirrel", "rowan"]), "birds, nuts and red fruit are the story")

@@ -231,6 +231,44 @@ extension Things {
         return k.done()
     }
 
+    /// Roots of some tree above, come through the roof.
+    static func roots(_ look: Look) -> Drawing {
+        var k = Wool()
+        let shapes: [[(Double, Double, Double)]] = [
+            [(-27, -16, -7), (-13, -6, 5), (2, -20, -4), (15, -3, 6), (28, -18, 4)],
+            [(-28, -4, 6), (-15, -19, -5), (-1, -8, 7), (13, -22, -4), (26, -10, -6)],
+            [(-26, -20, 5), (-14, -12, -6), (0, -2, 4), (14, -14, 6), (27, -8, -5)],
+        ]
+        let wool: ThreadColor = [.glaze, .red][look.choice(1, of: 2)]
+        for (x, y, sway) in shapes[look.choice(0, of: 3)] {
+            k.line([(x, -32), (x + sway * 0.6, (y - 32) / 2), (x + sway, y)], 1.7, wool)
+            k.line([(x + sway * 0.6, (y - 32) / 2), (x - sway * 0.7, y - 5)], 1.1, wool)
+        }
+        k.line([(-33, -32), (-12, -33.4), (10, -31.6), (34, -32.6)], 2.4, wool)
+        return k.done()
+    }
+
+    /// A smith's tongs, shears and ladle on their pegs.
+    static func toolRack(_ look: Look) -> Drawing {
+        var k = Wool()
+        k.cut([poly([(-29, -34), (29, -34), (29, -30), (-29, -30)])], [.red, .slip][look.choice(0, of: 2)], edge: .glaze)
+        let order = [[0, 1, 2], [2, 0, 1], [1, 2, 0]][look.choice(1, of: 3)]
+        for (n, tool) in order.enumerated() {
+            let x = Double(n - 1) * 19
+            switch tool {
+            case 0:
+                for s in [-1.0, 1] { k.line([(x - 3.4 * s, -29), (x, -14), (x + 4 * s, -8), (x + 1.4 * s, -2)], 1.6, .glaze) }
+            case 1:
+                for s in [-1.0, 1] { k.line([(x, -28), (x + 5 * s, -24), (x + 3 * s, -18)], 1.4, .glaze) }
+                for s in [-1.0, 1] { k.cut([poly([(x + 0.8 * s, -18), (x + 4.4 * s, -18), (x + 0.8 * s, -3)])], .glaze) }
+            default:
+                k.line([(x, -29), (x, -10)], 1.8, .glaze)
+                k.cut([.polygon(arcPts(x, -10, 6, 7, from: 90, to: 270, steps: 8))], .red)
+            }
+        }
+        return k.done()
+    }
+
     /// Bunches tied to a beam to dry.
     static func herbs(_ look: Look) -> Drawing {
         var k = Wool()
