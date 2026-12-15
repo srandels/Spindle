@@ -2,6 +2,15 @@
 
 The owner records results on a page that can be ticked: https://claude.ai/artifact/7vgRcBCfLqi6ogFCFEeaJ9. Results, notes and replies live there, not in this file. When a check is added or changed here, change the page too (`checklist/index.html`; how is in `docs/workflow.md`), and keep the ids of the checks already on it.
 
+## Ninth round: give a copy of a tapestry
+
+- [ ] Give a finished tapestry to another iPhone or iPad with Spindle. Gallery, open one, Give a copy, To another Spindle, then AirDrop. It should open there full screen, the same thread for thread, with its music.
+- [ ] Keep it, then find it in that Gallery. It says "A gift, woven" and the date. Opening the same file again shows the one already kept.
+- [ ] Send one as a picture, by day and by firelight. The whole story on one page, cut between scenes. Nothing is written on it.
+- [ ] Send the cloth itself in Messages. Tapping it should offer Spindle. This is the route we could not try.
+- [ ] Open a gift while a story is being told. The story carries on. The gift unrolls when you close it.
+- [ ] Does it feel like handing somebody a piece of cloth? Say if any of it feels like an app wanting to be shared.
+
 ## Eighth round: every night its own cloth
 
 - [ ] Play an endless loom for a few minutes and leave it. It is in the Gallery as "The endless loom", with today's date, and opening it shows the cloth you watched.

@@ -40,10 +40,13 @@ enum ClothImage {
         guard let full = make(cloth: cloth, layout: layout, palette: palette) else { return nil }
         let part = layout == .hanging ? CGRect(x: 0, y: 0, width: full.width, height: min(picks, full.height))
                                       : CGRect(x: 0, y: 0, width: min(picks, full.width), height: full.height)
-        guard let beginning = full.cropping(to: part) else { return nil }
+        return full.cropping(to: part).flatMap(png)
+    }
+
+    static func png(_ image: CGImage) -> Data? {
         let data = NSMutableData()
         guard let destination = CGImageDestinationCreateWithData(data, UTType.png.identifier as CFString, 1, nil) else { return nil }
-        CGImageDestinationAddImage(destination, beginning, nil)
+        CGImageDestinationAddImage(destination, image, nil)
         guard CGImageDestinationFinalize(destination) else { return nil }
         return data as Data
     }

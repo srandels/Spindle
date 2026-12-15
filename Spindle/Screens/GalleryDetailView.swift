@@ -11,6 +11,13 @@ struct GalleryDetailView: View {
     let onClose: () -> Void
     /// Takes up the story where it was left; nil when it has been told to the end.
     var onCarryOn: (() -> Void)?
+    /// Puts a cloth somebody gave into the Gallery; nil for one that is there.
+    var onKeep: (() -> Void)?
+
+    /// Made once, when the cloth has been read; nil if it is not to be given.
+    @State private var given: GivenCloth?
+    /// Whether the ways to give it are showing.
+    @State private var giving = false
 
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.verticalSizeClass) private var height
@@ -42,12 +49,25 @@ struct GalleryDetailView: View {
                 HStack {
                     IconButton(icon: .close, label: "Close tapestry", firelight: firelight, grounded: true, action: onClose)
                     Spacer()
+                    if given != nil {
+                        Button("Give a copy") { giving.toggle() }
+                            .buttonStyle(PaintedButtonStyle(seed: 23, firelight: firelight, grounded: true))
+                            .accessibilityHint(giving ? "Puts the ways to give it away" : "Shows the ways to give it")
+                        Spacer()
+                    }
                     if cloth != nil {
                         IconButton(icon: firelight ? .sun : .flame, label: firelight ? "By daylight" : "By firelight",
                                    firelight: firelight, grounded: true) { chosenLight = !firelight }
                     }
                 }
+                if giving, let given { ways(to: given) }
                 Spacer()
+                if let onKeep, cloth != nil {
+                    Button("Keep it", action: onKeep)
+                        .buttonStyle(PaintedButtonStyle(seed: 29, firelight: firelight, grounded: true))
+                        .accessibilityHint("Puts this tapestry in your Gallery")
+                        .frame(maxWidth: .infinity, alignment: height == .compact ? .trailing : .center)
+                }
                 if let onCarryOn, cloth != nil {
                     Button("Carry on the story", action: onCarryOn)
                         .buttonStyle(PaintedButtonStyle(seed: 17, firelight: firelight, grounded: true))
@@ -76,10 +96,23 @@ struct GalleryDetailView: View {
             if let read = try? item.saved.cloth(), read.endPick > read.firstPick {
                 scenes = item.saved.scenes()
                 cloth = read
+                if onKeep == nil, let palette { given = GivenCloth(item.saved, palette: palette) }
             } else {
                 unreadable = true
             }
         }
+    }
+
+    /// Apple's own share sheet opens from these, and from nowhere else in the app.
+    private func ways(to given: GivenCloth) -> some View {
+        let image = Image(decorative: item.picture, scale: 1)
+        return VStack(spacing: 10) {
+            ShareLink(item: given, preview: SharePreview(given.title, image: image)) { Text("To another Spindle") }
+                .buttonStyle(PaintedButtonStyle(seed: 31, firelight: firelight, grounded: true))
+            ShareLink(item: GivenPicture(given: given, firelight: firelight), preview: SharePreview(given.title, image: image)) { Text("As a picture") }
+                .buttonStyle(PaintedButtonStyle(seed: 37, firelight: firelight, grounded: true))
+        }
+        .transition(.opacity)
     }
 
     private var picture: some View {

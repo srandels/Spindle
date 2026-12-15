@@ -43,6 +43,19 @@ targets:
         # Answers Apple's export question once: Spindle contains no encryption and uses no network.
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
+        # A tapestry somebody gives is a file (Spindle/Store/GivenCloth.swift). Its type never changes.
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: app.spindle.tapestry
+            UTTypeDescription: Tapestry
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [tapestry]
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Tapestry
+            LSItemContentTypes: [app.spindle.tapestry]
+            LSHandlerRank: Owner
+            CFBundleTypeRole: Editor
+        LSSupportsOpeningDocumentsInPlace: false
         UIUserInterfaceStyle: Dark
         UIBackgroundModes: [audio]
         UIStatusBarHidden: true

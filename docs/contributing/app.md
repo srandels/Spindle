@@ -48,7 +48,7 @@ Copied from [CLAUDE.md](../../CLAUDE.md). If the two ever differ, `CLAUDE.md` is
 - No network use, accounts, analytics or purchases in the app.
 - The cloth is woven in registers, hanging by default (240 threads across, 152 picks a scene) or as a frieze (178 across, 236 picks a scene). A scene panel is 224 by 128 threads. Palette: Clay `#C2622D`, Glaze `#1B1410`, Slip `#EAD9B5`, Added red `#7B2A22`, Kiln `#120D0A`, Parchment `#CDB68C`.
 - All text is IM Fell DW Pica, sized through Dynamic Type. No text on the tapestry.
-- No stock system chrome: no navigation bars, sheets, pill buttons, sliders or SF Symbols. Controls are real SwiftUI controls with custom styles, 44 pt targets and VoiceOver labels.
+- No stock system chrome: no navigation bars, sheets, pill buttons, sliders or SF Symbols. The one exception is Apple's share sheet, opened only from "Give a copy" in the Gallery. Controls are real SwiftUI controls with custom styles, 44 pt targets and VoiceOver labels.
 - Touch never changes what is woven and never pauses or seeks narration. No rewards, scores or prompts: the app never mentions a hidden detail.
 - Reduce Motion: no ripple; the weave arrives in whole columns.
 - `ThreadColor` raw values and the `Cloth` encoding are stored on users' devices. Never change them incompatibly.
