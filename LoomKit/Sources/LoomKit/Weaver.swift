@@ -200,7 +200,11 @@ public struct Weaver: Sendable {
         }
         threadIn = threadCarry
         let visit = cast.surroundings.callers(at: spec, index: k, mood: mood, without: story?.without ?? [], night: night)
-        var composed = Composer.compose(spec, mood: mood, ornaments: style.ornaments, cast: cast, flow: layout.flow,
+        // Past its end, a story still keeps out what it kept out. Its own
+        // scenes are left as they have always been woven.
+        let keptOut = k >= (story?.scenes.count ?? 0) ? story?.without ?? [] : []
+        let ornaments = keptOut.isEmpty ? style.ornaments : style.ornaments.without(keptOut)
+        var composed = Composer.compose(spec, mood: mood, ornaments: ornaments, cast: cast, flow: layout.flow,
                                         threadIn: threadIn, seed: hash2(k, 0x5CE0, seed: seed), mistake: k == mistakeScene,
                                         marks: style.scattersVaseMarks, night: night, callers: visit.callers, mostGuests: visit.most)
         threadCarry = composed.threadOut

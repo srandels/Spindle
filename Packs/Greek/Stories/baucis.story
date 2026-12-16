@@ -4,7 +4,7 @@ narrator: man
 tones: calm, tender
 characters: Baucis, Philemon, Zeus, Hermes
 order: 4
-without: krater, couch, lampstand, chest, lyre-stand, storage-jars, goose, rooster, goat, sheep, hound, child, water-carrier, piper, fountain, sphinx
+without: krater, couch, lampstand, chest, lyre-stand, storage-jars, goose, rooster, goat, sheep, hound, child, water-carrier, piper, fountain, sphinx, spider, spider-on-a-line
 
 [[scene: twin-trees | sun | bird]]
 [[mood:calm]]

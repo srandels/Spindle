@@ -179,6 +179,41 @@ final class NightTests: XCTestCase {
         }
     }
 
+    /// What a story keeps out stays out of the cloth woven after its end as well.
+    func testOrnamentKeptOutOfAStoryIsNotWovenAfterIt() throws {
+        let square = try XCTUnwrap(Style.test.ornaments["square"])
+        func shows(_ picks: [[ThreadColor]], x: Int, y: Int) -> Bool {
+            for dy in 0..<square.height {
+                for dx in 0..<square.width {
+                    let glaze = picks[y + dy][x + dx] == .glaze
+                    if glaze != square.isSet(x: dx, y: dy) { return false }
+                }
+            }
+            return true
+        }
+        func woven(_ header: String, seed: UInt64) throws -> (told: [[ThreadColor]], after: Bool) {
+            let tale = try Story(id: "t", markup: "title: T\n\(header)\n[[scene: walker stand]] one two three", cast: cast)
+            var w = weave(tale, seed: seed)
+            let end = w.cloth.endPick, across = w.cloth.across
+            w.carryOnEndlessly()
+            while w.scenes.count < 12 { w.tick() }
+            let picks = (0..<w.cloth.endPick).map { p in (0..<across).map { w.cloth.color(pick: p, at: $0) } }
+            var after = false
+            for y in end...(picks.count - square.height) where !after {
+                for x in 0...(across - square.width) where shows(picks, x: x, y: y) { after = true }
+            }
+            return (Array(picks[..<end]), after)
+        }
+        var cameAnyway = 0
+        for seed in 1...2 as ClosedRange<UInt64> {
+            let usual = try woven("", seed: seed), kept = try woven("without: square\n", seed: seed)
+            if usual.after { cameAnyway += 1 }
+            XCTAssertFalse(kept.after, "seed \(seed)")
+            XCTAssertEqual(kept.told, usual.told, "the story itself is woven as it was, seed \(seed)")
+        }
+        XCTAssertGreaterThan(cameAnyway, 0, "it does come where nothing keeps it out")
+    }
+
     func testTheLoomShowsEverySmallSceneBeforeAnyComesAgain() {
         var loom = Weaver(seed: 8, style: .test, cast: cast, calmCast: TestCast.calm, layout: .hanging, story: nil)
         while loom.scenes.count < 40 { loom.tick() }
