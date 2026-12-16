@@ -4,13 +4,15 @@ The owner records results on a page that can be ticked: https://claude.ai/artifa
 
 ## Tenth round: raised thread
 
-On your iPhone 14 Pro since 15 December, put there from the Mac. Not in any TestFlight version. Its speed and memory were measured on that phone and are within what we set. How it looks and feels there is yours to judge.
+On your iPhone 14 Pro since 15 December, put there from the Mac. Not in any TestFlight version. Its speed and memory were measured on that phone and are within what we set. The last two checks are newer than the version on the phone and have only been tried in the simulator.
 
 - [ ] The look in hand. Open a finished tapestry and start a story. The thread looks raised and soft, like something you could touch, and the figures are as easy to read as before. Say if there are too many loose threads, or too few.
 - [ ] Watch the edge where the cloth is growing, for a minute or two, with the phone held both ways. Each new thread comes up out of the warp and then stays as it is. Nothing already woven shifts or flickers.
 - [ ] The same by firelight, in a dark room. The thread still looks raised, the candle's light moves over it, and the dark thread does not glare.
 - [ ] Flick fast from one end of a long cloth to the other. It stays smooth and there are no gaps. Thread may lie flat for a moment where you land, then rise.
 - [ ] Play a whole story, screen on. Note how warm the phone is at the end and how much battery it used.
+- [ ] Open the Gallery and scroll from top to bottom and back. The small pictures have raised thread too. Each is flat for a moment the first time you see it, then changes; after that it is there at once. Scrolling is smooth.
+- [ ] Give a finished tapestry as a picture, in Messages or Photos. It takes a few seconds to make. Zoom in: the thread is raised there as well, and it still looks right after Messages has sent it.
 
 ## Ninth round: give a copy of a tapestry
 
