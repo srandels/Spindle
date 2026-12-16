@@ -2,6 +2,16 @@
 
 The owner records results on a page that can be ticked: https://claude.ai/artifact/7vgRcBCfLqi6ogFCFEeaJ9. Results, notes and replies live there, not in this file. When a check is added or changed here, change the page too (`checklist/index.html`; how is in `docs/workflow.md`), and keep the ids of the checks already on it.
 
+## Tenth round: raised thread
+
+Not in any TestFlight version. It has to be put on the phone from the Mac first. Looked at in the simulator only, so nothing here has been tried on a phone.
+
+- [ ] The look in hand. Open a finished tapestry and start a story. The thread looks raised and soft, like something you could touch, and the figures are as easy to read as before. Say if there are too many loose threads, or too few.
+- [ ] Watch the edge where the cloth is growing, for a minute or two, with the phone held both ways. Each new thread comes up out of the warp and then stays as it is. Nothing already woven shifts or flickers.
+- [ ] The same by firelight, in a dark room. The thread still looks raised, the candle's light moves over it, and the dark thread does not glare.
+- [ ] Flick fast from one end of a long cloth to the other. It stays smooth and there are no gaps. Thread may lie flat for a moment where you land, then rise.
+- [ ] Play a whole story, screen on. Note how warm the phone is at the end and how much battery it used.
+
 ## Ninth round: give a copy of a tapestry
 
 - [ ] Give a finished tapestry to another iPhone or iPad with Spindle. Gallery, open one, Give a copy, To another Spindle, then AirDrop. It should open there full screen, the same thread for thread, with its music.
