@@ -23,9 +23,16 @@ struct ClothView: View {
     @State private var clock = ClothClock()
     @State private var cache = TileCache()
     @State private var tracker = TouchTracker()
+    /// Counts the tiles whose relief has taken a flat one's place, so that a still cloth is drawn again.
+    @State private var arrivals = 0
+    /// A cloth that is already woven when it opens is hidden until its relief is
+    /// ready, or for a moment at most, so that it is not seen to change. One
+    /// that was there already, and has only been turned, is not (`opensHidden`).
+    @State private var isVeiled: Bool
 
     init(state: ClothViewState,
          keepsOwnTime: Bool = false,
+         opensHidden: Bool = true,
          onTouches: (([CGPoint], ClothGeometry) -> Void)? = nil,
          onDrag: ((Double) -> Void)? = nil,
          onRelease: ((Double) -> Void)? = nil,
@@ -36,6 +43,7 @@ struct ClothView: View {
         self.onDrag = onDrag
         self.onRelease = onRelease
         self.onTap = onTap
+        _isVeiled = State(initialValue: opensHidden && state.wovenPicks >= 1)
     }
 
     var body: some View {
@@ -44,6 +52,8 @@ struct ClothView: View {
             canvas(geometry)
                 .modifier(WeaveEffect(state: state, geometry: geometry, ripples: reduceMotion ? [] : state.ripples,
                                       still: still, clock: keepsOwnTime ? clock : nil))
+                // Over the cloth, not instead of it: hidden, it would never be drawn and never be ready.
+                .overlay { Theme.kiln.opacity(isVeiled ? 1 : 0).allowsHitTesting(false) }
                 .contentShape(Rectangle())
                 .gesture(touchGesture(geometry))
         }
@@ -52,6 +62,28 @@ struct ClothView: View {
         .onChange(of: scenePhase == .active, initial: true) { runClock() }
         .onChange(of: still) { runClock() }
         .onDisappear { clock.stop() }
+        .onAppear {
+            cache.onArrival = {
+                arrivals += 1
+                if let seen = cache.visible, cache.isReady(seen) { unveil() }
+            }
+        }
+        .task {
+            try? await Task.sleep(for: .seconds(0.6))
+            unveil()
+        }
+        .onReceive(ClothView.memoryWarnings) { _ in letGo() }
+        .onChange(of: scenePhase == .background) { _, isAway in if isAway { letGo() } else { cache.comeBack() } }
+    }
+
+    private static let memoryWarnings = NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)
+
+    private func unveil() {
+        if isVeiled { withAnimation(.easeOut(duration: 0.25)) { isVeiled = false } }
+    }
+
+    private func letGo() {
+        if let seen = cache.visible { cache.letGo(except: seen) }
     }
 
     // MARK: Life
@@ -67,7 +99,8 @@ struct ClothView: View {
     // MARK: Drawing
 
     private func canvas(_ geometry: ClothGeometry) -> some View {
-        Canvas(opaque: true, rendersAsynchronously: false) { context, size in
+        Canvas(opaque: true, rendersAsynchronously: false) { [arrivals] context, size in
+            _ = arrivals
             context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Theme.kiln))
             let ts = geometry.threadSize
             let side = geometry.margin
@@ -77,6 +110,10 @@ struct ClothView: View {
             let visible = geometry.visiblePicks
             let first = max(visible.lowerBound, state.cloth.firstPick, 0)
             let last = min(visible.upperBound, woven)
+            let cloth = state.ahead ?? state.cloth
+            // The pick on the loom now, while it is coming up out of the warp.
+            let fraction = whole - whole.rounded(.down)
+            let isArriving = state.showsGrowingEdge && fraction > 0 && woven < state.cloth.endPick
 
             /// Where a tile goes: at its own size, from a whole pixel. A tile
             /// reaches just past its last pick, so there is no gap between two.
@@ -96,17 +133,17 @@ struct ClothView: View {
                 for tile in (first / n)...((last - 1) / n) {
                     let range = (tile * n)..<((tile + 1) * n)
                     if range.upperBound <= woven,
-                       let image = cache.image(tile: tile, cloth: state.cloth, layout: state.layout, seed: state.seed, palette: state.palette,
+                       let image = cache.image(tile: tile, cloth: cloth, layout: state.layout, seed: state.seed, palette: state.palette,
                                                threadSize: ts, scale: displayScale, firelight: state.firelight) {
                         finished.draw(Image(decorative: image, scale: displayScale), in: frame(image, from: range.lowerBound))
-                    } else if let image = cache.partialImage(tile: tile, endPick: woven, cloth: state.cloth, layout: state.layout,
+                    } else if let image = cache.partialImage(tile: tile, endPick: isArriving ? woven + 1 : woven, cloth: cloth, layout: state.layout,
                                                              seed: state.seed, palette: state.palette, threadSize: ts, scale: displayScale, firelight: state.firelight) {
                         finished.draw(Image(decorative: image, scale: displayScale), in: frame(image, from: range.lowerBound))
                     }
                 }
                 // Have the neighbours ready before anyone scrolls to them.
-                cache.prepare(around: (first / n)...((last - 1) / n), cloth: state.cloth, layout: state.layout, seed: state.seed, palette: state.palette,
-                              threadSize: ts, scale: displayScale, firelight: state.firelight)
+                cache.prepare(around: (first / n)...((last - 1) / n), cloth: cloth, layout: state.layout, seed: state.seed, palette: state.palette,
+                              threadSize: ts, scale: displayScale, firelight: state.firelight, reach: scenePhase == .background ? 0 : 4, woven: woven)
             }
 
             guard state.showsGrowingEdge else {
@@ -115,7 +152,6 @@ struct ClothView: View {
             }
 
             let edge = geometry.position(ofPick: Double(woven))
-            let fraction = whole - whole.rounded(.down)
 
             // Beyond the edge: bare warp, gathered and tied to the loom weights.
             let warpStart = edge
@@ -154,16 +190,14 @@ struct ClothView: View {
             }
 
             // The pick on the loom now comes up out of the warp, all along its length.
-            if fraction > 0, woven < state.cloth.endPick {
-                var threads: [ThreadColor: Path] = [:]
-                for at in 0..<state.layout.across {
-                    let rect = hanging ? CGRect(x: side + CGFloat(at) * ts, y: edge, width: ts, height: ts)
-                                       : CGRect(x: edge, y: side + CGFloat(at) * ts, width: ts, height: ts)
-                    threads[state.cloth.color(pick: woven, at: at), default: Path()].addRect(rect)
-                }
-                for (thread, path) in threads {
-                    context.fill(path, with: .color(Color(hex: state.palette.hex(thread, firelight: state.firelight)).opacity(fraction)))
-                }
+            let tile = woven / cache.tilePicks
+            if isArriving, edge < far,
+               let image = cache.partialImage(tile: tile, endPick: woven + 1, cloth: cloth, layout: state.layout, seed: state.seed, palette: state.palette,
+                                              threadSize: ts, scale: displayScale, firelight: state.firelight) {
+                var arriving = context
+                arriving.opacity = fraction
+                arriving.clip(to: Path(hanging ? CGRect(x: 0, y: edge, width: size.width, height: ts) : CGRect(x: edge, y: 0, width: ts, height: size.height)))
+                arriving.draw(Image(decorative: image, scale: displayScale), in: frame(image, from: tile * cache.tilePicks))
             }
 
             if state.shuttlePresence > 0.01 { drawSpindle(&context, geometry, edge: geometry.position(ofPick: whole)) }

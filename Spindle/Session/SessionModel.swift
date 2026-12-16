@@ -92,6 +92,8 @@ final class SessionModel {
     private(set) var viewState: ClothViewState
     /// The recording broke off part way. The loom carries on without it; what was told is kept, unfinished.
     private(set) var voiceLost = false
+    /// Whether the cloth has been hung the other way since the session began.
+    private(set) var hasTurned = false
     var touch = ClothTouchModel()
     var sleepSetting: SleepSetting {
         didSet { if sleepSetting != oldValue { restartSleepTimer() } }
@@ -108,6 +110,8 @@ final class SessionModel {
     var remaining: TimeInterval? { narration?.remaining }
 
     @ObservationIgnored private var weaver: Weaver
+    /// A second loom at the same cloth, always a little further on. It weaves each pick once, as the first does.
+    @ObservationIgnored private var scout: Weaver
     @ObservationIgnored private let story: Story?
     @ObservationIgnored private let seed: UInt64
     @ObservationIgnored private let styleID: String
@@ -175,6 +179,7 @@ final class SessionModel {
         keeping = true
         wantedLayout = weaver.layout
         self.weaver = weaver
+        scout = SessionModel.scout(for: weaver)
         self.narration = story == nil ? nil : narration
         self.music = music
         self.reduceMotion = reduceMotion
@@ -186,6 +191,21 @@ final class SessionModel {
         let woven = Double(weaver.cloth.endPick)
         viewState = ClothViewState(cloth: weaver.cloth, scenes: weaver.scenes, layout: weaver.layout, seed: seed, palette: pack.style.palette,
                                    wovenPicks: woven, edgePick: woven, firelight: firelight)
+        viewState.ahead = lookAhead()
+    }
+
+    /// The cloth as it will be `Relief.reach` picks from now. Past a story's
+    /// end that is what the loom goes on to weave afterwards.
+    private func lookAhead() -> Cloth {
+        scout.maxPicks = weaver.maxPicks.map { $0 + Relief.reach }
+        while scout.cloth.endPick < weaver.cloth.endPick + Relief.reach { scout.tick() }
+        return scout.cloth
+    }
+
+    private static func scout(for weaver: Weaver) -> Weaver {
+        var scout = weaver
+        scout.carryOnEndlessly()
+        return scout
     }
 
     // MARK: Running
@@ -272,6 +292,7 @@ final class SessionModel {
         if screenHidden, now - lastSave >= 60 { save() }
 
         var next = viewState
+        if next.cloth.endPick != weaver.cloth.endPick { next.ahead = lookAhead() }
         next.cloth = weaver.cloth
         next.scenes = weaver.scenes
         next.lookBack = touch.lookBack
@@ -339,12 +360,15 @@ final class SessionModel {
         next.catchUp(with: weaver)
         let scale = Double(next.layout.picksPerScene) / Double(weaver.layout.picksPerScene)
         let end = Double(next.cloth.endPick)
+        hasTurned = true
         weaver = next
         passStart = nil
         touch.turned(scale: scale)
         var state = viewState
         state.layout = next.layout
         state.cloth = next.cloth
+        scout = SessionModel.scout(for: next)
+        state.ahead = lookAhead()
         state.scenes = next.scenes
         state.wovenPicks = min((state.wovenPicks * scale).rounded(.down), end)
         state.edgePick = min(max(state.edgePick * scale, state.wovenPicks - 24), state.wovenPicks)

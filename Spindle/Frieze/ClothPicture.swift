@@ -45,23 +45,24 @@ enum ClothPicture {
         return Plan(lengths: lengths, layout: layout, width: width, height: height, scale: max(longestSide / max(width, height), 1))
     }
 
-    static func make(cloth: Cloth, layout: LoomKit.Layout, palette: Palette, firelight: Bool) -> CGImage? {
-        guard let whole = ClothImage.make(cloth: cloth, layout: layout, palette: palette, firelight: firelight) else { return nil }
+    static func make(cloth: Cloth, layout: LoomKit.Layout, seed: UInt64, palette: Palette, firelight: Bool) -> CGImage? {
+        guard cloth.endPick > cloth.firstPick else { return nil }
         let plan = plan(picks: cloth.endPick - cloth.firstPick, layout: layout), s = plan.scale
         guard let space = CGColorSpace(name: CGColorSpace.sRGB),
               let context = CGContext(data: nil, width: plan.width * s, height: plan.height * s, bitsPerComponent: 8, bytesPerRow: 0,
-                                      space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return nil }
+                                      space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue),
+              let pixels = context.data else { return nil }
         // The kiln's dark, as behind every cloth in the app.
         context.setFillColor(red: 0x12 / 255, green: 0x0D / 255, blue: 0x0A / 255, alpha: 1)
         context.fill(CGRect(x: 0, y: 0, width: plan.width * s, height: plan.height * s))
-        context.interpolationQuality = .none
+        let relief = Relief(layout: layout, seed: seed, palette: palette, firelight: firelight, pixelsPerThread: CGFloat(s))
         for (i, length) in plan.lengths.enumerated() {
-            let part = layout == .hanging ? CGRect(x: 0, y: length.lowerBound, width: layout.across, height: length.count)
-                                          : CGRect(x: length.lowerBound, y: 0, width: length.count, height: layout.across)
-            guard let cut = whole.cropping(to: part) else { return nil }
-            let at = plan.origin(i)
-            // A context counts up from the bottom.
-            context.draw(cut, in: CGRect(x: at.x * s, y: (plan.height - at.y - cut.height) * s, width: cut.width * s, height: cut.height * s))
+            let at = plan.origin(i), hanging = layout == .hanging
+            let width = (hanging ? layout.across : length.count) * s, height = (hanging ? length.count : layout.across) * s
+            // A window onto the picture's own pixels, so that nothing is drawn twice or held beside it.
+            guard let window = CGContext(data: pixels + at.y * s * context.bytesPerRow + at.x * s * 4, width: width, height: height, bitsPerComponent: 8,
+                                         bytesPerRow: context.bytesPerRow, space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return nil }
+            relief.draw(.init(x: 0, y: 0, width: width, height: height), start: cloth.firstPick + length.lowerBound, cloth: cloth, into: window)
         }
         return context.makeImage()
     }

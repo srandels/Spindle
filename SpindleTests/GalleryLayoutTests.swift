@@ -1,4 +1,5 @@
 import XCTest
+import LoomKit
 @testable import Spindle
 
 final class GalleryLayoutTests: XCTestCase {
@@ -27,5 +28,20 @@ final class GalleryLayoutTests: XCTestCase {
     func testALongFriezeShowsItsStartAtFullHeight() {
         XCTAssertEqual(GalleryLayout.shown(width: 1652, height: 89, isFrieze: true), CGRect(x: 0, y: 0, width: 222, height: 89))
         XCTAssertEqual(GalleryLayout.shown(width: 118, height: 89, isFrieze: true), CGRect(x: 0, y: 0, width: 118, height: 89))
+    }
+
+    func testACellKnowsHowWideItIsBeforeItIsLaidOut() {
+        // 26 at either side of the page, and 18 between the cells.
+        XCTAssertEqual(GalleryLayout.cellWidth(page: 402, columns: 2, isFrieze: false), 166)
+        XCTAssertEqual(GalleryLayout.cellWidth(page: 402, columns: 2, isFrieze: true), 350)
+        XCTAssertEqual(GalleryLayout.cellWidth(page: 5_000, columns: 4, isFrieze: true), Theme.pageWidth - 52)
+    }
+
+    func testAPictureIsMeasuredWithoutBeingRead() throws {
+        let cloth = Weaver.weave(story: try greek.story(id: "theseus"), seed: 3, pack: greek, layout: .hanging).cloth
+        let data = try XCTUnwrap(ClothImage.thumbnail(cloth: cloth, layout: .hanging, palette: greek.style.palette, picks: 480))
+        XCTAssertEqual(ClothImage.size(ofThumbnail: data), CGSize(width: 240, height: 480))
+        XCTAssertNil(ClothImage.size(ofThumbnail: Data([1, 2, 3])))
+        XCTAssertNil(ClothImage.size(ofThumbnail: Data()))
     }
 }

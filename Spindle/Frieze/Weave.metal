@@ -44,9 +44,10 @@ static float2 gaps(float2 cell, float pixel, float width, float most) {
     return clamp(covered / pixel, 0.0, 1.0);
 }
 
-// A layer effect for the cloth: a faint sheen on every thread, ripples under
-// fingers, a slow breath, and candlelight from behind. `origin` is where the
-// thread grid starts, so the sheen stays on the threads as the cloth moves.
+// A layer effect for the cloth: ripples under fingers, a slow breath, and
+// candlelight from behind. The threads' own light and shadow are in the
+// picture. `origin` is where the thread grid starts, so the candlelight comes
+// between the threads as the cloth moves.
 // `cloth` is the woven part of the view (left, top, right, bottom) and `life`
 // is (light, swell, phase). Each finger is (x, y, strength, reach).
 [[ stitchable ]] half4 weave(float2 position, SwiftUI::Layer layer, float4 bounds, float threadSize, float2 origin, float time,
@@ -57,11 +58,9 @@ static float2 gaps(float2 cell, float pixel, float width, float most) {
     half4 colour = layer.sample(at);
     float size = max(threadSize, 0.5);
     float2 cell = fract((at - origin) / size);
-    // Lighter toward the top left of each thread, darker toward the bottom right: at most 6%.
-    float sheen = (1.0 - cell.x - cell.y) * 0.06;
     // The folds catch the light a little.
     float light = clamp(fold.z, -1.0, 1.0) * 0.22;
-    colour.rgb *= half(1.0 + sheen + light);
+    colour.rgb *= half(1.0 + light);
 
     if (life.x > 0.0) {
         // Through the cloth it comes between the threads, and a little of it

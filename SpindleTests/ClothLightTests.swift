@@ -14,7 +14,7 @@ final class ClothLightTests: XCTestCase {
 
     private let size = CGSize(width: 360, height: 600)
 
-    private func shot<V: View>(_ view: V) throws -> Pixels { try shots(view, after: [0.15])[0] }
+    private func shot<V: View>(_ view: V, after wait: TimeInterval = 0.15) throws -> Pixels { try shots(view, after: [wait])[0] }
 
     /// What is on screen after each of these waits, one following another.
     private func shots<V: View>(_ view: V, after waits: [TimeInterval]) throws -> [Pixels] {
@@ -59,9 +59,17 @@ final class ClothLightTests: XCTestCase {
     }
 
     func testTheScreenIsBlackOnceAsleep() throws {
-        XCTAssertGreaterThan(try shot(ClothView(state: state())).brightest, 100, "there is something to see by day")
-        XCTAssertEqual(try shot(ClothView(state: state(dim: 1))).brightest, 0)
-        XCTAssertEqual(try shot(ClothView(state: state(dim: 1, woven: 60))).brightest, 0)
+        XCTAssertGreaterThan(try shot(ClothView(state: state()), after: 1.2).brightest, 100, "there is something to see by day")
+        XCTAssertEqual(try shot(ClothView(state: state(dim: 1)), after: 1.2).brightest, 0)
+        XCTAssertEqual(try shot(ClothView(state: state(dim: 1, woven: 60)), after: 1.2).brightest, 0)
+    }
+
+    /// A cloth that opens waits in the dark until it can be shown as it will
+    /// stay. One that has only been turned is there all along.
+    func testATurnedClothIsNeverHidden() throws {
+        func cloth(_ shot: Pixels) -> Int { stride(from: 0, to: shot.bytes.count, by: 4).filter { shot.bytes[$0] > 120 }.count }
+        XCTAssertEqual(cloth(try shot(ClothView(state: state()), after: 0)), 0, "hidden as it opens")
+        XCTAssertGreaterThan(cloth(try shot(ClothView(state: state(), opensHidden: false), after: 0)), Int(size.width * size.height) / 10)
     }
 
     func testLightRaisesNoPixelByMoreThanSixPercent() throws {
@@ -114,7 +122,7 @@ final class ClothLightTests: XCTestCase {
 
     func testAFinishedTapestryMovesByItselfOnlyWhileTheAppIsOnScreen() throws {
         func twoMoments(_ phase: ScenePhase, keepsOwnTime: Bool = true) throws -> [Pixels] {
-            try shots(ClothView(state: state(), keepsOwnTime: keepsOwnTime).environment(\.scenePhase, phase), after: [0.5, 2])
+            try shots(ClothView(state: state(), keepsOwnTime: keepsOwnTime).environment(\.scenePhase, phase), after: [1.5, 2])
         }
         let seen = try twoMoments(.active)
         XCTAssertNotEqual(seen[0].bytes, seen[1].bytes)

@@ -520,6 +520,8 @@ SwiftUI `Canvas`, and the weaving logic must not know how it is drawn.
    bakes completed columns into image tiles, animates the growing edge, and
    applies the thread-texture and ripple shader. Exposes only: "show this
    frieze state at this scroll position, with these touch points".
+   Since 15 December 2026 it draws raised thread: see
+   `2026-12-15-woven-relief-design.md`.
 
 6. **Narration player** **(call)**. Plays bundled audio with AVFoundation
    and reports the current word from the timing file; or, in fallback, drives

@@ -24,13 +24,13 @@ Given one task from the plan, read this file, that task, and the Interfaces bloc
 | `Packs/Registry/` | The list of traditions in the app. |
 | `Packs/Checks/` | Rules every registered pack is tested against. |
 | `Packs/Tools/` | `loom-preview`, a developer tool: renders figures, cast, scenes and whole stories to a picture. |
-| `Spindle/Frieze/` | Drawing the cloth, its candlelight and its breath. The only place that knows about `Canvas`, tiles or the shader. |
+| `Spindle/Frieze/` | Drawing the cloth as raised thread (`Relief`), its candlelight and its breath. The only place that knows about `Canvas`, tiles or the shader. `loom-preview` draws the same cloth flat. |
 | `Spindle/Theme/` | Colours, the typeface, brushed shapes, buttons, icons, transitions. |
 | `Spindle/Audio/` | Narration players, audio session, generated music. |
 | `Spindle/Haptics/` | Core Haptics. |
 | `Spindle/Session/` | The session model that ties narration to weaving; sleep timer. |
 | `Spindle/Screens/` | Home, session, controls, gallery, settings. |
-| `Spindle/Store/` | SwiftData model for saved tapestries, and the file a tapestry is given away in. |
+| `Spindle/Store/` | SwiftData model for saved tapestries, the file a tapestry is given away in, and the Gallery's pictures, which can always be made again. Raise `GalleryPictures.version` when the relief's look changes. |
 | `SpindleTests/` | App unit tests. |
 | `scripts/` | Developer-side tools: checks, installing on a phone, motif export, narration. Not shipped. |
 | `docs/contributing/` | One guide for each kind of contribution, and one for forks. |

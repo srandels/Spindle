@@ -59,7 +59,7 @@ struct RootView: View {
                     .id(screen.key)
                     .transition(.cloth(reduceMotion: reduceMotion))
             case .gallery:
-                GalleryView(onBack: { go(.home) }, onOpen: { go(.detail($0)) })
+                GalleryView(packs: packs, onBack: { go(.home) }, onOpen: { go(.detail($0)) })
                     .transition(.cloth(reduceMotion: reduceMotion))
             case .settings:
                 SettingsView(onBack: { go(.home) })
@@ -108,8 +108,8 @@ struct RootView: View {
     private func show(_ given: GivenCloth) {
         waiting = nil
         let kept = given.alreadyKept(in: modelContext), saved = kept ?? SavedTapestry(gift: given, now: Date())
-        guard let picture = ClothImage.image(fromThumbnail: saved.thumbnail) else { return }
-        let item = GalleryItem(saved: saved, picture: picture)
+        guard ClothImage.size(ofThumbnail: saved.thumbnail) != nil else { return }
+        let item = GalleryItem(saved: saved)
         go(kept == nil ? .gift(item) : .detail(item))
     }
 

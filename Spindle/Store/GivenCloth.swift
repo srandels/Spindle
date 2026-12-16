@@ -175,11 +175,14 @@ struct GivenPicture: Transferable, Sendable {
     let firelight: Bool
 
     static var transferRepresentation: some TransferRepresentation {
-        FileRepresentation(exportedContentType: .png) { picture in
-            let given = picture.given
-            guard let image = ClothPicture.make(cloth: given.cloth, layout: given.layout, palette: given.palette, firelight: picture.firelight),
-                  let png = ClothImage.png(image) else { throw GivenCloth.Unreadable() }
-            return SentTransferredFile(try GivenCloth.write(png, named: given.fileName, as: "png"))
+        FileRepresentation(exportedContentType: .jpeg) { picture in
+            SentTransferredFile(try GivenCloth.write(picture.data(), named: picture.given.fileName, as: "jpg"))
         }
+    }
+
+    func data() throws -> Data {
+        guard let image = ClothPicture.make(cloth: given.cloth, layout: given.layout, seed: given.seed, palette: given.palette, firelight: firelight),
+              let jpeg = ClothImage.jpeg(image, quality: 0.9) else { throw GivenCloth.Unreadable() }
+        return jpeg
     }
 }

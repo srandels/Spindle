@@ -108,6 +108,56 @@ final class SavedTapestryTests: XCTestCase {
         XCTAssertEqual(all[0].id, original.id)
     }
 
+    /// The store as it was in 0.6.0, before a tapestry could be given away.
+    enum BeforeGifts {
+        @Model final class SavedTapestry {
+            var id: UUID
+            var storyID: String
+            var title: String
+            var date: Date
+            var seed: Int64
+            var styleID: String
+            var layout: String
+            @Attribute(.externalStorage) var clothData: Data
+            var scenesData: Data
+            var thumbnail: Data
+            var thumbnailPicks: Int = 0
+            var isFinished: Bool = true
+            var position: Double = 0
+            init(_ t: WovenTapestry, thumbnail: Data) {
+                id = t.id; storyID = t.storyID; title = t.title; date = .now; seed = 5; styleID = t.styleID
+                layout = t.layout.rawValue; clothData = t.cloth.encoded(); scenesData = Data(); self.thumbnail = thumbnail
+                thumbnailPicks = t.cloth.endPick; isFinished = false; position = 70
+            }
+        }
+    }
+
+    func testTapestriesKeptBeforeGiftsStillOpen() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("default.store")
+        let original = try finished()
+        let thumbnail = try XCTUnwrap(ClothImage.thumbnail(cloth: original.cloth, layout: .hanging, palette: greek.style.palette, picks: 480))
+        do {
+            let old = try ModelContainer(for: BeforeGifts.SavedTapestry.self, configurations: ModelConfiguration(url: url))
+            let context = ModelContext(old)
+            context.insert(BeforeGifts.SavedTapestry(original, thumbnail: thumbnail))
+            try context.save()
+        }
+        let container = try ModelContainer(for: SavedTapestry.self, configurations: ModelConfiguration(url: url))
+        let context = ModelContext(container)
+        let all = try context.fetch(FetchDescriptor<SavedTapestry>())
+        XCTAssertEqual(all.count, 1)
+        XCTAssertEqual(try all[0].cloth(), original.cloth)
+        XCTAssertEqual(all[0].id, original.id)
+        XCTAssertFalse(all[0].isFinished)
+        XCTAssertEqual(all[0].position, 70)
+        XCTAssertNil(all[0].wovenOn, "woven here, not given")
+        XCTAssertNil(all[0].broughtPalette)
+        XCTAssertNotNil(ClothImage.size(ofThumbnail: all[0].thumbnail), "so the Gallery shows it")
+    }
+
     /// What 0.1.0 and everything since has written: no pack, only the story's id and the style's.
     func testAnUnfinishedClothFromBeforePacksCanBeCarriedOnWith() throws {
         let story = try greek.story(id: "theseus")
