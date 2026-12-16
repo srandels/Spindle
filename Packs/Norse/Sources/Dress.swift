@@ -116,7 +116,13 @@ extension Wool {
             // A band woven on tablets: solid, with a zigzag of the cloth's own wool in it.
             line([a + rise * 1.8, b + rise * 1.8], 5, c)
             let length = ((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y)).squareRoot(), n = max(2, Int(length / 2.6))
-            line((0...n).map { a.lerp(b, Double($0) / Double(n)) + rise * ($0 % 2 == 0 ? 0.9 : 3.1) }, 1, c == .slip || c == .clay ? .glaze : ground == .slip ? .slip : .clay)
+            let zigzag: [Point] = (0...n).map { i in
+                let up: Double = i % 2 == 0 ? 0.9 : 3.1
+                return a.lerp(b, Double(i) / Double(n)) + rise * up
+            }
+            let pale = c == .slip || c == .clay
+            let wool: ThreadColor = ground == .slip ? .slip : .clay
+            line(zigzag, 1, pale ? .glaze : wool)
         case .beaded:
             line([a, b], 1.2, c)
             let length = ((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y)).squareRoot(), n = max(2, Int(length / 4))
