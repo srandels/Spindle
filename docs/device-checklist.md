@@ -4,7 +4,7 @@ The owner records results on a page that can be ticked: https://claude.ai/artifa
 
 ## Tenth round: raised thread
 
-On your iPhone 14 Pro since 15 December, put there from the Mac. Not in any TestFlight version. Its speed and memory were measured on that phone and are within what we set. The last three checks are newer than the version on the phone and have only been tried in the simulator.
+In 0.7.0. Speed and memory were measured on your iPhone 14 Pro, in an earlier version, and were within what we set. The last three checks have only been tried in the simulator.
 
 - [ ] The look in hand. Open a finished tapestry and start a story. The thread looks raised and soft, like something you could touch, and the figures are as easy to read as before. Say if there are too many loose threads, or too few.
 - [ ] Watch the edge where the cloth is growing, for a minute or two, with the phone held both ways. Each new thread comes up out of the warp and then stays as it is. Nothing already woven shifts or flickers.
