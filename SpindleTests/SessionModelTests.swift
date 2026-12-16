@@ -1,4 +1,5 @@
 import XCTest
+import enum SwiftUI.ScenePhase
 import LoomKit
 import Packs
 @testable import Spindle
@@ -657,6 +658,31 @@ final class SessionModelTests: XCTestCase {
         for hour in [7, 8, 12, 15, 18] { XCTAssertFalse(Firelight.isDefault(hour: hour), "\(hour)") }
     }
 
+    /// The sun, once pressed, stays until morning; the next evening is dark again.
+    func testLightChosenByHandLastsUntilTheLightNextChanges() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Europe/London"))
+        func at(_ day: Int, _ hour: Int) -> Date { calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour))! }
+        let store = try XCTUnwrap(UserDefaults(suiteName: "light-\(UUID().uuidString)"))
+        func dark(_ day: Int, _ hour: Int) -> Bool { Firelight.now(at(day, hour), calendar: calendar, store: store) }
+
+        XCTAssertTrue(dark(13, 21), "by the hour until somebody chooses")
+        XCTAssertFalse(dark(13, 12))
+
+        Firelight.choose(false, at: at(13, 21), store: store)
+        for (day, hour) in [(13, 21), (13, 23), (14, 2), (14, 6), (14, 7), (14, 18)] { XCTAssertFalse(dark(day, hour), "\(day) at \(hour)") }
+        for (day, hour) in [(14, 19), (14, 23), (15, 3)] { XCTAssertTrue(dark(day, hour), "\(day) at \(hour)") }
+
+        Firelight.choose(true, at: at(14, 22), store: store)
+        XCTAssertTrue(dark(14, 23), "a second press takes the first one back")
+        XCTAssertFalse(dark(15, 8))
+
+        Firelight.choose(true, at: at(15, 12), store: store)
+        XCTAssertTrue(dark(15, 15))
+        XCTAssertFalse(dark(16, 12))
+        XCTAssertFalse(dark(14, 12), "a clock put back does not bring a choice from the future")
+    }
+
     func testFirelightToggleReachesViewState() {
         let (model, _, _) = make(firelight: true)
         XCTAssertTrue(model.viewState.firelight)
@@ -701,6 +727,33 @@ final class SessionModelTests: XCTestCase {
         let end = model.viewState.cloth.endPick
         run(model, from: 16 * 60 + 2, to: 17 * 60, by: 2)
         XCTAssertEqual(model.viewState.cloth.endPick, end, "the loom rests too")
+    }
+
+    /// Coming back to the app after the timer has run out leads to the first
+    /// page. A phone left lying, or only glanced away from, stays black.
+    func testComingBackAfterTheTimerLeavesTheBlackScreen() {
+        let (model, _, _) = make(loom: true, sleep: .minutes15)
+        model.start(now: 0)
+        run(model, from: 0, to: 60, by: 2)
+        XCTAssertFalse(model.scene(.background, now: 61))
+        XCTAssertFalse(model.scene(.active, now: 62), "still weaving")
+        run(model, from: 62, to: 16 * 60 + 2, by: 2)
+        XCTAssertEqual(model.phase, .asleep)
+        XCTAssertFalse(model.scene(.inactive, now: 970))
+        XCTAssertFalse(model.scene(.active, now: 971), "never left the app")
+        XCTAssertFalse(model.scene(.inactive, now: 972))
+        XCTAssertFalse(model.scene(.background, now: 973))
+        XCTAssertFalse(model.scene(.inactive, now: 974))
+        XCTAssertTrue(model.scene(.active, now: 975))
+    }
+
+    /// The timer can run out while nothing is there to notice it.
+    func testComingBackCountsTheTimeAway() {
+        let (model, _, _) = make(loom: true, sleep: .minutes15)
+        model.start(now: 0)
+        _ = model.scene(.background, now: 10)
+        XCTAssertTrue(model.screenHidden)
+        XCTAssertTrue(model.scene(.active, now: 20 * 60))
     }
 
     func testSleepMidStoryQuietensAndPausesTheVoice() {

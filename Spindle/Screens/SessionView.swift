@@ -12,6 +12,8 @@ struct SessionView: View {
     var resuming: SavedTapestry?
     @Binding var sleep: SleepSetting
     let onClose: () -> Void
+    /// Somebody came back to the app after the sleep timer had run out.
+    let onComeBack: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.modelContext) private var modelContext
@@ -83,7 +85,12 @@ struct SessionView: View {
             landscape = wide
             model?.turn(to: wide ? .frieze : .hanging)
         }
-        .onChange(of: scenePhase) { _, phase in model?.screenHidden = phase != .active }
+        .onChange(of: scenePhase) { _, phase in
+            guard let model, model.scene(phase, now: CACurrentMediaTime()) else { return }
+            driver.stop()
+            model.close()
+            onComeBack()
+        }
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
         .onAppear(perform: begin)
@@ -129,9 +136,8 @@ struct SessionView: View {
         if case .story(let story) = entry.kind { narration = NarrationFactory.make(for: story, in: entry.pack) }
         let context = modelContext
         let palette = entry.pack.style.palette
-        let hour = Calendar.current.component(.hour, from: Date())
         let session = SessionModel(kind: entry.kind, seed: seed, pack: entry.pack, layout: layout,
-                                   firelight: Firelight.isDefault(hour: hour), narration: narration,
+                                   firelight: Firelight.now(), narration: narration,
                                    music: MusicEngine(seed: seed, tuning: entry.pack.tuning), sleep: sleep, reduceMotion: reduceMotion, resuming: resumption,
                                    setIdleTimerDisabled: { UIApplication.shared.isIdleTimerDisabled = $0 },
                                    onSave: { SavedTapestry.keep($0, palette: palette, in: context, now: Date()) })

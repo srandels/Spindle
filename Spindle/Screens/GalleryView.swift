@@ -87,7 +87,7 @@ struct GalleryView: View {
     @State private var removing: UUID?
 
     private var firelight: Bool {
-        Firelight.isDefault(hour: Calendar.current.component(.hour, from: Date()))
+        Firelight.now()
     }
 
     /// How big each stored picture is, for those that can be read. The
