@@ -43,12 +43,27 @@ enum ClothImage {
         return full.cropping(to: part).flatMap(png)
     }
 
-    static func png(_ image: CGImage) -> Data? {
+    static func png(_ image: CGImage) -> Data? { encode(image, as: .png) }
+
+    /// Raised thread has too many shades for a PNG to stay small.
+    static func jpeg(_ image: CGImage, quality: Double) -> Data? {
+        encode(image, as: .jpeg, options: [kCGImageDestinationLossyCompressionQuality: quality] as CFDictionary)
+    }
+
+    private static func encode(_ image: CGImage, as type: UTType, options: CFDictionary? = nil) -> Data? {
         let data = NSMutableData()
-        guard let destination = CGImageDestinationCreateWithData(data, UTType.png.identifier as CFString, 1, nil) else { return nil }
-        CGImageDestinationAddImage(destination, image, nil)
+        guard let destination = CGImageDestinationCreateWithData(data, type.identifier as CFString, 1, nil) else { return nil }
+        CGImageDestinationAddImage(destination, image, options)
         guard CGImageDestinationFinalize(destination) else { return nil }
         return data as Data
+    }
+
+    /// A stored thumbnail's size in pixels, without unpacking it. Nil if it cannot be read.
+    static func size(ofThumbnail data: Data) -> CGSize? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let about = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let width = about[kCGImagePropertyPixelWidth] as? Int, let height = about[kCGImagePropertyPixelHeight] as? Int else { return nil }
+        return CGSize(width: width, height: height)
     }
 
     /// Reads back a stored thumbnail.

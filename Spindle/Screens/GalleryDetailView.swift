@@ -105,7 +105,7 @@ struct GalleryDetailView: View {
 
     /// Apple's own share sheet opens from these, and from nowhere else in the app.
     private func ways(to given: GivenCloth) -> some View {
-        let image = Image(decorative: item.picture, scale: 1)
+        let image = item.picture.map { Image(decorative: $0, scale: 1) } ?? Image(size: CGSize(width: 1, height: 1)) { _ in }
         return VStack(spacing: 10) {
             ShareLink(item: given, preview: SharePreview(given.title, image: image)) { Text("To another Spindle") }
                 .buttonStyle(PaintedButtonStyle(seed: 31, firelight: firelight, grounded: true))
