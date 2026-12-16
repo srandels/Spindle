@@ -119,6 +119,14 @@ final class SavedTapestry {
 }
 
 enum GalleryDate {
+    /// Between yesterday afternoon and this morning, once it is morning.
+    static func isLastNight(_ date: Date, now: Date, calendar: Calendar) -> Bool {
+        let today = calendar.startOfDay(for: now)
+        guard let lastEvening = calendar.date(byAdding: .hour, value: -9, to: today),
+              let morning = calendar.date(byAdding: .hour, value: 6, to: today) else { return false }
+        return now >= morning && date >= lastEvening && date < morning
+    }
+
     /// How a storyteller would say when a cloth was finished.
     static func label(for date: Date, now: Date, calendar: Calendar) -> String {
         let today = calendar.startOfDay(for: now)
@@ -127,11 +135,7 @@ enum GalleryDate {
            let evening = calendar.date(byAdding: .hour, value: hour < 6 ? -6 : 18, to: today), date >= evening {
             return "Tonight"
         }
-        if let lastEvening = calendar.date(byAdding: .hour, value: -9, to: today),
-           let morning = calendar.date(byAdding: .hour, value: 6, to: today),
-           now >= morning, date >= lastEvening, date < morning {
-            return "Last night"
-        }
+        if isLastNight(date, now: now, calendar: calendar) { return "Last night" }
         if calendar.isDate(date, inSameDayAs: now) { return "Today" }
         let formatter = DateFormatter()
         formatter.calendar = calendar
