@@ -6,7 +6,7 @@ import LoomKit
 enum SetPieces {
     // MARK: Made things
 
-    static func ship() -> Drawing {
+    static func ship(_ look: Look = .plain) -> Drawing {
         var d = Drawing()
         // Oars and the steering oar go in first, behind the hull.
         for x in stride(from: -40.0, through: 40.0, by: 11.5) {
@@ -25,8 +25,20 @@ enum SetPieces {
         d.path([(-41, -99), (41, -101)], 2)
         d.poly([(-39, -98), (39, -100), (35, -47), (-1, -41), (-37, -47)])
         d.poly([(-36.5, -95.5), (36.5, -97.5), (32.8, -49), (-1, -43.6), (-34.6, -49)], .slip)
-        for y in [-84.0, -71.0, -58.0] { d.path([(-36, y), (35.5, y - 1.6)], 1) }
-        for x in [-18.0, 17.0] { d.path([(x, -96.5), (x * 0.93, -46.5)], 1) }
+        switch look.choice(0, of: 4) {
+        case 1:  // seams, and a red border
+            for x in [-24.0, -12, 0, 12, 24] { d.path([(x, -96.5), (x * 0.93, -46.5)], 1) }
+            d.path([(-36.5, -93.6), (36, -95.4)], 2.4, .red); d.path([(-34.4, -51), (-1, -45.8), (32.8, -51)], 2.4, .red)
+        case 2:  // a dolphin
+            d.append(Creatures.dolphin().transformed(scale: 0.62, mirrored: false, dx: 0, dy: -60))
+            d.path([(-36, -91), (35.5, -92.8)], 1); d.path([(-34.8, -53.4), (-1, -48.4), (33.4, -53.6)], 1)
+        case 3:  // a sun
+            d.ell(0, -72, 9, 9); d.ell(0, -72, 6.6, 6.6, .red); d.ell(0, -72, 2, 2, .slip)
+            for a in stride(from: 0.0, to: 360, by: 30) { let r = a * .pi / 180; d.path([(sin(r) * 11, -72 - cos(r) * 11), (sin(r) * 16, -72 - cos(r) * 16)], 1.6) }
+        default:
+            for y in [-84.0, -71.0, -58.0] { d.path([(-36, y), (35.5, y - 1.6)], 1) }
+            for x in [-18.0, 17.0] { d.path([(x, -96.5), (x * 0.93, -46.5)], 1) }
+        }
         d.path([(0, -105), (-62, -47)], 1)
         d.path([(0, -105), (61, -37)], 1)
         d.ground()
@@ -109,7 +121,7 @@ enum SetPieces {
         return s == 1 ? d : d.transformed(scale: s, mirrored: false, dx: 0, dy: 0)
     }
 
-    static func temple() -> Drawing {
+    static func temple(_ look: Look = .plain) -> Drawing {
         var d = Drawing()
         d.poly([(-78, 0), (78, 0), (78, -4), (-78, -4)])
         d.poly([(-72, -4), (72, -4), (72, -8), (-72, -8)])
@@ -124,8 +136,23 @@ enum SetPieces {
         }
         d.poly([(-74, -104), (74, -104), (0, -125)])
         d.poly([(-52, -106.5), (52, -106.5), (0, -121)], .slip)
-        d.ell(0, -111.5, 4, 4)
-        d.ell(0, -111.5, 1.6, 1.6, .slip)
+        switch look.choice(0, of: 3) {
+        case 1:  // two snakes, tail to tail
+            for s in [-1.0, 1.0] {
+                d.path((0...14).map { (i: Int) -> (Double, Double) in let x: Double = s * (4 + Double(i) * 2), y: Double = -109.4 + 1.5 * sin(Double(i) * 0.9); return (x, y) }, 1.7)
+                d.ell(s * 4, -112, 2, 2)
+            }
+            d.ell(0, -114, 2, 2, .red)
+        case 2:  // a row of shields
+            for (x, r) in [(-24.0, 2.2), (-12, 3.4), (0, 4.4), (12, 3.4), (24, 2.2)] { d.ell(x, -107.4 - r, r, r); d.ell(x, -107.4 - r, r * 0.45, r * 0.45, .red) }
+        default:
+            d.ell(0, -111.5, 4, 4)
+            d.ell(0, -111.5, 1.6, 1.6, .slip)
+        }
+        if look.choice(1, of: 2) == 1 {
+            // Palmettes on the corners of the roof.
+            for x in [-71.0, 71] { for a in [-50.0, -25, 0, 25, 50] { let r = a * .pi / 180; d.cap(x, -104, x + sin(r) * 7, -104 - cos(r) * 8, 0.9, 1.5, abs(a) == 25 ? .red : .glaze) } }
+        }
         d.ground()
         return d
     }
@@ -167,7 +194,7 @@ enum SetPieces {
         return d
     }
 
-    static func amphora() -> Drawing {
+    static func amphora(_ look: Look = .plain) -> Drawing {
         var d = Drawing()
         d.poly([(-5, 0), (5, 0), (3, -4), (-3, -4)])
         d.ell(0, -18, 11, 15)
@@ -176,9 +203,16 @@ enum SetPieces {
         d.path([(-4, -39), (-11, -35), (-9, -25)], 1.8)
         d.path([(4, -39), (11, -35), (9, -25)], 1.8)
         d.path([(-9.6, -24), (9.6, -24)], 1.6, .red)
-        var zig: [(Double, Double)] = []
-        for k in 0...8 { zig.append((-8 + Double(k) * 2, k % 2 == 0 ? -16.0 : -19.0)) }
-        d.path(zig, 1, .slip)
+        switch look.choice(0, of: 3) {
+        case 1:
+            for x in [-6.0, 0, 6] { d.ell(x, -17, 1.6, 1.6, .slip) }
+        case 2:
+            for x in [-7.0, -3.5, 0, 3.5, 7] { d.path([(x, -14), (x, -21)], 1, .slip) }
+        default:
+            var zig: [(Double, Double)] = []
+            for k in 0...8 { zig.append((-8 + Double(k) * 2, k % 2 == 0 ? -16.0 : -19.0)) }
+            d.path(zig, 1, .slip)
+        }
         d.path([(-9, -11), (9, -11)], 1, .slip)
         d.ground()
         return d

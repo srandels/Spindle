@@ -59,12 +59,16 @@ extension Things {
         return k.done()
     }
 
-    static func hare() -> Drawing {
+    static func hare(_ look: Look = .plain) -> Drawing {
+        let coat = look.choice(0, of: 4)
         var k = Ink()
         k.group([ell(-17, -8, 4, 3.8)], .clay)
         k.group([cap(8, -30, -2, -50, 2.6, 2.8)], .clay)
         k.group([ell(-5, -11, 12.5, 10), cap(3, -15, 9, -25, 7, 5.5), ell(12, -28, 7.4, 6.4), cap(11, -32, 7, -53, 2.8, 3)], .clay)
         k.line([(10.6, -35), (7.4, -51)], 1.6, .red)
+        if coat == 1 { k.flat(ell(-7, -14, 7, 4.6, -20), .slip); k.flat(ell(-0.6, -48, 2, 2.4), .slip) }
+        if coat == 2 { for (x, y) in [(-9.0, -15.0), (-4, -17), (-11, -9)] { k.flat(ell(x, y, 2, 1.6), .glaze) }; k.flat(ell(7.4, -52.6, 2.2, 2.6), .glaze) }
+        if coat == 3 { k.line([(2, -23), (12, -19)], 1.8, .red); k.line([(3, -22), (-2, -18)], 1.4, .red) }
         k.group([cap(6, -12, 9, -2, 2.8, 2.2)], .clay)
         k.group([cap(-9, -3, 3, -2.2, 3.2, 2.2)], .clay)
         k.line(arcPts(-7, -9, 7, 7, from: -20, to: 120, steps: 8), 1)
@@ -124,7 +128,8 @@ extension Things {
     // MARK: The sea
 
     /// An old turtle, trailing weed, as turtles do in pictures once they are very old.
-    static func turtle(_ variant: String?) -> Drawing {
+    static func turtle(_ variant: String?, look: Look = .plain) -> Drawing {
+        let shell = look.choice(0, of: 5)
         var k = Ink()
         for (i, y) in [-9.0, -6, -3.4].enumerated() {
             k.line([(-22, -9), (-32, y + 1), (-41 - Double(i) * 2, y - 2), (-50 + Double(i) * 3, y + 1)], 2.2, i == 1 ? .glaze : .slip)
@@ -138,10 +143,28 @@ extension Things {
         k.group([poly(dome)], .slip)
         // The plates of the shell.
         k.line([(-21, -10), (21, -10)], 1.2)
+        if shell > 0 {
+            let within = arcPts(0, -11, 20, 15, from: -88, to: 88, steps: 16).map { P($0.0, $0.1) }
+            switch shell {
+            case 1:
+                // Six-sided plates, one in another.
+                for (x, y) in [(-11.0, -16.5), (0, -20), (11, -16.5)] {
+                    let six: [(Double, Double)] = (0...6).map { i in let t = Double(i) * 60 * .pi / 180; return (x + sin(t) * 5, y - cos(t) * 5) }
+                    k.line(six, 1.2, .clay); k.dot(P(x, y), 1.4, .red)
+                }
+            case 2: k.lay(.waves, in: within, from: P(0, -11), .clay)
+            case 3:
+                for (w, h) in [(19.0, 14.0), (13, 9.5), (7, 5)] { k.line(arcPts(0, -11, w, h, from: -88, to: 88, steps: 12), 1.3, w == 13 ? .red : .clay) }
+            default:
+                for (x, y) in [(-14.0, -14.0), (-7, -19), (0, -24), (7, -19), (14, -14), (0, -15)] { k.dot(P(x, y), 2.4, .clay); k.dot(P(x, y), 1, .red) }
+            }
+            for x in [-15.0, -5, 5, 15] { k.line([(x, -10), (x, -5)], 1) }
+        } else {
         for x in [-8.0, 8] { k.line([(x * 0.7, -27), (x, -19), (x * 0.7, -10)], 1.2) }
         k.line([(-18, -18), (-8, -19)], 1.2); k.line([(18, -18), (8, -19)], 1.2)
         for x in [-15.0, -5, 5, 15] { k.line([(x, -10), (x, -5)], 1) }
         k.flat(ell(0, -18.5, 3.4, 4.4), .red)
+        }
         k.group([cap(-14, -6, -11, -2.4, 4, 3), cap(14, -6, 23, -2.6, 4, 3)], .clay)
         if variant == "ridden" {
             let great = k.done().transformed(scale: 1.5, mirrored: false, dx: 0, dy: 0)
@@ -151,7 +174,8 @@ extension Things {
     }
 
     /// The jellyfish: with a shell and four legs, as he used to be, or soft, as he is.
-    static func jellyfish(_ variant: String?) -> Drawing {
+    static func jellyfish(_ variant: String?, look: Look = .plain) -> Drawing {
+        let pattern = look.choice(0, of: 4)
         var k = Ink()
         if variant == "soft" {
             let y = -62.0
@@ -180,7 +204,12 @@ extension Things {
         dome += [(23, -26.5), (-23, -26.5)]
         k.group([poly(dome)], .red)
         k.line([(-25, -32.5), (25, -32.5)], 1.2, .clay)
-        for x in [-14.0, -5, 5, 14] { k.line([(x * 0.62, -48), (x, -32)], 1.2, .clay) }
+        switch pattern {
+        case 1: for (x, y) in [(-17.0, -37.0), (-7, -43), (4, -39), (14, -42), (19, -36), (-2, -35.6)] { k.dot(P(x, y), 1.9, .clay) }
+        case 2: k.line(arcPts(0, -31, 18, 13, from: -88, to: 88, steps: 12), 1.3, .clay); k.line(arcPts(0, -31, 9.5, 7, from: -88, to: 88, steps: 10), 1.3, .clay)
+        case 3: for x in [-16.0, -5.4, 5.4, 16] { k.flat(poly([(x - 4, -34), (x, -42 + abs(x) * 0.18), (x + 4, -34)]), .clay) }
+        default: for x in [-14.0, -5, 5, 14] { k.line([(x * 0.62, -48), (x, -32)], 1.2, .clay) }
+        }
         if variant == "ridden" {
             let great = k.done().transformed(scale: 1.35, mirrored: false, dx: 0, dy: 0)
             return laid(monkey("sit").transformed(scale: 1.1, mirrored: false, dx: -2, dy: -65), on: great)
@@ -189,7 +218,8 @@ extension Things {
     }
 
     /// The doctor: a red octopus with a cloth round his brow.
-    static func octopus() -> Drawing {
+    static func octopus(_ look: Look = .plain) -> Drawing {
+        let cloth = look.choice(0, of: 4)
         var k = Ink()
         let arms: [[(Double, Double)]] = [
             [(-8, -22), (-24, -18), (-30, -6), (-38, -8)], [(8, -22), (24, -18), (28, -5), (37, -6)],
@@ -201,7 +231,12 @@ extension Things {
         for (x, y) in [(-27.0, -12.0), (26, -11), (-15.5, -9), (14, -9), (28, -35), (-28.5, -34.5)] { k.dot(P(x, y), 1.1, .clay) }
         k.group([ell(0, -27, 12.5, 9.5), ell(-4, -48, 17, 18)], .red)
         k.group([poly([(-21, -44), (13, -44), (12, -50), (-20.5, -50)])], .clay)
-        for x in [-14.0, -6, 2] { k.line([(x, -49.5), (x + 3, -44.5)], 1) }
+        switch cloth {
+        case 1: for x in [-16.0, -9, -2, 5] { k.dot(P(x, -47), 1.5, .slip) }
+        case 2: k.line([(-19, -47), (11, -47)], 1.4, .slip)
+        case 3: for x in [-17.0, -11, -5, 1, 7] { k.flat(poly([(x, -44.6), (x + 2.4, -49.4), (x + 4.8, -44.6)]), .glaze) }
+        default: for x in [-14.0, -6, 2] { k.line([(x, -49.5), (x + 3, -44.5)], 1) }
+        }
         k.group([poly([(-20, -47), (-29, -53), (-28, -45)])], .clay)
         k.group([ell(2, -34, 4, 4.2), ell(11.5, -34, 3.4, 4)], .clay)
         k.dot(P(3, -33.6), 1.7); k.dot(P(12.2, -33.6), 1.5)
@@ -238,7 +273,8 @@ extension Things {
     }
 
     /// The wani, a great toothed beast of the sea, with waves along its side.
-    static func wani(_ variant: String?) -> Drawing {
+    static func wani(_ variant: String?, look: Look = .plain) -> Drawing {
+        let hide = look.choice(0, of: 3)
         var k = Ink()
         k.group([path([(-40, -14), (-60, -13), (-74, -22), (-80, -36)], 7)], .slip)
         k.group([poly([(-86, -33), (-80, -50), (-73, -34)])], .slip)
@@ -253,7 +289,9 @@ extension Things {
         for x in [58.0, 65, 72] { k.flat(poly([(x, -13), (x + 3.6, -12.6), (x + 1.8, -17)]), .clay) }
         k.group([ell(50, -36, 5, 4.6)], .clay); k.dot(P(51, -36), 1.9)
         k.dot(P(85, -27), 1)
-        for x in [-34.0, -20, -6, 8, 22] { k.line(arcPts(x, -15, 5, 5, from: 100, to: 260, steps: 6), 1.1) }
+        if hide == 1 { for x in [-36.0, -24, -12, 0, 12, 24] { k.dot(P(x, -17 - (Int(x) % 24 == 0 ? 3 : 0)), 2, .clay) } }
+        else if hide == 2 { for x in [-36.0, -25, -14, -3, 8, 19] { k.line([(x - 4, -14), (x, -22), (x + 4, -14)], 1.4, .clay) } }
+        else { for x in [-34.0, -20, -6, 8, 22] { k.line(arcPts(x, -15, 5, 5, from: 100, to: 260, steps: 6), 1.1) } }
         k.line(arcPts(-6, -14, 42, 10, from: 110, to: 250, steps: 12), 1.4, .clay)
         k.group([cap(26, -8, 33, -2.4, 4.6, 3), cap(-28, -8, -22, -2.4, 4.6, 3)], .slip)
         if variant == "ridden" { return laid(riding(.hunter, holds: nil, at: P(-6, -36), scale: 0.92), on: k.done()) }

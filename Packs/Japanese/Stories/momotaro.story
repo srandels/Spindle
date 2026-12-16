@@ -4,6 +4,7 @@ narrator: woman
 tones: fun, wondrous
 characters: Momotaro
 order: 1
+without: tanuki, fox, white-fox, hare, cat, crane, crow, far-sails, lotus, sheaves
 
 [[scene: old-man carry basket | farmhouse | old-woman stand | far-mountain]]
 [[mood:calm]]

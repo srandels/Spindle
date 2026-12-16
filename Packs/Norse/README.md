@@ -9,11 +9,41 @@ Long before these myths were written down, people in Scandinavia hung narrow wov
 - **Three dyes and bare linen.** Woad blue, madder red and weld yellow on an undyed ground: the dyes found in the old weavings. By firelight the ground goes dark and the blue turns pale.
 - **Flat figures, cut apart by a line.** Nothing is shaded. A shape laid over another keeps one thread of bare ground round it, as a stone carver's cut parts an arm from the body behind. The pale wools are edged in blue so that they read on linen.
 - **No gap left empty.** The old weavers put a small mark in every space: a lozenge, a cross of five threads, three dots. So does this cloth, more thickly in wonder and storm, and in blue alone when the mood is dark.
-- **The serpent is the frame.** Its body is a band of even width, red with a blue edge and a row of yellow dots, as on the Jelling stone and the rune stones of Uppland, with the runes left out. It runs down both edges and crosses itself between scenes. Mood shows in how often it knots: once when calm, three times in wonder, five in storm, and a tight plait when dark.
+- **The serpent is the frame.** Its body is a band of even width with a blue edge, as on the Jelling stone and the rune stones of Uppland, with a plain pattern where the runes would be. It runs down both edges and crosses itself between scenes. Mood shows in how often it knots: once or three times when calm, more in wonder and storm, and a tight plait when dark.
 - **It ends by taking its own tail.** Where the story closes, the head comes round and bites the tail, and from there the edge is a plain two-colour cord. The serpent that circles the world with its tail in its mouth is from Snorri's Edda. No carving of the Viking Age shows it so; on the stones head and tail are tied with a knot. The ending is the text's picture in the stones' drawing.
 - **The endless loom has no end**, so there the serpent runs on.
 
-The style id is `norse-serpent`, drawn by the dressing in `Sources/Serpent.swift`. People are drawn in `Sources/Folk.swift`, animals in `Sources/Beasts.swift`, places in `Sources/Places.swift` and other things in `Sources/Things.swift`, all with the helper in `Sources/Wool.swift`.
+The style id is `norse-serpent`, drawn by the dressing in `Sources/Serpent.swift`, with the night's choices in `Sources/Hide.swift`. People are drawn in `Sources/Folk.swift`, animals in `Sources/Beasts.swift`, places in `Sources/Places.swift` and other things in `Sources/Things.swift`; what no story names is in `Sources/Wild.swift` and `Sources/Yard.swift`, all with the helper in `Sources/Wool.swift`.
+
+### What a night decides
+
+No two cloths are alike, and each keeps its own choices from the first scene to the last.
+
+- **The serpent** (`Sources/Hide.swift`): eight patterns of skin, four wools, four ways to coil, four places for the knots, five fillings between its two halves, four heads, eight families of small marks at three spacings, seven bands under the feet, and three cords for after the story.
+- **The weaver's mark.** In the first border the serpent makes one small loop, and in it is a little figure that belongs to this cloth alone.
+- **Clothes** (`Sources/Dress.swift`): the dye, the pattern and its wool, woven bands, hair, beards, cloaks and brooches, beads, leg windings and a little of the build. What someone is known by never changes: Thor keeps his red beard and blue tunic, Odin his hat, Sif her hair. Nor do the clothes of those who are in the cast under two names, such as Tyr before and after the wolf.
+- **Things**: the sail, shields and stem of the ship, the gables, thatch, boards and door of the hall, the coat of the horse, the shape of the mountains, the waves, the flowers in the grass, the sun and the stars, the smithy, and more.
+- **Who else is there** (`Sources/World.swift`): where there is room, a seal on the shore, a hen in the yard, an elk in the wood. One creature keeps each cloth company and turns up again and again. A few are seldom seen.
+- **What is hidden.** On some nights there is also something very small that nobody mentions, from `Details/`. Most cloths have none.
+
+The first choice of everything is how it was first drawn.
+
+### What stays out, and why
+
+Whatever joins a scene must not seem to be part of the story. Each script names what stays out of it, in its `without:` line.
+
+| Story | What stays out | Why |
+|---|---|---|
+| `fenrir` | fox, dog, bear, and whatever a wolf would hunt; whale, seal, sea birds, drying fish | The wolf is the story, and no beast there is his kin or his prey. A bear's sinews went into the ribbon. The water is a lake. |
+| `fishing` | whale, salmon, drying fish, otter, reeds, cow | Whatever is in that sea is the Serpent, and Hymir pulls up nothing before Thor does. The ox is the only beast. |
+| `hammer` | every bird, the salmon | A bird would be Loki in the falcon's feathers, and the eight salmon are eaten at the feast. |
+| `idun` | every bird, squirrel, rowan, salmon, seal | The eagle is the giant, the falcon is Loki and Idun is a nut. No other red fruit, and nobody else in the sea. |
+| `mead` | barrels, cauldron, churn, beehive, the smith's bars, tools and sparks; birds | Three vessels hold the mead and no others, and nothing is forged. Odin is an eagle at the end. |
+| `mimir` | squirrel, elk, reindeer, crane, hen, otter, salmon, owl, birch, rowan | The Ash has creatures of its own, and no tree stands beside it. Nothing with two round eyes may watch Odin give one. |
+| `sif` | seal, puffin, gull, otter, salmon, whale, reeds, drying fish, beehive | The ship is a gift, shown indoors. Loki comes to the forge as a biting fly, so there are no bees. |
+| `skadi` | sheep, dog, fox, birds, skis, the white reindeer | Goat, wolf, gull and swan each have their own part. The skis are hers. |
+| `utgard` | mouse, hare, whale, cow, chest, churn, loom, old man | The cat is the Serpent and the race is Thjalfi's. Old Age has a shape of her own, and a bag tied shut is the only baggage. |
+| `wall` | elk, reindeer, cow, sledge, fence, swallow | A strange beast with hooves would be Loki. Only the horse hauls, only one wall goes up, and swallows come with the summer that ends the bargain. |
 
 ### Who is who
 
@@ -42,7 +72,7 @@ Almost no god has a sure portrait from the Viking Age. Each figure is built from
 | Logi, Hugi, Elli | hair of flame; no colour at all; an old woman bent over | Fire, Thought and Old Age, as Snorri explains them |
 | Thor as a boy, Thjalfi, Roskva, the farmers, a norn | plain clothes | Snorri names them and says little more |
 
-Of beasts there are Sleipnir with his eight legs (and the foal and the mare), Thor's two goats and their cart, Hymir's ox, Fenrir as a cub, grown and bound, the grey cat, the Midgard Serpent awake and asleep, a snake, a swan and a gull. Of places and things: the half-built wall and the sledge of stones, the castle of Utgard, Skrymir asleep and his glove, an oak, a pine, the trough and the feast table, Mimir's well (with the eye in it, or without), the three vessels of mead, a cliff with a bore-hole, the curtain with the gods' feet below it, the fishing boat, snow and a hayfield. In the hand: scythe, whetstone, auger, ribbon, chain, bow, food bag and the long horn.
+Of beasts there are Sleipnir with his eight legs (and the foal and the mare), Thor's two goats and their cart, Hymir's ox, Fenrir as a cub, grown and bound, the grey cat, the Midgard Serpent awake and asleep, a snake, a swan and a gull. Of places and things: the half-built wall and the sledge of stones, the castle of Utgard, Skrymir asleep and his glove, an oak, a pine, the trough and the feast table, Mimir's well (with the eye in it, or without), the three vessels of mead, a cliff with a bore-hole, the curtain with the gods' feet below it, the fishing boat, snow and a hayfield. Of what no story names there are the hare, hedgehog, mouse, squirrel, otter, fox, bear, elk, reindeer (and a white one), owl, ptarmigan, crane, sheep, cow, hen, dog, seal, salmon, whale, puffin, swallow and wild geese; a turf house, a storehouse on posts, a rack of drying fish, a beehive, a warp-weighted loom, a cauldron over its fire, barrels, a churn, a chest, an oil lamp on a spike, bars of metal, a woodpile, a wattle fence, a sledge, skis and a picture stone; birch, rowan, ferns, mushrooms and reeds; clouds and the northern lights; and under a roof, sparks, a hanging lamp, herbs drying on a beam, a rack of smith's tools and the roots of some tree above. And ten people at their own work: a fisher, a spinner, a weaver, a child, a harper, a smith's boy, a shepherd, a milkmaid, a skier and an old man. In the hand: lyre, distaff, fishing rod, fish, basket, bucket, crook, tongs, scythe, whetstone, auger, ribbon, chain, bow, food bag and the long horn.
 
 The sleeping Serpent has its tail in its mouth, as the edge of the cloth has when a story ends.
 
@@ -53,7 +83,7 @@ Women have their hair in a knot at the nape and a gown that trails behind, as on
 These stories belong to the history of the Nordic countries, and to people who honour the old gods today. Some of the old north's signs have also been taken up, in the last hundred years, by people who preach hatred. This cloth gives them nothing to borrow.
 
 - **No runes, anywhere.** No text is woven on any Spindle cloth, and several single runes are now used as hate signs.
-- **None of these, though some are found on genuine Viking Age things:** hooked crosses of any kind (there are some on the Oseberg weaving itself), the three linked triangles called the valknut, a cross in a ring or sun wheel, the wolf hook. The sun here is a plain disc with dots round it. The wheel of Thor's cart is a solid disc with studs, and has no spokes, so that it cannot be taken for one. The small filler marks were chosen, and looked over as woven, so that none of them, and no gap between repeats, makes one of those shapes.
+- **None of these, though some are found on genuine Viking Age things:** hooked crosses of any kind (there are some on the Oseberg weaving itself), the three linked triangles called the valknut, a cross in a ring or sun wheel, the wolf hook. The sun here is a plain disc with dots round it. The wheel of Thor's cart is a solid disc with studs, and has no spokes, so that it cannot be taken for one. The weaver's mark is made by chance, so each is checked, and one that would look like a cross in a ring, a spoked wheel or one large cross gives way to another. The picture stone has a ship and a horse on it, and no writing. The small filler marks were chosen, and looked over as woven, so that none of them, and no gap between repeats, makes one of those shapes. That goes for runes too: a tiny plant is drawn with leaves and a tiny fir with a thick foot, since a bare stem with arms, or an arrow on a stick, is a rune at that size. A test looks for both.
 - **Thor's hammer is a thing in a story**, held in a hand, never a badge on its own.
 - **The eagle is a bird in flight**, never the spread, front-facing eagle of a coat of arms.
 - We say "Norse myths" and not "Viking": the stories are older and wider than the raiders.
@@ -81,10 +111,11 @@ All but one are retold in new words from Snorri Sturluson's Prose Edda, in the E
 |---|---|
 | `Stories/` | The scripts, `<id>.story`. |
 | `Narration/` | Recordings, `<id>.m4a`, with the time of each word in `<id>.timings.json` and who speaks in `<id>.credits.json`. |
-| `Motifs/` | Ornament charts. |
+| `Motifs/` | Ornament charts. They are patterns only, because they may stand in any story. |
+| `Details/` | Hidden details, `<id>.detail`. Reading them spoils the finding. |
 | `Sources/` | The pack, its style and dressing, and the cast. |
 | `Tests/` | What is particular to this tradition. |
 
 ## Who made it, and what you may do with it
 
-Made by Sam Randels with Claude. The code is under the MIT licence. The stories and charts are under CC BY 4.0 (`LICENSE-CONTENT`). The recordings are not: they are all rights reserved, as `Narration/NOTICE.md` explains.
+Made by Sam Randels with Claude. The code is under the MIT licence. The stories, charts and hidden details are under CC BY 4.0 (`LICENSE-CONTENT`). The recordings are not: they are all rights reserved, as `Narration/NOTICE.md` explains.

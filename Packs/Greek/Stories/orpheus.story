@@ -4,6 +4,7 @@ narrator: man
 tones: bittersweet, tender, dramatic
 characters: Orpheus, Eurydice, Hades, Persephone, Charon
 order: 9
+without: lizard, piper, child, water-carrier, lyre-stand
 
 [[scene: orpheus sit lyre | deer | tree | bird]]
 [[mood:calm]]

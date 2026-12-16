@@ -42,22 +42,39 @@ extension Things {
     }
 
     /// A woven curtain, and the bare feet of those who stand behind it.
-    static func curtain() -> Drawing {
+    static func curtain(_ look: Look = .plain) -> Drawing {
         var k = Wool()
+        let wool: ThreadColor = [.red, .glaze, .slip][look.choice(0, of: 3)], design = look.choice(1, of: 4), bright: ThreadColor = wool == .slip ? .red : .slip
         for i in 0..<4 {
             let x = -42 + Double(i) * 26
             for dx in [0.0, 9.0] {
                 k.pale([cap(x + dx, -24, x + dx, -4, 3, 2.2), cap(x + dx, -2.8, x + dx + 7, -2, 2.3, 1.5)], i == 2 ? .slip : .clay)
             }
         }
-        k.form([poly([(-54, -94), (54, -94), (54, -17), (-54, -17)])], .red)
+        k.form([poly([(-54, -94), (54, -94), (54, -17), (-54, -17)])], wool, edge: rim(wool))
         k.form([cap(-60, -95, 60, -95, 1.8, 1.8)], .glaze)
         for x in [-60.0, 60.0] { k.form([ell(x, -95, 3.4, 3.4)], .slip, edge: .glaze) }
-        for y in [-87.0, -24.0] { k.line([(-53, y), (53, y)], 2, .slip) }
-        for row in 0..<3 {
-            for i in 0..<5 {
-                let x = -42 + Double(i) * 21, y = -74 + Double(row) * 18
-                k.form([poly([(x, y - 6), (x + 6, y), (x, y + 6), (x - 6, y)])], row == 1 ? .glaze : .slip, edge: row == 1 ? .clay : .glaze)
+        for y in [-87.0, -24.0] { k.line([(-53, y), (53, y)], 2, bright) }
+        let hanging = [P(-52, -84), P(52, -84), P(52, -27), P(-52, -27)]
+        switch design {
+        case 1:
+            for y in [-74.0, -55, -36] { k.line((0...26).map { (i: Int) -> Point in let px: Double = -52 + Double(i) * 4, up: Double = i % 2 == 0 ? 4.4 : -4.4; return P(px, y + up) }, 2.4, y == -55 ? (wool == .glaze ? .clay : .glaze) : bright) }
+        case 2: k.work(.bars, in: hanging, origin: P(0, -56), up: P(0, -1), bright)
+        case 3:
+            // A row of ships, and waves under them.
+            for x in [-36.0, 0, 36] {
+                k.line([P(x - 13, -58), P(x - 10, -51), P(x - 5, -48), P(x + 5, -48), P(x + 10, -51), P(x + 13, -58)], 2.4, bright)
+                k.line([(x, -49), (x, -74)], 1.4, bright)
+                k.flat(poly([(x - 8, -74), (x + 8, -74), (x + 9, -57), (x - 9, -57)]), bright)
+            }
+            k.line((0...52).map { P(-52 + Double($0) * 2, -36 + 2.4 * sin(Double($0) * 0.8)) }, 1.8, bright)
+        default:
+            for row in 0..<3 {
+                for i in 0..<5 {
+                    let x = -42 + Double(i) * 21, y = -74 + Double(row) * 18
+                    let c: ThreadColor = row == 1 ? (wool == .glaze ? .red : .glaze) : bright
+                    k.form([poly([(x, y - 6), (x + 6, y), (x, y + 6), (x - 6, y)])], c, edge: rim(c))
+                }
             }
         }
         return k.done()
@@ -132,12 +149,19 @@ extension Things {
     }
 
     /// An oak, broad in the crown, with acorns.
-    static func oak(rng: inout SeededRandom) -> Drawing {
+    static func oak(_ look: Look = .plain, rng: inout SeededRandom) -> Drawing {
         var k = Wool()
+        let leafy = look.choice(0, of: 3)
         k.form([poly([(-7, 0), (7, 0), (5, -58), (-5, -58)]), poly([(-16, 0), (16, 0), (5, -13), (-5, -13)])], .glaze)
         for (x, y) in [(-27.0, -66.0), (27, -67), (-14, -80), (15, -82)] { k.form([cap(0, -44, x, y, 3.4, 2)], .glaze) }
         for (x, y, r) in [(-30.0, -72.0, 13.0), (30, -73, 13), (-16, -90, 14), (16, -92, 14), (0, -104, 12), (0, -78, 14)] {
             k.form([ell(x + rng.double(in: -1.5...1.5), y, r, r * 0.86)], .glaze)
+        }
+        if leafy > 0 {
+            // Its leaves picked out, in the wool of the season.
+            for (x, y) in [(-38.0, -76.0), (-25, -78), (-10, -84), (-13, -98), (8, -86), (10, -101), (24, -86), (38, -76), (25, -66), (-6, -108), (-24, -66)] {
+                k.line([P(x - 2.4, y + 1.6), P(x, y - 1.6), P(x + 2.4, y + 1.6)], 1.3, leafy == 1 ? .clay : .slip)
+            }
         }
         for (x, y) in [(-32.0, -70.0), (-20, -90), (2, -76), (18, -94), (32, -72), (2, -105)] {
             k.form([ell(x, y + 2, 2.4, 3.2)], .slip, edge: .clay)
@@ -146,14 +170,24 @@ extension Things {
         return k.done()
     }
 
-    static func pine() -> Drawing {
+    static func pine(_ look: Look = .plain) -> Drawing {
         var k = Wool()
+        let kind = look.choice(0, of: 3)
         k.form([poly([(-3, 0), (3, 0), (2, -24), (-2, -24)])], .red)
         for (y, w) in [(-14.0, 25.0), (-36, 21), (-57, 16), (-76, 11)] {
             k.form([poly([(-w, y), (-w * 0.5, y - 4), (0, y), (w * 0.5, y - 4), (w, y), (0, y - 32)])], .glaze)
         }
-        k.line([(-14, -18), (-4, -32)], 1, .clay)
-        k.line([(12, -40), (3, -53)], 1, .clay)
+        switch kind {
+        case 1:
+            // Cones hung along the boughs.
+            for (x, y) in [(-17.0, -17.0), (16, -18), (-13, -39), (13, -39), (-8, -60), (9, -60), (0, -24), (1, -46)] { k.form([ell(x, y, 1.4, 2.8)], .red, edge: .clay) }
+        case 2:
+            // Snow lying on them.
+            for (y, w) in [(-14.0, 25.0), (-36, 21), (-57, 16), (-76, 11)] { for s in [-1.0, 1] { k.line([(s * w * 0.8, y - 5), (s * w * 0.3, y - 19)], 2, .clay) } }
+        default:
+            k.line([(-14, -18), (-4, -32)], 1, .clay)
+            k.line([(12, -40), (3, -53)], 1, .clay)
+        }
         return k.done()
     }
 
@@ -171,10 +205,17 @@ extension Things {
     }
 
     /// A table laid for giants: salmon, loaves and a tub of mead.
-    static func feastTable() -> Drawing {
+    static func feastTable(_ look: Look = .plain) -> Drawing {
         var k = Wool()
+        let laid = look.choice(0, of: 3)
         for x in [-36.0, 36.0] { k.form([poly([(x - 3, 0), (x + 3, 0), (x + 2, -27), (x - 2, -27)])], .glaze) }
         k.form([poly([(-46, -27), (46, -27), (46, -32), (-46, -32)])], .glaze)
+        if laid > 0 {
+            // A cloth on it tonight.
+            let cloth = [P(-40, -32), P(40, -32), P(39, -20), P(-39, -20)], c: ThreadColor = laid == 1 ? .clay : .slip
+            k.cut([.polygon(cloth)], c, edge: .glaze)
+            k.line((0...26).map { (i: Int) -> Point in let px: Double = -39 + Double(i) * 3, py: Double = i % 2 == 0 ? -23 : -27; return P(px, py) }, 1.2, .red)
+        }
         // Two salmon on a board.
         for (x, y) in [(-27.0, -37.0), (-21, -44)] {
             k.form([ell(x, y, 13, 4), poly([(x - 11, y), (x - 19, y - 5), (x - 19, y + 5)])], .red)
@@ -212,13 +253,18 @@ extension Things {
     }
 
     /// The three that hold the mead: two vats, and a kettle between them.
-    static func vats() -> Drawing {
+    static func vats(_ look: Look = .plain) -> Drawing {
         var k = Wool()
+        let pair: [ThreadColor] = [[.red, .glaze], [.glaze, .red], [.red, .red]][look.choice(0, of: 3)], crossed = look.choice(1, of: 2) == 1
         for x in [-31.0, 31.0] {
             k.pale([ell(x, -38, 15, 4.5)])
-            k.form([poly([(x - 16, -37), (x + 16, -37), (x + 13, 0), (x - 13, 0)])], x < 0 ? .red : .glaze)
+            k.form([poly([(x - 16, -37), (x + 16, -37), (x + 13, 0), (x - 13, 0)])], x < 0 ? pair[0] : pair[1])
             for y in [-30.0, -9.0] { k.line([(x - 14.5, y), (x + 14.5, y)], 2, .slip) }
-            for dx in [-6.0, 6.0] { k.line([(x + dx, -27), (x + dx * 0.9, -12)], 1, .clay) }
+            if crossed {
+                k.line((0...8).map { (i: Int) -> Point in let px: Double = x - 12 + Double(i) * 3, py: Double = i % 2 == 0 ? -24 : -15; return P(px, py) }, 1.5, .slip)
+            } else {
+                for dx in [-6.0, 6.0] { k.line([(x + dx, -27), (x + dx * 0.9, -12)], 1, .clay) }
+            }
         }
         k.form([.line(arcPts(0, -24, 13, 17, from: -80, to: 80, steps: 10), width: 2)], .glaze)
         k.pale([ell(0, -24, 13, 4)])
@@ -241,7 +287,8 @@ extension Things {
 
     /// Hymir's boat: empty, or rowed by Hymir and the boy, or with Thor
     /// hauling on his line and Hymir well back in the bow.
-    static func fishingBoat(_ variant: String?, rng: inout SeededRandom) -> Drawing {
+    static func fishingBoat(_ variant: String?, _ look: Look = .plain, rng: inout SeededRandom) -> Drawing {
+        let hull: ThreadColor = [.red, .glaze, .slip][look.choice(0, of: 3)], strake: ThreadColor = hull == .slip ? .red : .slip
         var out = Drawing()
         var k = Wool()
         let row = Pose(lean: 12, frontThigh: 80, frontKnee: 70, backThigh: 76, backKnee: 78, frontArm: 62, frontElbow: 18, backArm: 46, backElbow: 24, hipDrop: 0.5)
@@ -258,8 +305,9 @@ extension Things {
             if let hand = thor.anchors["hand"] { k.line([hand, P(62, hand.y + 12), P(84, -2)], 1.4, .glaze) }
         }
         // The hull, with a lap of planks, and the oars over it.
-        k.form([poly([(-72, -33), (-64, -12), (-46, 0), (44, 0), (62, -12), (72, -33), (60, -23), (40, -19), (-40, -19), (-60, -23)])], .red)
-        k.line([(-62, -15), (-44, -10), (42, -10), (60, -15)], 1.2, .slip)
+        k.form([poly([(-72, -33), (-64, -12), (-46, 0), (44, 0), (62, -12), (72, -33), (60, -23), (40, -19), (-40, -19), (-60, -23)])], hull, edge: rim(hull))
+        k.line([(-62, -15), (-44, -10), (42, -10), (60, -15)], 1.2, strake)
+        if look.choice(1, of: 2) == 1 { for i in 0..<9 { k.dot(-40 + Double(i) * 10, -15, 1.4, strake) } }
         for s in [-1.0, 1.0] { k.form([ell(s * 72, -35, 3.2, 3.2)], .slip, edge: .glaze) }
         if variant != "hauling" {
             for x in [-22.0, 34.0] { k.form([cap(x, -30, x - 22, 2, 1.2, 1.2), ell(x - 24, 3, 3, 5.4, 36)], .slip, edge: .glaze) }

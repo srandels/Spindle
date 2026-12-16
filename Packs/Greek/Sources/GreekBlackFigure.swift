@@ -30,7 +30,10 @@ extension Style {
             ],
             selvedge: [.glaze, .glaze, .glaze, .clay, .red, .clay, .clay, .clay],
             meanders: [.calm: meander, .wonder: meander, .storm: meanderMirrored, .dark: meanderMirrored],
-            rayTiles: [.calm: rays, .wonder: rays, .storm: raysWide, .dark: raysWide]
+            rayTiles: [.calm: rays, .wonder: rays, .storm: raysWide, .dark: raysWide],
+            // Each night has its own borders. The bands above stand in for
+            // them where the dressing has nothing to say.
+            dressing: GreekBorders()
         )
     }
 }

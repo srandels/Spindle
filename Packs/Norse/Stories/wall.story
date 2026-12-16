@@ -4,6 +4,7 @@ narrator: man
 tones: dramatic, fun
 characters: Loki, Freyja, Odin, Thor
 order: 3
+without: elk, reindeer, white-reindeer, cow, sledge, fence, swallow
 
 [[scene: builder stand | horse | rainbow-bridge]]
 [[mood:calm]]

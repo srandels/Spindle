@@ -3,6 +3,7 @@ source: After Yei Theodora Ozaki
 narrator: woman
 tones: tender, bittersweet
 order: 8
+without: well, koi-pond, water-jar, crow, white-fox, tanuki, stone-lantern, moon-hare, plum, fallen-petals, butterflies, swallow, frog, lotus, willow, sheaves
 
 [[scene: villager stand | little-girl reach | mother stand | farmhouse]]
 [[mood:calm]]

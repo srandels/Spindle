@@ -4,6 +4,7 @@ narrator: woman
 tones: bittersweet, fun
 characters: Skadi, Njord, Loki, Odin
 order: 7
+without: sheep, dog, fox, gull, owl, geese, puffin, crane, skis, white-reindeer
 
 [[scene: skadi-armed stride spear | rainbow-bridge | snow]]
 [[mood:storm]]

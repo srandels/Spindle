@@ -4,6 +4,7 @@ narrator: man
 tones: wondrous, tender
 characters: Idun, Loki, Odin, Freyja
 order: 2
+without: geese, gull, crane, owl, swallow, ptarmigan, hen, puffin, squirrel, rowan, salmon, seal
 
 [[scene: idun stand box | apple-tree | odin sit | hall]]
 [[mood:calm]]
