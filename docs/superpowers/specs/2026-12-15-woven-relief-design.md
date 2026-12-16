@@ -1,0 +1,67 @@
+# Woven relief: a cloth you could feel
+
+15 December 2026. Asked for by the owner: tapestries that feel "more tactile, 3d, and thread like", with raised textures and fraying. The owner chose the woven look from three renders and asked for slightly fewer loose threads. **Not yet approved for building.**
+
+## What it is
+
+The same cloth, drawn as thread with thickness. The ground is a flat over-and-under weave. Everything that is not ground stands up from it, catches a light from the upper left and throws a small shadow. Here and there a thread has come loose.
+
+It must still look like something this loom made. Nothing in it is needlework laid on afterwards.
+
+## Approaches
+
+1. **Embroidered.** Stitches turn to follow each shape. The most dramatic, but it is sewing, not weaving; wide shapes fan into starbursts; and a stitch spans several picks, so it fights the growing edge.
+2. **Woven** (chosen). Raised threads lie along their own pick, as in brocade, with outlines and thin lines wrapped as cord, as in soumak. Calmer, closer to the drawn art, and most of it belongs to one pick.
+3. **Woven, with arms and borders wrapped.** Brings back some drama at the cost of the growing edge. Can be added later.
+
+## What changes, and what does not
+
+- Only `Spindle/Frieze/` changes. The weaver, the packs, the art, the `Cloth` encoding, saved tapestries and fingerprints do not. Old cloths and gifts take on the new look.
+- The relief is worked out from the grid of thread colours. Contributors draw nothing extra.
+- One look for all three traditions, with no setting for each **(call)**.
+
+## The look
+
+- **Ground:** plain weave, with faint streaks where the dye lot changes.
+- **Raised threads:** floats of up to six threads along the pick, tied down at staggered places, higher in the middle of a wide shape.
+- **Lines one or two threads wide**, the running thread among them: a twisted cord that follows the line. A cord also edges a shape where it meets the ground.
+- **Gaps one thread wide stay open.** Raised thread never covers them, and shadow in them is lighter: folds, eyes and flecks depend on it.
+- **Sheen:** more on dark thread than pale, or its rows are lost.
+- **Loose threads:** about 6 for every 1,000 threads on an edge, with finer fuzz between. Never on small details.
+- **No worn or missing patches.** Tried, and they read as mistakes in the art. The one kept mistake and the hidden details must stay the only oddities.
+
+## Every cloth its own
+
+Every variation (thread tone, dye streaks, where floats are tied, loose threads) comes from the cloth's seed, the pick and the place across. So:
+
+- the same tapestry always has the same loose threads, in the Gallery, after scrolling, and on a phone it was given to;
+- another night's weaving has others;
+- it never depends on where a tile begins.
+
+What a thread looks like may depend only on threads near it, within a fixed reach, so that a tile can be drawn from its own picks and a margin on either side.
+
+## How it is drawn
+
+Finished tiles are drawn once and kept, as now, with the relief and its light in the picture. The shader goes on adding ripple, breath and candlelight.
+
+The growing edge: a new pick arrives with its floats. What needs later picks (cords, height, loose threads) settles as they arrive, and must not pop. The loom tile today is only ever added to, so it will need its last few picks drawn again.
+
+Also drawn this way: the frieze layout, where picks are columns and the floats run down; firelight, with its own colours; and the picture from "Give a copy". Gallery thumbnails stay flat.
+
+## Must hold
+
+- Scrolling and weaving are no less smooth, and battery use is no worse in kind. Not yet measured on a phone. If a tile is too slow there, it is drawn on the GPU.
+- Candlelight comes through the gaps between threads of the flat grid. It must be looked at again over raised thread, and the limit of 6% on what it adds still holds.
+- Reduce Motion: the edge arrives in whole picks, with no settling.
+
+## Tests
+
+- A stretch of cloth drawn as part of two different tiles is the same picture.
+- The same seed gives the same picture, and another seed a different one.
+- A one-thread gap keeps the colour of the ground.
+- A cloth woven pick by pick ends as the same picture as one drawn at once.
+- For the owner, on the device checklist: the look in hand, the growing edge, firelight, smoothness and battery.
+
+## Not in this
+
+Wrapped arms and borders, a setting for each tradition, light that moves as the phone tilts.
