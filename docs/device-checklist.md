@@ -2,6 +2,14 @@
 
 The owner records results on a page that can be ticked: https://claude.ai/artifact/7vgRcBCfLqi6ogFCFEeaJ9. Results, notes and replies live there, not in this file. When a check is added or changed here, change the page too (`checklist/index.html`; how is in `docs/workflow.md`), and keep the ids of the checks already on it.
 
+## Eleventh round: small fixes after the testers' night
+
+Not in a version yet. Tried in the simulator only.
+
+- [ ] Press the sun at night, then open another story and the Gallery. Both are light, and stay so until morning. The next evening everything is dark again.
+- [ ] Fall asleep to the sleep timer, with the phone locked or left lying. In the night the screen gives no light at all. When you unlock it in the morning, the first page is there, not a black screen.
+- [ ] Finish a story late in the evening and look in the Gallery. It says Tonight. In the morning it says Last night.
+
 ## Tenth round: raised thread
 
 In 0.7.0. Speed and memory were measured on your iPhone 14 Pro, in an earlier version, and were within what we set. The last three checks have only been tried in the simulator.
