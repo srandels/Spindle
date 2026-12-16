@@ -227,4 +227,25 @@ final class SavedTapestryTests: XCTestCase {
         XCTAssertEqual(GalleryDate.label(for: at(6, 12), now: now, calendar: calendar), "6 December")
         XCTAssertEqual(GalleryDate.label(for: at(7, 12), now: now, calendar: calendar), "7 December")
     }
+
+    /// Until morning a cloth made this same night is tonight's; then it is last night's.
+    func testTonightUntilMorning() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Europe/London"))
+        calendar.locale = Locale(identifier: "en_GB")
+        func label(_ day: Int, _ hour: Int, seenOn nowDay: Int, _ nowHour: Int) -> String {
+            func at(_ day: Int, _ hour: Int) -> Date { calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour))! }
+            return GalleryDate.label(for: at(day, hour), now: at(nowDay, nowHour), calendar: calendar)
+        }
+        XCTAssertEqual(label(13, 21, seenOn: 13, 22), "Tonight")
+        XCTAssertEqual(label(13, 21, seenOn: 14, 1), "Tonight")
+        XCTAssertEqual(label(14, 1, seenOn: 14, 1), "Tonight")
+        XCTAssertEqual(label(14, 1, seenOn: 14, 5), "Tonight")
+        XCTAssertEqual(label(13, 21, seenOn: 14, 6), "Last night")
+        XCTAssertEqual(label(14, 1, seenOn: 14, 6), "Last night")
+        XCTAssertEqual(label(13, 1, seenOn: 13, 22), "Last night", "the night before, seen in the evening")
+        XCTAssertEqual(label(13, 1, seenOn: 14, 1), "Sunday", "the night before, seen in the small hours")
+        XCTAssertEqual(label(13, 14, seenOn: 13, 22), "Today", "made by day")
+        XCTAssertEqual(label(13, 14, seenOn: 14, 1), "Sunday")
+    }
 }

@@ -122,9 +122,14 @@ enum GalleryDate {
     /// How a storyteller would say when a cloth was finished.
     static func label(for date: Date, now: Date, calendar: Calendar) -> String {
         let today = calendar.startOfDay(for: now)
+        let hour = calendar.component(.hour, from: now)
+        if hour < 6 || hour >= 18, date <= now,
+           let evening = calendar.date(byAdding: .hour, value: hour < 6 ? -6 : 18, to: today), date >= evening {
+            return "Tonight"
+        }
         if let lastEvening = calendar.date(byAdding: .hour, value: -9, to: today),
            let morning = calendar.date(byAdding: .hour, value: 6, to: today),
-           date >= lastEvening, date < morning {
+           now >= morning, date >= lastEvening, date < morning {
             return "Last night"
         }
         if calendar.isDate(date, inSameDayAs: now) { return "Today" }
