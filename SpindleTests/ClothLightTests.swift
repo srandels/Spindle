@@ -64,6 +64,14 @@ final class ClothLightTests: XCTestCase {
         XCTAssertEqual(try shot(ClothView(state: state(dim: 1, woven: 60)), after: 1.2).brightest, 0)
     }
 
+    /// A cloth that opens waits in the dark until it can be shown as it will
+    /// stay. One that has only been turned is there all along.
+    func testATurnedClothIsNeverHidden() throws {
+        func cloth(_ shot: Pixels) -> Int { stride(from: 0, to: shot.bytes.count, by: 4).filter { shot.bytes[$0] > 120 }.count }
+        XCTAssertEqual(cloth(try shot(ClothView(state: state()), after: 0)), 0, "hidden as it opens")
+        XCTAssertGreaterThan(cloth(try shot(ClothView(state: state(), opensHidden: false), after: 0)), Int(size.width * size.height) / 10)
+    }
+
     func testLightRaisesNoPixelByMoreThanSixPercent() throws {
         for (colour, woven) in [(Color(hex: 0x1B1410), 400.0), (Color(hex: 0xC2622D), 400), (Color(hex: 0xE8D8BE), 400), (Color(hex: 0x120D0A), 60)] {
             let dark = try lit(colour, life: ClothLife(light: 0, swell: 0, phase: 0), woven: woven)

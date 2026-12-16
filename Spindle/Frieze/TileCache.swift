@@ -68,16 +68,30 @@ final class TileCache {
     private var signature: Signature?
     /// Relief being made or waiting its turn. What is made by work no longer here is thrown away.
     private var pending: [Int: Operation] = [:]
+    /// Flat tiles being made for just out of sight, so that a flick faster than
+    /// the relief still comes to cloth that is there.
+    private var pendingFlat: [Int: Operation] = [:]
     /// The tiles last said to be on screen, which are never let go.
     private(set) var visible: ClosedRange<Int>?
+    /// What was on screen when the rest was let go: until that changes, nothing beside it is made.
+    private var keptOnly: ClosedRange<Int>?
     /// Called when a tile's relief takes the place of its flat picture.
     var onArrival: (() -> Void)?
 
     /// Two at once: each needs room to work in, and the phone has other things to do.
-    private static let queue: OperationQueue = {
+    static let queue: OperationQueue = {
         let queue = OperationQueue()
         queue.name = "spindle.tiles"
         queue.maxConcurrentOperationCount = 2
+        queue.qualityOfService = .userInitiated
+        return queue
+    }()
+
+    /// Flat tiles are quick to draw, and never wait behind relief.
+    private static let flatQueue: OperationQueue = {
+        let queue = OperationQueue()
+        queue.name = "spindle.tiles.flat"
+        queue.maxConcurrentOperationCount = 1
         queue.qualityOfService = .userInitiated
         return queue
     }()
@@ -90,6 +104,7 @@ final class TileCache {
 
     deinit {
         pending.values.forEach { $0.cancel() }
+        pendingFlat.values.forEach { $0.cancel() }
         loomWork?.cancel()
     }
 
@@ -224,13 +239,11 @@ final class TileCache {
                  scale: CGFloat, firelight: Bool, reach: Int = 4, woven: Int = .max) {
         check(layout: layout, seed: seed, palette: palette, threadSize: threadSize, scale: scale, firelight: firelight)
         self.visible = visible
+        if keptOnly != visible { keptOnly = nil }
         let room = min(limit, budget / max(tileBytes, 1)) - visible.count
-        let reach = max(min(reach, room / 2), 0)
+        let reach = keptOnly == nil ? max(min(reach, room / 2), 0) : 0
         let near = (visible.lowerBound - reach)...(visible.upperBound + reach)
-        for (index, work) in pending where !near.contains(index) {
-            work.cancel()
-            pending[index] = nil
-        }
+        giveUp { !near.contains($0) }
         for index in visible where pending[index] != nil { pending[index]?.queuePriority = .veryHigh }
         trim(near: (visible.lowerBound + visible.upperBound) / 2)
         for index in visible where tiles[index]?.isRelief == false { makeRelief(index, cloth: cloth, isSeen: true) }
@@ -238,6 +251,7 @@ final class TileCache {
         for step in 1...reach {
             for index in [visible.lowerBound - step, visible.upperBound + step]
             where !isRelief(tile: index) && loom?.index != index && (index + 1) * tilePicks <= woven {
+                makeFlat(index, cloth: cloth)
                 makeRelief(index, cloth: cloth, isSeen: false)
             }
         }
@@ -262,6 +276,33 @@ final class TileCache {
         TileCache.queue.addOperation(work)
     }
 
+    private func makeFlat(_ index: Int, cloth: Cloth) {
+        let first = index * tilePicks, picks = tilePicks
+        guard index >= 0, tiles[index] == nil, pendingFlat[index] == nil, let look = signature,
+              cloth.firstPick <= first, cloth.endPick >= first + picks else { return }
+        let work = BlockOperation()
+        work.addExecutionBlock { [weak self, unowned work] in
+            guard !work.isCancelled,
+                  let made = TileCache.render(picks: first..<(first + picks), cloth: cloth, layout: look.layout, seed: look.seed, palette: look.palette,
+                                              threadSize: look.threadSize, scale: look.scale, firelight: look.firelight) else { return }
+            DispatchQueue.main.async { [weak work] in
+                guard let self, let work, self.pendingFlat[index] === work else { return }
+                self.pendingFlat[index] = nil
+                // It may have been needed, or its relief made, before this was ready.
+                guard self.tiles[index] == nil else { return }
+                self.keep(Tile(image: made, isRelief: false), index: index, near: self.visible.map { ($0.lowerBound + $0.upperBound) / 2 } ?? index)
+            }
+        }
+        pendingFlat[index] = work
+        TileCache.flatQueue.addOperation(work)
+    }
+
+    /// Stops making these tiles.
+    private func giveUp(_ isUnwanted: (Int) -> Bool) {
+        for index in pending.keys where isUnwanted(index) { pending.removeValue(forKey: index)?.cancel() }
+        for index in pendingFlat.keys where isUnwanted(index) { pendingFlat.removeValue(forKey: index)?.cancel() }
+    }
+
     private func arrive(_ image: CGImage, index: Int) {
         pending[index] = nil
         let wasShown = tiles[index] != nil
@@ -269,16 +310,18 @@ final class TileCache {
         if wasShown { onArrival?() }
     }
 
-    /// Lets go of everything that is not on screen.
+    /// Lets go of everything that is not on screen, and makes none of it again
+    /// until the cloth has moved, or `comeBack`.
     func letGo(except visible: ClosedRange<Int>) {
+        keptOnly = visible
         for index in tiles.keys where !visible.contains(index) { tiles[index] = nil }
-        for (index, work) in pending where !visible.contains(index) {
-            work.cancel()
-            pending[index] = nil
-        }
+        giveUp { !visible.contains($0) }
         if let loom, !visible.contains(loom.index) { leaveLoom() }
         figures.removeAll()
     }
+
+    /// There is room again: what is beside the screen may be made ready.
+    func comeBack() { keptOnly = nil }
 
     /// The shape of one figure, one pixel a thread: its own threads are slip
     /// and the ground is clear. Only what has been woven is there.
@@ -323,8 +366,7 @@ final class TileCache {
     private func startAfresh() {
         leaveLoom()
         figures.removeAll()
-        pending.values.forEach { $0.cancel() }
-        pending.removeAll()
+        giveUp { _ in true }
     }
 
     /// What one tile takes in memory, as it is drawn now.
@@ -347,7 +389,7 @@ final class TileCache {
             guard let furthest = spare.max(by: { abs($0 - centre) < abs($1 - centre) }) else { break }
             held -= tiles[furthest]?.bytes ?? 0
             tiles[furthest] = nil
-            pending.removeValue(forKey: furthest)?.cancel()
+            giveUp { $0 == furthest }
         }
     }
 

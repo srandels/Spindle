@@ -31,6 +31,7 @@ struct SessionView: View {
             Theme.kiln.ignoresSafeArea()
             if let model {
                 ClothView(state: model.viewState,
+                          opensHidden: !model.hasTurned,
                           onTouches: { points, geometry in
                               haptics.handle(model.touches(points, geometry: geometry))
                           },

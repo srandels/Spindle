@@ -26,11 +26,13 @@ struct ClothView: View {
     /// Counts the tiles whose relief has taken a flat one's place, so that a still cloth is drawn again.
     @State private var arrivals = 0
     /// A cloth that is already woven when it opens is hidden until its relief is
-    /// ready, or for a moment at most, so that it is not seen to change.
+    /// ready, or for a moment at most, so that it is not seen to change. One
+    /// that was there already, and has only been turned, is not (`opensHidden`).
     @State private var isVeiled: Bool
 
     init(state: ClothViewState,
          keepsOwnTime: Bool = false,
+         opensHidden: Bool = true,
          onTouches: (([CGPoint], ClothGeometry) -> Void)? = nil,
          onDrag: ((Double) -> Void)? = nil,
          onRelease: ((Double) -> Void)? = nil,
@@ -41,7 +43,7 @@ struct ClothView: View {
         self.onDrag = onDrag
         self.onRelease = onRelease
         self.onTap = onTap
-        _isVeiled = State(initialValue: state.wovenPicks >= 1)
+        _isVeiled = State(initialValue: opensHidden && state.wovenPicks >= 1)
     }
 
     var body: some View {
@@ -71,7 +73,7 @@ struct ClothView: View {
             unveil()
         }
         .onReceive(ClothView.memoryWarnings) { _ in letGo() }
-        .onChange(of: scenePhase == .background) { _, isAway in if isAway { letGo() } }
+        .onChange(of: scenePhase == .background) { _, isAway in if isAway { letGo() } else { cache.comeBack() } }
     }
 
     private static let memoryWarnings = NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)
@@ -141,7 +143,7 @@ struct ClothView: View {
                 }
                 // Have the neighbours ready before anyone scrolls to them.
                 cache.prepare(around: (first / n)...((last - 1) / n), cloth: cloth, layout: state.layout, seed: state.seed, palette: state.palette,
-                              threadSize: ts, scale: displayScale, firelight: state.firelight, woven: woven)
+                              threadSize: ts, scale: displayScale, firelight: state.firelight, reach: scenePhase == .background ? 0 : 4, woven: woven)
             }
 
             guard state.showsGrowingEdge else {

@@ -172,6 +172,50 @@ final class TileCacheTests: XCTestCase {
         XCTAssertEqual(cache.count, 2, "late tiles do not come back")
     }
 
+    /// A session is drawn many times a second, and each time asks for the neighbours.
+    func testWhatWasLetGoIsNotMadeAgainAtOnce() {
+        let cache = TileCache(), c = cloth(.hanging, picks: 640)
+        func draw(_ visible: ClosedRange<Int>) {
+            for index in visible { _ = tile(index, from: cache, c) }
+            cache.prepare(around: visible, cloth: c, layout: .hanging, seed: 1, palette: palette, threadSize: 2, scale: 1, firelight: false, reach: 2)
+        }
+        draw(3...4)
+        waitUntil("the neighbours") { cache.count == 6 }
+        cache.letGo(except: 3...4)
+        for _ in 0..<5 { draw(3...4); RunLoop.main.run(until: Date().addingTimeInterval(0.2)) }
+        XCTAssertEqual(cache.count, 2)
+        // Once the cloth moves on, what is beside it is wanted again.
+        draw(4...5)
+        waitUntil("the new neighbours") { (2...7).allSatisfy { cache.isRelief(tile: $0) } }
+    }
+
+    /// A fast flick outruns the relief. What it comes to must at least be there
+    /// flat, or the screen waits while it is drawn.
+    func testNeighboursAreThereFlatBeforeTheirReliefIsMade() {
+        TileCache.queue.isSuspended = true
+        defer { TileCache.queue.isSuspended = false }
+        let cache = TileCache(), c = cloth(.hanging, picks: 640)
+        _ = tile(3, from: cache, c)
+        cache.prepare(around: 3...3, cloth: c, layout: .hanging, seed: 1, palette: palette, threadSize: 2, scale: 1, firelight: false, reach: 2)
+        waitUntil("two on either side") { cache.count == 5 }
+        XCTAssertFalse((1...5).contains { cache.isRelief(tile: $0) })
+        TileCache.queue.isSuspended = false
+        waitUntil("then their relief") { (1...5).allSatisfy { cache.isRelief(tile: $0) } }
+    }
+
+    func testComingBackMakesTheNeighboursReadyAgain() {
+        let cache = TileCache(), c = cloth(.hanging, picks: 640)
+        func draw() {
+            _ = tile(3, from: cache, c)
+            cache.prepare(around: 3...3, cloth: c, layout: .hanging, seed: 1, palette: palette, threadSize: 2, scale: 1, firelight: false, reach: 1)
+        }
+        draw()
+        cache.letGo(except: 3...3)
+        cache.comeBack()
+        draw()
+        waitUntil("the neighbours") { (2...4).allSatisfy { cache.isRelief(tile: $0) } }
+    }
+
     func testLateTilesForAnOldLookAreIgnored() {
         let cache = TileCache(), c = cloth(.hanging, picks: 256)
         _ = tile(0, from: cache, c, threadSize: 3)

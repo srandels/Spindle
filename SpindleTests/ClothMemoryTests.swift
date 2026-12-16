@@ -32,7 +32,12 @@ final class ClothMemoryTests: XCTestCase {
         return result == KERN_SUCCESS ? Double(info.phys_footprint) / 1_048_576 : 0
     }
 
-    func testScrolling() throws {
+    func testScrolling() throws { try scroll(picksASecond: 400) }
+
+    /// As fast as a flick ever goes: `ClothTouchModel`'s fastest glide.
+    func testFlicking() throws { try scroll(picksASecond: 1_500) }
+
+    private func scroll(picksASecond speed: Double) throws {
         #if targetEnvironment(simulator)
         throw XCTSkip("a simulator's memory says nothing about a phone's")
         #endif
@@ -40,22 +45,27 @@ final class ClothMemoryTests: XCTestCase {
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let place = Place(Double(cloth.endPick) - 500), window = UIWindow(windowScene: scene)
         RunLoop.main.run(until: Date().addingTimeInterval(1))
-        let before = footprint
-        window.rootViewController = UIHostingController(rootView: Scrolled(cloth: cloth, place: place).ignoresSafeArea())
+        let before = footprint, opening = CACurrentMediaTime()
+        // A view outside the app's own scene is told that it is in the background, where nothing is made ready ahead.
+        window.rootViewController = UIHostingController(rootView: Scrolled(cloth: cloth, place: place).ignoresSafeArea().environment(\.scenePhase, .active))
         window.isHidden = false
         defer { window.isHidden = true }
-        var most = 0.0, slowest = 0.0, slow = 0, frames = 0, last = CACurrentMediaTime()
+        window.layoutIfNeeded()
+        CATransaction.flush()
+        let opened = CACurrentMediaTime() - opening
+        RunLoop.main.run(until: Date().addingTimeInterval(2))
+        var most = footprint, slowest = 0.0, slow = 0, frames = 0, last = CACurrentMediaTime()
         while place.lookBack > 0 {
-            place.lookBack = max(place.lookBack - 6, 0)
             RunLoop.main.run(until: Date().addingTimeInterval(1.0 / 120))
             let now = CACurrentMediaTime()
+            place.lookBack = max(place.lookBack - speed * (now - last), 0)
             slowest = max(slowest, now - last)
             if now - last > 1.0 / 30 { slow += 1 }
             last = now
             frames += 1
             most = max(most, footprint)
         }
-        print(String(format: "TIMING scrolling %d picks: %.0f MB before, %.0f MB at most; %d of %d frames over 33 ms, the slowest %.0f ms",
-                     cloth.endPick, before, most, slow, frames, slowest * 1000))
+        print(String(format: "TIMING %.0f picks a second over %d: opened in %.0f ms; %.0f MB before, %.0f MB at most; %d of %d frames over 33 ms, the slowest %.0f ms",
+                     speed, cloth.endPick, opened * 1000, before, most, slow, frames, slowest * 1000))
     }
 }

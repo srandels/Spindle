@@ -92,6 +92,8 @@ final class SessionModel {
     private(set) var viewState: ClothViewState
     /// The recording broke off part way. The loom carries on without it; what was told is kept, unfinished.
     private(set) var voiceLost = false
+    /// Whether the cloth has been hung the other way since the session began.
+    private(set) var hasTurned = false
     var touch = ClothTouchModel()
     var sleepSetting: SleepSetting {
         didSet { if sleepSetting != oldValue { restartSleepTimer() } }
@@ -358,6 +360,7 @@ final class SessionModel {
         next.catchUp(with: weaver)
         let scale = Double(next.layout.picksPerScene) / Double(weaver.layout.picksPerScene)
         let end = Double(next.cloth.endPick)
+        hasTurned = true
         weaver = next
         passStart = nil
         touch.turned(scale: scale)
