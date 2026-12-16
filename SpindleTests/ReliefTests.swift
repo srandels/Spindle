@@ -81,11 +81,7 @@ final class ReliefTests: XCTestCase {
     func testEveryThreadKeepsItsColour() throws {
         let cloth = try theseus()
         let picture = try Pixels(relief().image(picks: 0..<128, cloth: cloth))
-        var kept = 0
-        for pick in 0..<128 {
-            for at in 0..<240 where nearest(picture.at(at * 5 + 2, pick * 5 + 2)) == cloth.color(pick: pick, at: at) { kept += 1 }
-        }
-        XCTAssertGreaterThanOrEqual(Double(kept) / (128 * 240), 0.97)
+        XCTAssertGreaterThanOrEqual(keptColours(picture, cloth, .hanging, picks: 128), 0.97)
     }
 
     func testAGapOneThreadWideStaysOpen() throws {
@@ -108,16 +104,84 @@ final class ReliefTests: XCTestCase {
         XCTAssertLessThanOrEqual(relief(pixels: 2).scratchBytes(width: 498), 16 << 20)
     }
 
+    // MARK: The frieze, and firelight
+
+    private func keptColours(_ picture: Pixels, _ cloth: Cloth, _ layout: Layout, picks: Int, firelight: Bool = false) -> Double {
+        var kept = 0
+        for pick in 0..<picks {
+            for at in 0..<cloth.across {
+                let x = layout == .hanging ? at : pick, y = layout == .hanging ? pick : at
+                if nearest(picture.at(x * 5 + 2, y * 5 + 2), firelight: firelight) == cloth.color(pick: pick, at: at) { kept += 1 }
+            }
+        }
+        return Double(kept) / Double(picks * cloth.across)
+    }
+
+    func testAFriezeIsDrawnPickByColumn() throws {
+        let cloth = try theseus(.frieze)
+        let picture = try Pixels(relief(.frieze).image(picks: 0..<64, cloth: cloth))
+        XCTAssertEqual(picture.width, 320)
+        XCTAssertEqual(picture.height, 890)
+        XCTAssertGreaterThanOrEqual(keptColours(picture, cloth, .frieze, picks: 64), 0.97)
+    }
+
+    func testFriezeStretchIsTheSameWhereverItIsCut() throws {
+        let cloth = try theseus(.frieze)
+        let long = try Pixels(relief(.frieze).image(picks: 0..<128, cloth: cloth)), short = try Pixels(relief(.frieze).image(picks: 40..<104, cloth: cloth))
+        for y in 0..<long.height {
+            let a = (y * long.width + 200) * 4, b = y * short.width * 4
+            assertAlike(long.bytes[a..<(a + 320 * 4)], short.bytes[b..<(b + 320 * 4)], within: 3)
+        }
+    }
+
+    /// A block of glaze, 40 threads each way, alone on the ground.
+    private func block(_ layout: Layout) throws -> Pixels {
+        var cloth = Cloth(across: layout.across)
+        for pick in 0..<100 { cloth.append(pick: (0..<layout.across).map { (30..<70).contains(pick) && (30..<70).contains($0) ? .glaze : .clay }) }
+        return try Pixels(relief(layout).image(picks: 0..<100, cloth: cloth))
+    }
+
+    func testFloatsLieAlongThePick() throws {
+        for layout in [Layout.hanging, .frieze] {
+            let picture = try block(layout)
+            var down = 0, across = 0
+            for y in 200..<300 {
+                for x in 200..<300 {
+                    down += abs(picture.brightness(x, y + 1) - picture.brightness(x, y))
+                    across += abs(picture.brightness(x + 1, y) - picture.brightness(x, y))
+                }
+            }
+            XCTAssertEqual(down > across, layout == .hanging, "\(layout): \(down) down, \(across) across")
+        }
+    }
+
+    func testLightComesFromTheUpperLeftEitherWay() throws {
+        for layout in [Layout.hanging, .frieze] {
+            let picture = try block(layout)
+            func ground(_ xs: Range<Int>, _ ys: Range<Int>) -> Int { ys.flatMap { y in xs.map { picture.brightness($0, y) } }.reduce(0, +) / (xs.count * ys.count) }
+            XCTAssertLessThan(ground(352..<357, 170..<330) + 15, ground(143..<148, 170..<330), "\(layout), right against left")
+            XCTAssertLessThan(ground(170..<330, 352..<357) + 15, ground(170..<330, 143..<148), "\(layout), below against above")
+        }
+    }
+
+    func testFirelightUsesItsOwnColours() throws {
+        let cloth = try theseus()
+        let picture = try Pixels(relief(firelight: true).image(picks: 0..<64, cloth: cloth))
+        XCTAssertGreaterThanOrEqual(keptColours(picture, cloth, .hanging, picks: 64, firelight: true), 0.97)
+    }
+
     /// For looking at: the pictures are kept with the test's result.
     func testPicturesToLookAt() throws {
         for pack in try Packs.all() {
             let story = try XCTUnwrap(pack.stories().first)
-            let cloth = Weaver.weave(story: story, seed: 7, pack: pack, layout: .hanging).cloth
-            let image = try XCTUnwrap(relief(palette: pack.style.palette).image(picks: 152..<400, cloth: cloth))
-            let picture = XCTAttachment(image: UIImage(cgImage: image))
-            picture.name = "relief-\(pack.id)-hanging"
-            picture.lifetime = XCTAttachment.Lifetime.keepAlways
-            add(picture)
+            for (layout, firelight) in [(Layout.hanging, false), (.frieze, false), (.hanging, true)] {
+                let cloth = Weaver.weave(story: story, seed: 7, pack: pack, layout: layout).cloth
+                let relief = relief(layout, palette: pack.style.palette, firelight: firelight)
+                let picture = XCTAttachment(image: UIImage(cgImage: try XCTUnwrap(relief.image(picks: 152..<400, cloth: cloth))))
+                picture.name = "relief-\(pack.id)-\(layout)\(firelight ? "-firelight" : "")"
+                picture.lifetime = XCTAttachment.Lifetime.keepAlways
+                add(picture)
+            }
         }
     }
 }
