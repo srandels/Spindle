@@ -46,4 +46,12 @@ final class ReliefTimingTests: XCTestCase {
             print(String(format: "TIMING %@, %.2f pixels a thread: a tile %.1f ms, one pick %.1f ms, four picks %.1f ms", layout.rawValue, thread, tile, pick, four))
         }
     }
+
+    func testGivingAPicture() throws {
+        let cloth = try woven(.hanging), start = CACurrentMediaTime()
+        let image = try XCTUnwrap(ClothPicture.make(cloth: cloth, layout: .hanging, seed: 7, palette: greek.style.palette, firelight: false))
+        let drawn = CACurrentMediaTime(), data = try XCTUnwrap(ClothImage.jpeg(image, quality: 0.9)), end = CACurrentMediaTime()
+        print(String(format: "TIMING a picture to give, %d by %d: drawn in %.1f s, packed in %.1f s, %.1f MB",
+                     image.width, image.height, drawn - start, end - drawn, Double(data.count) / 1_000_000))
+    }
 }

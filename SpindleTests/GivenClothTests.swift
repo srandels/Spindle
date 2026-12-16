@@ -140,20 +140,72 @@ final class GivenClothTests: XCTestCase {
         }
     }
 
+    /// Raised thread is shaded and leans a little, so a thread is known by
+    /// which of the palette's colours it is nearest to, in whatever light.
     func testThePictureIsTheClothThreadForThread() throws {
         for layout in [Layout.hanging, .frieze] {
             let cloth = try saved(layout).cloth()
-            let image = try XCTUnwrap(ClothPicture.make(cloth: cloth, layout: layout, palette: .odd, firelight: false))
+            let image = try XCTUnwrap(ClothPicture.make(cloth: cloth, layout: layout, seed: 5, palette: .odd, firelight: false))
             let plan = ClothPicture.plan(picks: cloth.endPick - cloth.firstPick, layout: layout)
             XCTAssertEqual(image.width, plan.width * plan.scale)
             XCTAssertEqual(image.height, plan.height * plan.scale)
             let bytes = try pixels(image)
             for (i, length) in plan.lengths.enumerated() {
-                let pick = length.lowerBound + 5, at = 9, o = plan.origin(i)
-                let x = (o.x + (layout == .hanging ? at : 5)) * plan.scale, y = (o.y + (layout == .hanging ? 5 : at)) * plan.scale
-                let k = (y * image.width + x) * 4, hex = Palette.odd.hex(cloth.color(pick: cloth.firstPick + pick, at: at))
-                XCTAssertEqual(UInt32(bytes[k]) << 16 | UInt32(bytes[k + 1]) << 8 | UInt32(bytes[k + 2]), hex, "\(layout) length \(i)")
+                let o = plan.origin(i), half = plan.scale / 2
+                var right = 0, all = 0
+                for pick in stride(from: 1, to: length.count - 1, by: 3) {
+                    for at in stride(from: 1, to: layout.across - 1, by: 3) {
+                        // Only where a thread has its own colour all round it: an edge may lean either way.
+                        let p = cloth.firstPick + length.lowerBound + pick, own = cloth.color(pick: p, at: at)
+                        guard (-1...1).allSatisfy({ a in (-1...1).allSatisfy { b in cloth.color(pick: p + a, at: at + b) == own } }) else { continue }
+                        let x = (o.x + (layout == .hanging ? at : pick)) * plan.scale + half, y = (o.y + (layout == .hanging ? pick : at)) * plan.scale + half
+                        let k = (y * image.width + x) * 4
+                        all += 1
+                        if nearest([bytes[k], bytes[k + 1], bytes[k + 2]]) == own { right += 1 }
+                    }
+                }
+                XCTAssertGreaterThan(all, 1000)
+                XCTAssertGreaterThan(Double(right) / Double(all), 0.97, "\(layout) length \(i)")
             }
+            // The space between and around the lengths is bare.
+            XCTAssertEqual(Array(bytes[0..<3]), [0x12, 0x0D, 0x0A])
+        }
+    }
+
+    private func nearest(_ pixel: [UInt8]) -> ThreadColor? {
+        func miss(_ thread: ThreadColor) -> Double {
+            let hex = Palette.odd.hex(thread), c = [16, 8, 0].map { Double((hex >> $0) & 0xFF) }
+            return stride(from: 0.2, through: 1.4, by: 0.1).map { light in
+                zip(c, pixel).reduce(0) { $0 + pow(min($1.0 * light, 255) - Double($1.1), 2) }
+            }.min() ?? .infinity
+        }
+        return ThreadColor.allCases.min { miss($0) < miss($1) }
+    }
+
+    func testTheSamePictureEachTimeAndAnotherForAnotherSeed() throws {
+        let cloth = try saved().cloth()
+        func make(_ seed: UInt64) throws -> [UInt8] {
+            try pixels(try XCTUnwrap(ClothPicture.make(cloth: cloth, layout: .hanging, seed: seed, palette: .odd, firelight: false)))
+        }
+        let first = try make(5)
+        XCTAssertTrue(first == (try make(5)))
+        XCTAssertFalse(first == (try make(6)))
+    }
+
+    func testAGivenPictureIsAJPEGOfReasonableSize() throws {
+        for pack in try Packs.all() {
+            let story = try XCTUnwrap(try pack.stories().max { $0.scenes.count < $1.scenes.count })
+            let cloth = Weaver.weave(story: story, seed: 7, pack: pack, layout: .hanging).cloth
+            let kept = SavedTapestry(WovenTapestry(storyID: story.id, title: story.title, seed: 7, styleID: pack.style.id, layout: .hanging,
+                                                   cloth: cloth, scenes: []), palette: pack.style.palette, date: day)
+            let given = try XCTUnwrap(GivenCloth(kept, palette: pack.style.palette))
+            let data = try GivenPicture(given: given, firelight: false).data()
+            XCTAssertEqual(Array(data.prefix(2)), [0xFF, 0xD8])
+            XCTAssertLessThan(data.count, 12_000_000, story.title)
+            let shown = XCTAttachment(data: data, uniformTypeIdentifier: "public.jpeg")
+            shown.name = pack.id
+            shown.lifetime = .keepAlways
+            add(shown)
         }
     }
 
