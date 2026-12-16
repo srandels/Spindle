@@ -1,7 +1,7 @@
 title: The old man who made the trees flower
 source: After Yei Theodora Ozaki
 narrator: man
-tones: tender, fun, bittersweet
+tones: tender, bittersweet, fun
 characters: Shiro
 order: 7
 without: plum, wisteria, cherry-tree, fallen-petals, irises, lotus, fox, white-fox, tanuki, hare, frog, crow, moon-hare, shrine, stone-lantern, sheaves
