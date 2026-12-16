@@ -30,9 +30,16 @@ final class TileCache {
         let index: Int
         let first: Int
         var end: Int
-        let context: CGContext
+        /// Where raised thread stops. What was woven too fast to be drawn so at
+        /// once lies flat from here to `end`, until it is made in the background.
+        var reliefEnd: Int
+        var context: CGContext
         var image: CGImage
+        var isRelief: Bool { reliefEnd == end }
     }
+
+    /// The most picks of raised thread to draw while the caller waits.
+    private static let mostPicksAtOnce = 4
 
     private struct FigureKey: Hashable {
         let id: RegionID
@@ -55,6 +62,8 @@ final class TileCache {
 
     private var tiles: [Int: Tile] = [:]
     private var loom: Loom?
+    /// Relief being made for the tile on the loom.
+    private var loomWork: Operation?
     private var figures: [FigureKey: CGImage] = [:]
     private var signature: Signature?
     /// Relief being made or waiting its turn. What is made by work no longer here is thrown away.
@@ -79,16 +88,22 @@ final class TileCache {
         self.budget = budget
     }
 
-    deinit { pending.values.forEach { $0.cancel() } }
+    deinit {
+        pending.values.forEach { $0.cancel() }
+        loomWork?.cancel()
+    }
 
     var count: Int { tiles.count }
     var bytes: Int { tiles.values.reduce(0) { $0 + $1.bytes } }
-    func isRelief(tile index: Int) -> Bool { tiles[index]?.isRelief ?? false }
+    func isRelief(tile index: Int) -> Bool {
+        if let tile = tiles[index] { return tile.isRelief }
+        return loom?.index == index && loom?.isRelief == true
+    }
 
-    /// Whether every finished tile in `visible` that has been asked for is relief.
+    /// Whether every tile in `visible` that has been asked for is relief.
     func isReady(_ visible: ClosedRange<Int>) -> Bool {
-        let held = visible.compactMap { tiles[$0] }
-        return !held.isEmpty && held.allSatisfy(\.isRelief)
+        let held = visible.filter { tiles[$0] != nil || loom?.index == $0 }
+        return !held.isEmpty && held.allSatisfy { isRelief(tile: $0) }
     }
 
     /// The image of a whole tile, or nil while any of its picks is unwoven or
@@ -101,24 +116,27 @@ final class TileCache {
         guard cloth.firstPick <= first, cloth.endPick >= first + tilePicks else { return nil }
         if let held = tiles[index] { return held.image }
         let made: CGImage?
+        var isRelief = false
         if let loom, loom.index == index, loom.first == first {
             // It was on the loom until now: finish it rather than begin again.
             made = weave(tile: index, from: first, to: first + tilePicks, cloth: cloth, layout: layout, seed: seed, palette: palette,
                          threadSize: threadSize, scale: scale, firelight: firelight)
-            self.loom = nil
+            isRelief = self.loom?.isRelief ?? false
+            leaveLoom()
         } else {
             made = TileCache.render(picks: first..<(first + tilePicks), cloth: cloth, layout: layout, seed: seed, palette: palette,
                                     threadSize: threadSize, scale: scale, firelight: firelight)
         }
         guard let made else { return nil }
-        keep(Tile(image: made, isRelief: false), index: index, near: index)
-        makeRelief(index, cloth: cloth, isSeen: true)
+        keep(Tile(image: made, isRelief: isRelief), index: index, near: index)
+        if !isRelief { makeRelief(index, cloth: cloth, isSeen: true) }
         return made
     }
 
     /// The tile still on the loom, woven up to `endPick`. The image has the
-    /// size of a whole tile; what lies beyond `endPick` is not drawn and is for
-    /// the caller to clip away.
+    /// size of a whole tile; what lies beyond `endPick` is for the caller to
+    /// clip away. `cloth` should go on for `Relief.reach` picks past `endPick`,
+    /// if there is to be more, or the last threads will look as if it ended there.
     func partialImage(tile index: Int, endPick: Int, cloth: Cloth, layout: Layout, seed: UInt64, palette: Palette, threadSize: CGFloat,
                       scale: CGFloat, firelight: Bool = false) -> CGImage? {
         check(layout: layout, seed: seed, palette: palette, threadSize: threadSize, scale: scale, firelight: firelight)
@@ -129,33 +147,81 @@ final class TileCache {
                      threadSize: threadSize, scale: scale, firelight: firelight)
     }
 
+    /// Adds to the tile on the loom, or begins one. A few picks are drawn as
+    /// raised thread at once; more are drawn flat, and their relief is made in
+    /// the background.
     private func weave(tile index: Int, from first: Int, to end: Int, cloth: Cloth, layout: Layout, seed: UInt64, palette: Palette,
                        threadSize: CGFloat, scale: CGFloat, firelight: Bool) -> CGImage? {
+        guard let look = signature else { return nil }
         let start = index * tilePicks
-        if var loom, loom.index == index, loom.first == first, loom.end <= end {
-            if loom.end < end {
-                TileCache.draw(picks: loom.end..<end, tileStart: start, tileEnd: start + tilePicks, in: loom.context, cloth: cloth, layout: layout, seed: seed, palette: palette,
-                               threadSize: threadSize, scale: scale, firelight: firelight)
-                guard let image = loom.context.makeImage() else { return nil }
-                loom.end = end
-                loom.image = image
-                self.loom = loom
-            }
-            return loom.image
+        var now: Loom
+        if let loom, loom.index == index, loom.first == first, loom.end <= end + 1 {
+            now = loom
+        } else {
+            leaveLoom()
+            guard let context = TileCache.canvas(picks: tilePicks, layout: layout, threadSize: threadSize, scale: scale),
+                  let blank = context.makeImage() else { return nil }
+            now = Loom(index: index, first: first, end: first, reliefEnd: first, context: context, image: blank)
         }
-        guard let context = TileCache.canvas(picks: tilePicks, layout: layout, threadSize: threadSize, scale: scale) else { return nil }
-        TileCache.draw(picks: first..<end, tileStart: start, tileEnd: start + tilePicks, in: context, cloth: cloth, layout: layout, seed: seed, palette: palette,
-                       threadSize: threadSize, scale: scale, firelight: firelight)
-        guard let image = context.makeImage() else { return nil }
-        loom = Loom(index: index, first: first, end: end, context: context, image: image)
-        return image
+        if now.end < end {
+            if now.isRelief, end - now.end <= TileCache.mostPicksAtOnce {
+                let part = TileCache.pixels(of: (now.end - start)..<(end - start), of: tilePicks, in: now.context, look: look)
+                look.relief.draw(part, start: start, cloth: cloth, into: now.context)
+                now.reliefEnd = end
+            } else {
+                TileCache.draw(picks: now.end..<end, tileStart: start, tileEnd: start + tilePicks, in: now.context, cloth: cloth, layout: layout,
+                               seed: seed, palette: palette, threadSize: threadSize, scale: scale, firelight: firelight)
+            }
+            guard let image = now.context.makeImage() else { return nil }
+            now.end = end
+            now.image = image
+        }
+        loom = now
+        if !now.isRelief, loomWork == nil { makeLoomRelief(now, cloth: cloth, look: look) }
+        return now.image
+    }
+
+    /// The pixels these picks of a tile touch. The last pick goes on to the picture's end.
+    private static func pixels(of picks: Range<Int>, of tilePicks: Int, in context: CGContext, look: Signature) -> Relief.PixelRect {
+        let px = look.pixelsPerThread, length = look.layout == .hanging ? context.height : context.width
+        let from = Int((CGFloat(picks.lowerBound) * px).rounded(.down))
+        let to = picks.upperBound == tilePicks ? length : min(Int((CGFloat(picks.upperBound) * px).rounded(.up)), length)
+        return look.layout == .hanging ? .init(x: 0, y: from, width: context.width, height: to - from)
+            : .init(x: from, y: 0, width: to - from, height: context.height)
+    }
+
+    private func makeLoomRelief(_ loom: Loom, cloth: Cloth, look: Signature) {
+        let start = loom.index * tilePicks, picks = tilePicks
+        let work = BlockOperation()
+        work.queuePriority = .veryHigh
+        work.addExecutionBlock { [weak self, unowned work] in
+            guard !work.isCancelled, let context = TileCache.canvas(picks: picks, layout: look.layout, threadSize: look.threadSize, scale: look.scale) else { return }
+            let part = TileCache.pixels(of: (loom.first - start)..<(loom.end - start), of: picks, in: context, look: look)
+            look.relief.draw(part, start: start, cloth: cloth, into: context)
+            guard !work.isCancelled, let image = context.makeImage() else { return }
+            DispatchQueue.main.async { [weak work] in
+                guard let self, let work, self.loomWork === work else { return }
+                self.loomWork = nil
+                // What was woven meanwhile is added the next time the tile is asked for.
+                self.loom = Loom(index: loom.index, first: loom.first, end: loom.end, reliefEnd: loom.end, context: context, image: image)
+                self.onArrival?()
+            }
+        }
+        loomWork = work
+        TileCache.queue.addOperation(work)
+    }
+
+    private func leaveLoom() {
+        loom = nil
+        loomWork?.cancel()
+        loomWork = nil
     }
 
     /// Makes the finished tiles on either side of `visible` ready, as many as
     /// there is room for, so that scrolling onto them costs nothing. Work for
-    /// tiles that are no longer near is given up.
+    /// tiles that are no longer near is given up. Nothing past `woven` is made.
     func prepare(around visible: ClosedRange<Int>, cloth: Cloth, layout: Layout, seed: UInt64, palette: Palette, threadSize: CGFloat,
-                 scale: CGFloat, firelight: Bool, reach: Int = 4) {
+                 scale: CGFloat, firelight: Bool, reach: Int = 4, woven: Int = .max) {
         check(layout: layout, seed: seed, palette: palette, threadSize: threadSize, scale: scale, firelight: firelight)
         self.visible = visible
         let room = min(limit, budget / max(tileBytes, 1)) - visible.count
@@ -170,7 +236,8 @@ final class TileCache {
         for index in visible where tiles[index]?.isRelief == false { makeRelief(index, cloth: cloth, isSeen: true) }
         guard reach > 0 else { return }
         for step in 1...reach {
-            for index in [visible.lowerBound - step, visible.upperBound + step] where !isRelief(tile: index) && loom?.index != index {
+            for index in [visible.lowerBound - step, visible.upperBound + step]
+            where !isRelief(tile: index) && loom?.index != index && (index + 1) * tilePicks <= woven {
                 makeRelief(index, cloth: cloth, isSeen: false)
             }
         }
@@ -209,7 +276,7 @@ final class TileCache {
             work.cancel()
             pending[index] = nil
         }
-        if let loom, !visible.contains(loom.index) { self.loom = nil }
+        if let loom, !visible.contains(loom.index) { leaveLoom() }
         figures.removeAll()
     }
 
@@ -254,7 +321,7 @@ final class TileCache {
 
     /// Drops the tile on the loom and everything being made.
     private func startAfresh() {
-        loom = nil
+        leaveLoom()
         figures.removeAll()
         pending.values.forEach { $0.cancel() }
         pending.removeAll()

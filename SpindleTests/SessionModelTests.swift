@@ -765,4 +765,64 @@ final class SessionModelTests: XCTestCase {
         model.step(now: 5)
         XCTAssertEqual(finished.count, 0, "closing early saves nothing")
     }
+
+    // MARK: Looking ahead, for drawing only
+
+    private func assertSame(_ a: Cloth, _ b: Cloth, picks: Range<Int>, file: StaticString = #filePath, line: UInt = #line) {
+        for pick in picks {
+            for at in 0..<a.across where a.color(pick: pick, at: at) != b.color(pick: pick, at: at) {
+                return XCTFail("pick \(pick) differs at \(at)", file: file, line: line)
+            }
+        }
+    }
+
+    func testLooksAheadWithoutWeavingAhead() throws {
+        let (model, narration, _) = make()
+        model.start(now: 0)
+        narration.currentWordIndex = 12
+        let now = run(model, from: 0, to: 90)
+        let state = model.viewState, ahead = try XCTUnwrap(state.ahead)
+        XCTAssertGreaterThan(state.cloth.endPick, 300)
+        XCTAssertEqual(ahead.endPick, state.cloth.endPick + Relief.reach)
+        assertSame(ahead, state.cloth, picks: 0..<state.cloth.endPick)
+        model.save()
+        XCTAssertEqual(try XCTUnwrap(saves.last).cloth, state.cloth, "what is only looked at is not kept")
+        narration.currentWordIndex = 13
+        run(model, from: now, to: now + 10)
+        assertSame(ahead, model.viewState.cloth, picks: 0..<ahead.endPick)
+    }
+
+    func testLooksPastTheEndOfTheStory() throws {
+        let (model, narration, _) = make()
+        model.start(now: 0)
+        narration.currentWordIndex = 19
+        let now = run(model, from: 0, to: 120)
+        XCTAssertEqual(model.viewState.cloth.endPick, 608)
+        let ahead = try XCTUnwrap(model.viewState.ahead)
+        XCTAssertEqual(ahead.endPick, 608 + Relief.reach)
+        narration.isFinished = true
+        run(model, from: now, to: now + 120, by: 0.25)
+        XCTAssertGreaterThanOrEqual(model.viewState.cloth.endPick, ahead.endPick)
+        assertSame(ahead, model.viewState.cloth, picks: 0..<ahead.endPick)
+    }
+
+    func testTurningLooksAheadTheNewWay() throws {
+        let (model, narration, _) = make()
+        model.start(now: 0)
+        narration.currentWordIndex = 3
+        run(model, from: 0, to: 60)
+        var turned = Weaver(seed: 11, pack: greek, layout: .hanging, story: story)
+        turned.advance(throughWord: 3)
+        model.turn(to: .frieze)
+        model.take(turned.turned(to: .frieze))
+        XCTAssertEqual(model.viewState.layout, .frieze)
+        let ahead = try XCTUnwrap(model.viewState.ahead)
+        XCTAssertEqual(ahead.across, model.viewState.cloth.across)
+        XCTAssertEqual(ahead.endPick, model.viewState.cloth.endPick + Relief.reach)
+    }
+
+    func testAClothTakenUpAgainLooksAheadBeforeItStarts() {
+        let (model, _, _) = make(loom: true)
+        XCTAssertEqual(model.viewState.ahead?.endPick, Relief.reach)
+    }
 }

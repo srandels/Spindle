@@ -4,6 +4,11 @@ import LoomKit
 /// Everything the cloth view needs to draw one frame.
 struct ClothViewState {
     var cloth: Cloth
+    /// The same cloth woven `Relief.reach` picks further. How a thread looks
+    /// depends on picks still to come, so the last ones are drawn from this and
+    /// never change afterwards. For drawing only: what lies beyond `cloth` is
+    /// never shown. Nil if `cloth` is all there is.
+    var ahead: Cloth?
     var scenes: [WovenScene] = []
     var layout: Layout
     var seed: UInt64

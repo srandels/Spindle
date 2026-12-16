@@ -182,6 +182,47 @@ final class TileCacheTests: XCTestCase {
         XCTAssertEqual(cache.count, 1)
     }
 
+    private func part(_ end: Int, from cache: TileCache, _ cloth: Cloth) -> CGImage? {
+        cache.partialImage(tile: 1, endPick: end, cloth: cloth, layout: .hanging, seed: 1, palette: palette, threadSize: 2, scale: 1)
+    }
+
+    func testWovenPickByPickIsTheSameAsWovenAtOnce() throws {
+        let cache = TileCache(), c = cloth(.hanging, picks: 200)
+        let whole = try XCTUnwrap(Relief(layout: .hanging, seed: 1, palette: palette, firelight: false, pixelsPerThread: 2).image(picks: 64..<128, cloth: c))
+        for end in 65...128 {
+            let picture = part(end, from: cache, c)
+            XCTAssertTrue(cache.isRelief(tile: 1), "to pick \(end)")
+            XCTAssertEqual(pixels(picture, rows: (end - 64) * 2), pixels(whole, rows: (end - 64) * 2), "to pick \(end)")
+        }
+        let finished = tile(1, from: cache, c)
+        XCTAssertTrue(cache.isRelief(tile: 1), "finished as it was begun, with nothing to draw again")
+        XCTAssertEqual(pixels(finished, rows: 128), pixels(whole, rows: 128))
+    }
+
+    func testTakingUpAClothDoesNotDrawItAllAtOnce() throws {
+        let cache = TileCache(), c = cloth(.hanging, picks: 200)
+        let arrived = expectation(description: "the relief")
+        cache.onArrival = { arrived.fulfill() }
+        XCTAssertNotNil(part(124, from: cache, c))
+        XCTAssertFalse(cache.isRelief(tile: 1))
+        wait(for: [arrived], timeout: 20)
+        let whole = try XCTUnwrap(Relief(layout: .hanging, seed: 1, palette: palette, firelight: false, pixelsPerThread: 2).image(picks: 64..<128, cloth: c))
+        XCTAssertEqual(pixels(part(124, from: cache, c), rows: 120), pixels(whole, rows: 120))
+        XCTAssertTrue(cache.isRelief(tile: 1))
+        // And it is added to from there.
+        XCTAssertEqual(pixels(part(126, from: cache, c), rows: 124), pixels(whole, rows: 124))
+        XCTAssertTrue(cache.isRelief(tile: 1))
+    }
+
+    func testNothingNotYetWovenIsMadeReady() {
+        let cache = TileCache(), c = cloth(.hanging, picks: 640)
+        _ = tile(1, from: cache, c)
+        cache.prepare(around: 1...1, cloth: c, layout: .hanging, seed: 1, palette: palette, threadSize: 2, scale: 1, firelight: false, reach: 3, woven: 200)
+        waitUntil("those before") { (0...2).allSatisfy { cache.isRelief(tile: $0) } }
+        RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+        XCTAssertEqual(cache.count, 3)
+    }
+
     func testFigureShapeHasOnlyItsOwnWovenThreads() {
         var c = Cloth(across: 240)
         for p in 0..<20 { c.append(pick: (0..<240).map { (10..<14).contains($0) && p >= 4 ? .glaze : .clay }) }
