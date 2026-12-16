@@ -11,3 +11,6 @@ __pycache__/
 Config/Local.xcconfig
 # Apple API keys live in ~/private_keys, never here.
 *.p8
+
+# Long passages of a 1916 translation that may still be in copyright in some countries. Kept on the owner's Mac only.
+research_notes/Norse look for Spindle/brodeur_passages.md
