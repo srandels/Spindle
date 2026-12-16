@@ -12,6 +12,8 @@ struct RootView: View {
         case gallery
         case settings
         case detail(GalleryItem)
+        /// A cloth somebody gave, not kept yet.
+        case gift(GalleryItem)
 
         enum Way { case home, gallery }
 
@@ -22,6 +24,7 @@ struct RootView: View {
             case .gallery: return "gallery"
             case .settings: return "settings"
             case .detail(let item): return "detail-\(item.id)"
+            case .gift(let item): return "gift-\(item.id)"
             }
         }
     }
@@ -34,13 +37,17 @@ struct RootView: View {
     @State private var previews = HomePreviews()
     @State private var loadFailed = false
     @State private var sleep = SleepSetting.off
+    @Environment(\.modelContext) private var modelContext
+    /// A cloth that came while a story was being told. Nothing interrupts a story.
+    @State private var waiting: GivenCloth?
+    @State private var giftUnreadable = false
 
     var body: some View {
         ZStack {
             ClayGrain().ignoresSafeArea()
             switch screen {
             case .home:
-                HomeView(entries: entries, packs: packs, previews: previews, message: loadFailed ? HomeModel.loadFailureMessage : nil, sleep: $sleep,
+                HomeView(entries: entries, packs: packs, previews: previews, message: loadFailed ? HomeModel.loadFailureMessage : giftUnreadable ? "The cloth you were given could not be unrolled." : nil, sleep: $sleep,
                          onPick: { entry, layout in go(.session(entry, layout, nil, back: .home)) },
                          onCarryOn: { entry, saved in go(.session(entry, saved.clothLayout, saved, back: .home)) },
                          onGallery: { go(.gallery) },
@@ -48,7 +55,7 @@ struct RootView: View {
                     .transition(.cloth(reduceMotion: reduceMotion))
             case .session(let entry, let layout, let saved, let back):
                 SessionView(entry: entry, layout: layout, resuming: saved, sleep: $sleep,
-                            onClose: { go(back == .home ? .home : .gallery) })
+                            onClose: { leaveSession(to: back == .home ? .home : .gallery) })
                     .id(screen.key)
                     .transition(.cloth(reduceMotion: reduceMotion))
             case .gallery:
@@ -58,14 +65,22 @@ struct RootView: View {
                 SettingsView(onBack: { go(.home) })
                     .transition(.cloth(reduceMotion: reduceMotion))
             case .detail(let item):
-                GalleryDetailView(item: item, palette: GalleryPalette.palette(forStyleID: item.saved.styleID, packs: packs),
+                GalleryDetailView(item: item, palette: GalleryPalette.palette(for: item.saved, packs: packs),
                                   tuning: GalleryTuning.tuning(forStyleID: item.saved.styleID, packs: packs),
                                   onClose: { go(.gallery) }, onCarryOn: entry(for: item).map { entry in
                     { go(.session(entry, item.layout, item.saved, back: .gallery)) }
                 })
+                    .id(screen.key)
+                    .transition(.cloth(reduceMotion: reduceMotion))
+            case .gift(let item):
+                GalleryDetailView(item: item, palette: GalleryPalette.palette(for: item.saved, packs: packs),
+                                  tuning: GalleryTuning.tuning(forStyleID: item.saved.styleID, packs: packs),
+                                  onClose: { go(.home) }, onKeep: { keep(item) })
+                    .id(screen.key)
                     .transition(.cloth(reduceMotion: reduceMotion))
             }
         }
+        .onOpenURL(perform: receive)
         .task {
             guard entries.isEmpty else { return }
             let packs = packs
@@ -80,7 +95,36 @@ struct RootView: View {
         item.saved.isFinished ? nil : HomeModel.entry(forStory: item.saved.storyID, styleID: item.saved.styleID, in: entries)
     }
 
-    private func go(_ next: Screen) {
+    private func receive(_ url: URL) {
+        guard let given = try? GivenCloth.open(url) else {
+            giftUnreadable = true
+            if case .session = screen { return }
+            return go(.home, unreadable: true)
+        }
+        if case .session = screen { waiting = given } else { show(given) }
+    }
+
+    /// Unrolls a cloth that came, or the one already kept if it is the same.
+    private func show(_ given: GivenCloth) {
+        waiting = nil
+        let kept = given.alreadyKept(in: modelContext), saved = kept ?? SavedTapestry(gift: given, now: Date())
+        guard let picture = ClothImage.image(fromThumbnail: saved.thumbnail) else { return }
+        let item = GalleryItem(saved: saved, picture: picture)
+        go(kept == nil ? .gift(item) : .detail(item))
+    }
+
+    private func keep(_ item: GalleryItem) {
+        modelContext.insert(item.saved)
+        try? modelContext.save()
+        go(.gallery)
+    }
+
+    private func leaveSession(to next: Screen) {
+        if let waiting { show(waiting) } else { go(giftUnreadable ? .home : next, unreadable: giftUnreadable) }
+    }
+
+    private func go(_ next: Screen, unreadable: Bool = false) {
+        giftUnreadable = unreadable
         withAnimation(.cloth(reduceMotion: reduceMotion)) { screen = next }
     }
 }

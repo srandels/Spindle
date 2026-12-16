@@ -30,7 +30,7 @@ Given one task from the plan, read this file, that task, and the Interfaces bloc
 | `Spindle/Haptics/` | Core Haptics. |
 | `Spindle/Session/` | The session model that ties narration to weaving; sleep timer. |
 | `Spindle/Screens/` | Home, session, controls, gallery, settings. |
-| `Spindle/Store/` | SwiftData model for saved tapestries. |
+| `Spindle/Store/` | SwiftData model for saved tapestries, and the file a tapestry is given away in. |
 | `SpindleTests/` | App unit tests. |
 | `scripts/` | Developer-side tools: checks, installing on a phone, motif export, narration. Not shipped. |
 | `docs/contributing/` | One guide for each kind of contribution, and one for forks. |
@@ -49,10 +49,10 @@ Given one task from the plan, read this file, that task, and the Interfaces bloc
 - The cloth is woven in registers, hanging by default (240 threads across, 152 picks a scene) or as a frieze (178 across, 236 picks a scene). A scene panel is 224 by 128 threads. Palette: Clay `#C2622D`, Glaze `#1B1410`, Slip `#EAD9B5`, Added red `#7B2A22`, Kiln `#120D0A`, Parchment `#CDB68C`.
 - All text is IM Fell DW Pica, sized through Dynamic Type. Small print is `Theme.faint`, never a shade of its own. No text on the tapestry.
 - The app looks the same in every tradition. A tradition shows in its cloth, its music, its voices and a strip of its border on Home.
-- No stock system chrome: no navigation bars, sheets, pill buttons, sliders or SF Symbols. Controls are real SwiftUI controls with custom styles, 44 pt targets and VoiceOver labels.
+- No stock system chrome: no navigation bars, sheets, pill buttons, sliders or SF Symbols. The one exception is Apple's share sheet, opened only from "Give a copy" in the Gallery. Controls are real SwiftUI controls with custom styles, 44 pt targets and VoiceOver labels.
 - Touch never changes what is woven and never pauses or seeks narration. No rewards, scores or prompts: the app never mentions a hidden detail.
 - Reduce Motion: no ripple, no breath, a steady light; the weave arrives in whole columns.
-- `ThreadColor` raw values and the `Cloth` encoding are stored on users' devices. Never change them incompatibly.
+- `ThreadColor` raw values and the `Cloth` encoding are stored on users' devices, and so are `.tapestry` files people have given each other. Never change them incompatibly.
 - Recorded fingerprints never change, unless the pull request is about how Greek looks and says so. Something new has none yet, and that is no failure.
 - The coverage floor in `Packs/coverage-floor.txt` may go up and never down.
 - Every recording has credits that say who speaks and whether the voice was generated. It is AAC, mono, at most 12 MB, with one timing for each word. If a story's words change, its recording is removed or made again in the same pull request.

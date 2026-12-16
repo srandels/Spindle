@@ -47,6 +47,12 @@ enum GalleryLayout {
 }
 
 enum GalleryPalette {
+    /// A gift whose tradition is not in this app keeps the colours it came in.
+    static func palette(for saved: SavedTapestry, packs: [Pack]) -> Palette? {
+        if let brought = saved.broughtPalette, !packs.contains(where: { $0.style.id == saved.styleID }) { return brought }
+        return palette(forStyleID: saved.styleID, packs: packs)
+    }
+
     /// The colours a kept cloth was woven in. If its tradition is no longer in
     /// the app, the first one's: a cloth always opens. Nil only with no packs at all.
     static func palette(forStyleID id: String, packs: [Pack]) -> Palette? {
@@ -194,8 +200,7 @@ struct GalleryView: View {
     }
 
     private func caption(_ item: GalleryItem) -> String {
-        let day = GalleryDate.label(for: item.saved.date, now: Date(), calendar: .current)
-        return item.saved.isFinished ? day : "\(day), unfinished"
+        GalleryCaption.text(for: item.saved, now: Date(), calendar: .current)
     }
 
     private func remove(_ item: GalleryItem) {

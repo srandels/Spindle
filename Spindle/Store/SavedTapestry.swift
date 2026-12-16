@@ -27,6 +27,10 @@ final class SavedTapestry {
     var isFinished: Bool = true
     /// Seconds into the telling, to take an unfinished one up from.
     var position: Double = 0
+    /// The day it was woven, if somebody gave it: `date` is then the day it came.
+    var wovenOn: Date?
+    /// A gift's own colours, for when its tradition is not in this app.
+    var ownPalette: Data?
 
     init(_ finished: WovenTapestry, palette: Palette, date: Date) {
         id = finished.id
@@ -42,6 +46,22 @@ final class SavedTapestry {
         thumbnailPicks = finished.cloth.endPick
         isFinished = finished.isFinished
         position = finished.position
+    }
+
+    /// A cloth somebody gave.
+    convenience init(gift: GivenCloth, now: Date) {
+        self.init(WovenTapestry(storyID: gift.storyID, title: gift.title, seed: gift.seed, styleID: gift.styleID, layout: gift.layout,
+                                cloth: gift.cloth, scenes: []), palette: gift.palette, date: now)
+        var noon = gift.woven
+        noon.hour = 12
+        wovenOn = Calendar(identifier: .gregorian).date(from: noon)
+        ownPalette = try? JSONEncoder().encode([gift.palette.day, gift.palette.firelight])
+    }
+
+    /// The colours it came with. Nil for a cloth woven here.
+    var broughtPalette: Palette? {
+        guard let ownPalette, let colours = try? JSONDecoder().decode([[UInt32]].self, from: ownPalette), colours.count == 2 else { return nil }
+        return try? Palette(day: colours[0], firelight: colours[1])
     }
 
     /// More picks than a Gallery cell shows: the picture holds no more than this,
@@ -118,5 +138,20 @@ enum GalleryDate {
             formatter.dateFormat = "d MMMM"
         }
         return formatter.string(from: date)
+    }
+}
+
+enum GalleryCaption {
+    static func text(for saved: SavedTapestry, now: Date, calendar: Calendar) -> String {
+        if let woven = saved.wovenOn {
+            let formatter = DateFormatter()
+            formatter.calendar = calendar
+            formatter.timeZone = calendar.timeZone
+            formatter.locale = Locale(identifier: "en_GB")
+            formatter.dateFormat = calendar.isDate(woven, equalTo: now, toGranularity: .year) ? "d MMMM" : "d MMMM yyyy"
+            return "A gift, woven \(formatter.string(from: woven))"
+        }
+        let day = GalleryDate.label(for: saved.date, now: now, calendar: calendar)
+        return saved.isFinished ? day : "\(day), unfinished"
     }
 }
