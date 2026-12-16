@@ -28,9 +28,8 @@ final class HomeModelTests: XCTestCase {
         func page(_ w: CGFloat, _ h: CGFloat, large: Bool = false) -> HomePage { HomePage(size: CGSize(width: w, height: h), largestLetters: large) }
         XCTAssertEqual(page(393, 800), HomePage(columns: 1, picture: 78, tonight: 140))
         XCTAssertEqual(page(800, 393), HomePage(columns: 2, picture: 78, tonight: 100))
-        for ipad in [page(820, 1140), page(1180, 780), page(744, 1090), page(1133, 700)] {
-            XCTAssertEqual(ipad, HomePage(columns: 2, picture: 150, tonight: 200))
-        }
+        for upright in [page(820, 1140), page(744, 1090)] { XCTAssertEqual(upright, HomePage(columns: 2, picture: 150, tonight: 200)) }
+        for onItsSide in [page(1180, 780), page(1133, 700)] { XCTAssertEqual(onItsSide, HomePage(columns: 2, picture: 150, tonight: 150)) }
         XCTAssertEqual(page(400, 1140).columns, 1)
         XCTAssertEqual(page(400, 1140).picture, 78)
         XCTAssertEqual(page(820, 1140, large: true), HomePage(columns: 1, picture: 150, tonight: 200), "the largest letters need the whole width")

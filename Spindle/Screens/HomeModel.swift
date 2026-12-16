@@ -37,8 +37,9 @@ extension HomePage {
     init(size: CGSize, largestLetters: Bool) {
         let landscape = size.width > size.height
         if min(size.width, size.height) >= 600 {
-            // Pictures large enough to choose a story by.
-            self.init(columns: largestLetters ? 1 : 2, picture: 150, tonight: 200)
+            // Pictures large enough to choose a story by. On its side there is
+            // less height, and tonight's must not push the others off the page.
+            self.init(columns: largestLetters ? 1 : 2, picture: 150, tonight: landscape ? 150 : 200)
         } else {
             self.init(columns: landscape ? 2 : 1, picture: 78, tonight: landscape ? 100 : 140)
         }
