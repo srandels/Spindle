@@ -624,10 +624,10 @@ enum Folk {
                 // Loose, in waves.
                 for dx in [-2.4, 1.2] {
                     let wave: [Point] = (0...22).map { i in
-                let sway: Double = 1.5 * sin(Double(i) * 1.1)
-                return along(Double(i) / 23) + P(dx + sway, 0)
-            }
-            k.line(wave, 1, dx < 0 ? .glaze : .red)
+                        let sway: Double = 1.5 * sin(Double(i) * 1.1)
+                        return along(Double(i) / 23) + P(dx + sway, 0)
+                    }
+                    k.line(wave, 1, dx < 0 ? .glaze : .red)
                 }
             default:
                 k.line(fall, 1, .red)
