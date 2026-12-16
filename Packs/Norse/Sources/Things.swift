@@ -428,7 +428,11 @@ enum Things {
         case 1:
             // Long swells, one line under another.
             for (n, y) in [-4.0, 0.4, 4.6].enumerated() {
-                k.line((0...53).map { P(-106 + Double($0) * 4, y + 2 * sin(Double($0) * 0.58 + Double(n) * 2)) }, 1.6, n == 1 ? .red : .glaze)
+                let wave: [Point] = (0...53).map { i in
+                let turn: Double = Double(i) * 0.58 + Double(n) * 2
+                return P(-106 + Double(i) * 4, y + 2 * sin(turn))
+            }
+            k.line(wave, 1.6, n == 1 ? .red : .glaze)
             }
             return k.done()
         case 2:
