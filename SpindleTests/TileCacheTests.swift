@@ -98,6 +98,90 @@ final class TileCacheTests: XCTestCase {
         wait(for: [ready], timeout: 5)
     }
 
+    // MARK: Relief, made in the background
+
+    private func tile(_ index: Int, from cache: TileCache, _ cloth: Cloth, threadSize: CGFloat = 2) -> CGImage? {
+        cache.image(tile: index, cloth: cloth, layout: .hanging, seed: 1, palette: palette, threadSize: threadSize, scale: 1)
+    }
+
+    private func ready(_ visible: ClosedRange<Int>, in cache: TileCache, _ cloth: Cloth, reach: Int = 4) {
+        cache.prepare(around: visible, cloth: cloth, layout: .hanging, seed: 1, palette: palette, threadSize: 2, scale: 1, firelight: false, reach: reach)
+    }
+
+    /// The size of one tile at two pixels a thread.
+    private let tileBytes = 480 * 4 * 129
+
+    private func waitUntil(_ what: String, _ isSo: @escaping () -> Bool) {
+        wait(for: [expectation(for: NSPredicate { _, _ in isSo() }, evaluatedWith: nil)], timeout: 20)
+        XCTAssertTrue(isSo(), what)
+    }
+
+    func testATileNotReadyIsShownFlatAtOnce() throws {
+        let cache = TileCache(), c = cloth(.hanging, picks: 256)
+        let arrived = expectation(description: "the relief")
+        cache.onArrival = { arrived.fulfill() }
+        let flat = try XCTUnwrap(tile(1, from: cache, c))
+        XCTAssertFalse(cache.isRelief(tile: 1))
+        XCTAssertFalse(cache.isReady(1...1))
+        wait(for: [arrived], timeout: 20)
+        XCTAssertTrue(cache.isRelief(tile: 1))
+        XCTAssertTrue(cache.isReady(1...1))
+        let relief = try XCTUnwrap(tile(1, from: cache, c))
+        XCTAssertEqual(relief.width, flat.width)
+        XCTAssertEqual(relief.height, flat.height)
+        XCTAssertNotEqual(pixels(relief, rows: 20), pixels(flat, rows: 20))
+    }
+
+    func testHoldsNoMoreThanItsBudget() {
+        let cache = TileCache(budget: 5 * tileBytes), c = cloth(.hanging, picks: 640)
+        for index in 0...9 {
+            XCTAssertNotNil(tile(index, from: cache, c))
+            XCTAssertLessThanOrEqual(cache.bytes, 5 * tileBytes)
+        }
+        XCTAssertEqual(cache.count, 5)
+        waitUntil("the ones held are made in relief") { (5...9).allSatisfy { cache.isRelief(tile: $0) } }
+        XCTAssertEqual(cache.count, 5, "and no others come back")
+    }
+
+    func testWhatIsOnScreenIsNeverLetGo() {
+        let cache = TileCache(budget: 3 * tileBytes), c = cloth(.hanging, picks: 640)
+        ready(2...5, in: cache, c)
+        for index in 2...5 { _ = tile(index, from: cache, c) }
+        waitUntil("all are ready") { cache.isReady(2...5) }
+        XCTAssertTrue((2...5).allSatisfy { cache.isRelief(tile: $0) })
+        XCTAssertEqual(cache.count, 4)
+    }
+
+    func testReadyingNeighboursKeepsToTheBudget() {
+        let cache = TileCache(budget: 6 * tileBytes), c = cloth(.hanging, picks: 1_280)
+        for index in 8...9 { _ = tile(index, from: cache, c) }
+        ready(8...9, in: cache, c)
+        waitUntil("the neighbours there is room for") { (6...11).allSatisfy { cache.isRelief(tile: $0) } }
+        RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+        XCTAssertEqual(cache.count, 6)
+    }
+
+    func testLettingGoKeepsOnlyWhatIsOnScreen() {
+        let cache = TileCache(), c = cloth(.hanging, picks: 640)
+        for index in 0...9 { _ = tile(index, from: cache, c) }
+        XCTAssertEqual(cache.count, 10)
+        cache.letGo(except: 3...4)
+        XCTAssertEqual(cache.count, 2)
+        waitUntil("what stays is still made ready") { cache.isReady(3...4) }
+        RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+        XCTAssertEqual(cache.count, 2, "late tiles do not come back")
+    }
+
+    func testLateTilesForAnOldLookAreIgnored() {
+        let cache = TileCache(), c = cloth(.hanging, picks: 256)
+        _ = tile(0, from: cache, c, threadSize: 3)
+        XCTAssertEqual(tile(0, from: cache, c, threadSize: 2)?.width, 480)
+        waitUntil("the new one") { cache.isRelief(tile: 0) }
+        RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+        XCTAssertEqual(tile(0, from: cache, c, threadSize: 2)?.width, 480)
+        XCTAssertEqual(cache.count, 1)
+    }
+
     func testFigureShapeHasOnlyItsOwnWovenThreads() {
         var c = Cloth(across: 240)
         for p in 0..<20 { c.append(pick: (0..<240).map { (10..<14).contains($0) && p >= 4 ? .glaze : .clay }) }

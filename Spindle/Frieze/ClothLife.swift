@@ -74,7 +74,7 @@ final class ClothClock {
     deinit { driver.stop() }
 }
 
-/// The weave's own sheen, the ripples under fingers, and the cloth's life. If
+/// The ripples under fingers, and the cloth's life. If
 /// there is a clock only this is redrawn as it ticks, never the cloth.
 struct WeaveEffect: ViewModifier {
     let state: ClothViewState
