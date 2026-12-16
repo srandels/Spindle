@@ -1,0 +1,157 @@
+import CoreGraphics
+import Foundation
+import LoomKit
+
+typealias V3 = SIMD3<Float>
+struct Rng { var s: UInt64
+  mutating func next() -> Float { s &+= 0x9E3779B97F4A7C15; var z = s; z = (z ^ (z >> 30)) &* 0xBF58476D1CE4E5B9; z = (z ^ (z >> 27)) &* 0x94D049BB133111EB; return Float((z ^ (z >> 31)) >> 40) / Float(1 << 24) }
+  mutating func r(_ a: Float, _ b: Float) -> Float { a + (b - a) * next() } }
+nonisolated(unsafe) var SEED: UInt64 = 7
+func hash(_ a: Int, _ b: Int) -> Float { var r = Rng(s: (UInt64(bitPattern: Int64(a)) &* 0xD6E8FEB86659FD93) ^ (UInt64(bitPattern: Int64(b)) &* 0xA0761D6478BD642F) ^ (SEED &* 0xE7037ED1A0B428DB)); return r.next() }
+func noise(_ x: Float, _ y: Float) -> Float { let i = Int(x.rounded(.down)), j = Int(y.rounded(.down)); var f = x - Float(i), g = y - Float(j); f = f*f*(3-2*f); g = g*g*(3-2*g)
+  return (hash(i,j)*(1-f)+hash(i+1,j)*f)*(1-g)+(hash(i,j+1)*(1-f)+hash(i+1,j+1)*f)*g }
+func rgb(_ h: UInt32) -> V3 { V3(Float(h >> 16 & 255), Float(h >> 8 & 255), Float(h & 255)) / 255 }
+func lin(_ c: V3) -> V3 { V3(powf(c.x,2.2), powf(c.y,2.2), powf(c.z,2.2)) }
+func unlin(_ c: V3) -> V3 { V3(powf(max(c.x,0),1/2.2), powf(max(c.y,0),1/2.2), powf(max(c.z,0),1/2.2)) }
+
+/// Throwaway: finished cloth with raised stitches. `px` is screen pixels to a thread, `ss` the supersampling.
+func embroider(cloth: Cloth, picks: Range<Int>, palette: Palette, seed: UInt64, px: Float, ss: Int, outW: Int, outH: Int, woven: Bool) -> CGImage {
+  let T = px * Float(ss), W = outW * ss, H = outH * ss
+  let gw = cloth.across, gh = picks.count, P0 = picks.lowerBound, F0 = Float(picks.lowerBound)
+  SEED = seed
+  var g = [UInt8](repeating: 0, count: gw * gh)
+  for y in 0..<gh { for x in 0..<gw { g[y*gw+x] = cloth.color(pick: picks.lowerBound + y, at: x).rawValue } }
+  func at(_ x: Int, _ y: Int) -> UInt8 { g[min(max(y,0),gh-1)*gw + min(max(x,0),gw-1)] }
+  // Distance to the nearest thread of another colour.
+  var D = [Float](repeating: 99, count: gw*gh)
+  for y in 0..<gh { for x in 0..<gw { let c = at(x,y); if c == 0 { D[y*gw+x] = 0; continue }
+    var best: Float = 8; for j in -7...7 { for i in -7...7 where at(x+i,y+j) != c { best = min(best, sqrtf(Float(i*i+j*j))) } }; D[y*gw+x] = best } }
+  // Which way the shape runs: smoothed structure tensor.
+  var a = [Float](repeating: 0, count: gw*gh), b = a, c2 = a
+  for y in 0..<gh { for x in 0..<gw { let c = at(x,y); func m(_ i: Int,_ j: Int) -> Float { at(x+i,y+j) == c ? 1 : 0 }
+    let gx = m(1,0)-m(-1,0) + 0.5*(m(1,1)-m(-1,1)+m(1,-1)-m(-1,-1)), gy = m(0,1)-m(0,-1) + 0.5*(m(1,1)-m(1,-1)+m(-1,1)-m(-1,-1))
+    a[y*gw+x] = gx*gx; b[y*gw+x] = gx*gy; c2[y*gw+x] = gy*gy } }
+  func blur(_ v: [Float], _ s: Float) -> [Float] { let r = Int(s*2.5); let k = (-r...r).map { expf(-Float($0*$0)/(2*s*s)) }; let t = k.reduce(0,+); var h = v, o = v
+    for y in 0..<gh { for x in 0..<gw { var q: Float = 0; for i in -r...r { q += k[i+r]*v[y*gw+min(max(x+i,0),gw-1)] }; h[y*gw+x] = q/t } }
+    for y in 0..<gh { for x in 0..<gw { var q: Float = 0; for i in -r...r { q += k[i+r]*h[min(max(y+i,0),gh-1)*gw+x] }; o[y*gw+x] = q/t } }; return o }
+  let A = blur(a,2.2), B = blur(b,2.2), C = blur(c2,2.2)
+  // How much of its own colour is about each thread (of 81), so small details never fray.
+  var mass = [Int](repeating: 0, count: gw*gh), tight = [Bool](repeating: false, count: gw*gh)
+  for y in 0..<gh { for x in 0..<gw { let c = at(x,y)
+    if c == 0 { tight[y*gw+x] = (at(x-1,y) != 0 && at(x+1,y) != 0) || (at(x,y-1) != 0 && at(x,y+1) != 0); continue }
+    for j in -4...4 { for i in -4...4 where x+i>=0 && x+i<gw && y+j>=0 && y+j<gh && at(x+i,y+j) == c { mass[y*gw+x] += 1 } } } }
+
+  var hgt = [Float](repeating: 0, count: W*H), col = [V3](repeating: .zero, count: W*H), tan = [SIMD2<Float>](repeating: .zero, count: W*H), gloss = [Float](repeating: 0, count: W*H)
+  let base = ThreadColor.allCases.map { lin(rgb(palette.hex($0))) }
+  func worn(_ x: Float, _ y: Float) -> Bool { false }
+  // The ground: an over-and-under weave, with streaks where the dye lot changes.
+  hgt.withUnsafeMutableBufferPointer { hp in col.withUnsafeMutableBufferPointer { cp in tan.withUnsafeMutableBufferPointer { tp in gloss.withUnsafeMutableBufferPointer { gp in
+    let hp = hp, cp = cp, tp = tp, gp = gp
+    DispatchQueue.concurrentPerform(iterations: H) { Y in
+      for X in 0..<W { let fx = Float(X)/T, fy = Float(Y)/T
+        let wx = fx + (noise(fx*0.5, (fy+F0)*0.12)-0.5)*0.35, wy = fy + (noise(fx*0.12+9, (fy+F0)*0.5)-0.5)*0.45
+        let i = Int(wx.rounded(.down)), j = Int(wy.rounded(.down)), u = wx-Float(i)-0.5, v = wy-Float(j)-0.5
+        let over = (i+j+P0) & 1 == 0
+        let across = over ? v : u, along = over ? u : v
+        let h = 0.42*sqrtf(max(0, 1-4*across*across*0.92)) * (0.55+0.45*cosf(along * .pi))
+        let streak = 0.86 + 0.2*noise(fx*0.035+3, (fy+F0)*1.1) + 0.12*(hash(i/2, j+P0)-0.5)
+        let cell = min(max(Int(fy),0),gh-1)*gw + min(max(Int(fx),0),gw-1), c = Int(g[cell]), o = Y*W+X
+        if c == 0 || (worn(fx,fy) && D[cell] > 1.3 && mass[cell] > 34) { hp[o] = h; cp[o] = base[0]*(over ? 1.05 : 0.88)*streak; tp[o] = over ? SIMD2(1,0) : SIMD2(0,1); gp[o] = 0.15 }
+        else { hp[o] = 0.35; cp[o] = base[c]*0.55; gp[o] = 0 }
+      } } } } } }
+  // One strand from p to q: a twisted cord, bowed up in the middle, its ends going down into the cloth.
+  func strand(_ p: SIMD2<Float>, _ q: SIMD2<Float>, r: Float, z0: Float, z1: Float, bow: Float, colour: V3, shine: Float, ply: Float = 1, loose: Bool = false) {
+    let d = q-p, L = max(sqrtf(d.x*d.x+d.y*d.y), 1e-3), t = d/L, n = SIMD2(-t.y,t.x)
+    let x0 = max(Int((min(p.x,q.x)-r)*T),0), x1 = min(Int((max(p.x,q.x)+r)*T)+1,W-1), y0 = max(Int((min(p.y,q.y)-r)*T),0), y1 = min(Int((max(p.y,q.y)+r)*T)+1,H-1)
+    guard x0 <= x1, y0 <= y1 else { return }
+    for Y in y0...y1 { for X in x0...x1 { let w = SIMD2((Float(X)+0.5)/T,(Float(Y)+0.5)/T)-p
+      let s = w.x*t.x+w.y*t.y, e = w.x*n.x+w.y*n.y, over = max(max(-s, s-L),0), dist = sqrtf(e*e+over*over)
+      if dist >= r { continue }
+      if !loose { let gx = (Float(X)+0.5)/T, gy = (Float(Y)+0.5)/T, cx = min(Int(gx),gw-1), cy = min(Int(gy),gh-1), u = gx-Float(cx), v = gy-Float(cy)
+        if tight[cy*gw+cx] && (u > 0.1 || at(cx-1,cy) == 0) && (u < 0.9 || at(cx+1,cy) == 0) && (v > 0.1 || at(cx,cy-1) == 0) && (v < 0.9 || at(cx,cy+1) == 0) { continue } }
+      let f = min(max(s/L,0),1), k = e/r
+      let twist = sinf((s*5.2 + k*1.5) * ply) * 0.5 + 0.5
+      let h = z0+(z1-z0)*f + bow*sinf(f * .pi) + r*sqrtf(1-dist*dist/(r*r))*1.1 + (ply > 0 ? 0.05*twist : 0)
+      let o = Y*W+X; if h > hgt[o] { hgt[o] = h; col[o] = colour*(ply > 0 ? 0.86+0.22*twist : 1); tan[o] = t; gloss[o] = shine } } } }
+  func own(_ x: Int, _ y: Int, _ salt: UInt64) -> Rng { Rng(s: (seed &* 0x9E3779B97F4A7C15) ^ (UInt64(P0+y) &* 0xC2B2AE3D27D4EB4F) ^ (UInt64(x) &* 0x165667B19E3779F9) ^ salt) }
+  // Dark thread is glossier, or its rows are lost at arm's length.
+  let sheen: [Float] = base.map { 0.6 + 1.5*max(0, 1-($0*V3(0.21,0.72,0.07)).sum()*14) }
+  for y in 0..<gh { for x in 0..<gw { let o = y*gw+x, c = g[o]; if c == 0 { continue }
+    var rng = own(x,y,1)
+    let deep = D[o], fine = deep <= 1.01
+    let wide = (0..<1).contains(0) && { () -> Bool in for (i,j) in [(1,0),(-1,0),(0,1),(0,-1),(1,1),(-1,-1),(1,-1),(-1,1)] where x+i>=0 && x+i<gw && y+j>=0 && y+j<gh && g[(y+j)*gw+x+i]==c && D[(y+j)*gw+x+i] > 1.3 { return true }; return false }() || deep > 1.3
+    if woven && wide {
+      // Brocade: floats lie along their own row, tied down at staggered places.
+      if worn(Float(x),Float(y)), mass[o] > 34, hash(x/3,P0+y) < 0.45 { continue }
+      let span = 6, phase = ((x + (P0+y)*2 + Int(hash(P0+y,77)*1.6)) % span + span) % span
+      let left = x == 0 || g[o-1] != c
+      if phase == 0 || left {
+        var e = x + 1; while e < gw && g[y*gw+e] == c && ((e + (P0+y)*2 + Int(hash(P0+y,77)*1.6)) % span) != 0 { e += 1 }
+        let mid = min((x+e)/2, gw-1), dd = D[y*gw+mid], z = 0.5 + 1.25*(1-expf(-(dd-0.6)/2.4)) + (c == 2 ? 0.2 : 0)
+        let endL: Float = left ? 0.12 : 0.02, right = e >= gw || g[y*gw+min(e,gw-1)] != c, endR: Float = right ? 0.12 : 0.02
+        let yy = Float(y)+0.5+rng.r(-0.07,0.07), tone = rng.r(0.84,1.14)*(0.92+0.16*noise(Float(x)*0.05+70,(Float(y)+F0)*0.9))
+        strand(SIMD2(Float(x)+endL+0.3, yy), SIMD2(Float(e)-endR-0.3, yy+rng.r(-0.06,0.06)), r: rng.r(0.46,0.53), z0: z-0.3, z1: z-0.3, bow: 0.42, colour: base[Int(c)]*tone, shine: sheen[Int(c)])
+      }
+      // Soumak: a wrapped cord draws the outline where a shape meets the ground.
+      var edge = false; for (i,j) in [(1,0),(-1,0),(0,1),(0,-1)] where x+i>=0 && x+i<gw && y+j>=0 && y+j<gh && g[(y+j)*gw+x+i] == 0 { edge = true }
+      if edge && mass[o] > 12 { let ea = 0.5*atan2f(2*B[o], A[o]-C[o]) + .pi/2, et = SIMD2(cosf(ea),sinf(ea)), em = SIMD2(Float(x)+0.5,Float(y)+0.5)
+        strand(em-et*0.55, em+et*0.55, r: 0.42, z0: 1.0, z1: 1.0, bow: 0.12, colour: base[Int(c)]*rng.r(0.95,1.15), shine: sheen[Int(c)]) }
+      continue
+    }
+    // Satin stitch crosses a shape; a line one or two threads wide is followed along.
+    var angle = 0.5*atan2f(2*B[o] + 0.03, A[o]-C[o] + 0.03)
+    if !wide { // the line's own lie, from its own threads only
+      var sx: Float = 0, sy: Float = 0, xx: Float = 0, yy: Float = 0, xy: Float = 0, n: Float = 0
+      for j in -2...2 { for i in -2...2 where x+i>=0 && x+i<gw && y+j>=0 && y+j<gh && g[(y+j)*gw+x+i]==c { let u = Float(i), v = Float(j); sx+=u; sy+=v; xx+=u*u; yy+=v*v; xy+=u*v; n+=1 } }
+      xx -= sx*sx/n; yy -= sy*sy/n; xy -= sx*sy/n; angle = 0.5*atan2f(2*xy, xx-yy) }
+    angle += rng.r(-0.09,0.09)
+    let t = SIMD2(cosf(angle), sinf(angle)), m = SIMD2(Float(x)+rng.r(0.2,0.8), Float(y)+rng.r(0.2,0.8))
+    if worn(m.x,m.y), wide, mass[o] > 34, rng.next() < 0.5 { continue }
+    if wide && rng.next() < 0.35 { continue }
+    let most: Float = wide ? rng.r(2.2,4.2) : 1.5
+    func reach(_ s: Float) -> Float { var k: Float = 0; while k < most { let p = m + t*s*(k+0.25); if at(Int(p.x.rounded(.down)), Int(p.y.rounded(.down))) != c { return max(k-0.1,0) + (woven ? rng.r(-0.15,0.05) : rng.r(-0.05,0.22)) }; k += 0.25 }; return k }
+    let p = m - t*reach(-1), q = m + t*reach(1)
+    let dome = 0.55 + 1.5*(1-expf(-(deep-0.6)/2.4)) + (c == 2 ? 0.3 : 0)
+    let tone = rng.r(0.82,1.16)*(0.9+0.2*noise(Float(x)*0.12+70,(Float(y)+F0)*0.12))
+    strand(p, q, r: fine && !wide ? 0.46 : rng.r(0.34,0.44), z0: dome-0.18, z1: dome-0.18, bow: 0.3, colour: base[Int(c)]*tone, shine: sheen[Int(c)])
+  } }
+  // Fraying: stray fibres all round, and now and then a stitch that has come loose and curls over the ground.
+  for y in 1..<gh-1 { for x in 1..<gw-1 { let o = y*gw+x, c = g[o]; if c == 0 || mass[o] < 24 { continue }
+    var rng = own(x,y,2)
+    var out = SIMD2<Float>(0,0); for (i,j) in [(1,0),(-1,0),(0,1),(0,-1)] where g[(y+j)*gw+x+i] == 0 { out += SIMD2(Float(i),Float(j)) }
+    if out == .zero { continue }
+    let start = SIMD2(Float(x)+0.5,Float(y)+0.5), ang0 = atan2f(out.y,out.x)
+    let loose = rng.next() < FRAY, fuzz = rng.next() < 0.3
+    if !loose && !fuzz { continue }
+    var ang = ang0 + rng.r(-1.2,1.2), p = start; let turn = rng.r(0.02,0.24)*(rng.next() < 0.5 ? -1 : 1)
+    let steps = loose ? Int(rng.r(6,17)) : Int(rng.r(3,6)), step: Float = loose ? 0.42 : 0.3, r: Float = loose ? 0.27 : 0.085
+    let tint = base[Int(c)]*(loose ? 1.25 : 1.6) + (c == 1 ? V3(0.012,0.009,0.006) : .zero)
+    for k in 0..<steps { let f = Float(k)/Float(steps), q = p + SIMD2(cosf(ang),sinf(ang))*step
+      let z = { (f: Float) in (loose ? 1.0 : 0.6) + 0.9*sinf(f * .pi)*(loose ? 1 : 0.3) - 0.35*f }
+      strand(p, q, r: r*(1-0.35*f), z0: z(f), z1: z(f+1/Float(steps)), bow: 0, colour: tint, shine: 0.7, ply: loose ? 1 : 0, loose: loose)
+      p = q; ang += turn*(0.5+f) }
+    if loose { for _ in 0..<4 { let a = ang + rng.r(-0.8,0.8); strand(p, p+SIMD2(cosf(a),sinf(a))*rng.r(0.6,1.2), r: 0.09, z0: 0.65, z1: 0.5, bow: 0, colour: tint*1.15, shine: 0.5, ply: 0) } }
+  } }
+  // Light from the upper left, with the shadow each raised stitch throws.
+  var out = [UInt8](repeating: 255, count: outW*outH*4)
+  let Lt = V3(-0.50,-0.62,0.60) / sqrtf(0.25+0.3844+0.36)
+  hgt.withUnsafeBufferPointer { h in col.withUnsafeBufferPointer { cc in tan.withUnsafeBufferPointer { tt in gloss.withUnsafeBufferPointer { gl in out.withUnsafeMutableBufferPointer { op in
+    let op = op
+    DispatchQueue.concurrentPerform(iterations: outH) { oy in for ox in 0..<outW { var sum = V3.zero
+      for sy in 0..<ss { for sx in 0..<ss { let X = ox*ss+sx, Y = oy*ss+sy, o = Y*W+X
+        let xl = h[Y*W+max(X-1,0)], xr = h[Y*W+min(X+1,W-1)], yu = h[max(Y-1,0)*W+X], yd = h[min(Y+1,H-1)*W+X]
+        var n = V3(-(xr-xl)*T*0.5, -(yd-yu)*T*0.5, 1.15); n /= sqrtf((n*n).sum())
+        let diff = max((n*Lt).sum(),0)/Lt.z
+        var shade: Float = 0
+        for k in 1...10 { let d = Float(k)*0.3, sxp = X+Int(Lt.x/0.8*d*T), syp = Y+Int(Lt.y/0.8*d*T); if sxp < 0 || syp < 0 { break }
+          shade = max(shade, min((h[syp*W+sxp] - (h[o] + d*0.62))*1.6, 1)) }
+        let t = tt[o], th = t.x*(-0.30)+t.y*(-0.36), spec = powf(max(1-th*th,0),10)*powf(max(n.z*0.75 - n.x*0.35 - n.y*0.4,0),9)*gl[o]
+        if tight[min(Int(Float(Y)/T),gh-1)*gw+min(Int(Float(X)/T),gw-1)] { shade *= 0.35 }
+        let lit = (0.36+0.66*min(diff,1.7))*(1-0.62*shade)
+        sum += cc[o]*lit + (cc[o]*0.5+V3(0.10,0.083,0.06))*spec*0.8*(1-shade) } }
+      let c = unlin(sum/Float(ss*ss)); let i = (oy*outW+ox)*4
+      op[i] = UInt8(min(c.x,1)*255+0.5); op[i+1] = UInt8(min(c.y,1)*255+0.5); op[i+2] = UInt8(min(c.z,1)*255+0.5) } } } } } } }
+  return image(out, outW, outH)
+}
+let FRAY: Float = 0.006
+func image(_ b: [UInt8], _ w: Int, _ h: Int) -> CGImage { CGImage(width: w, height: h, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: w*4, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.noneSkipLast.rawValue), provider: CGDataProvider(data: Data(b) as CFData)!, decode: nil, shouldInterpolate: true, intent: .defaultIntent)! }

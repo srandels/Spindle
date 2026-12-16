@@ -1,6 +1,6 @@
 # Woven relief: a cloth you could feel
 
-15 December 2026. Asked for by the owner: tapestries that feel "more tactile, 3d, and thread like", with raised textures and fraying. The owner chose the woven look from three renders and asked for slightly fewer loose threads. **Not yet approved for building.**
+15 December 2026. Asked for by the owner: tapestries that feel "more tactile, 3d, and thread like", with raised textures and fraying. The owner chose the woven look from three renders and asked for slightly fewer loose threads. Approved the same day, with relief in the Gallery's thumbnails, and with memory to be kept in hand.
 
 ## What it is
 
@@ -16,7 +16,7 @@ It must still look like something this loom made. Nothing in it is needlework la
 
 ## What changes, and what does not
 
-- Only `Spindle/Frieze/` changes. The weaver, the packs, the art, the `Cloth` encoding, saved tapestries and fingerprints do not. Old cloths and gifts take on the new look.
+- The change is in the app's drawing (`Spindle/Frieze/`), with small changes where it is used: the session looks 20 picks ahead, and the Gallery makes and keeps its own pictures. The weaver, the packs, the art, the `Cloth` encoding, saved tapestries and fingerprints do not. Old cloths and gifts take on the new look.
 - The relief is worked out from the grid of thread colours. Contributors draw nothing extra.
 - One look for all three traditions, with no setting for each **(call)**.
 
@@ -44,17 +44,24 @@ What a thread looks like may depend only on threads near it, within a fixed reac
 
 Finished tiles are drawn once and kept, as now, with the relief and its light in the picture. The shader goes on adding ripple, breath and candlelight.
 
-The growing edge: a new pick arrives with its floats. What needs later picks (cords, height, loose threads) settles as they arrive, and must not pop. The loom tile today is only ever added to, so it will need its last few picks drawn again.
+The growing edge: what a thread looks like depends on picks not woven yet, so the loom weaves a copy of itself 20 picks on and the relief is drawn from that. Each pick arrives in its final form and nothing settles afterwards. The copy is never shown past the edge, and never saved.
 
-Also drawn this way: the frieze layout, where picks are columns and the floats run down; firelight, with its own colours; and the picture from "Give a copy".
+Also drawn this way: the frieze layout, where picks are columns and the floats run down; firelight, with its own colours; and the picture from "Give a copy", which becomes a JPEG because raised thread makes a PNG many times larger.
 
-**Gallery thumbnails** too. A cell on an iPhone is about 2 pixels a thread, and the relief shows. The picture is made once, away from the main thread, when a cloth is kept, and stored as JPEG: about 0.25 MB, against 0.01 to 0.03 MB flat. Cloths kept before this show their flat picture until a new one has been made in the background. The Gallery reads all its pictures at once today; at this size it must hold only those near the screen.
+**Gallery thumbnails** too. A cell on an iPhone is about 2 pixels a thread, and the relief shows. A cell's picture is made when the cell is first seen, away from the main thread, and kept as a JPEG of about 0.25 MB in the system's cache folder. It can always be made again, so it is no part of the saved tapestry and the system may clear it. Until it is ready the cell shows the flat picture already stored with the cloth.
+
+## Memory
+
+- Only cloth near the screen is held: at most 64 MB of tiles, and only what is on screen after a memory warning or once the app is in the background.
+- Drawing needs at most 16 MB to work in, in bands, with at most two tiles drawn at once.
+- The Gallery holds at most 40 MB of decoded pictures, however many tapestries there are, and reads only cells on screen.
+- Cloth not ready when it comes into view is shown flat and then changed for the relief. Scrolling never waits.
 
 ## Must hold
 
 - Scrolling and weaving are no less smooth, and battery use is no worse in kind. Not yet measured on a phone. If a tile is too slow there, it is drawn on the GPU.
 - Candlelight comes through the gaps between threads of the flat grid. It must be looked at again over raised thread, and the limit of 6% on what it adds still holds.
-- Reduce Motion: the edge arrives in whole picks, with no settling.
+- Reduce Motion: the edge arrives in whole picks.
 
 ## Tests
 
