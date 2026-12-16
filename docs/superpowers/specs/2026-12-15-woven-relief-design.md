@@ -46,7 +46,9 @@ Finished tiles are drawn once and kept, as now, with the relief and its light in
 
 The growing edge: a new pick arrives with its floats. What needs later picks (cords, height, loose threads) settles as they arrive, and must not pop. The loom tile today is only ever added to, so it will need its last few picks drawn again.
 
-Also drawn this way: the frieze layout, where picks are columns and the floats run down; firelight, with its own colours; and the picture from "Give a copy". Gallery thumbnails stay flat.
+Also drawn this way: the frieze layout, where picks are columns and the floats run down; firelight, with its own colours; and the picture from "Give a copy".
+
+**Gallery thumbnails** too. A cell on an iPhone is about 2 pixels a thread, and the relief shows. The picture is made once, away from the main thread, when a cloth is kept, and stored as JPEG: about 0.25 MB, against 0.01 to 0.03 MB flat. Cloths kept before this show their flat picture until a new one has been made in the background. The Gallery reads all its pictures at once today; at this size it must hold only those near the screen.
 
 ## Must hold
 
