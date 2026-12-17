@@ -10,7 +10,7 @@ Given one task from the plan, read this file, that task, and the Interfaces bloc
 
 - Start from the latest `origin/main` on a branch of your own. Never commit or push to `main`: it changes only through a pull request whose checks are green.
 - There are no staging or production branches. TestFlight is staging and the App Store is production, both built from a version tag on `main`.
-- Merge with a merge commit, when the owner says so.
+- Merge with a merge commit, when the owner says so. Only after that yes, let GitHub do it when the checks pass: `gh pr merge <number> --merge --auto`.
 - The owner's results, notes and decisions are on the checklist page. Read it at the start of work on the app, and answer there.
 - `scripts/phone.sh` puts the current commit on the owner's phone (from the owner's Mac only).
 - If the process changes, change `docs/workflow.md` in the same pull request. What future sessions need to know belongs in this repository, not in one session's memory.
