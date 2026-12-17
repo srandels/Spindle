@@ -1,7 +1,7 @@
 title: The mead of poetry
 source: After Snorri Sturluson and Brodeur
 narrator: woman
-tones: wondrous, fun
+tones: wondrous, dramatic, fun
 characters: Odin, Gunnlod, Kvasir, Suttung, Baugi
 order: 9
 without: barrels, tool-rack, ingots, sparks, cauldron, churn, geese, gull, owl, crane, swallow, ptarmigan, beehive
