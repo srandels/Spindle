@@ -23,7 +23,7 @@ TestFlight and the App Store are **not set up yet**. The steps, who does each, a
 4. Update `docs/device-checklist.md` and the checklist page (below) with anything only a device or the owner can judge.
 5. On a Mac, run `scripts/check all`. It runs what CI tests. `scripts/README.md` lists the shorter lanes.
 6. Push and open a pull request into `main`. `.github/pull_request_template.md` says what to write.
-7. When its checks are green, the owner says when it merges, unless their request already did. Merge with `gh pr merge <number> --merge`. Merge commits keep each task's message and do not strand other branches, so the repository allows no other kind.
+7. The owner says when it merges, unless their request already did, and may say so before the checks finish. After that yes, and never before it, run `gh pr merge <number> --merge --auto`: GitHub merges it once both checks pass, with nobody waiting. The yes covers what the owner was told about. If the pull request then changes beyond fixing a failed check, turn it off with `gh pr merge <number> --disable-auto` and ask again. Merge commits keep each task's message and do not strand other branches, so the repository allows no other kind.
 8. The branch is deleted on merging. New work starts from `main` again at step 1, even under the same branch name.
 
 `main` is guarded by `.githooks/pre-push`, which `scripts/session-start.sh` turns on at the start of every Claude session; a person cloning by hand runs that script once. Do not get round it. GitHub enforces the same rules itself ("The rules for main").
