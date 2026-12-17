@@ -25,6 +25,27 @@ struct HomeGroup: Identifiable {
     var id: String { pack.id }
 }
 
+/// How Home sets out its stories on a page of a given size.
+struct HomePage: Equatable {
+    var columns: Int
+    /// The width of a story's picture in the list, and of tonight's.
+    var picture: CGFloat
+    var tonight: CGFloat
+}
+
+extension HomePage {
+    init(size: CGSize, largestLetters: Bool) {
+        let landscape = size.width > size.height
+        if min(size.width, size.height) >= 600 {
+            // Pictures large enough to choose a story by. On its side there is
+            // less height, and tonight's must not push the others off the page.
+            self.init(columns: largestLetters ? 1 : 2, picture: 150, tonight: landscape ? 150 : 200)
+        } else {
+            self.init(columns: landscape ? 2 : 1, picture: 78, tonight: landscape ? 100 : 140)
+        }
+    }
+}
+
 enum HomeModel {
     static let loadFailureMessage = "The stories could not be opened. Close Spindle and open it again."
     static let sessionFailureMessage = "The loom could not be set up. Go back and try again."
@@ -36,12 +57,18 @@ enum HomeModel {
         Spoken.minutes(max(Int((Double(wordCount) / wordsPerMinute).rounded()), 1))
     }
 
+    /// With the first two of a story's moods, so that someone can tell what they are in for.
+    static func caption(wordCount: Int, tones: [Tone]) -> String {
+        let minutes = caption(wordCount: wordCount)
+        return tones.isEmpty ? minutes : "\(minutes), \(tones.prefix(2).map(\.rawValue).joined(separator: " and "))"
+    }
+
     /// Every pack in turn: its stories, and then its own endless loom. A story
     /// that cannot be read is left out. Nothing is woven here: see `HomePreviews`.
     static func entries(packs: [Pack]) -> [HomeEntry] {
         packs.enumerated().flatMap { place, pack in
             pack.stories().map { story in
-                HomeEntry(id: "\(pack.id)/\(story.id)", pack: pack, title: story.title, caption: caption(wordCount: story.words.count),
+                HomeEntry(id: "\(pack.id)/\(story.id)", pack: pack, title: story.title, caption: caption(wordCount: story.words.count, tones: story.tones),
                           source: story.source, kind: .story(story))
             } + [HomeEntry(id: loomID(pack, isFirst: place == 0), pack: pack, title: "The endless loom", caption: "Music, no story", source: "",
                            kind: .endlessLoom)]
@@ -97,6 +124,17 @@ enum HomeModel {
     static func tonight(from entries: [HomeEntry], day: Int) -> HomeEntry? {
         let chosen = Tonight.pick(from: entries.filter { $0.storyID != nil }.map(\.id), day: day)
         return entries.first { $0.id == chosen }
+    }
+
+    /// The hour by which last night's tapestry is no longer put forward.
+    static let eveningHour = 18
+
+    /// The newest tapestry finished here last night, from morning until
+    /// evening. `seen` is the date of the newest one looked at since.
+    static func lastNight(from newestFirst: [SavedTapestry], now: Date, seen: Date, calendar: Calendar) -> SavedTapestry? {
+        guard calendar.component(.hour, from: now) < eveningHour else { return nil }
+        let newest = newestFirst.first { $0.isFinished && $0.wovenOn == nil && GalleryDate.isLastNight($0.date, now: now, calendar: calendar) }
+        return newest.flatMap { $0.date > seen ? $0 : nil }
     }
 
     /// The first unfinished cloth whose story is still in the app.

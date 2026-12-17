@@ -14,11 +14,25 @@ struct HomeView: View {
     let onPick: (HomeEntry, LoomKit.Layout) -> Void
     /// Takes up an unfinished story where it was left.
     let onCarryOn: (HomeEntry, SavedTapestry) -> Void
+    /// Opens last night's tapestry.
+    let onLastNight: (SavedTapestry) -> Void
     let onGallery: () -> Void
     let onSettings: () -> Void
 
     @Environment(\.scenePhase) private var scenePhase
     @Query(filter: #Predicate<SavedTapestry> { !$0.isFinished }, sort: \SavedTapestry.date, order: .reverse) private var unfinished: [SavedTapestry]
+    @Query(HomeView.newest) private var finished: [SavedTapestry]
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// When the newest of last night's tapestries looked at was made.
+    @AppStorage(HomeView.seenKey) private var seen = 0.0
+    @State private var now = Date()
+    static let seenKey = "lastNightSeen"
+    /// Enough to find last night's behind whatever has been told since.
+    private static var newest: FetchDescriptor<SavedTapestry> {
+        var newest = FetchDescriptor<SavedTapestry>(predicate: #Predicate { $0.isFinished && $0.wovenOn == nil }, sortBy: [SortDescriptor(\.date, order: .reverse)])
+        newest.fetchLimit = 12
+        return newest
+    }
     /// The tradition Home is kept to, by its pack's id; "" for all of them.
     @AppStorage("homeTradition") private var remembered = ""
     @State private var day = Tonight.day(of: .now, calendar: .current)
@@ -26,6 +40,7 @@ struct HomeView: View {
     var body: some View {
         GeometryReader { proxy in
             let landscape = proxy.size.width > proxy.size.height
+            let page = HomePage(size: proxy.size, largestLetters: typeSize.isAccessibilitySize)
             let tonight = HomeModel.tonight(from: entries, day: day)
             let filter = HomeModel.filter(remembered: remembered, packs: packs)
             VStack(spacing: 0) {
@@ -52,7 +67,7 @@ struct HomeView: View {
                             Button {
                                 onPick(tonight, landscape ? .frieze : .hanging)
                             } label: {
-                                HomeRow(entry: tonight, previews: previews, pictureWidth: landscape ? 100 : 140,
+                                HomeRow(entry: tonight, previews: previews, pictureWidth: page.tonight,
                                         source: HomeModel.sourceLine(packName: tonight.pack.name, source: tonight.source, packCount: packs.count),
                                         isTonight: true)
                             }
@@ -62,12 +77,18 @@ struct HomeView: View {
                             Button("Carry on with \(left.entry.title)") { onCarryOn(left.entry, left.saved) }
                                 .buttonStyle(PaintedButtonStyle(seed: 13))
                                 .accessibilityHint("Takes up the telling where it was left")
+                        } else if let last = HomeModel.lastNight(from: finished, now: now, seen: Date(timeIntervalSinceReferenceDate: seen), calendar: .current),
+                                  ClothImage.size(ofThumbnail: last.thumbnail) != nil {
+                            // Never both: one button stands here at most.
+                            Button("See last night's tapestry") { onLastNight(last) }
+                                .buttonStyle(PaintedButtonStyle(seed: 13))
+                                .accessibilityHint("Opens \(last.title)")
                         }
                         if packs.count > 1, !entries.isEmpty {
                             TraditionLine(packs: packs, chosen: filter) { remembered = $0 }
                         }
                         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 24, alignment: .topLeading),
-                                                 count: landscape ? 2 : 1),
+                                                 count: page.columns),
                                   alignment: .leading, spacing: 22) {
                             ForEach(HomeModel.groups(from: entries, packs: packs, filter: filter)) { group in
                                 Section {
@@ -75,7 +96,7 @@ struct HomeView: View {
                                         Button {
                                             onPick(entry, landscape ? .frieze : .hanging)
                                         } label: {
-                                            HomeRow(entry: entry, previews: previews, source: entry.source)
+                                            HomeRow(entry: entry, previews: previews, pictureWidth: page.picture, source: entry.source)
                                         }
                                         .buttonStyle(PressFade())
                                     }
@@ -111,7 +132,9 @@ struct HomeView: View {
         }
         .background(ClayGrain().ignoresSafeArea())
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { day = Tonight.day(of: .now, calendar: .current) }
+            guard phase == .active else { return }
+            day = Tonight.day(of: .now, calendar: .current)
+            now = Date()
         }
     }
 
@@ -247,7 +270,7 @@ private struct WovenPicture: View {
 private struct HomeRow: View {
     let entry: HomeEntry
     let previews: HomePreviews
-    var pictureWidth: CGFloat = 78
+    let pictureWidth: CGFloat
     /// Where the story comes from; nothing is shown if it is empty.
     let source: String
     /// Tonight's is shown larger than the rest.

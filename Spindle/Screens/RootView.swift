@@ -11,7 +11,8 @@ struct RootView: View {
         case session(HomeEntry, LoomKit.Layout, SavedTapestry?, back: Way)
         case gallery
         case settings
-        case detail(GalleryItem)
+        /// With where closing it leads.
+        case detail(GalleryItem, back: Way)
         /// A cloth somebody gave, not kept yet.
         case gift(GalleryItem)
 
@@ -23,7 +24,7 @@ struct RootView: View {
             case .session(let entry, _, _, _): return "session-\(entry.id)"
             case .gallery: return "gallery"
             case .settings: return "settings"
-            case .detail(let item): return "detail-\(item.id)"
+            case .detail(let item, _): return "detail-\(item.id)"
             case .gift(let item): return "gift-\(item.id)"
             }
         }
@@ -50,6 +51,7 @@ struct RootView: View {
                 HomeView(entries: entries, packs: packs, previews: previews, message: loadFailed ? HomeModel.loadFailureMessage : giftUnreadable ? "The cloth you were given could not be unrolled." : nil, sleep: $sleep,
                          onPick: { entry, layout in go(.session(entry, layout, nil, back: .home)) },
                          onCarryOn: { entry, saved in go(.session(entry, saved.clothLayout, saved, back: .home)) },
+                         onLastNight: { go(.detail(GalleryItem(saved: $0), back: .home)) },
                          onGallery: { go(.gallery) },
                          onSettings: { go(.settings) })
                     .transition(.cloth(reduceMotion: reduceMotion))
@@ -60,15 +62,15 @@ struct RootView: View {
                     .id(screen.key)
                     .transition(.cloth(reduceMotion: reduceMotion))
             case .gallery:
-                GalleryView(packs: packs, onBack: { go(.home) }, onOpen: { go(.detail($0)) })
+                GalleryView(packs: packs, onBack: { go(.home) }, onOpen: { go(.detail($0, back: .gallery)) })
                     .transition(.cloth(reduceMotion: reduceMotion))
             case .settings:
                 SettingsView(onBack: { go(.home) })
                     .transition(.cloth(reduceMotion: reduceMotion))
-            case .detail(let item):
+            case .detail(let item, let back):
                 GalleryDetailView(item: item, palette: GalleryPalette.palette(for: item.saved, packs: packs),
                                   tuning: GalleryTuning.tuning(forStyleID: item.saved.styleID, packs: packs),
-                                  onClose: { go(.gallery) }, onCarryOn: entry(for: item).map { entry in
+                                  onClose: { go(back == .home ? .home : .gallery) }, onCarryOn: entry(for: item).map { entry in
                     { go(.session(entry, item.layout, item.saved, back: .gallery)) }
                 })
                     .id(screen.key)
@@ -111,7 +113,7 @@ struct RootView: View {
         let kept = given.alreadyKept(in: modelContext), saved = kept ?? SavedTapestry(gift: given, now: Date())
         guard ClothImage.size(ofThumbnail: saved.thumbnail) != nil else { return }
         let item = GalleryItem(saved: saved)
-        go(kept == nil ? .gift(item) : .detail(item))
+        go(kept == nil ? .gift(item) : .detail(item, back: .gallery))
     }
 
     private func keep(_ item: GalleryItem) {
@@ -124,8 +126,16 @@ struct RootView: View {
         if let waiting { show(waiting) } else { go(giftUnreadable ? .home : next, unreadable: giftUnreadable) }
     }
 
+    /// Last night's tapestry, however it was opened, need not be put forward again.
+    private func look(at saved: SavedTapestry) {
+        guard saved.isFinished, saved.wovenOn == nil else { return }
+        let store = UserDefaults.standard
+        store.set(max(store.double(forKey: HomeView.seenKey), saved.date.timeIntervalSinceReferenceDate), forKey: HomeView.seenKey)
+    }
+
     private func go(_ next: Screen, unreadable: Bool = false) {
         giftUnreadable = unreadable
+        if case .detail(let item, _) = next { look(at: item.saved) }
         withAnimation(.cloth(reduceMotion: reduceMotion)) { screen = next }
     }
 }

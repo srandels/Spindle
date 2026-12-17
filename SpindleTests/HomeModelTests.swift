@@ -14,6 +14,27 @@ final class HomeModelTests: XCTestCase {
         XCTAssertEqual(HomeModel.caption(wordCount: 4_000), "twenty-two minutes")
     }
 
+    /// A word or two on what kind of story it is, and no more.
+    func testCaptionSaysTheMood() {
+        XCTAssertEqual(HomeModel.caption(wordCount: 1_300, tones: [.fun]), "seven minutes, fun")
+        XCTAssertEqual(HomeModel.caption(wordCount: 1_300, tones: [.fun, .tender]), "seven minutes, fun and tender")
+        XCTAssertEqual(HomeModel.caption(wordCount: 1_300, tones: [.wondrous, .tender, .dramatic]), "seven minutes, wondrous and tender")
+        XCTAssertEqual(HomeModel.caption(wordCount: 1_300, tones: []), "seven minutes")
+    }
+
+    /// An iPad has room for two columns and pictures worth looking at, held
+    /// either way; a phone stays as it was, and so does an app sharing the screen.
+    func testPagesWithRoomHaveLargerPicturesInTwoColumns() {
+        func page(_ w: CGFloat, _ h: CGFloat, large: Bool = false) -> HomePage { HomePage(size: CGSize(width: w, height: h), largestLetters: large) }
+        XCTAssertEqual(page(393, 800), HomePage(columns: 1, picture: 78, tonight: 140))
+        XCTAssertEqual(page(800, 393), HomePage(columns: 2, picture: 78, tonight: 100))
+        for upright in [page(820, 1140), page(744, 1090)] { XCTAssertEqual(upright, HomePage(columns: 2, picture: 150, tonight: 200)) }
+        for onItsSide in [page(1180, 780), page(1133, 700)] { XCTAssertEqual(onItsSide, HomePage(columns: 2, picture: 150, tonight: 150)) }
+        XCTAssertEqual(page(400, 1140).columns, 1)
+        XCTAssertEqual(page(400, 1140).picture, 78)
+        XCTAssertEqual(page(820, 1140, large: true), HomePage(columns: 1, picture: 150, tonight: 200), "the largest letters need the whole width")
+    }
+
     func testEachPackListsItsStoriesThenItsLoom() throws {
         let packs = try Packs.all()
         let entries = HomeModel.entries(packs: packs)
@@ -27,7 +48,7 @@ final class HomeModelTests: XCTestCase {
                 XCTAssertEqual(entry.source, "")
                 XCTAssertNil(entry.storyID)
             } else {
-                XCTAssertTrue(entry.caption.hasSuffix("minutes"), entry.caption)
+                XCTAssertTrue(entry.caption.contains(" minutes, "), entry.caption)
                 XCTAssertFalse(entry.source.isEmpty)
             }
         }
@@ -180,6 +201,36 @@ final class HomeModelTests: XCTestCase {
         let entries = HomeModel.entries(packs: [try pack("one", stories: ["a": script("A")])])
         XCTAssertNil(HomeModel.toCarryOn(from: [try kept("a", finished: true)], in: entries))
         XCTAssertNil(HomeModel.toCarryOn(from: [], in: entries))
+    }
+
+    // MARK: Last night's tapestry
+
+    func testLastNightsTapestryIsPutForwardInTheMorningUntilItHasBeenSeen() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Europe/London"))
+        func at(_ day: Int, _ hour: Int) -> Date { calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour))! }
+        func cloth(_ day: Int, _ hour: Int, finished: Bool = true) throws -> SavedTapestry {
+            let saved = try kept("a", finished: finished)
+            saved.date = at(day, hour)
+            return saved
+        }
+        func found(_ newestFirst: [SavedTapestry], _ day: Int, _ hour: Int, seen: Date = .distantPast) -> UUID? {
+            HomeModel.lastNight(from: newestFirst, now: at(day, hour), seen: seen, calendar: calendar)?.id
+        }
+        let late = try cloth(14, 1), early = try cloth(13, 21)
+        XCTAssertEqual(found([late, early], 14, 8), late.id, "the newest")
+        XCTAssertEqual(found([early], 14, 17), early.id)
+        XCTAssertNil(found([early], 14, 18), "gone by evening")
+        XCTAssertNil(found([late], 14, 2), "not in the night itself")
+        XCTAssertNil(found([early], 15, 8), "nor a day later")
+        XCTAssertNil(found([late, early], 14, 8, seen: late.date), "once looked at, it goes, and no older one takes its place")
+        XCTAssertEqual(found([late, early], 14, 8, seen: early.date), late.id)
+        let morning = try cloth(14, 7)
+        XCTAssertEqual(found([morning, late], 14, 8), late.id, "a story told at breakfast does not hide it")
+        XCTAssertNil(found([try cloth(13, 21, finished: false)], 14, 8), "an unfinished one is carried on with instead")
+        let gift = try cloth(13, 21)
+        gift.wovenOn = at(1, 12)
+        XCTAssertNil(found([gift], 14, 8), "not woven here")
     }
 
     // MARK: Carrying on with a saved cloth

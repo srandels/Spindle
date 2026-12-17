@@ -2,6 +2,14 @@
 
 The owner records results on a page that can be ticked: https://claude.ai/artifact/7vgRcBCfLqi6ogFCFEeaJ9. Results, notes and replies live there, not in this file. When a check is added or changed here, change the page too (`checklist/index.html`; how is in `docs/workflow.md`), and keep the ids of the checks already on it.
 
+## Twelfth round: the first page
+
+Not in a version yet. Tried in the simulator only.
+
+- [ ] Read down the list of stories. The word or two about the mood beside the minutes helps you choose, and the page is still quiet.
+- [ ] The morning after a story, open Spindle. A button offers last night's tapestry. It goes once you have looked at it, or by six in the evening. If a story is waiting to be carried on with, that button stands there instead.
+- [ ] On an iPad, held both ways. The stories are in two columns, and the pictures are large enough to choose by. Scrolling is smooth.
+
 ## Eleventh round: small fixes after the testers' night
 
 Not in a version yet. Tried in the simulator only.
