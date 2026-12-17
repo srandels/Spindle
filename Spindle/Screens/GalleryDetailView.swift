@@ -28,11 +28,12 @@ struct GalleryDetailView: View {
     @State private var driver = FrameDriver()
     @State private var scenes: [WovenScene] = []
 
-    /// Nil until the light is changed by hand: it goes by the hour till then.
+    /// Nil until the light is changed by hand here. Till then it is as it was
+    /// last chosen, or goes by the hour.
     @State private var chosenLight: Bool?
 
     private var firelight: Bool {
-        chosenLight ?? Firelight.isDefault(hour: Calendar.current.component(.hour, from: Date()))
+        chosenLight ?? Firelight.now()
     }
 
     /// The cloth itself, unrolled only here. Nil while reading; an empty
@@ -57,7 +58,11 @@ struct GalleryDetailView: View {
                     }
                     if cloth != nil {
                         IconButton(icon: firelight ? .sun : .flame, label: firelight ? "By daylight" : "By firelight",
-                                   firelight: firelight, grounded: true) { chosenLight = !firelight }
+                                   firelight: firelight, grounded: true) {
+                            let chosen = !firelight
+                            chosenLight = chosen
+                            Firelight.choose(chosen)
+                        }
                     }
                 }
                 if giving, let given { ways(to: given) }

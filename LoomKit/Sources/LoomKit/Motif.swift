@@ -73,6 +73,13 @@ public struct MotifLibrary: Sendable {
         try self.init(charts: charts)
     }
 
+    private init(motifs: [String: Motif]) { self.motifs = motifs }
+
+    /// The same charts but for those named.
+    func without(_ names: [String]) -> MotifLibrary {
+        MotifLibrary(motifs: motifs.filter { !names.contains($0.key) })
+    }
+
     public subscript(name: String) -> Motif? {
         motifs[name]
     }

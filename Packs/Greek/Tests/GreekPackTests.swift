@@ -28,6 +28,13 @@ final class GreekPackTests: XCTestCase {
         for id in Self.firstTen { XCTAssertNotNil(pack.recording(for: id), id) }
     }
 
+    /// Spiders are Arachne's: none turns up, small or large, beside the two old trees.
+    func testBaucisKeepsSpidersOut() throws {
+        let story = try Greek.pack().story(id: "baucis")
+        XCTAssertTrue(story.without.contains("spider"))
+        XCTAssertTrue(story.without.contains("spider-on-a-line"))
+    }
+
     /// Other traditions may stand beside it, or before it.
     func testRegistry() throws {
         XCTAssertEqual(try Packs.pack(styleID: "greek-black-figure")?.id, "greek")

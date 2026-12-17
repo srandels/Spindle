@@ -27,6 +27,7 @@ struct ControlsOverlay: View {
                     IconButton(icon: model.firelight ? .sun : .flame, label: model.firelight ? "By daylight" : "By firelight",
                                firelight: model.firelight) {
                         model.firelight.toggle()
+                        Firelight.choose(model.firelight)
                         onTouched()
                     }
                     Button(action: onSleep) {

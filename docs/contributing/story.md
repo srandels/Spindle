@@ -118,6 +118,8 @@ Ask of each thing that has wandered in: does it say something the story does not
 without: goose, flowers, owl
 ```
 
+It stays away from the cloth woven after the story's end as well, where the loom fills whole rows with one of the tradition's motifs: `spider` keeps out a row of spiders too, if the tradition's `Motifs/` has a chart of that name.
+
 ## Lengths
 
 | | Short | Standard | Long |

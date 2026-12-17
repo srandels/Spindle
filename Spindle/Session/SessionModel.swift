@@ -1,6 +1,7 @@
 import Foundation
 import CoreGraphics
 import Observation
+import enum SwiftUI.ScenePhase
 import LoomKit
 
 enum SessionKind {
@@ -26,6 +27,24 @@ enum Firelight {
     /// Evenings and nights are by firelight unless the listener says otherwise.
     static func isDefault(hour: Int) -> Bool {
         hour >= 19 || hour < 7
+    }
+
+    private static let chosenKey = "lightChosen", chosenAtKey = "lightChosenAt"
+
+    /// Whether it is dark now: as somebody last chose by hand, if the light
+    /// has not changed by itself since, or else by the hour. So the sun,
+    /// pressed at night, stays until morning, and the next evening is dark.
+    static func now(_ date: Date = Date(), calendar: Calendar = .current, store: UserDefaults = .standard) -> Bool {
+        let usual = isDefault(hour: calendar.component(.hour, from: date))
+        guard let at = store.object(forKey: chosenAtKey) as? Date, at <= date else { return usual }
+        let changes = [7, 19].compactMap { calendar.nextDate(after: at, matching: DateComponents(hour: $0, minute: 0, second: 0), matchingPolicy: .nextTime) }
+        guard let next = changes.min(), date < next else { return usual }
+        return store.bool(forKey: chosenKey)
+    }
+
+    static func choose(_ firelight: Bool, at date: Date = Date(), store: UserDefaults = .standard) {
+        store.set(firelight, forKey: chosenKey)
+        store.set(date, forKey: chosenAtKey)
     }
 }
 
@@ -128,6 +147,8 @@ final class SessionModel {
     /// False once there is nothing more to add to what has been kept.
     @ObservationIgnored private var keeping: Bool
     @ObservationIgnored private var lastSave: TimeInterval = 0
+    /// Left for another app, or locked, since it was last at the front.
+    @ObservationIgnored private var wasAway = false
 
     // Laying the cloth the other way.
     @ObservationIgnored private var wantedLayout: Layout
@@ -310,6 +331,19 @@ final class SessionModel {
     /// so the cloth is kept now and once a minute until the app comes back.
     var screenHidden = false {
         didSet { if screenHidden, !oldValue { save() } }
+    }
+
+    /// The app came to the front or left it. True when somebody has come back
+    /// to it after the sleep timer ran out: there is only a black screen to
+    /// see here. A screen that never left the front stays black.
+    func scene(_ phase: ScenePhase, now: TimeInterval) -> Bool {
+        screenHidden = phase != .active
+        if phase == .background { wasAway = true }
+        guard phase == .active, wasAway else { return false }
+        wasAway = false
+        // Nothing may have kept time while the app was away.
+        step(now: now)
+        return self.phase == .asleep
     }
 
     /// Puts the cloth in the Gallery as it stands now. One only just begun

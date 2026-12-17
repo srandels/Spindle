@@ -55,7 +55,8 @@ struct RootView: View {
                     .transition(.cloth(reduceMotion: reduceMotion))
             case .session(let entry, let layout, let saved, let back):
                 SessionView(entry: entry, layout: layout, resuming: saved, sleep: $sleep,
-                            onClose: { leaveSession(to: back == .home ? .home : .gallery) })
+                            onClose: { leaveSession(to: back == .home ? .home : .gallery) },
+                            onComeBack: { leaveSession(to: .home) })
                     .id(screen.key)
                     .transition(.cloth(reduceMotion: reduceMotion))
             case .gallery:
