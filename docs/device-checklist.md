@@ -4,7 +4,7 @@ The owner records results on a page that can be ticked: https://claude.ai/artifa
 
 ## Twelfth round: the first page
 
-Not in a version yet. Tried in the simulator only.
+In 0.8.0. Tried in the simulator only.
 
 - [ ] Read down the list of stories. The word or two about the mood beside the minutes helps you choose, and the page is still quiet.
 - [ ] The morning after a story, open Spindle. A button offers last night's tapestry. It goes once you have looked at it, or by six in the evening. If a story is waiting to be carried on with, that button stands there instead.
@@ -12,7 +12,7 @@ Not in a version yet. Tried in the simulator only.
 
 ## Eleventh round: small fixes after the testers' night
 
-Not in a version yet. Tried in the simulator only.
+In 0.8.0. Tried in the simulator only.
 
 - [ ] Press the sun at night, then open another story and the Gallery. Both are light, and stay so until morning. The next evening everything is dark again.
 - [ ] Fall asleep to the sleep timer, with the phone locked or left lying. In the night the screen gives no light at all. When you unlock it in the morning, the first page is there, not a black screen.
