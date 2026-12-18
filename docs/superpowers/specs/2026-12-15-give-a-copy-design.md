@@ -25,6 +25,8 @@ Files come from strangers, so reading one checks everything, holds to a limit on
 
 ## Receiving
 
+- Before it is opened, the file looks like what it is. In Messages, Mail and Files it shows the start of the cloth, as the Gallery does, and tapping it shows the whole cloth as "As a picture" draws it, with its title and one line: "To keep it and hear its music, share it to Spindle." Two Quick Look extensions in the app do this (`TapestryThumbnail/`, `TapestryPreview/`). A preview cannot open the app, so it says how.
+- Which apps the share sheet shows first is iOS's choice, not the app's. Spindle owns the file's type, and iOS puts apps used often first, so it moves forward after the first time.
 - Opening the file unrolls the cloth full screen, with its music. "Keep it" puts it in the Gallery, as "A gift, woven 3 December". Closing it keeps nothing.
 - A cloth already in the Gallery is opened, not kept twice.
 - If a story is being told, the gift waits until it is closed. Nothing interrupts a story.

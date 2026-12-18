@@ -56,6 +56,13 @@ wrong=()
 [[ v$version == $tag ]] || wrong+="the app says $version but the tag is $tag: set MARKETING_VERSION in project.yml"
 [[ $(read_key ITSAppUsesNonExemptEncryption) == false ]] || wrong+="the encryption question is not answered in project.yml"
 plutil -extract CFBundleIcons xml1 -o - "$plist" > /dev/null 2>&1 || wrong+="there is no app icon"
+# The extensions inside (project.yml) must say the same version and build as the app.
+for appex in $archive/Products/Applications/Spindle.app/PlugIns/*.appex(N); do
+  for key in CFBundleShortVersionString CFBundleVersion; do
+    [[ $(plutil -extract $key raw "$appex/Info.plist" 2>/dev/null) == $(read_key $key) ]] \
+      || wrong+="${appex:t} has a different $key from the app: take it from the settings at the top of project.yml"
+  done
+done
 for other in $(git tag --list 'v*' --merged origin/main); do
   [[ $other == $tag ]] && continue
   used=$(git show "$other:project.yml" | sed -nE 's/.*CURRENT_PROJECT_VERSION: *"?([0-9]+)"?.*/\1/p')

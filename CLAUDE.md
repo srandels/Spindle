@@ -31,12 +31,13 @@ Given one task from the plan, read this file, that task, and the Interfaces bloc
 | `Spindle/Session/` | The session model that ties narration to weaving; sleep timer. |
 | `Spindle/Screens/` | Home, session, controls, gallery, settings. |
 | `Spindle/Store/` | SwiftData model for saved tapestries, the file a tapestry is given away in, and the Gallery's pictures, which can always be made again. Raise `GalleryPictures.version` when the relief's look changes. |
+| `TapestryThumbnail/`, `TapestryPreview/` | Quick Look extensions: a given `.tapestry` file's picture in Messages, Mail and Files, and what opens when it is tapped there. Both build a few files of the app (`GiftPictures.swift` and what it draws with), named in `project.yml`. |
 | `SpindleTests/` | App unit tests. |
 | `scripts/` | Developer-side tools: checks, installing on a phone, motif export, narration. Not shipped. |
 | `docs/contributing/` | One guide for each kind of contribution, and one for forks. |
 | `checklist/` | The page the owner ticks. Published as an artifact; see `docs/workflow.md`. |
 
-`project.yml` picks up sources by folder; adding a file never needs an edit to it.
+`project.yml` picks up the app's sources by folder; adding a file never needs an edit to it. The two Quick Look extensions are the exception: they name each file of the app they build, so a new file those files need is added there too. They take the app's version and build from the same settings, as Apple requires.
 
 ## Rules
 

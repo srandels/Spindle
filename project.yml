@@ -27,6 +27,9 @@ targets:
     dependencies:
       - package: LoomKit
       - package: Packs
+      # How a given tapestry looks before it is opened (GiftPictures.swift).
+      - target: TapestryPreview
+      - target: TapestryThumbnail
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).spindle
@@ -78,6 +81,84 @@ targets:
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
+  # Quick Look extensions for a given tapestry: the picture of a .tapestry file
+  # in Messages, Mail and Files, and what opens when it is tapped. They carry the
+  # app's version and build, from the settings at the top: Apple refuses an
+  # extension whose numbers differ from its app's.
+  TapestryPreview:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: TapestryPreview
+      - path: Spindle/Store/GivenCloth.swift
+      - path: Spindle/Store/GiftPictures.swift
+      - path: Spindle/Frieze/ClothImage.swift
+      - path: Spindle/Frieze/ClothPicture.swift
+      - path: Spindle/Frieze/Relief.swift
+      - path: Spindle/Frieze/ReliefPainter.swift
+      - path: Spindle/Resources/Fonts/IMFellDWPica-Regular.ttf
+      - path: Spindle/Resources/Fonts/IMFellDWPica-Italic.ttf
+    dependencies:
+      - package: LoomKit
+      # Named, not only imported: the system looks in it for the extension's context and stops the extension if it is missing.
+      - sdk: QuickLook.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).spindle.preview
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+      configs:
+        # As the app: the cloth is drawn pixel by pixel.
+        Debug:
+          SWIFT_OPTIMIZATION_LEVEL: -O
+    info:
+      path: TapestryPreview/Info.plist
+      properties:
+        CFBundleDisplayName: Spindle
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UIAppFonts:
+          - IMFellDWPica-Regular.ttf
+          - IMFellDWPica-Italic.ttf
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.quicklook.preview
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).PreviewViewController
+          NSExtensionAttributes:
+            QLSupportedContentTypes: [app.spindle.tapestry]
+            QLSupportsSearchableItems: false
+  TapestryThumbnail:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: TapestryThumbnail
+      - path: Spindle/Store/GivenCloth.swift
+      - path: Spindle/Store/GiftPictures.swift
+      - path: Spindle/Frieze/ClothImage.swift
+      - path: Spindle/Frieze/ClothPicture.swift
+      - path: Spindle/Frieze/Relief.swift
+      - path: Spindle/Frieze/ReliefPainter.swift
+    dependencies:
+      - package: LoomKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).spindle.thumbnail
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+      configs:
+        Debug:
+          SWIFT_OPTIMIZATION_LEVEL: -O
+    info:
+      path: TapestryThumbnail/Info.plist
+      properties:
+        CFBundleDisplayName: Spindle
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.quicklook.thumbnail
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ThumbnailProvider
+          NSExtensionAttributes:
+            QLSupportedContentTypes: [app.spindle.tapestry]
+            QLThumbnailMinimumDimension: 0
   SpindleTests:
     type: bundle.unit-test
     platform: iOS

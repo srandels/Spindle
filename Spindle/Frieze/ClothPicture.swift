@@ -27,7 +27,9 @@ enum ClothPicture {
     /// Width over height to come near to: a little taller than wide.
     private static let shape = 0.8
 
-    static func plan(picks: Int, layout: LoomKit.Layout) -> Plan {
+    /// `longest` is the picture's longest side in pixels to come near to; it is
+    /// never less than a pixel a thread.
+    static func plan(picks: Int, layout: LoomKit.Layout, longest: Int = longestSide) -> Plan {
         let scene = layout.picksPerScene, scenes = max((picks + scene - 1) / scene, 1)
         func size(_ count: Int) -> (width: Int, height: Int) {
             let each = (scenes + count - 1) / count
@@ -42,12 +44,13 @@ enum ClothPicture {
         let each = (scenes + count - 1) / count * scene
         let lengths = stride(from: 0, to: max(picks, 1), by: each).map { $0..<min($0 + each, picks) }
         let (width, height) = size(lengths.count)
-        return Plan(lengths: lengths, layout: layout, width: width, height: height, scale: max(longestSide / max(width, height), 1))
+        return Plan(lengths: lengths, layout: layout, width: width, height: height, scale: max(longest / max(width, height), 1))
     }
 
-    static func make(cloth: Cloth, layout: LoomKit.Layout, seed: UInt64, palette: Palette, firelight: Bool) -> CGImage? {
+    static func make(cloth: Cloth, layout: LoomKit.Layout, seed: UInt64, palette: Palette, firelight: Bool,
+                     longest: Int = longestSide) -> CGImage? {
         guard cloth.endPick > cloth.firstPick else { return nil }
-        let plan = plan(picks: cloth.endPick - cloth.firstPick, layout: layout), s = plan.scale
+        let plan = plan(picks: cloth.endPick - cloth.firstPick, layout: layout, longest: longest), s = plan.scale
         guard let space = CGColorSpace(name: CGColorSpace.sRGB),
               let context = CGContext(data: nil, width: plan.width * s, height: plan.height * s, bitsPerComponent: 8, bytesPerRow: 0,
                                       space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue),

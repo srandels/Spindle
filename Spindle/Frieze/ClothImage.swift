@@ -6,8 +6,9 @@ import LoomKit
 
 /// A whole cloth at one pixel a thread, for small pictures of finished work.
 enum ClothImage {
-    static func make(cloth: Cloth, layout: Layout, palette: Palette, firelight: Bool = false) -> CGImage? {
-        let picks = cloth.endPick - cloth.firstPick
+    /// The first `upTo` picks only, if given.
+    static func make(cloth: Cloth, layout: Layout, palette: Palette, firelight: Bool = false, upTo: Int? = nil) -> CGImage? {
+        let picks = min(cloth.endPick - cloth.firstPick, upTo ?? .max)
         guard picks > 0 else { return nil }
         let width = layout == .hanging ? layout.across : picks
         let height = layout == .hanging ? picks : layout.across
@@ -37,10 +38,7 @@ enum ClothImage {
     /// A PNG of the cloth's first `picks` picks by daylight, a pixel a thread,
     /// to be kept beside a saved cloth.
     static func thumbnail(cloth: Cloth, layout: Layout, palette: Palette, picks: Int) -> Data? {
-        guard let full = make(cloth: cloth, layout: layout, palette: palette) else { return nil }
-        let part = layout == .hanging ? CGRect(x: 0, y: 0, width: full.width, height: min(picks, full.height))
-                                      : CGRect(x: 0, y: 0, width: min(picks, full.width), height: full.height)
-        return full.cropping(to: part).flatMap(png)
+        make(cloth: cloth, layout: layout, palette: palette, upTo: picks).flatMap(png)
     }
 
     static func png(_ image: CGImage) -> Data? { encode(image, as: .png) }
