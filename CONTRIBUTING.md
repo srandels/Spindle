@@ -20,6 +20,8 @@ Not sure where to begin? A hidden detail is the smallest: one text file, and no 
 
 A story, a recording, a hidden detail or new art needs no issue first. A new tradition, or a change to a standing rule, starts as an issue, before any work is done.
 
+Bugs and ideas go in the [issue tracker](https://github.com/srandels/Spindle/issues). What is planned for the next version is under its milestone. An issue marked `not now` is on record, but the owner is not building it for the present; one also marked `help wanted` is open to anyone who wants to take it on.
+
 ## What is not accepted
 
 - Text made in bulk that its contributor has not read.

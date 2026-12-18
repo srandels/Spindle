@@ -2,6 +2,7 @@
 name: Propose a story
 about: A retelling for Spindle to tell. You can also go straight to a pull request.
 title: "Story: "
+labels: story
 ---
 
 **Title:**
