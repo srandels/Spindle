@@ -2,6 +2,7 @@
 name: Propose a feature
 about: Something new the app could do.
 title: "Feature: "
+labels: idea
 ---
 
 **What the listener gains:**

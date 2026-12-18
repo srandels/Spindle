@@ -2,6 +2,7 @@
 name: Propose a tradition
 about: A storytelling tradition with its own way of drawing. Please talk it over here before starting work.
 title: "Tradition: "
+labels: tradition
 ---
 
 **The tradition:**
