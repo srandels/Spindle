@@ -1,7 +1,5 @@
 import Compression
-import CoreTransferable
 import Foundation
-import SwiftData
 import UniformTypeIdentifiers
 import LoomKit
 
@@ -14,6 +12,9 @@ extension UTType {
 /// A copy of a finished tapestry to hand to somebody: the threads themselves,
 /// so that it opens the same in any later version. What is in the file, and
 /// what is not, is in docs/superpowers/specs/2026-12-15-give-a-copy-design.md.
+///
+/// This file is also built into the two Quick Look extensions, which have no
+/// database: what needs the Gallery is in GivenCloth+Giving.swift.
 struct GivenCloth: Equatable, Sendable {
     struct Unreadable: Error {}
 
@@ -28,20 +29,6 @@ struct GivenCloth: Equatable, Sendable {
     let palette: Palette
     let cloth: Cloth
 
-    /// Nil for a cloth with more of its story to come, and for one that cannot be read.
-    init?(_ saved: SavedTapestry, palette: Palette) {
-        guard saved.isFinished, let cloth = try? saved.cloth(), cloth.endPick > cloth.firstPick else { return nil }
-        title = GivenCloth.oneLine(saved.title)
-        storyID = saved.storyID
-        styleID = saved.styleID
-        let day = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: saved.wovenOn ?? saved.date)
-        woven = DateComponents(year: day.year, month: day.month, day: day.day)
-        seed = saved.clothSeed
-        layout = saved.clothLayout
-        self.palette = palette
-        self.cloth = cloth
-    }
-
     // MARK: The file
 
     private struct File: Codable {
@@ -53,7 +40,7 @@ struct GivenCloth: Equatable, Sendable {
 
     static let largestFile = 8_000_000
     /// An hour and more of the endless loom, unsqueezed.
-    private static let largestCloth = 4_000_000
+    static let largestCloth = 4_000_000
 
     func file() throws -> Data {
         guard let threads = GivenCloth.squeeze(cloth.encoded()) else { throw Unreadable() }
@@ -130,59 +117,15 @@ struct GivenCloth: Equatable, Sendable {
     }
 
     /// A title as one short line, with nothing in it that turns the writing round.
-    private static func oneLine(_ text: String) -> String {
+    static func oneLine(_ text: String) -> String {
         let plain = text.components(separatedBy: .whitespacesAndNewlines).joined(separator: " ").unicodeScalars
             .filter { !CharacterSet.controlCharacters.contains($0) }
         return String(String(String.UnicodeScalarView(plain)).prefix(80)).trimmingCharacters(in: .whitespaces)
-    }
-
-    // MARK: Keeping
-
-    /// The same cloth in the Gallery, if it is there.
-    func alreadyKept(in context: ModelContext) -> SavedTapestry? {
-        let bits = Int64(bitPattern: seed), story = storyID
-        let found = (try? context.fetch(FetchDescriptor<SavedTapestry>(predicate: #Predicate { $0.seed == bits && $0.storyID == story }))) ?? []
-        return found.first { $0.isFinished && (try? $0.cloth()) == cloth }
     }
 
     /// What the file is called when it is handed over.
     var fileName: String {
         let safe = title.components(separatedBy: CharacterSet(charactersIn: "/\\:*?\"<>|.")).joined()
         return safe.isEmpty ? "Tapestry" : safe
-    }
-}
-
-extension GivenCloth: Transferable {
-    static var transferRepresentation: some TransferRepresentation {
-        FileRepresentation(exportedContentType: .tapestry) { given in
-            SentTransferredFile(try GivenCloth.write(given.file(), named: given.fileName, as: "tapestry"))
-        }
-    }
-
-    /// A file to hand over, in a folder of its own that the system clears.
-    static func write(_ data: Data, named name: String, as ending: String) throws -> URL {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let url = folder.appendingPathComponent(name).appendingPathExtension(ending)
-        try data.write(to: url)
-        return url
-    }
-}
-
-/// The same cloth as a picture, made only when somebody is there to be given it.
-struct GivenPicture: Transferable, Sendable {
-    let given: GivenCloth
-    let firelight: Bool
-
-    static var transferRepresentation: some TransferRepresentation {
-        FileRepresentation(exportedContentType: .jpeg) { picture in
-            SentTransferredFile(try GivenCloth.write(picture.data(), named: picture.given.fileName, as: "jpg"))
-        }
-    }
-
-    func data() throws -> Data {
-        guard let image = ClothPicture.make(cloth: given.cloth, layout: given.layout, seed: given.seed, palette: given.palette, firelight: firelight),
-              let jpeg = ClothImage.jpeg(image, quality: 0.9) else { throw GivenCloth.Unreadable() }
-        return jpeg
     }
 }

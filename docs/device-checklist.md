@@ -2,6 +2,14 @@
 
 The owner records results on a page that can be ticked: https://claude.ai/artifact/7vgRcBCfLqi6ogFCFEeaJ9. Results, notes and replies live there, not in this file. When a check is added or changed here, change the page too (`checklist/index.html`; how is in `docs/workflow.md`), and keep the ids of the checks already on it.
 
+## Thirteenth round: a gift shows itself before it is opened
+
+Not in a build yet. Tried in the simulator: the picture in Files.
+
+- [ ] Send a tapestry to another Spindle in Messages. The file in the chat shows the start of the cloth, as the Gallery does, not a blank page. The same in Files and Mail.
+- [ ] On the phone that got it, tap the file. The whole cloth shows, on the kiln's dark, with its title and the line "To keep it and hear its music, share it to Spindle." It comes within a second or two, even for a long story.
+- [ ] From there, the share button, then Spindle. Spindle opens the cloth with its music. Say whether Spindle was in the first row of apps or behind More. The second time, it should be further forward.
+
 ## Twelfth round: the first page
 
 In 0.8.0. Tried in the simulator only.
